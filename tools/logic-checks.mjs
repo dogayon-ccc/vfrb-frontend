@@ -254,6 +254,22 @@ t('GLB slots: a slot never changes 3D status', G.resolveTarget('Mandarin Collar'
   t('GLB intake: skinned, body-like names, no UVs or > 20k tris per mesh each FAIL; "body" alone is a garment zone',
     !GI.gate(GI.inspectGlb(glb({ skins: [{ joints: [0] }] }))).pass && !GI.gate(GI.inspectGlb(glb({ nodes: [{ name: 'Human_Head', mesh: 0 }] }))).pass
     && !GI.gate(GI.inspectGlb(glb({}, { POSITION: 0 }))).pass && !GI.gate({ ...ok, maxMeshTris: 20001 }).pass && GI.BODY_RE.test('Mannequin Head') && !['body', 'leg_l', 'neck_band', 'sleeve armhole'].some(n => GI.BODY_RE.test(n.replace(/[_.\-]+/g, ' '))) && !GI.BODY_RE.test('sleeve armhole'));
+  { const noUV = GI.inspectGlb(glb({}, { POSITION: 0 })), pr = n => ({ name: n, primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 0 }] });
+    const two = GI.inspectGlb(glb({ nodes: [{ name: 'a', mesh: 0 }, { name: 'b', mesh: 1 }], meshes: [pr('a'), pr('b')] }));
+    t('GLB intake capabilities: no flag keeps the full gate (no UV fails); colour+decals pass without UVs; uv-regions needs TEXCOORD_0; components needs two named meshes',
+      !GI.gate(noUV).pass && GI.gate(noUV, ['colour', 'decals']).pass && !GI.gate(noUV, ['uv-regions']).pass && !GI.gate(noUV, ['components']).pass
+      && GI.gate(ok, ['uv-regions']).pass && !GI.gate(ok, ['components']).pass && GI.gate(two, ['components']).pass && GI.gate(ok).pass);
+    const cd = ['colour', 'decals'];
+    t('GLB intake capabilities: naming capabilities never relaxes size, triangle, rig, body-name or texture checks; unknown names are rejected',
+      !GI.gate(GI.inspectGlb(glb({ skins: [{ joints: [0] }] }, { POSITION: 0 })), cd).pass && !GI.gate(GI.inspectGlb(glb({ nodes: [{ name: 'Human_Head', mesh: 0 }] }, { POSITION: 0 })), cd).pass
+      && !GI.gate({ ...noUV, maxMeshTris: 20001 }, cd).pass && !GI.gate({ ...noUV, bytes: 4 * 1048576 }, cd).pass && !GI.gate({ ...noUV, tris: 0 }, cd).pass
+      && GI.parseCapabilities('colour, decals').join() === 'colour,decals' && ['', 'sparkle', 'colour,sparkle'].every(x => { try { GI.parseCapabilities(x); return false; } catch { return true; } })); }
+{ const full = { source: 'VFRB', licence: 'Meshy Pro, private', photosOwned: 'yes' }, g = { pass: true, fail: [], warn: [] }, fused = GI.inspectGlb(glb({}, { POSITION: 0 }));
+  t('GLB intake: a capability-scoped pass is never production verification, even with source, licence and owned photos; only the full gate can reach verified; a failed gate stays candidate',
+    GI.gate(fused, ['colour', 'decals']).pass && GI.intakeVerdict(g, { ...full, caps: ['colour', 'decals'] }).slot === 'candidate' && GI.intakeVerdict(g, { ...full, caps: ['colour', 'decals'] }).status === 'capability-pass'
+    && GI.intakeVerdict(g, { ...full, caps: null }).slot === 'verified' && GI.intakeVerdict(g, { ...full, caps: null }).status === 'gate-pass'
+    && GI.intakeVerdict({ pass: false }, { ...full, caps: ['colour'] }).slot === 'candidate' && GI.intakeVerdict({ pass: false }, { ...full, caps: null }).slot === 'candidate'
+    && ['colour', 'decals', 'uv-regions', 'components'].every(c => GI.intakeVerdict(g, { ...full, caps: [c] }).slot !== 'verified')); }
   t('GLB intake: VERIFIED only with a pass plus --source, --licence and --photos-owned yes; anything less stays candidate',
     GS.intakeStatus({ pass: true, source: 'VFRB', licence: 'Meshy Pro, private', photosOwned: 'yes' }) === 'verified'
     && [{ pass: false, source: 'a', licence: 'b', photosOwned: 'yes' }, { pass: true, source: ' ', licence: 'b', photosOwned: 'yes' }, { pass: true, source: 'a', licence: '', photosOwned: 'yes' }, { pass: true, source: 'a', licence: 'b', photosOwned: 'no' }, { pass: true }].every(x => GS.intakeStatus(x) === 'candidate'));
@@ -262,6 +278,8 @@ t('GLB slots: a slot never changes 3D status', G.resolveTarget('Mandarin Collar'
     && !GS.slotEditable3D({ state: 'verified', verification: null }) && !GS.slotEditable3D({ state: 'approx', verification: { method: 'x', date: 'y' } })
     && GS.slot3DLabel({ state: 'approx' }) === '3D preview (approximate)' && GS.slot3DLabel({ state: 'candidate' }) === null && Object.values(GS.GLB_SLOTS).every(s => !GS.slotEditable3D(s)));
   t('GLB intake: register line escapes pipes and blanks', GI.registerLine({ date: '2026-11-02', file: 'a|b.glb', result: 'PASS / candidate', source: '', licence: 'x\ny' }) === '| 2026-11-02 | a b.glb | PASS / candidate | - | x y |'); }
+{ const src = fsx.readFileSync(new URL('../src/pages/client/design-studio/ScannedGarmentMesh.tsx', import.meta.url), 'utf8'), tags = src.match(/<Decal\b[^>]*>/g) ?? [];
+  t('ScannedGarmentMesh: the one <Decal> sets depthTest explicitly (drei defaults it off, so a front logo would show through the back)', tags.length === 1 && /\sdepthTest[\s/>]/.test(tags[0]) && !/depthTest=\{false\}/.test(tags[0]) && /depthWrite=\{false\}/.test(tags[0])); }
 t('resolveTarget: no target enables 3D editing today; any 3D target is labelled "3D preview (approximate)", never status 2d-3d', (rs => rs.length > 20 && rs.every(r => r.edit3D === false && r.status !== '2d-3d' && r.label3D === (r.glb ? '3D preview (approximate)' : null)))(Object.keys(G.FAMILY_BY_NAME).flatMap(g => [null, 'Short', 'Long', '3/4'].flatMap(s => [null, 'male', 'female', 'unisex'].map(f => G.resolveTarget(g, s, f)))).filter(Boolean)));
 { const GP = await L('/src/pages/client/design-studio/GarmentPicker.tsx');
   t('picker chips and the Studio 3D label follow the verified-only rule: no photo says "3D, editable" and no garment says "3D preview available" today', D.ENTRIES.every(e => !GP.previewChips(e).includes('3D, editable') && (!e.has3D || !e.editable2D || GP.previewChips(e).includes('3D preview (approximate), one body colour') || !!e.familyApprox3D)) && Object.keys(G.FAMILY_BY_NAME).every(g => G.label3D({ garment: g }) !== '3D preview available')); }
@@ -827,7 +845,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     !!snapStep && snapStep('peek', -10) === 'peek' && snapStep('peek', -60) === 'half' && snapStep('peek', -200) === 'full' && snapStep('half', -60) === 'full'
     && snapStep('full', -300) === 'full' && snapStep('full', 60) === 'half' && snapStep('full', 200) === 'peek' && snapStep('half', 300) === 'peek' && snapStep('peek', 100) === 'peek');
   const tbx = src('../src/pages/client/design-studio/TopBar.tsx'), dsm = src('../src/pages/client/DesignStudio.tsx');
-  t('phone stage: zoom out/in/fit are round 44px buttons in the stage corner, Back view and Full screen move to the top bar ⋯ menu (with "Add a matching …" when one piece has a partner), the 3D chip sits bottom-left; desktop keeps its labelled bar and a solid teal tab underline',
+  t('phone stage: zoom out/in/fit are round 44px buttons in the stage corner, Back view and Full screen move to the top bar ⋯ menu (with "Add a matching …" when one piece has a partner), the lane 3D chip is hidden on phones (the Studio keeps one 3D badge); desktop keeps its labelled bar and a solid teal tab underline',
     /\.ds-lane-bottom \.ds-ctrlbar \.ds-ctrl\{flex:none;width:44px;height:44px;/.test(css) && /\.ds-lane-bottom \.ds-ctrl:is\(\[data-act=back\],\[data-act=full\]:not\(\[aria-pressed=true\]\)\)\{display:none;\}/.test(css)
     && /'data-act': 'back'/.test(cvx) && /'data-act': 'full'/.test(cvx) && /fullRef\.current = toggleFull/.test(cvx)
     && /\.\.\.\(phone && has \? phoneItems : \[\]\)/.test(tbx) && /label: 'Full screen', onClick: \(\) => fullRef\.current\?\.\(\)/.test(dsm) && /addLabel && \{ label: addLabel, onClick: startSet \}/.test(dsm)
@@ -1754,6 +1772,40 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && GD.detailsFor('Scrub Top', 'Short', 'unisex').map(o => o.id).join() === 'patchPocket,lowerPockets');
   console.log(`flats: body h/w ${['Short', '3/4'].map(sl => `${sl} flat ${GP.getGarmentPaths('Scrub Top', sl).flatRatio}`).join(', ')}, template ${(c => ((c[3] - c[2]) / (c[1] - c[0])).toFixed(2))(corners(T.body))}`);
 }
+{ const CW = await L('/src/pages/client/design-studio/garmentCapabilities.ts'), rd = f => fsx.readFileSync(new URL(`../src/pages/client/design-studio/${f}`, import.meta.url), 'utf8');
+  t('waistband: 2D and 3D share one rule (it copies the body until it gets its own colour or pattern)',
+    CW.waistbandSource({ body: '#111111' }, { body: 'polka' }) === 'body' && CW.waistbandSource({ waistband: '#222222' }, {}) === 'waistband' && CW.waistbandSource({}, { waistband: 'polka' }) === 'waistband'
+    && ['useGarmentCanvas.ts', 'ScannedGarmentMesh.tsx'].every(f => /waistbandSource\(/.test(rd(f)))); }
+{ // Pants flat from the authored GLB (flatPaths.ts buildTrousers): same parts as the 3D model, both pocket islands, fly front only, template body box at every size, template details kept
+  const GP = await L('/src/pages/client/design-studio/garmentPaths.ts'), GD = await L('/src/pages/client/design-studio/garmentDetails.ts'), CG = await L('/src/pages/client/design-studio/customGarment.ts');
+  const svg = f => [...fsx.readFileSync(urlx.fileURLToPath(new URL(`../src/assets/flats/pants-straight/${f}.svg`, import.meta.url)), 'utf8').matchAll(/<path id="([^"]+)"[^>]*?\sd="([^"]+)"/g)].map(m => [m[1], m[2]]);
+  const flat = Object.fromEntries(['front', 'back'].map(f => [f, Object.fromEntries(svg(f))])), nodes = (Cp.scannedEntryFor('Pants', undefined, 'unisex')?.parts ?? []).map(p => p.node);
+  const ids = new Set(['front', 'back'].flatMap(f => Object.keys(flat[f])));
+  t(`flats: pants-straight SVG zones match every 3D part (${nodes.join(', ')}) plus the outer silhouette`, nodes.length === 6 && nodes.every(n => ids.has(n)) && [...ids].every(n => n === 'silhouette' || nodes.includes(n)));
+  t('flats: pants fly is front only, back pockets back only, each pocket pair keeps both islands, the silhouette is one loop',
+    !flat.back.fly && !flat.front.back_pockets && flat.front.fly && flat.back.back_pockets && flat.front.side_pockets.match(/M/g).length === 2 && flat.back.back_pockets.match(/M/g).length === 2
+    && ['front', 'back'].every(f => flat[f].silhouette.match(/M/g).length === 1));
+  const nums = d => d.match(/-?\d+(\.\d+)?/g).map(Number), corners = d => (n => [Math.min(...n.filter((_, i) => !(i % 2))), Math.max(...n.filter((_, i) => !(i % 2))), Math.min(...n.filter((_, i) => i % 2)), Math.max(...n.filter((_, i) => i % 2))])(nums(d));
+  let shift = 0, ok = true, kinds = true;
+  for (const size of [null, 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']) for (const face of ['front', 'back']) {
+    const p = GP.getGarmentPaths('Pants', 'Short', face, size && { size }), s = CG.sizeBottom({ w: 250, h: 420, waist: 76, waistY: 28, hip: 84, hipY: 132, crotchY: 176, hemY: 392, hemOut: 66 }, { size: size ?? 'M' });
+    const want = [s.w / 2 - s.hip - 3, s.w / 2 + s.hip + 3, 28, s.hemY], got = corners(p.body);
+    shift = Math.max(shift, ...got.map((v, i) => Math.abs(v - want[i])));
+    ok = ok && p.flat === 'pants-straight' && p.w === s.w && [p.body, ...p.details.map(d => d.d)].every(d => nums(d).every((v, i) => Number.isFinite(v) && v >= 0 && v <= (i % 2 ? p.h : p.w)));
+    const kinds_ = new Set(p.details.map(d => d.kind)), parts = p.details.filter(d => d.part).map(d => d.part);
+    kinds = kinds && ['seam', 'fold', 'line'].every(k => kinds_.has(k)) && (face === 'front' ? kinds_.has('button') && parts.filter(x => x === 'sidePockets').length === 2 && parts.includes('closure') && !parts.includes('backPockets')
+      : parts.filter(x => x === 'backPockets').length === 2 && !parts.includes('closure') && !parts.includes('sidePockets'));
+  }
+  t(`flats: pants flat body box equals the sized trousers() box at XS-3XL and unsized, so overlays and bodyBounds hold (${shift.toFixed(2)}px, max 0.1)`, shift <= 0.1);
+  t('flats: pants flat at every size stays on the canvas with finite numbers; belt loops, crease, hem stitch, button, GLB fly and both pocket pairs are drawn', ok && kinds);
+  const hid = GD.detailedPaths('Pants', 'Short', 'front', { sidePockets: { show: false }, closure: { show: false } });
+  t('flats: hiding the side pockets or the closure removes the GLB contours and keeps the template details',
+    !hid.details.some(d => d.part === 'sidePockets' || d.part === 'closure') && hid.details.some(d => d.part === 'buttons') && hid.details.some(d => d.kind === 'fold') && !!hid.flat);
+  const old = S.deserializeDesign({ garment: 'Pants', category: 'School', sleeve: 'Short', fit: 'unisex', colors: { body: '#112233' }, details: { backPockets: { show: false } } }).cfg;
+  t('flats: a Pants saved before the flat opens with its colour and its hidden back pockets stay hidden',
+    old.colors.body === '#112233' && !GD.detailedPaths('Pants', 'Short', 'back', old.details).details.some(d => d.part === 'backPockets') && GD.detailedPaths('Pants', 'Short', 'back', old.details).details.some(d => d.kind === 'fold'));
+  t('flats: other bottoms are unchanged (no flat)', ['Shorts', 'Jogger Scrub Pants', 'Pantsuit Trousers', "Men's Slacks", 'Creased Trousers', 'Skirt'].every(g => !GP.getGarmentPaths(g, 'Short', 'front').flat));
+}
 { // Size chart to generator settings, the 12 program garments, their 3D labels and zone parity (docs/FLATS.md)
   const GP = await L('/src/pages/client/design-studio/garmentPaths.ts'), CG = await L('/src/pages/client/design-studio/customGarment.ts');
   const CAT = await L('/src/pages/client/design-studio/garmentCatalog.ts'), CP = await L('/src/pages/client/design-studio/garmentCapabilities.ts');
@@ -1920,7 +1972,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const graph3D = /(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|regionTexture|StageTowers3D|GarmentPreview3D|HeroTurntable|FabricStage3D|fabricMaterial|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial)\.[jt]sx?$/;
   const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial)'/m.test(rd(f)));
   t('three, R3F and the 3D scene load only through lazy imports (no static import outside the 3D modules)', staticThree.length === 0
-    && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
+    && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/FabricStage3D'\)/.test(rd('src/pages/landing/FabricStage.tsx')) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
   t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); textures and primitive materials are disposed; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',
     /SYNC_3D_MS - \(performance\.now\(\) - last3D\.current\.at\)/.test(ds) && /if \(json !== last3D\.current\.json\) setOverlays/.test(ds)
     && /useEffect\(\(\) => \(\) => texture\?\.dispose\(\), \[texture\]\)/.test(d3) && /useEffect\(\(\) => \(\) => m\.dispose\(\), \[m\]\)/.test(d3) && (d3.match(/useMemo\(\(\) => mat\(/g) ?? []).length === 1

@@ -11,7 +11,7 @@ if (!files.length) { console.error('usage: command node tools/glb-intake-batch.m
 let failed = 0;
 for (const f of files) {
   try {
-    const r = inspectGlb(fs.readFileSync(f)), g = gate(r, parts);
+    const r = inspectGlb(fs.readFileSync(f)), g = gate(r, null, parts);
     failed += !g.pass;
     console.log(`${g.pass ? 'PASS' : 'FAIL'}  ${path.basename(f).padEnd(34)} ${(r.bytes / 1048576).toFixed(2)}MB ${String(r.tris).padStart(7)}tri uv=${r.uvSets.length ? 'yes' : 'NO'} nodes=${r.nodes.length} draco=${r.compression.draco ? 'y' : 'n'}  ${g.fail.join('; ')}`);
   } catch (e) { failed++; console.log(`FAIL  ${path.basename(f)}  ${e.message}`); }

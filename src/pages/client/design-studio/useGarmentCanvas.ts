@@ -7,6 +7,7 @@ import { placeInZone, snapInside, ZONE_LABEL } from './zoneMap';
 import { layoutPlacement, layoutsFor } from './layoutLibrary';
 import { T2, LOGO_PRESETS, PATTERNS, splitSleeves, hasZone3D } from './dsShared';
 import { withRightSleeve } from './colorRules';
+import { waistbandSource } from './garmentCapabilities';
 import { getGarmentPaths } from './garmentPaths';
 import { detailedPaths } from './garmentDetails';
 import { addFabricShading } from './fabricShading';
@@ -607,7 +608,8 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
       const zones = [];
       const makeZone = (d, fill, zoneKey) => {
         if (!d) return;
-        const pick = o => (zoneKey === 'sleeveR' ? o?.sleeveR ?? o?.sleeve : o?.[zoneKey]);
+        const key = zoneKey === 'waistband' ? waistbandSource(colors, patterns) : zoneKey;
+        const pick = o => (key === 'sleeveR' ? o?.sleeveR ?? o?.sleeve : o?.[key]);
         const patDef = PATTERNS.find(p => p.id === (pick(patterns) ?? 'solid'));
         const zonePath = new fabric.Path(d, {
           fill,

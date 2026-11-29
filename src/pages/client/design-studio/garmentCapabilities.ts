@@ -48,6 +48,9 @@ import { DERIVED_FAMILIES, DERIVED_APPROVAL, DERIVED_SOURCE, DERIVED_LICENCE, is
 
 const ALL_PATTERNS = ['hstripes', 'vstripes', 'diagonal', 'checker', 'polka', 'geometric'];
 
+// 2D and 3D share this: the waistband copies the body until it gets its own colour or pattern.
+export const waistbandSource = (colors, patterns) => (colors?.waistband || patterns?.waistband ? 'waistband' : 'body');
+
 // Scanned garments. Both scans face +z (the camera). `decals` marks the part that carries logos and text.
 // `capabilities` is the 3D contract for the catalog/UI (what THIS real model + renderer can show); it is not a UI list.
 const SCANNED_BASE = [
@@ -375,6 +378,8 @@ const authoredScrubTop = (sleeve, file) => ({
   },
 });
 const BOTTOM_T = { rotation: [0, 0, 0], scale: 0.509, position: [0, -0.05, 0] };
+// The authored trousers' UV islands differ ~100x in texel density per part, so only stripes tile cleanly; other patterns stay 2D only.
+const TROUSER_PATTERNS = ['hstripes', 'vstripes'];
 const authoredTrousers = (id, match, file, extra) => ({
   id, match, label: '3D (approx.)', approval: 'enabled 2026-10-15', license: AUTHORED_LICENCE,
   models: { unisex: file }, torso: { unisex: 0.445 }, transform: BOTTOM_T,

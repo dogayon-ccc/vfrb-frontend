@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Decal, useGLTF } from '@react-three/drei';
 import { renderDecals, bodyBounds } from './overlayDecals';
+import { waistbandSource } from './garmentCapabilities';
 import { buildRegionTexture, DEFAULT_GARMENT_COLOR } from './regionTexture';
 import { ensureZoneMask, createZoneUniforms, setZoneUniforms, patchZoneMaterial } from './regionShader';
 import { modelUrl } from '../../../lib/modelUrl';
@@ -144,7 +145,10 @@ function useZoneMaterial(geometry, part, colors, patterns, patternParams, pxToMo
 }
 
 // A part with `zoneAlias` { from, to } paints its `to` zone from the `from` entry, falling back to `to` (right sleeve: sleeveR, else sleeve).
-const aliasZone = ({ from, to }, c, p, pp) => ({ colors: { ...c, [to]: c?.[from] ?? c?.[to] }, patterns: { ...p, [to]: p?.[from] ?? p?.[to] }, patternParams: { ...pp, [to]: pp?.[from] ?? pp?.[to] } });
+const aliasZone = ({ from, to }, c, p, pp) => {
+  const src = from === 'waistband' ? waistbandSource(c, p) : from, band = src === 'waistband';
+  return { colors: { ...c, [to]: c?.[src] ?? c?.[to] }, patterns: { ...p, [to]: p?.[src] ?? (band ? 'solid' : p?.[to]) }, patternParams: { ...pp, [to]: pp?.[src] ?? (band ? undefined : pp?.[to]) } };
+};
 
 function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns, patternParams: allParams, decals, frame, torso, exploded = false, onPick = null }: any) {
   const { colors, patterns, patternParams } = useMemo(() => (part.zoneAlias ? aliasZone(part.zoneAlias, allColors, allPatterns, allParams) : { colors: allColors, patterns: allPatterns, patternParams: allParams }), [part, allColors, allPatterns, allParams]);
@@ -170,7 +174,7 @@ function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns,
   return (
     <group ref={ref}>
       <mesh geometry={geometry} material={material} onClick={pick} onPointerOver={pick && hover(true)} onPointerOut={pick && hover(false)}>
-        {placed.map((p, i) => <Decal key={p.key} position={p.position} rotation={p.rotation} scale={p.scale} map={p.tex} roughness={0.75} depthWrite={false} renderOrder={i + 1} polygonOffsetFactor={-10 - i} />)}
+        {placed.map((p, i) => <Decal key={p.key} position={p.position} rotation={p.rotation} scale={p.scale} map={p.tex} roughness={0.75} depthTest depthWrite={false} renderOrder={i + 1} polygonOffsetFactor={-10 - i} />)}
       </mesh>
     </group>
   );
