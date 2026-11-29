@@ -523,8 +523,8 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && /quietFly\.current = true; setFlyOpen\(flyBeforeSel\.current\)/.test(dsx) && /drawing=\{tool === 'draw' \|\| pick === 'pen' \|\| pick === 'line'\}/.test(dsx) && /closeFly: \(\) => setFlyOpen\(false\)/.test(dsx));
   const CATd = await L('/src/pages/client/design-studio/garmentCatalog.ts');
   t('dock and order preview 3D labels agree: an unverified model (supported or partial) reads "3D preview (approximate)", "3D preview available" only with a verification record',
-    /<Capability3D short kind=\{cap3D\(cfg\)\}/.test(get('TopBar.tsx')) && /<Capability3D short kind=\{cap3D\(cfg\)\}/.test(get('CanvasViewport.tsx')) && !/Approx\. 3D</.test(get('TopBar.tsx'))
-    && /\{label3D\(design\)\}/.test(rd('src/components/DesignPreview.tsx')) && !/status3D === 'partial'/.test(rd('src/components/DesignPreview.tsx'))
+    /const kind = panels && cap3D\(cfg\) === 'none' \? 'approx' : cap3D\(cfg\);/.test(get('TopBar.tsx')) && /<Capability3D short kind=\{kind\}/.test(get('TopBar.tsx')) && /<Capability3D short kind=\{cap3D\(cfg\)\}/.test(get('CanvasViewport.tsx')) && !/Approx\. 3D</.test(get('TopBar.tsx'))
+    && /\{panels3D && !has3DFor\(design\) \? CAP3D\.approx : label3D\(design\)\}/.test(rd('src/components/DesignPreview.tsx')) && !/status3D === 'partial'/.test(rd('src/components/DesignPreview.tsx'))
     && ['Pants', 'Skirt'].every(g => { const f = CATd.familyFor(g); return f && f.status3D !== 'none' && !f.verified3D && CATd.label3D({ garment: g }) === '3D preview (approximate)'; }));
 }
 // Studio visual quality: photo bases never above native resolution; a new design starts with one base colour.

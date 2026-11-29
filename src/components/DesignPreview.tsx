@@ -5,6 +5,8 @@ import { has3DModel, has3DFor } from '../pages/client/design-studio/garmentCapab
 import { deserializeDesign } from '../pages/client/design-studio/designSerialization';
 import { hasBackView } from '../pages/client/design-studio/garmentAssets';
 import { hasWebGL } from '../pages/client/design-studio/webglSupport';
+import { bakedAssetForDesign } from '../pages/client/design-studio/studioAssets';
+import { CAP3D } from '../pages/client/design-studio/glbSlots';
 
 const Scene3D = lazy(() => import('../pages/client/DesignStudio3D'));
 
@@ -38,13 +40,15 @@ export default function DesignPreview({ cfg, previewUrl = null, referenceImageUr
   const overlays = useMemo(() => (parsed ? { front: parsed.frontOverlays, back: parsed.backOverlays } : null), [parsed]);
   const garment = design?.garment ?? cfg?.garmentType ?? null;
   const fam = familyFor(garment);
-  const can3D = !!(design && fam && has3DFor(design) && hasWebGL()) && !lost;
+  // A flat-panel design has its own 3D even where no older model exists.
+  const panels3D = !!design && !!bakedAssetForDesign(design, overlays);
+  const can3D = !!(design && fam && (panels3D || has3DFor(design)) && hasWebGL()) && !lost;
   // Opened from a photo whose family model is a different garment (NO_FAMILY_3D): the model exists but is withheld.
   const withheld = !!(design && fam && !can3D && has3DModel(design.garment, design.sleeve, design.fit));
   const approx = !fam?.verified3D; // no GLB carries a verification record, so every 3D view is approximate
   const note = approx ? 'Approximate 3D: colors and fit may differ from your 2D design. The 2D design is what VFRB produces from.' : null;
   // A selection without its own model (e.g. a long-sleeve design of a short-sleeve-only scan) stays 2D: no substitute model is shown.
-  const no3DNote = design && fam && fam.status3D !== 'none' && !can3D && hasWebGL() ? (withheld ? `No 3D model matches this design's garment. Showing 2D.` : `No 3D model for ${design.garment}${design.sleeve ? ` · ${design.sleeve.toLowerCase()} sleeve` : ''}. Showing 2D.`) : null;
+  const no3DNote = design && fam && fam.status3D !== 'none' && !panels3D && !can3D && hasWebGL() ? (withheld ? `No 3D model matches this design's garment. Showing 2D.` : `No 3D model for ${design.garment}${design.sleeve ? ` · ${design.sleeve.toLowerCase()} sleeve` : ''}. Showing 2D.`) : null;
 
   // A preview file that fails to load falls back to the template render (or the "no preview" note), never a broken image.
   const [badImgs, setBadImgs] = useState([]);
@@ -70,7 +74,7 @@ export default function DesignPreview({ cfg, previewUrl = null, referenceImageUr
       {can3D && (
         <div role="group" aria-label="Preview type" style={{ display: 'flex', gap: 6, marginBottom: 8, justifyContent: 'flex-end' }}>
           <button type="button" style={tab(view === '2d')} aria-pressed={view === '2d'} onClick={() => setView('2d')}>2D</button>
-          <button type="button" style={tab(view === '3d')} aria-pressed={view === '3d'} onClick={() => setView('3d')}>{label3D(design)}</button>
+          <button type="button" style={tab(view === '3d')} aria-pressed={view === '3d'} onClick={() => setView('3d')}>{panels3D && !has3DFor(design) ? CAP3D.approx : label3D(design)}</button>
         </div>
       )}
       {lost && <p className="ds-note" style={{ marginTop: 0 }}>3D stopped (graphics context lost). Showing 2D.</p>}

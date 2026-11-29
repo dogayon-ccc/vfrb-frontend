@@ -48,7 +48,9 @@ import { templateFacts, checkEdit, applyStateEdits } from './design-studio/desig
 import { describePatterns } from './design-studio/wovenPatterns';
 import { deserializeDesign, serializeDesign, draftLabel } from './design-studio/designSerialization';
 import { saveStatus, confirmedSave, saveErrorReason } from './design-studio/saveStatus';
-import { applyGarment, pieceOf, isCompleteOutfit } from './design-studio/garmentCatalog';
+import { applyGarment, pieceOf, isCompleteOutfit, familyFor } from './design-studio/garmentCatalog';
+import { withSleeve } from './design-studio/PartControls';
+import PanelSleeveSwitch from './design-studio/PanelSleeveSwitch';
 import { openTarget } from './design-studio/designGallery';
 import { withPhotoColour } from './design-studio/photoColours';
 import { landingViewFor, type ViewMode } from './design-studio/studioView';
@@ -1223,7 +1225,9 @@ export default function DesignStudio() {
                 look={(cfg as any).fabricLook} onLook={(id: string) => setCfg((c: any) => ({ ...c, fabricLook: id }))}
                 colors={cfg.colors} setColors={setBakedColors} details={(cfg as any).details ?? {}} setDetails={setBakedDetails}
                 initialArt={panelArtRef.current} onArt={onPanelArt} title={garmentLabel(cfg.garment)} subtitle="Base-size preview only. Garment size is chosen separately in the bulk order."
-                headerExtra={<button type="button" className="ps-btn ps-btn--quiet" onClick={changeGarment}>Change garment</button>}/>
+                headerExtra={<><PanelSleeveSwitch garment={cfg.garment} sleeve={cfg.sleeve} disabled={locked || colorOnly}
+                  onPick={(sv: string) => { if (panelArtRef.current) flashError('Delete the text and logos on the flat pieces first. They cannot move to another sleeve.'); else setCfg((c: any) => withSleeve(c, sv, familyFor(c.garment), false)); }}/>
+                  <button type="button" className="ps-btn ps-btn--quiet" onClick={changeGarment}>Change garment</button></>}/>
             </Suspense>
           </div>
         ) : null}
@@ -1244,7 +1248,7 @@ export default function DesignStudio() {
         {/* ── TOP BAR ── */}
         <TopBar nav={nav} cfg={cfg} setCfg={locked ? () => {} : setCfg} undo={lock?.warn ? () => setWarnAsk(true) : baked ? () => panelApi.current?.undo() : undo} redo={lock?.warn ? () => setWarnAsk(true) : baked ? () => panelApi.current?.redo() : redo}
           canUndo={(baked ? panelCan.undo : canUndo) && !locked} canRedo={(baked ? panelCan.redo : canRedo) && !locked} status={locked ? null : status}
-          viewMode={baked ? (bakedMode === '3d' ? '3d' : '2d') : viewMode} setViewMode={baked ? ((m) => setBakedMode(m === '3d' ? '3d' : default2dMode())) : setViewMode} setHas3DLoaded={setHas3DLoaded}
+          panels={!!baked} viewMode={baked ? (bakedMode === '3d' ? '3d' : '2d') : viewMode} setViewMode={baked ? ((m) => setBakedMode(m === '3d' ? '3d' : default2dMode())) : setViewMode} setHas3DLoaded={setHas3DLoaded}
           showShowcase={showShowcase} setShowShowcase={toggleShowcase} showcaseCount={locked || colorOnly ? 0 : showcaseCount}
           onChangeGarment={changeGarment} saveDesign={saveDesign} saving={saving} saved={saved} draftSaved={draftSaved} orderThis={orderThis} ordering={ordering}
           downloadImage={downloadImage} downloadPdf={downloadPdf} openPrintFiles={openPrintFiles} exporting={exporting}

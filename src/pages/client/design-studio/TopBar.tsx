@@ -21,6 +21,8 @@ const view3DTitle = (cfg, no3D) => (no3D
   : cap3D(cfg) === 'verified' ? 'Verified 3D model: edits show on the matching part'
   : '3D is an approximate, read-only spatial preview; use 2D for exact colours and placement');
 
+const PANEL_3D_NOTE = '3D is painted from your flat pieces; the shape is a preview, not a production pattern';
+
 const PHONE = '(max-width: 599px)';
 function usePhone() {
   const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(PHONE).matches);
@@ -34,26 +36,27 @@ function usePhone() {
 
 // The one 2D | 3D switch: in the top bar, and on phones in the stage's top lane instead (CSS picks one), so the bar keeps room for the name.
 // The chip beside the switch says what 3D this exact design has (cap3D, shared Capability3D badge).
-export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded }: any) {
-  const no3D = !has3DFor(cfg);
+export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels = false }: any) {
+  const no3D = !panels && !has3DFor(cfg); // a flat-panel garment always has its own 3D
+  const kind = panels && cap3D(cfg) === 'none' ? 'approx' : cap3D(cfg);
   const pickView = (m: ViewMode) => { if (m !== '2d') setHas3DLoaded(true); setViewMode(m); };
   return (
     <div className="ds-view">
       <div className="ds-bar-view" role="radiogroup" aria-label="2D or 3D view">
         {VIEW_MODES.map(m => (
           <button key={m} type="button" role="radio" aria-checked={viewMode === m} disabled={m !== '2d' && no3D}
-            title={m === '2d' ? 'Exact 2D design view' : view3DTitle(cfg, no3D)} onClick={() => pickView(m)}>
+            title={m === '2d' ? 'Exact 2D design view' : panels ? PANEL_3D_NOTE : view3DTitle(cfg, no3D)} onClick={() => pickView(m)}>
             {m.toUpperCase()}
           </button>
         ))}
       </div>
-      {cfg.garment && <Capability3D short kind={cap3D(cfg)} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={view3DTitle(cfg, no3D)}/>}
+      {cfg.garment && <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={panels ? PANEL_3D_NOTE : view3DTitle(cfg, no3D)}/>}
     </div>
   );
 }
 
 export default function TopBar({ nav, cfg, setCfg, undo, redo, canUndo, canRedo, viewMode, setViewMode, setHas3DLoaded, hideViewToggle = false,
-  showShowcase, setShowShowcase, showcaseCount = 0, status = null,
+  showShowcase, setShowShowcase, showcaseCount = 0, status = null, panels = false,
   onChangeGarment, saveDesign, saving, saved, draftSaved, orderThis, ordering, downloadImage, downloadPdf, openPrintFiles, exporting, lock = null, onReorder, onDuplicate, copying = false, phoneItems = [] }: any) {
   const phone = usePhone();
   const has = !!cfg.garment;
@@ -108,7 +111,7 @@ export default function TopBar({ nav, cfg, setCfg, undo, redo, canUndo, canRedo,
         </div>
       )}
 
-      {has && !hideViewToggle && <ViewToggle cfg={cfg} viewMode={viewMode} setViewMode={setViewMode} setHas3DLoaded={setHas3DLoaded}/>}
+      {has && !hideViewToggle && <ViewToggle cfg={cfg} viewMode={viewMode} setViewMode={setViewMode} setHas3DLoaded={setHas3DLoaded} panels={panels}/>}
 
       {showcaseCount > 0 && !phone && (
         <button type="button" className="ds-bar-btn ds-bar-text" aria-pressed={showShowcase} aria-label="Showcase" title="Designs other customers chose to share" onClick={() => setShowShowcase(p => !p)}>

@@ -84,5 +84,18 @@ ok(!/localStorage|sessionStorage/.test(mesh), 'mesh: no browser storage');
 ok(/bakedAssetForDesign\(\{ \.\.\.cfg,/.test(viewer) && /fallback=\{scannedMesh\}/.test(viewer), 'viewer: the baked tier is chosen through the registry and falls back to the scanned model');
 ok(!/uvBakedAssetFor|UvBakedGarmentMesh/.test(read('src/pages/client/design-studio/garmentMeshManifest.ts').toString('utf8')), 'viewer: the manifest loader does not depend on the baked tier');
 
+// Round Neck: only the long sleeve has the flat-panel asset; its short sleeve keeps its older model.
+const crew = M.uvBakedAssetFor('Round Neck', 'Long', null, false);
+ok(crew?.id === 'vfrb.tee.long' && ['unisex', 'male', 'female'].every(f => M.uvBakedAssetFor('Round Neck', 'Long', f, false) === crew), 'crew: Round Neck Long opens the long-sleeve panels for every fit');
+ok(M.uvBakedAssetFor('Round Neck', 'Short', 'female', false) === null && M.uvBakedAssetFor('T-Shirt', 'Long', 'male', false) === null, 'crew: no other sleeve is claimed');
+ok(M.bakedAssetForDesign({ garment: 'Round Neck', sleeve: 'Long' }, { front: [{}] }, false) === null && M.bakedAssetForDesign({ garment: 'Round Neck', sleeve: 'Long', patterns: { body: 'checker' } }, null, false) === null, 'crew: an older design with artwork or a pattern stays in the classic editor');
+ok(M.bakedSleevesFor('Round Neck', false).join() === 'Long' && M.bakedSleevesFor('Scrub Top', false).length === 0, 'crew: sleeve labels list only approved panel sleeves');
+// Flat pieces must not overlap, or part of one could not be edited. Sampled points of one piece may not fall inside another.
+const inside = ([x, y], ring) => ring.reduce((hit, [ax, ay], i) => { const [bx, by] = ring[(i + ring.length - 1) % ring.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit; }, false);
+for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of ['front', 'back']) {
+  const rings = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/ d="M([^"]+)Z"/g)].map(m => m[1].split(' L').map(p => p.split(',').map(Number)));
+  ok(rings.length === 4 && rings.every((r, i) => rings.every((o, j) => i === j || !r.some(p => inside(p, o)))), `${a.id}: ${v} flat pieces do not overlap`);
+}
+
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

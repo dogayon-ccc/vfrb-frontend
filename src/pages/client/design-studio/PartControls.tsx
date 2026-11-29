@@ -6,6 +6,7 @@ import { familyFor, resolveFit } from './garmentCatalog';
 import { sleeves3DFor } from './garmentCapabilities';
 import { isParametric } from './customGarment';
 import { colourName } from './SwatchGrid';
+import { bakedSleevesFor } from './studioAssets';
 
 // Parts the customer can colour on this garment; a hidden patch pocket is not offered.
 export const partsFor = cfg => (cfg.garment ? zonesFor(cfg.garment, cfg.sleeve, cfg.fit) : [])
@@ -38,7 +39,7 @@ export function styleOptions(cfg) {
 }
 
 // A sleeve change keeps a sketch a sketch: where that sleeve's current fit is a photo base, the sketch's own vector fit is used.
-const withSleeve = (p, sv, family, photo) => {
+export const withSleeve = (p, sv, family, photo) => {
   const toPhoto = !photo && !!assetFor(p.garment, sv, 'front', p.fit);
   return { ...p, sleeve: sv, ...(toPhoto ? { fit: family.fits.find(f => !assetFor(p.garment, sv, 'front', f)) ?? p.fit } : {}) };
 };
@@ -115,7 +116,9 @@ export function PartStyles({ cfg, setCfg, zone }: any) {
     );
   }
   if (zone !== 'sleeve' || !sleeves.length) return null;
-  const in3D = family.status3D !== 'none' ? sleeves3DFor(family.id, cfg.fit) : null;
+  // A sleeve has 3D from an older model or from the flat-panel asset.
+  const panel3D = bakedSleevesFor(family.id);
+  const in3D = family.status3D !== 'none' ? [...new Set([...sleeves3DFor(family.id, cfg.fit), ...panel3D])] : panel3D.length ? panel3D : null;
   return (
     <section className="ds-part-sec">
       <p className="ds-h3">Sleeve style</p>

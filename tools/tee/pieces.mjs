@@ -8,6 +8,7 @@ export function sleeveHalves(c, side, front, back) {
   const edge = sheet => sheet.slice(NV_SIDE).map(r => (side > 0 ? r.at(-1) : r[0]).pos);
   const dir = (() => { const mid = [c.under, (c.underY + c.tipY) / 2], d = [c.cuff[0] - mid[0], c.cuff[1] - mid[1]], l = Math.hypot(...d); return [d[0] / l, d[1] / l]; })();
   const up = [-dir[1], dir[0]]; // perpendicular to the sleeve axis, pointing up and out
+  const lay = c.flatDeg ? [Math.cos((c.flatDeg * Math.PI) / 180), -Math.sin((c.flatDeg * Math.PI) / 180)] : dir, side90 = [-lay[1], lay[0]];
   const cuffTop = [c.cuff[0] + up[0] * c.cuffR, c.cuff[1] + up[1] * c.cuffR];
   const topLen = Math.hypot(cuffTop[0] - c.tip, cuffTop[1] - c.tipY);
   const cuffHalf = Math.PI * Math.sqrt((c.cuffR ** 2 + c.cuffZ ** 2) / 2);
@@ -25,7 +26,7 @@ export function sleeveHalves(c, side, front, back) {
         const pos = [lerp(rp[0], cp[0], t), lerp(rp[1], cp[1], t) + crease * 0.4, lerp(rp[2], cp[2], t) + face * (swell + crease * Math.sin(phi))];
         // Flat half sleeve: fold line on top, underarm seam below, cap curve at the armhole.
         const ax = lerp(-ringHalf * (1 - s), -cuffHalf * (1 - i / NV_ARM), t), ay = lerp(-capDrop * (1 - s) ** 1.5, -topLen, t);
-        const flat = [c.tip + SLEEVE_GAP - ay * dir[0] + ax * up[0], c.tipY - ay * dir[1] + ax * up[1]];
+        const flat = [c.tip + SLEEVE_GAP - ay * lay[0] + ax * side90[0], c.tipY - ay * lay[1] + ax * side90[1]];
         const wr = Math.min(1, 0.85 * bump(s, t, 0.1, 0.4, 0.35, 0.35) + 0.12);
         row.push({ pos: [side * pos[0], pos[1], pos[2]], side, face, flat, wr, ao: 1 - 0.3 * bump(s, t, 0, 0, 0.3, 0.3) - 0.07 * (1 - t),
           edge: [Math.hypot(lerp(rp[0], cp[0], t) - cp[0], lerp(rp[1], cp[1], t) - cp[1]), ax] });

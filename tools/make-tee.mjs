@@ -6,7 +6,7 @@ const check = process.argv.includes('--check');
 const out = new URL('../public/studio-assets/', import.meta.url);
 let stale = 0;
 const info = {};
-for (const cut of ['mens', 'womens']) {
+for (const cut of ['mens', 'womens', 'long']) {
   const a = buildCut(cut), dir = new URL(`tee-${cut}/`, out);
   const files = { 'tee.glb': a.glb, 'mapping_manifest.json': Buffer.from(a.manifest), 'panels_front.svg': Buffer.from(a.svg.front), 'panels_back.svg': Buffer.from(a.svg.back) };
   for (const [name, bytes] of Object.entries(files)) {

@@ -3,6 +3,9 @@ export const CUTS = {
   mens: { hemY: -0.72, hem: 0.442, waist: 0.43, under: 0.452, underY: 0.2, tip: 0.455, tipY: 0.555, neck: 0.172, neckY: 0.662, dropF: 0.125, dropB: 0.036, cuff: [0.662, 0.232], cuffR: 0.097, cuffZ: 0.078, depth: 0.15 },
   womens: { hemY: -0.72, hem: 0.408, waist: 0.352, under: 0.392, underY: 0.21, tip: 0.384, tipY: 0.555, neck: 0.168, neckY: 0.66, dropF: 0.158, dropB: 0.036, cuff: [0.56, 0.282], cuffR: 0.082, cuffZ: 0.068, depth: 0.132 },
 };
+// Long-sleeve crew neck: the unisex (men's) body with the cuff moved down to the wrist.
+// flatDeg: how far below horizontal the flat sleeve is laid, so it clears the body piece (the 3D sleeve is unaffected).
+CUTS.long = { ...CUTS.mens, cuff: [0.688, -0.5], cuffR: 0.056, cuffZ: 0.047, flatDeg: 52 };
 export const NU_SHOULDER = 9, NU_NECK = 36, NV_SIDE = 34, NV_ARM = 22, NS = 20;
 
 const lerp = (a, b, t) => a + (b - a) * t;
