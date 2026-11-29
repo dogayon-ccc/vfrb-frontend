@@ -15,7 +15,7 @@
 // Lazy-loaded from DesignStudio.jsx:
 //   const Scene3D = lazy(() => import('./DesignStudio3D'))
 
-import { useRef, useMemo, useState, useEffect, useLayoutEffect, Suspense } from 'react';
+import { useRef, useMemo, useState, useEffect, useLayoutEffect, useCallback, Suspense } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { resolveTarget } from './design-studio/garmentCatalog';
 import { OrbitControls, ContactShadows, Float, Bounds, useBounds } from '@react-three/drei';
@@ -25,8 +25,8 @@ import { LIGHT_PRESETS } from './design-studio/lightRig';
 import { scannedEntryFor, patternsFor3D } from './design-studio/garmentMeshManifest';
 import { DEFAULT_GARMENT_COLOR } from './design-studio/regionTexture';
 import ScannedGarmentMesh from './design-studio/ScannedGarmentMesh';
-import UvBakedGarmentMesh from './design-studio/UvBakedGarmentMesh';
-import { uvBakedAssetFor } from './design-studio/studioAssets';
+import BakedWithArt from './design-studio/BakedWithArt';
+import { bakedAssetForDesign } from './design-studio/studioAssets';
 import GarmentMeshErrorBoundary from './design-studio/GarmentMeshErrorBoundary';
 
 // Touch devices render at most 1.5x; retina laptops keep 2x.
@@ -310,7 +310,7 @@ function SkirtMesh({ colors, referenceTexture }: any) {
 }
 
 // ── Garment selector — picks the right mesh ───────────────────────────────────
-function GarmentMesh({ cfg, referenceTexture, overlays, exploded = false, onPickZone = null }: any) {
+function GarmentMesh({ cfg, referenceTexture, overlays, exploded = false, onPickZone = null, onMeshReady = null }: any) {
   const gt = (cfg.garmentType ?? cfg.garment ?? '').toLowerCase();
   if (!gt) return null; // nothing chosen yet: render no garment instead of a generic shirt
   const colors = cfg.colors ?? {};
@@ -343,10 +343,11 @@ function GarmentMesh({ cfg, referenceTexture, overlays, exploded = false, onPick
     </GarmentMeshErrorBoundary>
   ) : null;
   // Tier 'uv-baked' (studioAssets.ts): a failed manifest or GLB load falls back to the scanned model, never to an empty stage.
-  const baked = uvBakedAssetFor(cfg.garment ?? cfg.garmentType, cfg.sleeve, fit);
+  const baked = bakedAssetForDesign({ ...cfg, garment: cfg.garment ?? cfg.garmentType, fit }, overlays);
   if (baked) return (
     <GarmentMeshErrorBoundary key={`${baked.id}-${baked.version}`} fallback={scannedMesh}>
-      <UvBakedGarmentMesh asset={baked} colors={colors} details={cfg.details} onPickZone={onPickZone}/>
+      <BakedWithArt asset={baked} colors={colors} details={cfg.details} art={cfg.panelArt ?? null} look={cfg.fabricLook} onPickZone={onPickZone}
+        onReady={() => onMeshReady?.(baked.id)}/>
     </GarmentMeshErrorBoundary>
   );
   // No model for this exact selection: render nothing rather than a generic or different garment (the UI keeps the design in 2D).
@@ -357,9 +358,9 @@ function GarmentMesh({ cfg, referenceTexture, overlays, exploded = false, onPick
 // fused set model). After both have loaded, each piece is scaled so its model height matches its real length (setScale.js, the
 // same scale as the 2D set view; each model's own transform only frames it alone), the bottom's waist is tucked SET_OVERLAP under
 // the top's hem, and the pair is scaled to the height of one garment so the existing camera frames it.
-function SetStack({ top, bottom, topOverlays = null, bottomOverlays = null }: any) {
+function SetStack({ top, bottom, topOverlays = null, bottomOverlays = null, meshes = '', onMeshReady = null }: any) {
   const group = useRef(), topRef = useRef(), botRef = useRef();
-  const key = [top.garment, top.sleeve, top.fit, JSON.stringify(top.custom ?? null), bottom.garment, bottom.sleeve, bottom.fit, JSON.stringify(bottom.custom ?? null)].join('|');
+  const key = [top.garment, top.sleeve, top.fit, JSON.stringify(top.custom ?? null), bottom.garment, bottom.sleeve, bottom.fit, JSON.stringify(bottom.custom ?? null), meshes].join('|');
   useLayoutEffect(() => {
     const fitSet = () => {
     const g = group.current, t = topRef.current, b = botRef.current;
@@ -383,8 +384,8 @@ function SetStack({ top, bottom, topOverlays = null, bottomOverlays = null }: an
   }, [key]);
   return (
     <group ref={group}>
-      <group ref={topRef}><GarmentMesh cfg={top} overlays={topOverlays}/></group>
-      <group ref={botRef}><GarmentMesh cfg={bottom} overlays={bottomOverlays}/></group>
+      <group ref={topRef}><GarmentMesh cfg={top} overlays={topOverlays} onMeshReady={onMeshReady}/></group>
+      <group ref={botRef}><GarmentMesh cfg={bottom} overlays={bottomOverlays} onMeshReady={onMeshReady}/></group>
     </group>
   );
 }
@@ -470,6 +471,9 @@ export default function DesignStudio3D({ cfg = {}, overlayDataUrl = null, overla
   // GarmentPreview3D's reference-image texture.
   const referenceTexture = useOverlayTexture(overlayDataUrl);
   const garmentRef = useRef(null);
+  // Baked meshes appear after Suspense resolves, so each one asks for one more framing pass once it is on screen.
+  const [meshes, setMeshes] = useState('');
+  const onMeshReady = useCallback((id: string) => { setTimeout(() => setMeshes(m => (m.includes(id) ? m : `${m}|${id}`)), 80); }, []);
   const [floor, setFloor] = useState({ y: -1.55, w: 2.5 });
   // Auto-rotate stops for good once the customer drags (damping keeps the inertia) and never runs under reduced motion.
   const [ownSpin, setSpin] = useState(!CALM);
@@ -513,10 +517,10 @@ export default function DesignStudio3D({ cfg = {}, overlayDataUrl = null, overla
           <Suspense fallback={null}>
             <group ref={garmentRef}>{companion
               // Each piece carries its own overlays; a model without decal support simply shows none (its capability says so).
-              ? (companionRole === 'top' ? <SetStack top={companion} bottom={cfg} topOverlays={companionOverlays} bottomOverlays={overlays}/>
-                : <SetStack top={cfg} bottom={companion} topOverlays={overlays} bottomOverlays={companionOverlays}/>)
-              : <GarmentMesh cfg={cfg} referenceTexture={referenceTexture} overlays={overlays} exploded={exploded} onPickZone={onPickZone}/>}</group>
-            <FitOnLoad dep={`${cfg.garment}|${cfg.sleeve}|${cfg.fit}|${companion?.garment ?? ''}`} target={garmentRef} onFloor={setFloor}/>
+              ? (companionRole === 'top' ? <SetStack top={companion} bottom={cfg} topOverlays={companionOverlays} bottomOverlays={overlays} meshes={meshes} onMeshReady={onMeshReady}/>
+                : <SetStack top={cfg} bottom={companion} topOverlays={overlays} bottomOverlays={companionOverlays} meshes={meshes} onMeshReady={onMeshReady}/>)
+              : <GarmentMesh cfg={cfg} referenceTexture={referenceTexture} overlays={overlays} exploded={exploded} onPickZone={onPickZone} onMeshReady={onMeshReady}/>}</group>
+            <FitOnLoad dep={`${cfg.garment}|${cfg.sleeve}|${cfg.fit}|${companion?.garment ?? ''}${meshes}`} target={garmentRef} onFloor={setFloor}/>
           </Suspense>
         </Float>
       </FitBounds>

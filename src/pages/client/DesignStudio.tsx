@@ -14,7 +14,7 @@ import { analyzeImageFile, REF_NOT_FULL_SET } from './design-studio/referenceSke
 import { checkPerson, personGate } from './design-studio/personDetector';
 import { garmentLabel } from '../../utils/designName';
 import './design-studio/pilotStudio.css';
-import { uvBakedAssetFor, panelArtBytes, PANEL_ART_MAX_BYTES, type PanelArt } from './design-studio/studioAssets';
+import { uvBakedAssetFor, bakedAssetForDesign, panelArtBytes, PANEL_ART_MAX_BYTES, type PanelArt } from './design-studio/studioAssets';
 import type { PanelWorkspaceHandle } from './design-studio/PanelWorkspace';
 import { default2dMode } from './design-studio/panelMode';
 const PanelWorkspace = lazy(() => import('./design-studio/PanelWorkspace'));
@@ -89,7 +89,12 @@ export default function DesignStudio() {
   const canvasWrapRef = useRef(null);
 
   const [cfg,        setCfg]        = useState(INIT_CFG);
-  const baked = useMemo(() => uvBakedAssetFor(cfg.garment, cfg.sleeve, cfg.fit), [cfg.garment, cfg.sleeve, cfg.fit]);
+  const faceJSON = useRef({ front: [], back: [] }); // TASK O: per-face canvas state
+  // Silhouette logos, text or patterns keep a design in the classic editor, so switching never hides them.
+  const liveArtRef = useRef<() => unknown[]>(() => []);
+  const [panelKey, setPanelKey] = useState(0);     // artwork restored from a draft or saved design: reopen the panels with it
+  const baked = useMemo(() => bakedAssetForDesign(cfg as any, { front: [...faceJSON.current.front, ...liveArtRef.current()], back: faceJSON.current.back }),
+    [cfg.garment, cfg.sleeve, cfg.fit, cfg.patterns, (cfg as any).inspirationId, (cfg as any).assetId, panelKey]); // eslint-disable-line react-hooks/exhaustive-deps -- panelKey: a restored design's artwork has just been read
   const bakedRef = useRef(baked); bakedRef.current = baked;
   useRovingGroups();
   useEffect(() => {
@@ -115,13 +120,11 @@ export default function DesignStudio() {
   // it just never gets torn down again afterward.
   const [has3DLoaded, setHas3DLoaded] = useState(false);
   const [face,       setFace]       = useState('front');   // front / back
-  const faceJSON = useRef({ front: [], back: [] }); // TASK O: per-face canvas state
   // Baked-panel garments (studioAssets.ts): artwork lives on the flat panels in PanelWorkspace, not on the silhouette canvas.
   const panelArtRef = useRef<PanelArt | null>(null);
   const panelApi = useRef<PanelWorkspaceHandle>(null);
   const [panelCan, setPanelCan] = useState({ undo: false, redo: false });
   const [panelTick, setPanelTick] = useState(0);   // artwork changed: re-run the save checks
-  const [panelKey, setPanelKey] = useState(0);     // artwork restored from a draft or saved design: reopen the panels with it
   const restorePanelArt = useCallback((art: PanelArt | null) => { panelArtRef.current = art; setPanelKey(k => k + 1); }, []);
   // Uniform set (top + bottom). The active piece lives in cfg + canvas; the other piece is a serialized snapshot.
   const [uset, setUset] = useState(() => {
@@ -239,6 +242,12 @@ export default function DesignStudio() {
       (cfg as any).fabricLook
     );
 
+  liveArtRef.current = getCanvasJSON ? () => getCanvasJSON() ?? [] : liveArtRef.current;
+  // A baked-model identity never follows a design onto a garment, fit or sleeve that model does not cover.
+  useEffect(() => {
+    const id = (cfg as any).assetId;
+    if (id && uvBakedAssetFor(cfg.garment, cfg.sleeve, cfg.fit, true)?.id !== id) setCfg(({ assetId, assetVersion, mappingHash, ...p }: any) => p); // eslint-disable-line @typescript-eslint/no-unused-vars
+  }, [cfg.garment, cfg.sleeve, cfg.fit, (cfg as any).assetId]); // eslint-disable-line react-hooks/exhaustive-deps
   const zone = zonesFor(cfg.garment, cfg.sleeve, cfg.fit).includes(activeZone) ? activeZone : 'body';
   // While Colours is open the zone being coloured is outlined on the garment; redrawn after a base redraw (which clears it).
   const outlined = tool === 'color' ? zone : null;
@@ -759,9 +768,10 @@ export default function DesignStudio() {
     const snap = uset && uset.pieces[otherRole(uset.active)];
     if (!snap?.garment) return null;
     const other = deserializeDesign(snap);
-    return { cfg: { ...other.cfg, panelArt: other.panelArt }, role: otherRole(uset.active) };
+    return { cfg: { ...other.cfg, panelArt: other.panelArt, frontOverlays: other.frontOverlays, backOverlays: other.backOverlays }, role: otherRole(uset.active) };
   }, [uset]);
-  const setCompanion = uset && pieceOf(cfg.garment) === uset.active ? companion : null;
+  // The set preview needs the active piece's silhouette artwork too, to know which editor drew it.
+  const setCompanion = uset && companion && pieceOf(cfg.garment) === uset.active ? { ...companion, activeFaces: baked ? null : { front: [...faceJSON.current.front, ...liveArtRef.current()], back: faceJSON.current.back } } : null;
   const railCompanion = uset && pieceOf(railCfg.garment) === uset.active ? companion : null;
 
   // Phones and tablets: More > View opens the stage's View menu.
@@ -913,7 +923,7 @@ export default function DesignStudio() {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const keep = { cfg, face, faces: { ...faceJSON.current, [face]: getCanvasJSON() ?? [] } };
     const { cfg: c, frontOverlays, backOverlays, panelArt } = deserializeDesign(piece);
-    const otherBaked = uvBakedAssetFor(c.garment, c.sleeve, c.fit);
+    const otherBaked = bakedAssetForDesign(c as any, { front: frontOverlays, back: backOverlays });
     if (otherBaked) {
       try { const f = await renderBakedFaces(otherBaked, c.colors, (c as any).details ?? {}, panelArt, 1200, '#ffffff'); return await compositeFrontBack(f.front, f.back); }
       catch { return null; }
@@ -1063,7 +1073,7 @@ export default function DesignStudio() {
   const openPrintFiles = useCallback(async () => {
     if (!cfg.garment || exporting) return;
     const otherSpec = uset && uset.pieces[otherRole(uset.active)];
-    if (bakedRef.current || (otherSpec?.garment && uvBakedAssetFor(otherSpec.garment, otherSpec.sleeve, otherSpec.fit))) {
+    if (bakedRef.current || (otherSpec?.garment && bakedAssetForDesign(otherSpec, { front: otherSpec.frontOverlays, back: otherSpec.backOverlays }))) {
       flashError('Print files are not available for this garment: its panels are not calibrated to real sizes. Use PNG or PDF export.');
       return;
     }
@@ -1210,6 +1220,7 @@ export default function DesignStudio() {
             <Suspense fallback={<p className="ps-state">Loading the garment panels</p>}>
               <PanelWorkspace key={`${baked.id}:${panelKey}`} embedded persist="design" asset={baked} handleRef={panelApi} readOnly={locked}
                 mode={bakedMode} onMode={setBakedMode} onHistory={setPanelCan}
+                look={(cfg as any).fabricLook} onLook={(id: string) => setCfg((c: any) => ({ ...c, fabricLook: id }))}
                 colors={cfg.colors} setColors={setBakedColors} details={(cfg as any).details ?? {}} setDetails={setBakedDetails}
                 initialArt={panelArtRef.current} onArt={onPanelArt} title={garmentLabel(cfg.garment)} subtitle="Base-size preview only. Garment size is chosen separately in the bulk order."
                 headerExtra={<button type="button" className="ps-btn ps-btn--quiet" onClick={changeGarment}>Change garment</button>}/>

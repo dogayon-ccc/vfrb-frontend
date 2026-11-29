@@ -2,7 +2,7 @@
 export const UV_BAKED_TIER = 'uv-baked' as const;
 export type AssetRights = 'rights_pending' | 'approved';
 
-export interface UvBakedPart { node: string; colorKey: string; fallbackKey?: string; detail?: string }
+export interface UvBakedPart { node: string; colorKey: string; fallbackKey?: string; detail?: string; span?: number } // span: model units per texture, so the weave has one size on every part
 export interface UvBakedAsset {
   id: string; version: string; garment: RegExp; sleeve: string; fits: readonly string[];
   glb: string; glbSha256: string; manifest: string; mappingSha256: string; mappingVersion: string;
@@ -11,15 +11,36 @@ export interface UvBakedAsset {
   frames: Record<'front' | 'back', { x0: number; x1: number; y0: number; y1: number }>;
   transform: { rotation: [number, number, number]; scale: number; position: [number, number, number] };
   parts: readonly UvBakedPart[]; limitations: readonly string[];
+  slug: string; exactOutline?: boolean; cloth?: boolean; // exactOutline: panel SVG needs no tidy-up; cloth: GLB carries fold, wrinkle and stitch data
 }
 
 const BASE = '/studio-assets/scrub-top-pilot01';
+
+// VFRB's own T-shirt (tools/make-tee.mjs builds the files; node tools/make-tee.mjs --check proves they match).
+function tee(cut: 'mens' | 'womens', fits: string[], sha: { glb: string; manifest: string; front: string; back: string }, halfW: number, [body, sleeve, band]: number[]): UvBakedAsset {
+  const dir = `/studio-assets/tee-${cut}`, frame = { x0: -halfW, x1: halfW, y0: -0.732, y1: 0.807 };
+  return {
+    id: `vfrb.tee.${cut}`, version: '1.0.0', slug: 't-shirt', garment: /^t.?shirt$/i, sleeve: 'Short', fits,
+    glb: `${dir}/tee.glb`, glbSha256: sha.glb, manifest: `${dir}/mapping_manifest.json`, mappingSha256: sha.manifest, mappingVersion: '1.0.0',
+    rights: 'approved', xMirror: true, exactOutline: true, cloth: true,
+    panelSvg: { front: { url: `${dir}/panels_front.svg`, sha256: sha.front }, back: { url: `${dir}/panels_back.svg`, sha256: sha.back } },
+    frames: { front: frame, back: frame },
+    transform: { rotation: [0, 0, 0], scale: 0.745, position: [0, -0.03, 0] },
+    parts: [
+      { node: 'body', colorKey: 'body', span: body },
+      { node: 'sleeve_l', colorKey: 'sleeve', span: sleeve },
+      { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve', span: sleeve },
+      { node: 'neck_band', colorKey: 'collar', fallbackKey: 'body', span: band },
+    ],
+    limitations: ['preview shape drawn by the VFRB project: not a production pattern', 'no size or real-world calibration', 'artwork does not cross a seam'],
+  };
+}
 
 export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
   id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['male', 'unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
   manifest: `${BASE}/mapping_manifest.json`, mappingSha256: 'c59c80d7c7f9c7590a233b0a299a54774078022379a77216c938ee8941878bfa', mappingVersion: '1.0.0',
-  rights: 'rights_pending', xMirror: true,
+  rights: 'rights_pending', xMirror: true, slug: 'scrub-top',
   panelSvg: {
     front: { url: `${BASE}/panels_front.svg`, sha256: '5c3228212bf2b404d82ebb3f79fdb284be0acf3976c8b8d0220c8f163eb7afbc' },
     back: { url: `${BASE}/panels_back.svg`, sha256: 'd4d62bbf9398f6f1bde7c76f367f1a5833dc04e7e0ca16b8a07098f71b61496a' },
@@ -38,7 +59,13 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
     { node: 'lower_pockets', colorKey: 'body', detail: 'lowerPockets' },
   ],
   limitations: ['pilot garment: source licence not confirmed', 'base size only', 'pocket side walls and the neck inside show the part colour, not artwork'],
-}];
+}, tee('mens', ['male', 'unisex'], {
+  glb: '28523a7c58288925731a2f19cea5469cd695721627703de5359be8b39a7e3d7a', manifest: 'e3b99023b352a5145f0b4df0609dcab942a7955b35afc8943c9541de4dd066f8',
+  front: 'c0c2ed8cdd08b4c44000946f7077efbf2e9914d1f028ec026e4da400d7fe0794', back: '7badae2e893c5ece7e469f4b5e7d5e41cff2adaafcc36197950d9a8dede2f016',
+}, 0.88402, [1.912, 0.776, 0.471]), tee('womens', ['female'], {
+  glb: '141e24677049dab9156f9a7c23a8c39c2fa0795ac8b13c537f90751758abc643', manifest: '101fb70633a05721c0acf085cdd53a09a59f0f375cd12e7822c718f4f3e3c5f2',
+  front: '884e4b7011d3728d2375b56545965cf34b3f215f13b45ee042e1b77ebc3d1d32', back: 'c55521a771f38b834171aca9e9a320f878a9a82735ab0a9590e18cb3da374806',
+}, 0.77448, [1.714, 0.667, 0.514])];
 
 // Assets with rights_pending are for staging only: they stay hidden from clients unless VITE_STUDIO_PILOT=1 is set at build time.
 export const pilotEnabled = (): boolean => (import.meta as any).env?.VITE_STUDIO_PILOT === '1';
@@ -48,6 +75,18 @@ export function uvBakedAssetFor(garment: string | null | undefined, sleeve: stri
   const a = UV_BAKED_ASSETS.find(x => x.garment.test(garment) && x.sleeve === sleeve && (!fit || x.fits.includes(fit)));
   if (!a) return null;
   return a.rights === 'approved' || allowPending ? a : null;
+}
+
+// A design made in the classic editor (a reference photo, silhouette logos or text, or a fabric pattern) stays there, so none of it can vanish.
+export interface DesignSignals { assetId?: string | null; inspirationId?: string | null; patterns?: Record<string, unknown> | null }
+export type SilhouetteFaces = { front?: readonly unknown[] | null; back?: readonly unknown[] | null } | null | undefined;
+export const usesClassicEditor = (d: DesignSignals, faces?: SilhouetteFaces): boolean =>
+  !!d.inspirationId || !!faces?.front?.length || !!faces?.back?.length || Object.values(d.patterns ?? {}).some(p => !!p && p !== 'solid' && p !== 'none');
+
+export function bakedAssetForDesign(d: DesignSignals & { garment?: string | null; sleeve?: string | null; fit?: string | null }, faces?: SilhouetteFaces, allowPending = pilotEnabled()): UvBakedAsset | null {
+  const a = uvBakedAssetFor(d.garment, d.sleeve, d.fit, allowPending);
+  if (!a) return null;
+  return d.assetId === a.id || !usesClassicEditor(d, faces) ? a : null;
 }
 
 export interface AssetRef { assetId: string; assetVersion: string; mappingHash: string }

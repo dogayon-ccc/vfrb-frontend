@@ -1,8 +1,8 @@
 // 2D uniform-set preview: both pieces drawn together on one scale (setScale.js), top tucked over the bottom. Read-only; each
 // piece is still edited on its own. Colours, patterns and details come from each piece's design; logos and text show here only for panel-art pieces.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { uvBakedAssetFor } from './studioAssets';
-import { renderBakedFace } from './panelFlat';
+import { bakedAssetForDesign } from './studioAssets';
+import { renderBakedFace, renderWornFront } from './panelFlat';
 import GarmentSilhouette from './GarmentSilhouette';
 import { setLayout2D } from './setScale';
 
@@ -12,7 +12,8 @@ function BakedPiece({ asset, c }: any) {
   const key = JSON.stringify([c.colors, c.details, c.panelArt]);
   useEffect(() => {
     let stale = false;
-    renderBakedFace(asset, c.colors, c.details ?? {}, c.panelArt ?? null, 'front', 1200).then(u => { if (!stale) setUrl(u); }).catch(() => { if (!stale) setUrl(''); });
+    const art = c.panelArt ?? null, details = c.details ?? {};
+    (asset.cloth ? renderWornFront(asset, c.colors, details, art, 1200) : renderBakedFace(asset, c.colors, details, art, 'front', 1200)).then(u => { if (!stale) setUrl(u); }).catch(() => { if (!stale) setUrl(''); });
     return () => { stale = true; };
   }, [asset, key]); // eslint-disable-line react-hooks/exhaustive-deps -- key covers colours, details and artwork
   if (url === '') return <p className="ds-set2d-note">This piece could not be drawn. Reload the page to try again.</p>;
@@ -20,7 +21,7 @@ function BakedPiece({ asset, c }: any) {
 }
 
 const draw = (c, b, k) => {
-  const baked = uvBakedAssetFor(c.garment, c.sleeve ?? 'Short', c.fit);
+  const baked = bakedAssetForDesign({ ...c, sleeve: c.sleeve ?? 'Short' }, { front: c.frontOverlays, back: c.backOverlays });
   return (
     <div style={{ position: 'absolute', left: b.x * k, top: b.y * k, width: b.w * k, height: b.h * k }}>
       {baked ? <BakedPiece asset={baked} c={c}/> : <GarmentSilhouette garment={c.garment} sleeve={c.sleeve ?? 'Short'} fit={c.fit} colors={c.colors} details={c.details} custom={c.custom}

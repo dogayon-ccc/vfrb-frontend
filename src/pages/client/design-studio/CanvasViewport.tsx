@@ -507,7 +507,7 @@ export default function CanvasViewport({ panelArt = null,
         {/* Skeleton until the garment base has drawn, so the stage is never blank while a photo or template loads. */}
         {show2D && cfg.garment && !garmentRect && !initFailed && <div className="ds-ref3d-skel" role="status"><span aria-hidden="true"/>Loading your design…</div>}
         {/* Set view: both pieces on one scale (2D). */}
-        {set2D && <SetView2D top={setCompanion.role === 'top' ? setCompanion.cfg : { ...cfg, panelArt }} bottom={setCompanion.role === 'top' ? { ...cfg, panelArt } : setCompanion.cfg}/>}
+        {set2D && <SetView2D top={setCompanion.role === 'top' ? setCompanion.cfg : { ...cfg, panelArt, frontOverlays: setCompanion.activeFaces?.front, backOverlays: setCompanion.activeFaces?.back }} bottom={setCompanion.role === 'top' ? { ...cfg, panelArt, frontOverlays: setCompanion.activeFaces?.front, backOverlays: setCompanion.activeFaces?.back } : setCompanion.cfg}/>}
         {/* Both panes stay mounted and only toggle visibility, so Fabric and WebGL keep their state; show2D also covers
             viewMode==='3d' before the 3D pane exists, so the workspace is never blank. Rulers are pinned outside the scaled wrapper. */}
         <StudioTip/>

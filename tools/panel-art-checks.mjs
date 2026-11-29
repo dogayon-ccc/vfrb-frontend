@@ -24,7 +24,7 @@ ok(A.panelArtBytes(null) === 0 && A.panelArtBytes(good) > 0, 'panelArtBytes meas
 
 const ser = text('src/pages/client/design-studio/designSerialization.ts');
 ok(/baked \? cleanPanelArt\(\(cfg as any\)\.panelArt\) : null/.test(ser), 'serializeDesign writes panelArt only for a baked garment');
-ok(/uvBakedAssetFor\(cfg\.garment, cfg\.sleeve, cfg\.fit\) \? cleanPanelArt\(sc\.panelArt\) : null/.test(ser), 'deserializeDesign reads panelArt only for a baked garment');
+ok(/bakedAssetForDesign\(cfg as any, \{ front: frontOverlays, back: backOverlays \}\) \? cleanPanelArt\(sc\.panelArt\) : null/.test(ser), 'deserializeDesign reads panelArt only for a baked garment');
 ok(/return \{ cfg, overlays, frontOverlays, backOverlays, panelArt \}/.test(ser), 'deserializeDesign returns panelArt');
 
 const ds = text('src/pages/client/DesignStudio.tsx');
@@ -34,10 +34,10 @@ ok(/\[cfg, locked, editTick, panelTick\]/.test(ds), 'autosave and the Unsaved ch
 ok(/panelApi\.current\?\.preview\('front'\) \?\? exportPNG\(\)/.test(ds), 'the draft thumbnail comes from the panels for a baked garment');
 ok(/if \(bakedRef\.current\) \{\s+const f = await renderBakedFaces/.test(ds), 'the order preview is drawn from the design data for a baked garment');
 ok(/captureExportFaces = useCallback\(\(\) => whileSwapping\(async \(\) => \{\s+if \(bakedRef\.current\)/.test(ds), 'PNG and PDF export use the baked renderer, not the hidden silhouette canvas');
-ok(/const otherBaked = uvBakedAssetFor/.test(ds), 'a baked set piece that is not on the canvas keeps its colours and artwork in the order preview');
+ok(/const otherBaked = bakedAssetForDesign/.test(ds), 'a baked set piece that is not on the canvas keeps its colours and artwork in the order preview');
 ok(/Print files are not available for this garment/.test(ds), 'print files are refused for an uncalibrated baked garment');
 ok(/renderBakedFace\(asset/.test(text('src/pages/client/design-studio/SetView2D.tsx')), 'the set preview draws a baked piece from its design');
-ok(!/uvBakedAssetFor\(.*allowPending/.test(ds), 'the Studio does not bypass the rights gate');
+ok(!/(uvBakedAssetFor|bakedAssetForDesign)\(.*allowPending/.test(ds), 'the Studio does not bypass the rights gate');
 
 const ws = text('src/pages/client/design-studio/PanelWorkspace.tsx');
 ok(!/localStorage/.test(ws), 'the shared workspace never touches localStorage (hosts own persistence)');

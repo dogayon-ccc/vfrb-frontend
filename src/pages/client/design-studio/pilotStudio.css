@@ -262,3 +262,13 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
   .ps-host, .ps-panel:first-of-type .ps-host { padding: 0.5rem; }
   .ps-views { top: auto; bottom: 0.35rem; }
 }
+
+/* Scene tab, backdrops and paired fields */
+.ps-righttabs { align-self: stretch; flex: none; }
+.ps-righttabs button { flex: 1; }
+.ps-inspector .ps-righttabs + section { border-top: 0; }
+.ps-pairrow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.ps-3d[data-backdrop] { background-color: transparent; }
+.ps-3d[data-backdrop="slate"] .ps-state { color: #e8eef2; }
+/* Phones: all six tool tabs share one row. */
+@media (max-width: 900px) { .ps-tabs .ps-tab { flex: 1 1 0; min-width: 0; padding: 0 2px; } }

@@ -39,7 +39,7 @@ export async function loadPanels(asset: UvBakedAsset): Promise<Record<PanelSide,
     const buf = await res.arrayBuffer(), hash = await sha256Hex(withoutCarriageReturns(buf)); // pins are over LF bytes, so a CRLF checkout still loads
     const text = new TextDecoder().decode(buf);
     if (hash && hash !== asset.panelSvg[s].sha256) throw new Error(`panel ${s}: hash mismatch`);
-    out[s] = parsePanelSvg(text).map(p => ({ ...p, d: cleanOutline(p.d, p.part) }));
+    out[s] = parsePanelSvg(text).map(p => (asset.exactOutline ? p : { ...p, d: cleanOutline(p.d, p.part) }));
     if (!out[s].length) throw new Error(`panel ${s}: no outlines`);
   }
   return out;
@@ -54,7 +54,7 @@ export function paintParts(ctx: CanvasRenderingContext2D, width: number, { asset
   const f = asset.frames[side], k = width / frameSize(f).w;
   ctx.save(); ctx.scale(k, k); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1);
   ctx.lineJoin = 'round'; ctx.lineWidth = SEAM_FILL * (width / ART_W) / k;
-  for (const p of seamPanels(panels)) { if (partHidden(asset, details, p.part)) continue; ctx.strokeStyle = partColorOf(asset, colors, p.part); ctx.stroke(new Path2D(p.d)); }
+  for (const p of asset.exactOutline ? [] : seamPanels(panels)) { if (partHidden(asset, details, p.part)) continue; ctx.strokeStyle = partColorOf(asset, colors, p.part); ctx.stroke(new Path2D(p.d)); }
   const body = panels.find(p => p.part === 'body');
   if (body) {
     ctx.save(); ctx.clip(new Path2D(envelopeOf(body.d))); ctx.fillStyle = partColorOf(asset, colors, 'body');
@@ -70,6 +70,24 @@ export function paintParts(ctx: CanvasRenderingContext2D, width: number, { asset
   ctx.restore();
 }
 
+// The saved artwork of one side on a transparent 1024 px panel canvas (times `k`), or null when that side has none.
+export async function renderArtLayer(asset: UvBakedAsset, art: PanelArt | null, side: PanelSide, k = 1): Promise<HTMLCanvasElement | null> {
+  const objects = art?.[side] ?? [];
+  if (!objects.length) return null;
+  await ensureFonts(objects as any[]); // self-hosted faces register only when asked for
+  await Promise.all(objects.map((o: any) => (o?.fontFamily ? document.fonts.load(`64px ${o.fontFamily}`).catch(() => []) : null)));
+  const base = canvasSize(asset.frames[side], ART_W);
+  const layer = new StaticCanvas(undefined, { width: base.width, height: base.height, enableRetinaScaling: false });
+  try {
+    await layer.loadFromJSON({ objects });
+    layer.renderAll();
+    const copy = document.createElement('canvas');
+    copy.width = Math.round(base.width * k); copy.height = Math.round(base.height * k);
+    copy.getContext('2d')!.drawImage(layer.toCanvasElement(k), 0, 0, copy.width, copy.height);
+    return copy;
+  } finally { void layer.dispose(); }
+}
+
 // One side of the garment as a PNG data URL, `height` px tall. Transparent unless a background is given.
 export async function renderBakedFace(asset: UvBakedAsset, colors: Record<string, string>, details: Record<string, { show?: boolean }>,
   art: PanelArt | null, side: PanelSide, height: number, background?: string): Promise<string> {
@@ -81,17 +99,8 @@ export async function renderBakedFace(asset: UvBakedAsset, colors: Record<string
   if (!ctx) throw new Error('no 2d context');
   if (background) { ctx.fillStyle = background; ctx.fillRect(0, 0, out.width, out.height); }
   paintParts(ctx, out.width, { asset, colors, details, panels, side });
-  const objects = art?.[side] ?? [];
-  if (objects.length) {
-    await ensureFonts(objects as any[]); // self-hosted faces register only when asked for
-    await Promise.all(objects.map((o: any) => (o?.fontFamily ? document.fonts.load(`64px ${o.fontFamily}`).catch(() => []) : null)));
-    const layer = new StaticCanvas(undefined, { width: base.width, height: base.height, enableRetinaScaling: false });
-    try {
-      await layer.loadFromJSON({ objects });
-      layer.renderAll();
-      ctx.drawImage(layer.toCanvasElement(k), 0, 0, out.width, out.height);
-    } finally { void layer.dispose(); }
-  }
+  const layer = await renderArtLayer(asset, art, side, k);
+  if (layer) ctx.drawImage(layer, 0, 0, out.width, out.height);
   return out.toDataURL('image/png');
 }
 
@@ -100,4 +109,45 @@ export async function renderBakedFaces(asset: UvBakedAsset, colors: Record<strin
     front: await renderBakedFace(asset, colors, details, art, 'front', height, background),
     back: await renderBakedFace(asset, colors, details, art, 'back', height, background),
   };
+}
+
+// Set preview for cloth assets: sleeves moved onto the armholes, the flat neck band left out, cropped to the garment so lengths compare truthfully.
+export async function renderWornFront(asset: UvBakedAsset, colors: Record<string, string>, details: Record<string, { show?: boolean }>, art: PanelArt | null, height: number): Promise<string> {
+  const url = await renderBakedFace(asset, colors, details, art, 'front', height);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const panels = (await loadPanels(asset)).front, f = asset.frames.front, k = img.width / frameSize(f).w;
+  const out = document.createElement('canvas');
+  out.width = img.width; out.height = img.height;
+  const ctx = out.getContext('2d')!;
+  for (const p of panels.filter(x => x.part !== 'neck_band').sort((a, b) => Number(a.part === 'body') - Number(b.part === 'body'))) {
+    const xs = [...p.d.matchAll(/(-?[\d.]+)[ ,]+-?[\d.]+/g)].map(m => Number(m[1]));
+    const mid = k * (f.x1 - xs.reduce((a, b) => a + b, 0) / (xs.length || 1));
+    const dx = p.part === 'body' ? 0 : Math.sign(img.width / 2 - mid) * k * WORN_SLEEVE_SHIFT;
+    ctx.save(); ctx.setTransform(k, 0, 0, k, dx, 0); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1);
+    ctx.clip(new Path2D(p.d)); ctx.setTransform(1, 0, 0, 1, dx, 0); ctx.drawImage(img, 0, 0); ctx.restore();
+  }
+  const body = panels.find(x => x.part === 'body');
+  const neck = [...(body?.d.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g) ?? [])].map(m => [Number(m[1]), Number(m[2])]).filter(([x, y]) => Math.abs(x) < WORN_NECK.halfW && y < WORN_NECK.below).sort((a, b) => a[0] - b[0]);
+  if (body && neck.length > 1 && !partHidden(asset, details, 'neck_band')) {
+    ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1); ctx.clip(new Path2D(body.d));
+    ctx.beginPath(); neck.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.lineWidth = WORN_NECK.width * 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = partColorOf(asset, colors, 'neck_band'); ctx.stroke(); ctx.restore();
+  }
+  return cropToInk(out).toDataURL('image/png');
+}
+
+const WORN_NECK = { halfW: 0.17, below: -0.5, width: 0.026 }; // where the body outline is neckline, and the rib width
+const WORN_SLEEVE_SHIFT = 0.15; // panel units: the flat layout's sleeve gap plus a little overlap under the body
+
+function cropToInk(c: HTMLCanvasElement): HTMLCanvasElement {
+  const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (data[(y * c.width + x) * 4 + 3] > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 <= x0 || y1 <= y0) return c;
+  const out = document.createElement('canvas');
+  out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+  out.getContext('2d')!.drawImage(c, -x0, -y0);
+  return out;
 }

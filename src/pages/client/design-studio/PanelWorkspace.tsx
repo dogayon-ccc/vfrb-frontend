@@ -17,6 +17,9 @@ import { usePanelHistory, type PanelSnapshot } from './usePanelHistory';
 import { panBy, usePair, bindUndoKeys } from './panelStage';
 import View3DButtons, { type View3D } from './View3DButtons';
 import { hasWebGL } from './webglSupport';
+import PreviewControls from './PreviewControls';
+import { backdropCss, loadPreview, savePreview, type PreviewLook } from './previewLook';
+import type { Viewer3D } from './previewCapture';
 import { loadPanels, paintParts, partColorOf, partHidden, edgeFor, DETAIL_PARTS, POCKET_PARTS, seamPanels, SEAM_FILL } from './panelFlat';
 import './pilotStudio.css';
 
@@ -83,9 +86,16 @@ export interface PanelWorkspaceProps {
   onMode?: (m: Mode) => void;
   /** Lets the host's own undo and redo buttons follow the panel timeline. */
   onHistory?: (can: { undo: boolean; redo: boolean }) => void;
+  /** The weave saved with the design (cloth garments only). */
+  look?: string;
+  onLook?: (id: string) => void;
 }
 
-export function PanelWorkspace({ asset, colors, setColors, details, setDetails, initialArt, onArt, persist, embedded = false, title = 'Scrub top, short sleeve', subtitle = 'Pilot garment, base size only. Source licence not confirmed.', headerExtra, initialNotice = null, handleRef, readOnly = false, mode: modeProp, onMode: onModeProp, onHistory }: PanelWorkspaceProps) {
+export function PanelWorkspace({ asset, colors, setColors, details, setDetails, initialArt, onArt, persist, embedded = false, title = 'Scrub top, short sleeve', subtitle = 'Pilot garment, base size only. Source licence not confirmed.', headerExtra, initialNotice = null, handleRef, readOnly = false, mode: modeProp, onMode: onModeProp, onHistory, look, onLook }: PanelWorkspaceProps) {
+  const [preview, setPreviewState] = useState<PreviewLook>(loadPreview);
+  const setPreview = useCallback((p: Partial<PreviewLook>) => setPreviewState(v => { const n = { ...v, ...p }; savePreview(n); return n; }), []);
+  const viewer = useRef<Viewer3D>(null);
+  const [rightTab, setRightTab] = useState<'design' | 'scene'>('design');
   const narrow = useNarrow();
   const [modeLocal, setModeLocal] = useState<Mode>(default2dMode);
   const mode = modeProp ?? modeLocal;
@@ -104,7 +114,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   const [problem, setProblem] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<'idle' | 'saved' | 'full'>('idle');
   const [confirmClear, setConfirmClear] = useState(false);
-  const [mtab, setMtab] = useState<'parts' | 'colour' | 'add' | 'layers' | 'edit'>('parts');
+  const [mtab, setMtab] = useState<'parts' | 'colour' | 'add' | 'layers' | 'edit' | 'scene'>('parts');
   const [hostSize, setHostSize] = useState<Record<PanelSide, { w: number; h: number }>>({ front: { w: 0, h: 0 }, back: { w: 0, h: 0 } });
 
   const hosts = useRef<Record<PanelSide, HTMLDivElement | null>>({ front: null, back: null });
@@ -382,7 +392,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
     paintTex();
     texCanvases[side].toBlob(b => {
       if (!b) return setProblem('The panel could not be exported.');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `scrub-top-${side}-artwork.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `${asset.slug}-${side}-artwork.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }, 'image/png');
   };
 
@@ -497,11 +507,15 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
     </section>
   );
 
-  const mobileTabs: [typeof mtab, string][] = [['parts', 'Parts'], ['colour', 'Colour'], ['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit']];
+  const mobileTabs: [typeof mtab, string][] = [['parts', 'Parts'], ['colour', 'Colour'], ['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit'], ['scene', 'Scene']];
   // The desktop panel follows the selection: a selected piece of artwork brings its own controls to the top.
   const fabricGroup = <section className="ps-group" key="fabric"><h2>Fabric</h2><div className="ps-partgrid">{partsBlock}</div>{colourBlock}</section>;
   const artGroup = <div className="ps-group" key="art">{!sel && <section><h2>Add to the {side}</h2>{addBlock}</section>}{sel && artBlock}</div>;
   const layerGroup = <section className="ps-group" key="layers"><h2>Layers, {side}</h2>{layersBlock}</section>;
+  const scenePanel = (
+    <PreviewControls asset={asset} colors={colors} details={details} art={() => ({ front: objectsOf(fcs.current.front), back: objectsOf(fcs.current.back) })}
+      preview={preview} setPreview={setPreview} look={look} onLook={onLook} readOnly={readOnly} viewer={viewer} has3d={show3d && webgl && ready3d} />
+  );
   const designPanel = sel ? [artGroup, layerGroup, fabricGroup] : [artGroup, fabricGroup, layerGroup];
 
   return (
@@ -549,7 +563,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
                 {svg.state === 'ready' && (
                   <svg className="ps-outline" viewBox={`0 0 ${frameSize(frames[s]).w} ${frameSize(frames[s]).h}`} preserveAspectRatio="none" aria-hidden="true">
                     <g transform={panelTransform(frames[s])}>
-                      {seamPanels(svg.panels[s]).filter(p => !hidden(p.part)).map(p => <path key={`seam-${p.id}`} d={p.d} className="ps-seam" fill="none" stroke={partColor(p.part)} style={{ strokeWidth: (SEAM_FILL * sheets[s].w) / TEX_W }} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
+                      {!asset.exactOutline && seamPanels(svg.panels[s]).filter(p => !hidden(p.part)).map(p => <path key={`seam-${p.id}`} d={p.d} className="ps-seam" fill="none" stroke={partColor(p.part)} style={{ strokeWidth: (SEAM_FILL * sheets[s].w) / TEX_W }} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
                       <clipPath id={`ps-body-${s}`}><path d={envelopeOf(svg.panels[s].find(p => p.part === 'body')?.d ?? '')} /></clipPath>
                       <g clipPath={`url(#ps-body-${s})`}>
                         {pocketBackings(svg.panels[s].filter(p => !hidden(p.part)), POCKET_PARTS).map((b, i) => <rect key={`under-${i}`} x={b.x0} y={b.y0 - 0.03} width={b.x1 - b.x0} height={b.y1 - b.y0 + 0.06} fill={partColor('body')} pointerEvents="none" />)}
@@ -576,11 +590,11 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
         ))}
 
         {show3d && (
-          <section className="ps-3d" aria-label="3D preview">
+          <section className="ps-3d" aria-label="3D preview" data-backdrop={preview.backdrop} style={{ backgroundImage: backdropCss(preview.backdrop) }}>
             {!ready3d && webgl && <p className="ps-state">Preparing the 3D garment</p>}
             {webgl ? (
               <Suspense fallback={<p className="ps-state">Loading the 3D viewer</p>}>
-                <PilotViewport3D asset={asset} side={side} view={view3d.angle} resetKey={view3d.reset} colors={colors} details={details} panels={texCanvases} panelsVersion={panelsVersion} onPickZone={pickFrom3D} onReady={() => setReady3d(true)}
+                <PilotViewport3D asset={asset} side={side} view={view3d.angle} resetKey={view3d.reset} colors={colors} details={details} panels={texCanvases} panelsVersion={panelsVersion} onPickZone={pickFrom3D} onReady={() => setReady3d(true)} look={look} preview={preview} viewerRef={viewer}
                   errorLabel="The 3D preview could not load. Your colours and artwork are still here and still save." />
               </Suspense>
             ) : <p className="ps-state ps-alert" role="alert">This browser cannot draw 3D. The panels still work.</p>}
@@ -591,7 +605,14 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
       </main>
 
       <aside className="ps-inspector" aria-label="Inspector">
-        {!narrow && (<>{designPanel}{panelBlock}</>)}
+        {!narrow && (
+          <div className="ps-seg ps-righttabs" role="group" aria-label="Inspector pages">
+            <button type="button" aria-pressed={rightTab === 'design'} onClick={() => setRightTab('design')}>Design</button>
+            <button type="button" aria-pressed={rightTab === 'scene'} onClick={() => setRightTab('scene')}>Scene and export</button>
+          </div>
+        )}
+        {!narrow && (rightTab === 'design' ? <>{designPanel}{panelBlock}</> : scenePanel)}
+        {narrow && mtab === 'scene' && scenePanel}
         {narrow && mtab === 'parts' && <section><h2>Parts</h2>{partsBlock}</section>}
         {narrow && mtab === 'colour' && colourBlock}
         {narrow && mtab === 'add' && <section><h2>{`Add to the ${side}`}</h2>{addBlock}</section>}

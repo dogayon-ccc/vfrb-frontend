@@ -1103,7 +1103,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 {
   const rd = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
   const BE = process.env.VFRB_BACKEND || 'C:/laragon/www/vfrb-capstone';
-  const be = q => fsx.readFileSync(`${BE}/${q}`, 'utf8');
+  const beFile = q => fsx.readFileSync(`${BE}/${q}`, 'utf8');
+  // routes/api.php may require routes/api/*.php, so those are read in place.
+  const be = q => (q === 'routes/api.php' ? beFile(q).replace(/require __DIR__\s*\.\s*'\/api\/(\w+)\.php';/g, (_, n) => beFile(`routes/api/${n}.php`)) : beFile(q));
   if (fsx.existsSync(`${BE}/routes/api.php`)) {
     const inv = be('app/Http/Controllers/Api/InventoryController.php');
     const adjAt = inv.indexOf('private function adjustStock'), adjEnd = inv.slice(adjAt + 1).search(/\n    (?:public|private|protected) function /);
@@ -1560,7 +1562,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   // Set targeting: Both mirrors logos, text, shapes, drawings and pockets; the 3D set passes each piece's own overlays.
   const hook = rd('../src/pages/client/design-studio/useGarmentCanvas.ts'), d3 = rd('../src/pages/client/DesignStudio3D.tsx');
   t('set "Apply to: Both": every added logo, text, shape, drawing and pocket is offered to the other piece; the 3D set view renders each piece with its own overlays',
-    (hook.match(/onAdded\.current\?\.\(/g) ?? []).length >= 5 && /topOverlays=\{companionOverlays\} bottomOverlays=\{overlays\}/.test(d3) && /<GarmentMesh cfg=\{bottom\} overlays=\{bottomOverlays\}\/>/.test(d3));
+    (hook.match(/onAdded\.current\?\.\(/g) ?? []).length >= 5 && /topOverlays=\{companionOverlays\} bottomOverlays=\{overlays\}/.test(d3) && /<GarmentMesh cfg=\{bottom\} overlays=\{bottomOverlays\}/.test(d3));
   // Layer tools: the inspector is reachable (no inner scroll trap); locked items cannot be aligned, duplicated or deleted from the toolbar.
   t('layer tools: the inspector never traps the wheel (inner panels inside the panel scroller do not scroll themselves); the floating toolbar respects a lock',
     /\.ds-panel-scroll \.ds-sum,\.ds-panel-scroll \.ds-ins\{overflow:visible;overscroll-behavior:auto;min-height:auto;\}/.test(rd('../src/pages/client/design-studio/DesignStudioStyles.tsx'))
@@ -1915,8 +1917,8 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && GS.slot3DLabel({ state: 'verified' }) === '3D preview (approximate)' && GS.slot3DLabel({ state: 'verified', verification: { method: 'render-compare', date: '2026-11-02' } }) === '3D preview available' && GS.slot3DLabel({ state: 'none' }) === null);
   const ds = rd('src/pages/client/DesignStudio.tsx'), d3 = rd('src/pages/client/DesignStudio3D.tsx'), sm = rd('src/pages/client/design-studio/ScannedGarmentMesh.tsx'), cv = rd('src/pages/client/design-studio/CanvasViewport.tsx');
   const srcDir = urlx.fileURLToPath(new URL('../src', import.meta.url)), walk = d => fsx.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.[jt]sx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
-  const graph3D = /(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|regionTexture|StageTowers3D|GarmentPreview3D|HeroTurntable|FabricStage3D|fabricMaterial|uvBake|UvBakedGarmentMesh|PilotViewport3D)\.[jt]sx?$/;
-  const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|uvBake|UvBakedGarmentMesh|PilotViewport3D)'/m.test(rd(f)));
+  const graph3D = /(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|regionTexture|StageTowers3D|GarmentPreview3D|HeroTurntable|FabricStage3D|fabricMaterial|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial)\.[jt]sx?$/;
+  const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial)'/m.test(rd(f)));
   t('three, R3F and the 3D scene load only through lazy imports (no static import outside the 3D modules)', staticThree.length === 0
     && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
   t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); textures and primitive materials are disposed; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',

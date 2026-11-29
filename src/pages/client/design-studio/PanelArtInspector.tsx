@@ -1,6 +1,6 @@
 // Controls for the selected piece of panel artwork: content and style first, then placement, then order.
 import type { ReactNode } from 'react';
-import { ALL_FONTS, fontProps, weightsFor, type ArtInfo } from './panelArtOps';
+import { ALL_FONTS, fontProps, weightsFor, gradientFill, type ArtInfo, type PanelGradient } from './panelArtOps';
 import type { PanelSpot } from './panelSpots';
 import type { PanelSide } from './pilotPanels';
 
@@ -16,6 +16,7 @@ export interface PanelArtInspectorProps {
 export default function PanelArtInspector(p: PanelArtInspectorProps) {
   const { side, sel, patch, readOnly } = p;
   const setFont = async (css: string, weight: number) => patch(await fontProps(css, weight));
+  const blend = (change: Partial<PanelGradient>) => sel && patch({ fill: gradientFill({ ...(sel.gradient ?? { from: sel.fill, to: sel.fill.toUpperCase() === '#FFD100' ? '#C8102E' : '#FFD100', angle: 90 }), ...change }) });
   const colourLabel = sel?.kind === 'text' ? 'Text colour' : sel?.kind === 'line' ? 'Line colour' : 'Fill colour';
   return (
     <section>
@@ -53,10 +54,26 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
           )}
           {sel.kind !== 'image' && (
             <>
+              {sel.kind !== 'line' && (
+                <div className="ps-row" role="group" aria-label="Fill type">
+                  <button type="button" className="ps-btn ps-btn--quiet" aria-pressed={!sel.gradient} onClick={() => patch({ fill: sel.fill })}>Solid</button>
+                  <button type="button" className="ps-btn ps-btn--quiet" aria-pressed={!!sel.gradient} onClick={() => blend({})}>Gradient</button>
+                </div>
+              )}
               <div className="ps-colors" role="group" aria-label={colourLabel}>
-                {p.palette.map(([name, hex]) => <button key={hex} type="button" className="ps-chip" style={{ background: hex }} aria-label={`${colourLabel}: ${name}`} aria-pressed={sel.fill.toLowerCase() === hex.toLowerCase()} onClick={() => patch(sel.kind === 'line' ? { stroke: hex } : { fill: hex })} />)}
-                <input type="color" className="ps-chip" aria-label={`${colourLabel}: custom`} value={/^#[0-9a-f]{6}$/i.test(sel.fill) ? sel.fill : '#000000'} onChange={e => patch(sel.kind === 'line' ? { stroke: e.target.value.toUpperCase() } : { fill: e.target.value.toUpperCase() })} />
+                {p.palette.map(([name, hex]) => <button key={hex} type="button" className="ps-chip" style={{ background: hex }} aria-label={`${colourLabel}: ${name}`} aria-pressed={sel.fill.toLowerCase() === hex.toLowerCase()} onClick={() => (sel.gradient ? blend({ from: hex }) : patch(sel.kind === 'line' ? { stroke: hex } : { fill: hex }))} />)}
+                <input type="color" className="ps-chip" aria-label={`${colourLabel}: custom`} value={/^#[0-9a-f]{6}$/i.test(sel.fill) ? sel.fill : '#000000'} onChange={e => { const hex = e.target.value.toUpperCase(); if (sel.gradient) blend({ from: hex }); else patch(sel.kind === 'line' ? { stroke: hex } : { fill: hex }); }} />
               </div>
+              {sel.gradient && (
+                <>
+                  <p className="ps-note">The swatches set the first colour.</p>
+                  <label className="ps-field">Second colour<input type="color" className="ps-chip" value={/^#[0-9a-f]{6}$/i.test(sel.gradient.to) ? sel.gradient.to : '#FFD100'} onChange={e => blend({ to: e.target.value.toUpperCase() })} /></label>
+                  <label className="ps-field">Gradient direction
+                    <input type="range" min={0} max={345} step={15} value={sel.gradient.angle} onChange={e => blend({ angle: Number(e.target.value) })} />
+                    <output>{sel.gradient.angle}°</output>
+                  </label>
+                </>
+              )}
               {sel.kind === 'text' && p.textEyedropper}
             </>
           )}

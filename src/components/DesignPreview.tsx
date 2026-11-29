@@ -32,7 +32,8 @@ export default function DesignPreview({ cfg, previewUrl = null, referenceImageUr
   const parsed = useMemo(() => {
     try { return cfg?.garment ? deserializeDesign(cfg) : null; } catch { return null; }
   }, [cfg]);
-  const design = parsed?.cfg ?? null;
+  // Panel artwork travels with the design so the baked 3D view shows it.
+  const design = useMemo(() => (parsed ? { ...parsed.cfg, panelArt: parsed.panelArt } : null), [parsed]);
   // Logos and text ride to 3D as decals, front and back, the same shape the Studio passes.
   const overlays = useMemo(() => (parsed ? { front: parsed.frontOverlays, back: parsed.backOverlays } : null), [parsed]);
   const garment = design?.garment ?? cfg?.garmentType ?? null;

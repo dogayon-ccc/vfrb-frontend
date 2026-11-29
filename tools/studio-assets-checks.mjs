@@ -28,8 +28,11 @@ for (const a of M.UV_BAKED_ASSETS) {
   const { lo, hi, nodes } = glbBox(glb), h = (hi[1] - lo[1]) * a.transform.scale;
   ok(a.parts.every(p => nodes.includes(p.node)), `${a.id}: every registered part is a node of the GLB`);
   ok(m.panels.every(p => a.parts.some(x => x.node === p.part)), `${a.id}: every manifest panel belongs to a registered part`);
-  ok(Math.abs(h - 1.018) < 0.01, `${a.id}: framed height ${h.toFixed(3)} matches the authored scrub top (1.018)`);
-  ok(Math.abs((hi[1] + lo[1]) / 2 * a.transform.scale + a.transform.position[1] - AUTHORED_CENTRE_Y) < 0.01, `${a.id}: vertical centre matches the authored scrub top`);
+  const centre = (hi[1] + lo[1]) / 2 * a.transform.scale + a.transform.position[1];
+  if (a.slug === 'scrub-top') {
+    ok(Math.abs(h - 1.018) < 0.01, `${a.id}: framed height ${h.toFixed(3)} matches the authored scrub top (1.018)`);
+    ok(Math.abs(centre - AUTHORED_CENTRE_Y) < 0.01, `${a.id}: vertical centre matches the authored scrub top`);
+  } else ok(h > 0.9 && h < 1.15 && Math.abs(centre - AUTHORED_CENTRE_Y) < 0.08, `${a.id}: framed like the other tops (height ${h.toFixed(3)}, centre ${centre.toFixed(3)})`);
   ok(['rights_pending', 'approved'].includes(a.rights), `${a.id}: rights is a known value`);
   for (const v of ['front', 'back']) {
     ok(sha(read('public' + a.panelSvg[v].url).filter(b => b !== 13)) === a.panelSvg[v].sha256, `${a.id}: ${v} panel SVG sha256 matches the registry`);
@@ -46,6 +49,16 @@ ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'male', true)?.id === pilot.id, 'righ
 ok(M.uvBakedAssetFor('scrub top', 'Short', 'unisex', true)?.id === pilot.id, 'garment match ignores case; unisex fit accepted');
 ok(M.uvBakedAssetFor('Scrub Top', '3/4', 'male', true) === null, 'a different sleeve has no baked asset');
 ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'female', true) === null, 'an unlisted fit has no baked asset');
+const [mens, womens] = ['vfrb.tee.mens', 'vfrb.tee.womens'].map(id => M.UV_BAKED_ASSETS.find(a => a.id === id));
+ok(M.uvBakedAssetFor('T-Shirt', 'Short', 'male', false) === mens && M.uvBakedAssetFor('T-Shirt', 'Short', 'unisex', false) === mens, "T-shirt: men's and unisex use the men's cut without the pilot flag");
+ok(M.uvBakedAssetFor('T-Shirt', 'Short', 'female', false) === womens, "T-shirt: women's fit uses the women's cut");
+ok(M.uvBakedAssetFor('T-Shirt', 'Long', 'male', true) === null, 'T-shirt: long sleeves have no baked asset');
+const tee = { garment: 'T-Shirt', sleeve: 'Short', fit: 'male' };
+ok(M.bakedAssetForDesign(tee, null, false) === mens, 'gate: a new T-shirt opens the panel editor');
+ok(M.bakedAssetForDesign(tee, { front: [{ text: 'old logo' }], back: [] }, false) === null && M.bakedAssetForDesign(tee, { back: [{}] }, false) === null, 'gate: saved silhouette logos keep the classic editor');
+ok(M.bakedAssetForDesign({ ...tee, patterns: { body: 'stripes' } }, null, false) === null && M.bakedAssetForDesign({ ...tee, patterns: { body: 'solid' } }, null, false) === mens, 'gate: patterns keep the classic editor, solid does not');
+ok(M.bakedAssetForDesign({ ...tee, inspirationId: 'x' }, null, false) === null, 'gate: a design opened from a photo stays classic');
+ok(M.bakedAssetForDesign({ ...tee, assetId: mens.id, patterns: { body: 'stripes' } }, { front: [{}] }, false) === mens, 'gate: a design saved on this asset stays on it');
 ok(M.uvBakedAssetFor('Polo Shirt', 'Short', 'male', true) === null && M.uvBakedAssetFor(null, 'Short', 'male', true) === null, 'other garments and blank designs have none');
 ok(M.pilotEnabled() === false, 'pilot flag is off when the build env is unset');
 
@@ -68,7 +81,7 @@ const viewer = read('src/pages/client/DesignStudio3D.tsx').toString('utf8');
 ok(/mappingSha256/.test(mesh) && /hash mismatch/.test(mesh) && /processed_sha256 !== asset\.glbSha256/.test(mesh), 'mesh: the manifest is hash-checked and must name the registered GLB');
 ok(/b\.dispose\(\)/.test(mesh) && /material[\s\S]{0,80}dispose/.test(mesh), 'mesh: baker targets and materials are disposed on unmount');
 ok(!/localStorage|sessionStorage/.test(mesh), 'mesh: no browser storage');
-ok(/uvBakedAssetFor\(cfg\.garment/.test(viewer) && /fallback=\{scannedMesh\}/.test(viewer), 'viewer: the baked tier is chosen through the registry and falls back to the scanned model');
+ok(/bakedAssetForDesign\(\{ \.\.\.cfg,/.test(viewer) && /fallback=\{scannedMesh\}/.test(viewer), 'viewer: the baked tier is chosen through the registry and falls back to the scanned model');
 ok(!/uvBakedAssetFor|UvBakedGarmentMesh/.test(read('src/pages/client/design-studio/garmentMeshManifest.ts').toString('utf8')), 'viewer: the manifest loader does not depend on the baked tier');
 
 console.log(`${pass}/${pass + fail} passed`);

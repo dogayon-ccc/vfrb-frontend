@@ -7,6 +7,8 @@ import { UvBaker } from './uvBake';
 import { partMaterial } from './ScannedGarmentMesh';
 import { DEFAULT_GARMENT_COLOR } from './regionTexture';
 import type { UvBakedAsset } from './studioAssets';
+import { clothMaterial, type Cloth } from './clothMaterial';
+import { DEFAULT_PREVIEW, type PreviewLook } from './previewLook';
 import { modelUrl } from '../../../lib/modelUrl';
 import { sha256Hex } from './pilotPanels';
 
@@ -63,9 +65,11 @@ export interface UvBakedGarmentMeshProps {
   panelsVersion?: number;
   onPickZone?: ((colorKey: string, node: string) => void) | null;
   onReady?: (() => void) | null;
+  // Cloth assets only: weave choice saved with the design, and the viewing options.
+  look?: string; preview?: PreviewLook;
 }
 
-export default function UvBakedGarmentMesh({ asset, colors = {}, details = null, panels = null, panelsVersion = 0, onPickZone = null, onReady = null }: UvBakedGarmentMeshProps) {
+export default function UvBakedGarmentMesh({ asset, colors = {}, details = null, panels = null, panelsVersion = 0, onPickZone = null, onReady = null, look, preview = DEFAULT_PREVIEW }: UvBakedGarmentMeshProps) {
   const { gl, invalidate } = useThree();
   const { nodes } = useGLTF(modelUrl(asset.glb)) as any;
   const mapping = useMapping(asset);
@@ -79,8 +83,11 @@ export default function UvBakedGarmentMesh({ asset, colors = {}, details = null,
     return () => { b.dispose(); setBaker(null); };
   }, [gl, mapping]);
 
-  const materials = useMemo(() => (baker ? Object.fromEntries(asset.parts.map(p => [p.node, partMaterial('#ffffff', {}, baker.target(p.node).texture)])) : null), [baker, asset]);
+  const cloths = useMemo<Record<string, Cloth> | null>(() => (baker && asset.cloth
+    ? Object.fromEntries(asset.parts.map(p => [p.node, clothMaterial(baker.target(p.node).texture, baker.sizeOf(p.node), p.span ?? 1, p.node === 'neck_band')])) : null), [baker, asset]);
+  const materials = useMemo(() => (baker ? Object.fromEntries(asset.parts.map(p => [p.node, cloths ? cloths[p.node].material : partMaterial('#ffffff', {}, baker.target(p.node).texture)])) : null), [baker, asset, cloths]);
   useEffect(() => () => { if (materials) Object.values(materials).forEach((m: any) => m.dispose()); }, [materials]);
+  useEffect(() => { if (cloths) { Object.values(cloths).forEach(c => c.apply(look, preview)); invalidate(); } }, [cloths, look, preview, invalidate]);
 
   const colorSig = useDebounced(JSON.stringify(asset.parts.map(p => colors[p.colorKey] ?? (p.fallbackKey ? colors[p.fallbackKey] : undefined) ?? colors.body ?? DEFAULT_GARMENT_COLOR)), 120);
   const blank = useMemo(() => { const c = document.createElement('canvas'); c.width = c.height = 1; return c; }, []);

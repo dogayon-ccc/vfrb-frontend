@@ -32,7 +32,7 @@ import { normalizeCustom } from './customGarment';
 import { setCustomSpec } from './garmentPaths';
 import { savedDesignName } from '../../../utils/designName';
 import { parsePrintWidth } from './print/printSpec.ts';
-import { uvBakedAssetFor, assetRefFor, cleanAssetRef, cleanPanelArt } from './studioAssets';
+import { bakedAssetForDesign, assetRefFor, cleanAssetRef, cleanPanelArt } from './studioAssets';
 
 export function cleanPrintSizes(raw) {
   const out = {};
@@ -120,7 +120,7 @@ export function serializeDesign(cfg, overlaysBundle = {}, previewPng) {
   const custom = normalizeCustom(cfg.custom, out.garment);
   if (custom) out.custom = custom;
   // Baked-asset identity (studioAssets.ts): written only for a garment that has one, so every other record keeps its old shape.
-  const baked = uvBakedAssetFor(out.garment, out.sleeve, out.fit), savedRef = cleanAssetRef(cfg);
+  const savedRef = cleanAssetRef(cfg), baked = bakedAssetForDesign({ ...out, assetId: savedRef?.assetId }, { front: frontOverlays, back: backOverlays });
   const assetRef = baked ? (savedRef?.assetId === baked.id ? savedRef : assetRefFor(baked)) : null;
   if (assetRef) Object.assign(out, assetRef);
   // Panel artwork exists only for a garment with baked panels; any other record keeps its old shape.
@@ -183,7 +183,7 @@ export function deserializeDesign(raw) {
   const frontOverlays = asArray(sc.frontOverlays).length ? asArray(sc.frontOverlays) : overlays;
   const backOverlays  = asArray(sc.backOverlays);
 
-  const panelArt = uvBakedAssetFor(cfg.garment, cfg.sleeve, cfg.fit) ? cleanPanelArt(sc.panelArt) : null;
+  const panelArt = bakedAssetForDesign(cfg as any, { front: frontOverlays, back: backOverlays }) ? cleanPanelArt(sc.panelArt) : null;
 
   return { cfg, overlays, frontOverlays, backOverlays, panelArt };
 }

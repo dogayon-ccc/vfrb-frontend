@@ -1,5 +1,5 @@
 // Artwork objects for the flat panels: shapes, font choices and what the inspector reads from a selected object.
-import { Circle, Line, Polygon, Rect, Triangle, type FabricObject } from 'fabric';
+import { Gradient, Circle, Line, Polygon, Rect, Triangle, type FabricObject } from 'fabric';
 import { WEB_FONTS, webFontFor, loadFont, nearestWeight, numericWeight } from './studioFonts';
 
 export const BASE_FONTS: [string, string][] = [['Serif', '"DM Serif Display", Georgia, serif'], ['Sans', 'Arial, Helvetica, sans-serif'], ['Bold sans', '"Arial Black", Arial, sans-serif']];
@@ -29,7 +29,20 @@ export function makeShape(kind: ShapeKind, cx: number, cy: number, fill = '#FFFF
 export type ArtKind = 'text' | 'image' | 'shape' | 'line';
 export interface ArtInfo {
   kind: ArtKind; text: string; fill: string; font: string; weight: number; italic: boolean; align: string; lineHeight: number; spacing: number;
-  outline: string; outlineWidth: number; angle: number; opacity: number; widthPct: number;
+  gradient: PanelGradient | null; outline: string; outlineWidth: number; angle: number; opacity: number; widthPct: number;
+}
+
+// A two-colour fill across the artwork. Angle 0 runs left to right, 90 top to bottom.
+export interface PanelGradient { from: string; to: string; angle: number }
+export function gradientFill({ from, to, angle }: PanelGradient) {
+  const a = (angle * Math.PI) / 180, x = Math.cos(a) / 2, y = Math.sin(a) / 2;
+  return new Gradient({ type: 'linear', gradientUnits: 'percentage', coords: { x1: 0.5 - x, y1: 0.5 - y, x2: 0.5 + x, y2: 0.5 + y }, colorStops: [{ offset: 0, color: from }, { offset: 1, color: to }] });
+}
+export function readGradient(fill: any): PanelGradient | null {
+  const stops = fill?.colorStops, c = fill?.coords;
+  if (!Array.isArray(stops) || stops.length < 2 || !c) return null;
+  const sorted = [...stops].sort((p, q) => p.offset - q.offset);
+  return { from: String(sorted[0].color), to: String(sorted.at(-1)!.color), angle: (Math.round((Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI) + 360) % 360 };
 }
 
 export const kindOf = (o: any): ArtKind => (typeof o.text === 'string' ? 'text' : /^image$/i.test(o.type) ? 'image' : /^line$/i.test(o.type) ? 'line' : 'shape');
@@ -37,8 +50,9 @@ export const kindOf = (o: any): ArtKind => (typeof o.text === 'string' ? 'text' 
 export function readArt(o: FabricObject | undefined, panelW: number): ArtInfo | null {
   if (!o) return null;
   const t = o as any, kind = kindOf(t), paint = kind === 'line' ? t.stroke : t.fill;
+  const gradient = kind === 'line' ? null : readGradient(t.fill);
   return {
-    kind, text: kind === 'text' ? String(t.text) : '', fill: typeof paint === 'string' && paint ? paint : '#000000', font: String(t.fontFamily ?? ''),
+    gradient, kind, text: kind === 'text' ? String(t.text) : '', fill: gradient?.from ?? (typeof paint === 'string' && paint ? paint : '#000000'), font: String(t.fontFamily ?? ''),
     weight: numericWeight(t.fontWeight), italic: t.fontStyle === 'italic', align: String(t.textAlign ?? 'left'), lineHeight: t.lineHeight ?? 1.16, spacing: t.charSpacing ?? 0,
     outline: kind !== 'line' && typeof t.stroke === 'string' && t.stroke ? t.stroke : '#111111', outlineWidth: kind !== 'line' && t.stroke ? t.strokeWidth ?? 0 : 0,
     angle: Math.round(((o.angle ?? 0) % 360 + 360) % 360), opacity: o.opacity ?? 1, widthPct: Math.round((o.getScaledWidth() / panelW) * 100),
