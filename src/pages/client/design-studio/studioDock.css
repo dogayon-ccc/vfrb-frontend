@@ -13,3 +13,23 @@
   .ds .ds-fly .ds-subtabs > button { flex: 1 1 calc(50% - 4px); min-height: 44px; }
   .ds .ds-body .ds-panel:not(.ds-fly):not([data-collapsed]) { width: clamp(264px, 19vw, 320px); }
 }
+
+/* White on mint is 2.3:1, so primary buttons in the dark panels take dark ink. */
+.ds.ds .ds-panel .ds-btn.ds-btn--primary:not(:disabled) { color: #041518; }
+/* Phones: the tool strip wraps, so no 44px tool hides under the pinned colour swatch. */
+@media (max-width: 767px) {
+  .ds.ds .ds-lane-top > .ds-tools { flex-wrap: wrap; justify-content: center; overflow: visible; row-gap: 2px; }
+  .ds.ds .ds-lane-top > .ds-tools .ds-tools-ink { position: static; margin-left: 0; box-shadow: none; }
+}
+
+/* Top bar: the garment name stays readable; the design name gives up width first, then the 3D chip folds away. */
+.ds.ds .ds-bar-garment { min-height: 44px; flex-shrink: 0; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .ds.ds .ds-bar-name { flex: 0 1 112px; width: 112px; min-width: 64px; }
+  .ds.ds .ds-bar-garment small { display: none; }
+  /* Save keeps its name for screen readers and shows the icon, so the 3D accuracy chip stays on screen. */
+  .ds.ds .ds-bar-save-btn > span:not(.ds-spin) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 899px) { .ds.ds .ds-bar-name, .ds.ds .ds-bar .ds-view-chip { display: none; } }
+/* Tablets in landscape get full-size tools; the rail already scrolls. */
+@media (pointer: coarse) and (min-width: 1024px) { .ds.ds .ds-tools .ds-tools-btn { min-width: 44px; min-height: 44px; } }
