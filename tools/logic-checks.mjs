@@ -380,8 +380,10 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   }
   {
     const lim = SN.panLimits({ w: 320, h: 380, scale: 2.7, viewW: 900, viewH: 700 });
-    t('pan limits: only where the zoomed artboard overflows (by overflow + margin), zero when it fits', lim.x === 0 && Math.abs(lim.y - ((380 * 2.7 - 700) / 2 + SN.PAN_MARGIN)) < 1e-9 && SN.panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 }).y === 0);
-    t('pan clamp keeps the artboard reachable and never returns -0', (c => c.x === 0 && Object.is(c.x, 0) && c.y === -lim.y)(SN.clampPan({ x: -50, y: -9999 }, lim)) && Object.is(SN.clampPan({ x: -0, y: 0 }, { x: 0, y: 0 }).x, 0));
+    const fit = SN.panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 });
+    t('pan limits: the garment can be dragged at the fitted size too (Hand tool regression)', fit.x === (320 + 900) / 2 - SN.PAN_KEEP && fit.y === (380 + 700) / 2 - SN.PAN_KEEP && lim.x > fit.x && lim.y > fit.y);
+    t('pan limits always leave part of the artboard on the stage', [lim, fit].every(l => l.x <= (320 * (l === lim ? 2.7 : 1) + 900) / 2 - SN.PAN_KEEP));
+    t('pan clamp keeps the artboard reachable and never returns -0', (c => c.x === -50 && c.y === -lim.y)(SN.clampPan({ x: -50, y: -9999 }, lim)) && Object.is(SN.clampPan({ x: -0, y: 0 }, { x: 0, y: 0 }).x, 0));
   }
 }
 // P0 draft continuity (G1-G3): account draft label, design identity across the Laravel JSON round trip, and the save/delete call sites.

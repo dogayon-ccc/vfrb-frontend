@@ -14,7 +14,8 @@ import { ensureFonts } from './studioFonts';
 import PanelArtInspector from './PanelArtInspector';
 import PanelCanvasBar, { type PanelTool } from './PanelCanvasBar';
 import { usePanelHistory, type PanelSnapshot } from './usePanelHistory';
-import { panBy, usePair, bindUndoKeys } from './panelStage';
+import { usePair, bindUndoKeys } from './panelStage';
+import { usePanelPan } from './usePanelPan';
 import View3DButtons, { type View3D } from './View3DButtons';
 import { hasWebGL } from './webglSupport';
 import PreviewControls from './PreviewControls';
@@ -170,6 +171,8 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
     for (const s of SIDES) { const { w, h } = frameSize(frames[s]), fit = sheetSize(hostSize[s].w > 0 ? hostSize[s] : { w: 1, h: 1 }, w / h); r[s] = { w: fit.w * zoom, h: fit.h * zoom }; }
     return r;
   }, [hostSize, frames, zoom]);
+
+  const pan = usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setTool });
 
   useEffect(() => {
     for (const s of SIDES) { const c = fcs.current[s]; if (c && hostSize[s].w > 0) c.setDimensions({ width: Math.round(sheets[s].w), height: Math.round(sheets[s].h) }, { cssOnly: true }); }
@@ -336,24 +339,23 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
       <main className="ps-stage" data-split={view === 'split'} data-pair={pair || undefined}>
         <input ref={fileInput} type="file" accept={UPLOAD_TYPES.join(',')} hidden onChange={e => { void addLogo(e.target.files?.[0]); e.target.value = ''; }} />
         {showPanel && (
-          <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} disabled={svg.state !== 'ready' || readOnly}
+          <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} onFit={() => { setZoom(1); pan.reset(); }} disabled={svg.state !== 'ready' || readOnly}
             onImage={() => fileInput.current?.click()} onText={() => void addText()} onShape={addShape} />
         )}
         {embedded && <div className="ps-stagebar">{headerExtra}{showPanel && sideSwitch}{saveNote}</div>}
         {SIDES.map(s => (
-          <section key={s} className="ps-panel" hidden={!showPanel || (!pair && side !== s)} aria-label={`${s} panel`} data-current={(pair && side === s) || undefined} tabIndex={0} onKeyDown={s === side ? onStageKey : undefined}
+          <section key={s} className="ps-panel" hidden={!showPanel || (!pair && side !== s)} aria-label={`${s} panel`} data-current={(pair && side === s) || undefined} tabIndex={0} data-pan={pan.panning || undefined} data-dragging={pan.dragging || undefined} onKeyDown={e => { if (!pan.panKey(s, e) && s === side) onStageKey(e); }}
             onPointerDownCapture={() => { if (side !== s) { fcs.current[side]?.discardActiveObject(); fcs.current[side]?.requestRenderAll(); setSide(s); setSel(null); setConfirmClear(false); } }}>
             <div className="ps-host" ref={el => { hosts.current[s] = el; }}>
-              <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h }} data-grid={grid || undefined}>
+              <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
-                {tool === 'pan' && <div className="ps-pan" onPointerDown={e => panBy(e, hosts.current[s])} aria-hidden="true" />}
               </div>
             </div>
+            {pan.panning && <div className="ps-pan" onPointerDown={pan.startDrag(s)} aria-hidden="true" />}
             {pair && <p className="ps-label">{s === 'front' ? 'Front panel' : 'Back panel'}</p>}
             {s === side && svg.state === 'loading' && <p className="ps-state">Loading the panel outlines</p>}
             {s === side && svg.state === 'error' && <p className="ps-state ps-alert" role="alert">The panel outlines could not be loaded. Reload the page to try again.</p>}
-            {s === side && !pair && svg.state === 'ready' && counts[s] === 0 && <p className="ps-state ps-state--hint" data-hint>No artwork on the {s} yet. Add text or upload a logo, then drag it onto a part.</p>}
           </section>
         ))}
 

@@ -185,12 +185,11 @@ body[data-baked-studio] #ds-navigator-slot, body[data-baked-studio] #ds-tool-slo
 .ps-bar-flag { margin-left: 0.5rem; padding: 0.2rem 0.5rem; border: 1px dashed var(--ps-line); border-radius: 6px; font-size: 0.75rem; color: var(--ps-ink-2); }
 .ps-bar-menu { position: relative; }
 .ps-bar-pop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: 17rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.4rem; background: #fff; border: 1px solid var(--ps-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(4, 17, 23, 0.18); }
-.ps-host { overflow: auto; align-items: flex-start; justify-content: flex-start; }
-.ps-sheet { margin: auto; }
+.ps-host { overflow: hidden; align-items: center; justify-content: center; } /* the sheet moves by transform (usePanelPan), so it can be dragged at any zoom */
 .ps-sheet[data-grid]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(16, 48, 58, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(16, 48, 58, 0.16) 1px, transparent 1px); background-size: 10cqw 10cqw; }
 .ps-sheet { container-type: size; }
 .ps-pan { position: absolute; inset: 0; z-index: 2; cursor: grab; touch-action: none; }
-.ps-pan:active { cursor: grabbing; }
+.ps-panel[data-dragging] .ps-pan { cursor: grabbing; }
 .ps-stage[data-pair] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .ps-stage[data-pair] .ps-panel + .ps-panel { border-left: var(--ps-stitch); }
 .ps-label { margin: 0; padding: 0 0.5rem 0.35rem; text-align: center; font-size: 0.8125rem; color: var(--ps-ink-2); }

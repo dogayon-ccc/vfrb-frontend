@@ -1,0 +1,24 @@
+// Hand tool rules: both 2D editors move the garment at any zoom and never lose it. Run: node tools/hand-tool-checks.mjs
+import fs from 'node:fs';
+import { createServer } from 'vite';
+const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}`);
+const { clampOffset, KEEP_VISIBLE } = await load('usePanelPan.ts');
+const { panLimits, clampPan, PAN_KEEP } = await load('snapGuides.ts');
+await server.close();
+const read = f => fs.readFileSync(new URL(`../src/pages/client/design-studio/${f}`, import.meta.url), 'utf8');
+let pass = 0, fail = 0;
+const t = (name, ok) => { ok ? pass++ : fail++; console.log(`${ok ? 'ok ' : 'FAIL'} ${name}`); };
+const sheet = { w: 500, h: 600 }, host = { w: 700, h: 700 };
+t('flat panels move at 100% (sheet smaller than the mat)', JSON.stringify(clampOffset({ x: 150, y: -80 }, sheet, host)) === '{"x":150,"y":-80}');
+t('flat panels keep part of the sheet on the mat', (o => o.x === (500 + 700) / 2 - KEEP_VISIBLE && o.y === -((600 + 700) / 2 - KEEP_VISIBLE))(clampOffset({ x: 9999, y: -9999 }, sheet, host)));
+t('no -0 offsets', Object.is(clampOffset({ x: -0, y: 0 }, sheet, host).x, 0));
+t('classic artboard moves at the fitted size', (p => p.x === 120 && p.y === -90)(clampPan({ x: 120, y: -90 }, panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 }))));
+t('classic artboard cannot be lost', (l => l.x === 1220 / 2 - PAN_KEEP)(panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 })));
+const ws = read('PanelWorkspace.tsx'), hook = read('usePanelPan.ts');
+t('Hand layer covers the whole mat, not only the garment sheet', /<\/div>\n            <\/div>\n            \{pan\.panning && <div className="ps-pan"/.test(ws));
+t('panel panning does not depend on scrollable overflow', !/scrollLeft|scrollTop/.test(ws + hook));
+t('Fit recentres the panels', /onFit=\{\(\) => \{ setZoom\(1\); pan\.reset\(\); \}\}/.test(ws));
+t('panning never edits artwork or colours', !/setColors|setArtTick|\.set\(\{/.test(hook));
+console.log(`${pass}/${pass + fail} passed`);
+process.exit(fail ? 1 : 0);

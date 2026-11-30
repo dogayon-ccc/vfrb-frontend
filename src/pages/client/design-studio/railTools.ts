@@ -1,7 +1,7 @@
 // Photoshop-style tool rail: one letter per tool. Pure, so logic-checks can pin the key map and the active tool.
 export const RAIL_TOOLS = [
   { id: 'move',   key: 'V', label: 'Move',         hint: 'Select and move design items' },
-  { id: 'hand',   key: 'H', label: 'Hand',         hint: 'Pan the zoomed design (or hold Space and drag)' },
+  { id: 'hand',   key: 'H', label: 'Hand',         hint: 'Drag to move the garment (or hold Space and drag)' },
   { id: 'sample', key: 'I', label: 'Eyedropper',   hint: 'Tap a garment part to take its colour as the active colour', colour: true },
   { id: 'fill',   key: 'G', label: 'Paint bucket', hint: 'Fill a garment part with the active colour', colour: true },
   { id: 'brush',  key: 'B', label: 'Brush',        hint: 'Draw freehand in the active colour' },

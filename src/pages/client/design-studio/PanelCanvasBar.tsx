@@ -9,12 +9,12 @@ export const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Ma
 
 export interface PanelCanvasBarProps {
   tool: PanelTool; setTool: (t: PanelTool) => void; zoom: number; setZoom: (z: number) => void; grid: boolean; setGrid: (g: boolean) => void;
-  disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void;
+  onFit: () => void; disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void;
 }
 
 const face = (Icon: LucideIcon, label: string) => <><Icon size={20} strokeWidth={2} aria-hidden="true" /><span>{label}</span></>;
 
-export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, disabled, onImage, onText, onShape }: PanelCanvasBarProps) {
+export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, disabled, onImage, onText, onShape }: PanelCanvasBarProps) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
         <button type="button" aria-label="Zoom out" onClick={() => setZoom(clampZoom(zoom - ZOOM_STEP))} disabled={zoom <= ZOOM_MIN}><Minus size={18} aria-hidden="true" /></button>
         <output aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
         <button type="button" aria-label="Zoom in" onClick={() => setZoom(clampZoom(zoom + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}><Plus size={18} aria-hidden="true" /></button>
-        <button type="button" onClick={() => setZoom(1)}>Fit</button>
+        <button type="button" onClick={onFit}>Fit</button>
         <button type="button" aria-label="Grid" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Each square is a tenth of the panel width. It is not a real-world unit."><Grid3x3 size={18} aria-hidden="true" /></button>
         <span className="ps-bar-flag" title="No measured calibration for this garment, so no centimetres, DPI or print files are claimed.">Not calibrated</span>
       </div>
