@@ -26,6 +26,8 @@ const CAT_SHORT = { 'School Uniform': 'School', 'Medical / Scrubs': 'Medical', '
 import Capability3D, { TIER_CAP } from './Capability3D';
 import './studioPicker.css';
 import './studioGallery.css';
+import './studioPickerRog.css';
+import { bakedSleevesFor } from './studioAssets';
 
 const PHOTO_BADGE = { reference: Eye, 'editable-2d': Square, '2d-3d-approx': Box, '2d-3d': CheckCircle2 };
 const PHOTO_LABEL = Object.fromEntries(Object.entries(TIER_LABEL).map(([k, t]) => [k, t.label]));
@@ -44,7 +46,7 @@ function useWide() {
 }
 
 // The tier of a card as a corner chip on its picture (BlankBuilder-style), so the badge no longer costs a row under the title.
-const TIER_SHORT: any = { reference: 'Inspiration', 'editable-2d': '2D design', '2d-3d-approx': '2D + 3D', '2d-3d': '2D + 3D' };
+const TIER_SHORT: any = { reference: 'Inspiration', 'editable-2d': '2D design', '2d-3d-approx': '2D + approx. 3D', '2d-3d': '2D + 3D' };
 const TierChip = ({ tier }: any) => <span className="ds-pick-tier" data-tier={tier} title={PHOTO_LABEL[tier]} aria-hidden="true">{TIER_SHORT[tier] ?? PHOTO_LABEL[tier]}</span>;
 
 // Results bar over the cards: how many are shown and how to browse them (grid, list, or the carousel where it exists).
@@ -341,14 +343,15 @@ const OWN_FAMILIES = ALL_FAMILIES.filter(f => !f.derived);
 const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference');
 
 function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
-  const tier = tierOfFamily(fam);
+  const tier = tierOfFamily(fam), panels = bakedSleevesFor(fam.id).length > 0;
   return (
     <li style={{ '--i': Math.min(i, 8) }}>
       <button type="button" className="ds-pick-card" aria-pressed={cfg.garment === fam.id} disabled={!fitsRole(fam)}
         title={fitsRole(fam) ? TIER_LABEL[tier].note : `Your set needs a ${ROLE_LABEL[pieceRole].toLowerCase()} here`}
-        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}`}>
+        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', flat-panel editor' : ''}`}>
         <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={combosFor(fam, VECTOR)[0] ?? {}}/><TierChip tier={tier}/></span>
         <strong>{garmentLabel(fam.id)}</strong>
+        {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Flat-panel editor</span>}
         <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tier]} short/></span>
       </button>
     </li>
@@ -375,13 +378,18 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
   const chosen = styles.find(c => c.sleeve === sleeve) ?? styles[0];
   return (
     <>
-      <div className="ds-pick-preview ds-pick-steps">
-        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={{ fit: chosen?.fit, sleeve: chosen?.sleeve }}/></span>
-        <h3>{garmentLabel(fam.id)}</h3>
-        {fam.derived && <p className="ds-note">{DERIVED_LABEL}. One colour zone: the outline is traced from the reference model.</p>}
-        <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(combos.find(c => c.fit === v)?.sleeve ?? null); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
-        <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
-        {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
+      <div className="ds-pick-preview ds-pick-steps ds-fam-steps">
+        <div className="ds-fam-stage">
+          <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={{ fit: chosen?.fit, sleeve: chosen?.sleeve }}/></span>
+        </div>
+        <div className="ds-fam-side">
+          <h3>{garmentLabel(fam.id)}</h3>
+          {fam.derived && <p className="ds-note">{DERIVED_LABEL}. One colour zone: the outline is traced from the reference model.</p>}
+          <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(combos.find(c => c.fit === v)?.sleeve ?? null); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
+          <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
+          {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
+          {bakedSleevesFor(fam.id).includes(chosen?.sleeve ?? '') && <p className="ds-fam-editor">This style opens in the flat-panel editor: colour each pattern piece and place artwork on the front and back.</p>}
+        </div>
       </div>
       <Foot>
         <button type="button" className="ds-btn" onClick={onBack}>{backLabel}</button>
@@ -490,7 +498,7 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
             <button key={c.id} type="button" role="radio" className="ds-chip ds-cat-tile" aria-checked={cat === c.id} onClick={() => setCat(c.id)}>
               <span className="ds-cat-art" aria-hidden="true">{first ? <TemplateImage fam={first} cfg={cfg} pick={combosFor(first, VECTOR)[0] ?? {}}/> : <span className="ds-cat-all">All</span>}</span>
               <strong>{c.id === ALL ? 'All uniforms' : CAT_SHORT[c.id] ?? c.id}</strong>
-              <small>{inCat(c.id).length} garments</small>
+              <small data-n={inCat(c.id).length}>{inCat(c.id).length} garments</small>
             </button>
           );
         })}

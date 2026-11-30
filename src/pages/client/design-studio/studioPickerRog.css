@@ -1,0 +1,107 @@
+/* Template picker in the Studio's own chrome: dark workshop rail, light cutting-mat plinths so every garment colour reads true. */
+.ds .ds-pick[data-inline], .ds .ds-modal:has(.ds-pick) {
+  --pk-void: #041518; --pk-mat: #d9e3e0; --pk-mint: #02c39a;
+  --cx-stage: var(--pk-void); --cx-stage-ink: #eaf6f4; --cx-stage-ink-2: #a9c7c4; --cx-ink: #eaf6f4; --cx-ink-2: #a9c7c4;
+  --cx-card: #0a2b31; --cx-paper: #0a2b31; --cx-paper-2: #072226; --cx-hover: #0f3a42; --cx-line: rgb(2 195 154 / .2); --cx-line-strong: rgb(2 195 154 / .48);
+  --cx-thread: #02c39a; --cx-thread-ink: #5eead4; --cx-thread-ring: rgb(2 195 154 / .3);
+}
+.ds .ds-pick[data-inline] { background: var(--pk-void); color: var(--cx-ink); }
+.ds .ds-modal:has(.ds-pick) { background: var(--cx-card); color: var(--cx-ink); }
+.ds .ds-pick :focus-visible { outline: 2px solid #7ff0d3; outline-offset: 2px; }
+
+.ds .ds-pick .ds-pick-img { background: var(--pk-mat); color: #05545c; }
+.ds .ds-pick .ds-pick-card { background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: 4px; color: var(--cx-ink);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.ds .ds-pick .ds-pick-card:hover:not(:disabled) { border-color: var(--pk-mint); background: var(--cx-hover); }
+.ds .ds-pick .ds-pick-card:focus-visible { outline-offset: -3px; }
+.ds .ds-pick .ds-pick-card[aria-pressed="true"] { border-color: var(--pk-mint); box-shadow: inset 0 0 0 2px var(--pk-mint); }
+.ds .ds-pick .ds-pick-img { border-radius: 2px; }
+.ds .ds-pick .ds-pick-img .ds-sketch { background: #fff; color: #33474a; }
+.ds .ds-pick .ds-byo-card .ds-pick-img { background: repeating-linear-gradient(135deg, #0f3a42 0 10px, #0b3138 10px 20px); color: #7ff0d3; }
+.ds .ds-pick .ds-byo-card .ds-sketch { color: var(--cx-ink-2); background: transparent; text-align: left; padding: 0 4px; }
+.ds .ds-pick .ds-pick-panels { align-self: flex-start; margin: 0 4px; padding: 2px 8px; border: 1px solid var(--cx-line-strong); color: #7ff0d3; font: 700 12px/18px var(--cx-sans); }
+.ds .ds-pick .ds-chip { background: transparent; border-color: var(--cx-line); border-radius: 3px; color: var(--cx-ink); min-height: 44px; }
+.ds .ds-pick .ds-chip:is([aria-pressed="true"], [aria-checked="true"]) { background: var(--pk-mint); border-color: var(--pk-mint); color: var(--pk-void); }
+.ds .ds-pick .ds-chip:is([aria-pressed="true"], [aria-checked="true"]) * { color: var(--pk-void); }
+.ds .ds-pick .ds-seg { background: var(--cx-paper-2); border: 1px solid var(--cx-line); border-radius: 4px; }
+.ds .ds-pick .ds-seg button { background: transparent; color: var(--cx-ink-2); box-shadow: none; }
+.ds .ds-pick .ds-seg button[aria-checked="true"] { background: var(--pk-mint); color: var(--pk-void); }
+
+@media (min-width: 1024px) {
+  .ds .ds-pick[data-inline] { grid-template-columns: 248px minmax(0, 1fr); column-gap: 20px; padding: 0 20px 0 0; }
+  .ds .ds-pick[data-inline] > .ds-pick-rail { top: 0; height: 100dvh; max-height: 100dvh; padding: 12px 12px 20px; gap: 12px; background: var(--cx-paper-2); border-right: 1px solid var(--cx-line); }
+  .ds .ds-pick[data-inline] > .ds-pick-rail .ds-pick-head { background: transparent; border: 0; width: 100%; margin: 0; padding: 0; }
+  .ds .ds-pick[data-inline] .ds-pick-titlebar { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; }
+  .ds .ds-pick[data-inline] .ds-pick-titlebar h2 { font-size: 16px; line-height: 1.2; color: var(--cx-ink); }
+  .ds .ds-pick[data-inline] .ds-pick-head p { font-size: 12px; line-height: 1.5; color: var(--cx-ink-2); }
+  .ds .ds-pick[data-inline] .ds-pick-side { width: 100%; }
+  .ds .ds-pick[data-inline] .ds-pick-facets .ds-pick-frow { padding: 4px 0; gap: 6px; }
+  .ds .ds-pick[data-inline] .ds-pick-facets .ds-chip { padding: 0 10px; font-size: 13px; }
+  .ds .ds-pick[data-inline] > .ds-pick-main { padding-top: 8px; gap: 12px; }
+  .ds .ds-pick[data-inline] .ds-pick-main > .ds-pick-bar { position: sticky; top: 0; z-index: 3; padding: 6px 0; background: var(--pk-void); }
+  .ds .ds-pick[data-inline] .ds-pick-grid:not([data-layout="list"]) { grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); gap: 12px; }
+  .ds .ds-pick[data-inline] .ds-pick-grid:not([data-layout="list"]) .ds-pick-img { aspect-ratio: 1; }
+}
+@media (min-width: 1600px) { .ds .ds-pick[data-inline] .ds-pick-grid:not([data-layout="list"]) { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+@media (max-width: 1023px) {
+  .ds .ds-pick[data-inline] :is(.ds-pick-head, .ds-pick-titlebar, .ds-pick-row, .ds-pick-bar) { background: var(--cx-paper-2); }
+  .ds .ds-pick[data-inline] .ds-pick-head { --cx-ink: #eaf6f4; --cx-ink-2: #a9c7c4; --cx-stage-ink: #eaf6f4; --cx-stage-ink-2: #a9c7c4; }
+  .ds .ds-pick[data-inline] :is(.ds-pick-titlebar h2, .ds-pick-head h2) { color: #eaf6f4 !important; }
+  .ds .ds-pick[data-inline] .ds-pick-tabs button[aria-checked="true"] { background: var(--pk-mint); color: var(--pk-void); }
+}
+
+/* Category tiles: a one-line row each (thumbnail, name, count). Phones scroll them sideways so templates start higher. */
+.ds.ds .ds-pick[data-inline] .ds-pick-side .ds-chips[aria-label="Uniform category"] { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; }
+.ds.ds .ds-pick .ds-cat-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; height: auto; min-height: 44px; padding: 3px 10px 3px 3px; border-color: transparent; border-radius: 3px; clip-path: none; text-align: left; }
+.ds.ds .ds-pick .ds-cat-tile .ds-cat-art { width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; margin: 0; background: var(--pk-mat); border-radius: 2px; }
+.ds.ds .ds-pick .ds-cat-tile .ds-cat-art :is(svg, img) { width: 30px; height: 30px; }
+.ds.ds .ds-pick .ds-cat-tile .ds-cat-art .ds-sketch { display: none; }
+.ds.ds .ds-pick .ds-cat-tile .ds-cat-all { font-size: 12px; color: #05545c; }
+.ds.ds .ds-pick .ds-cat-tile strong { font-size: 13px; text-align: left; color: #eaf6f4; }
+.ds.ds .ds-pick .ds-cat-tile small { font-size: 0; color: #a9c7c4; }
+.ds.ds .ds-pick .ds-cat-tile small::after { content: attr(data-n); font-size: 12px; }
+.ds.ds .ds-pick .ds-cat-tile[aria-checked="true"] :is(strong, small) { color: #041518; }
+@media (max-width: 1023px) {
+  .ds.ds .ds-pick[data-inline] .ds-pick-side .ds-chips[aria-label="Uniform category"] { flex-direction: row; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .ds.ds .ds-pick .ds-cat-tile { flex: none; width: auto; border-color: var(--cx-line); }
+}
+
+/* Header text and the source tabs sit on the dark rail at every width. */
+.ds.ds .ds-pick[data-inline] .ds-pick-head h2, .ds.ds .ds-pick[data-inline] .ds-pick-titlebar h2 { color: #eaf6f4 !important; }
+.ds.ds .ds-pick[data-inline] .ds-pick-head p { color: #a9c7c4; }
+.ds.ds .ds-pick[data-inline] :is(.ds-pick-head, .ds-pick-titlebar, .ds-pick-row) { background: transparent; box-shadow: none; }
+@media (max-width: 1023px) { .ds.ds .ds-pick[data-inline] :is(.ds-pick-titlebar, .ds-pick-row) { background: #072226; } }
+.ds.ds .ds-pick .ds-pick-tabs { background: #041518; border: 1px solid var(--cx-line); border-radius: 4px; }
+.ds.ds .ds-pick .ds-pick-tabs button { background: transparent; color: #cfe3e1; border-radius: 2px; }
+.ds.ds .ds-pick .ds-pick-tabs button[aria-checked="true"] { background: var(--pk-mint); color: #041518; }
+.ds.ds .ds-pick .ds-pick-exit { background: #0a2b31; color: #eaf6f4; border-color: var(--cx-line-strong); border-radius: 4px; }
+
+/* Capability chip top right, source label bottom left, so they never overlap. */
+.ds.ds .ds-pick .ds-pick-img > .ds-pick-tier { position: absolute; inset: 6px 6px auto auto; display: block; max-width: calc(100% - 12px); padding: 2px 8px; border-radius: 2px; white-space: nowrap; font-size: 11px; line-height: 16px; }
+.ds.ds .ds-pick .ds-pick-grid:not([data-layout="list"]) .ds-pick-card strong { min-height: 0; }
+
+/* Step 2 (fit and style): the garment large on the cutting mat, the choices beside it. */
+.ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { width: 100%; max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: stretch; text-align: left; }
+.ds.ds .ds-pick .ds-fam-stage { display: grid; place-items: center; min-width: 0; background: var(--pk-mat); border-radius: 3px; padding: 12px; }
+.ds.ds .ds-pick .ds-fam-stage .ds-pick-img { position: relative; width: 100%; height: min(42dvh, 360px); aspect-ratio: auto; }
+.ds.ds .ds-pick .ds-fam-stage .ds-pick-img :is(svg, img) { width: 100%; height: 100%; object-fit: contain; }
+.ds.ds .ds-pick .ds-fam-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ds.ds .ds-pick .ds-fam-side h3 { margin: 0; font-size: 28px; color: var(--cx-ink); }
+.ds.ds .ds-pick .ds-fam-side .ds-pick-frow { justify-content: flex-start; padding: 0; }
+.ds.ds .ds-pick p.ds-pick-sum.ds-pick-tier { position: static; display: flex; gap: 10px; align-items: flex-start; max-width: 52ch; margin: 0; padding: 12px; background: var(--cx-card); color: var(--cx-ink); border: 1px solid var(--cx-line); border-radius: 3px; box-shadow: none; font-size: 14px; }
+.ds.ds .ds-pick .ds-fam-editor { max-width: 52ch; margin: 0; padding: 10px 12px; border: 1px solid var(--cx-line-strong); color: #7ff0d3; font-size: 13px; line-height: 1.5; }
+.ds.ds .ds-pick .ds-pick-foot { background: var(--pk-void); border-top: 1px solid var(--cx-line); }
+.ds.ds .ds-pick .ds-pick-foot .ds-btn:not(.ds-btn--primary) { background: transparent; color: var(--cx-ink); border-color: var(--cx-line-strong); text-decoration: none; }
+.ds.ds .ds-pick .ds-pick-foot .ds-btn--primary { background: var(--pk-mint); color: #041518; border-color: var(--pk-mint); }
+@media (min-width: 1024px) {
+  .ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 28px; align-items: start; padding-top: 16px; margin: 0 auto; }
+  .ds.ds .ds-pick .ds-fam-stage .ds-pick-img { height: calc(100dvh - 150px); max-height: 720px; }
+}
+
+/* Phones: each filter row scrolls sideways, so the first templates are on screen without scrolling. */
+@media (max-width: 767px) {
+  .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-pick-frow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 2px 0; }
+  .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-pick-frow > * { flex: none; }
+  .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-pick-frow > span:first-child { flex: 0 0 40px; }
+  .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-note { display: none; }
+}

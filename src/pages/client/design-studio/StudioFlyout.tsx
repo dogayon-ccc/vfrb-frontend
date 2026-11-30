@@ -1,15 +1,16 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { NavIcon } from '../../../components/ui/icons';
+import './studioDock.css';
 
 // Left contextual panel (desktop): the panel for the picked tool, docked beside the tool rail instead of the right sidebar.
-// It is a sibling inside .ds-body, so it measures the rail (.ds-tools) and sits 12px to its right; it keeps the .ds-panel class so
+// It is a sibling inside .ds-body, so it measures the rail (.ds-tools) and docks against its right edge; it keeps the .ds-panel class so
 // the shared panel styles (inputs, swatches, sections) apply unchanged. Escape closes it.
 type Props = { title: string; icon: string; hint?: string; onClose: () => void; children: ReactNode };
 
 export default function StudioFlyout({ title, icon, hint, onClose, children }: Props) {
   const ref = useRef<HTMLElement>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; maxHeight: number } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; maxHeight: number; height: number } | null>(null);
 
   useLayoutEffect(() => {
     const body = ref.current?.closest('.ds-body') as HTMLElement | null;
@@ -19,8 +20,8 @@ export default function StudioFlyout({ title, icon, hint, onClose, children }: P
       const b = body.getBoundingClientRect(), bar = body.querySelector('.ds-tools') as HTMLElement | null, rail = body.querySelector('.ds-rail') as HTMLElement | null;
       const r = bar?.getBoundingClientRect(), rr = rail?.getBoundingClientRect();
       const right = Math.max(r && r.width ? r.right : 0, rr && rr.width ? rr.right : 0);
-      const top = Math.max(8, (r && r.height ? r.top : rr?.top ?? b.top) - b.top);
-      setPos(prev => { const next = { left: right - b.left + 12, top, maxHeight: Math.max(240, b.height - top - 8) }; return prev && prev.left === next.left && prev.top === next.top && prev.maxHeight === next.maxHeight ? prev : next; });
+      // Docked flush to the rail, full height: a column of the editor, not a card floating over the mat.
+      setPos(prev => { const next = { left: right - b.left, top: 0, maxHeight: Math.max(240, b.height), height: Math.max(240, b.height) }; return prev && prev.left === next.left && prev.height === next.height ? prev : next; });
     };
     place();
     let raf = 0;

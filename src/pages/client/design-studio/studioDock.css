@@ -1,0 +1,15 @@
+/* Desktop: the tool panel is a docked column beside the rail and the mat is inset by exactly its width, so it never covers the garment. */
+@media (min-width: 1024px) {
+  .ds .ds-body .ds-panel.ds-fly { width: 320px; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; clip-path: none; }
+  .ds .ds-body:has(.ds-fly) :is(.ds-stage-fit, .ds-lane-bottom, .ds-lane-top) { margin-left: 320px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ds .ds-body .ds-panel.ds-fly { width: 288px; }
+  .ds .ds-body:has(.ds-fly) :is(.ds-stage-fit, .ds-lane-bottom, .ds-lane-top) { margin-left: 288px; }
+}
+/* Four garment tabs in a 2 x 2 grid so none is clipped, and a slimmer right column so the mat gets the width. */
+@media (min-width: 1024px) {
+  .ds .ds-fly .ds-subtabs { flex-wrap: wrap; height: auto; flex-shrink: 0; }
+  .ds .ds-fly .ds-subtabs > button { flex: 1 1 calc(50% - 4px); min-height: 44px; }
+  .ds .ds-body .ds-panel:not(.ds-fly):not([data-collapsed]) { width: clamp(264px, 19vw, 320px); }
+}
