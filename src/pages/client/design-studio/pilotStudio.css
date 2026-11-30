@@ -272,3 +272,22 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
 .ps-3d[data-backdrop="slate"] .ps-state { color: #e8eef2; }
 /* Phones: all six tool tabs share one row. */
 @media (max-width: 900px) { .ps-tabs .ps-tab { flex: 1 1 0; min-width: 0; padding: 0 2px; } }
+
+/* Studio-hosted workspace: no header row. Side and sleeve float over the mat; the save note shows only when something is wrong. */
+.ps[data-embedded="1"] { grid-template-rows: minmax(0, 1fr); grid-template-areas: "stage inspector"; }
+.ps-stagebar { position: absolute; z-index: 5; top: 0.6rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; max-width: calc(100% - 1rem); }
+.ps-stage[data-split="true"] > .ps-stagebar { left: 30%; }
+.ps-stagebar .ps-seg { background: #ffffff; box-shadow: 0 8px 22px rgba(4, 18, 21, 0.18); }
+.ps-stagebar .ps-save:not([data-tone="warn"]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ps-stagebar .ps-save[data-tone="warn"] { padding: 0.5rem 0.75rem; border-radius: 8px; background: #fff4d6; color: #5a4300; }
+.ps[data-view="3d"] .ps-stagebar { top: auto; bottom: 0.75rem; }
+.ps[data-embedded="1"] .ps-panel { padding-top: 3.5rem; }
+@media (max-width: 900px) {
+  .ps[data-embedded="1"] { grid-template-rows: repeat(3, max-content); grid-template-areas: "stage" "tabs" "inspector"; }
+  .ps-stagebar, .ps[data-view="3d"] .ps-stagebar { position: static; transform: none; grid-column: 1 / -1; justify-self: center; flex-wrap: wrap; justify-content: center; padding-top: 0.4rem; }
+  .ps[data-embedded="1"] .ps-panel { padding-top: 0; }
+  .ps-stagebar .ps-seg { box-shadow: none; }
+}
+@media (max-width: 900px) { .ds-bar-view button[data-view-mode="split"] { display: none; } }
+.ps[data-embedded="1"] .ps-panel .ps-state--hint { top: 3.75rem; left: 5.5rem; } @media (max-width: 900px) { .ps[data-embedded="1"] .ps-panel .ps-state--hint { display: none; } }
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button[aria-pressed="true"] { background: #072226; color: #7ff0d3; }

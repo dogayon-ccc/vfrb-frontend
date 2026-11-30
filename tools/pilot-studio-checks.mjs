@@ -1,6 +1,7 @@
 // Checks for src/pages/client/design-studio/pilotPanels.ts. Run: node tools/pilot-studio-checks.mjs
 import fs from 'node:fs';
 import { buildSync } from 'esbuild';
+import { panelSources } from './panel-sources.mjs';
 
 const root = new URL('../', import.meta.url);
 const out = buildSync({ entryPoints: [new URL('src/pages/client/design-studio/pilotPanels.ts', root).pathname.replace(/^\/([A-Za-z]:)/, '$1')], bundle: true, format: 'esm', write: false, platform: 'neutral', logLevel: 'silent' });
@@ -44,7 +45,7 @@ const clean = P.parseDraft(dirty, ref, keys).draft;
 ok(clean && Object.keys(clean.colors).join() === 'sleeve' && Object.keys(clean.details).join() === 'lowerPockets' && clean.art.front === null && clean.art.back.objects.length === 0, 'draft cleaning drops bad colours, unknown keys, non-boolean flags and oversized artwork');
 
 const read = f => fs.readFileSync(new URL(f, root), 'utf8');
-const page = read('src/pages/client/PilotStudio.tsx') + read('src/pages/client/design-studio/PanelWorkspace.tsx'), // the workspace moved into PanelWorkspace (shared with the main Studio); the checks cover both files
+const page = read('src/pages/client/PilotStudio.tsx') + panelSources(), // the workspace moved into PanelWorkspace (shared with the main Studio); the checks cover both files
    css = read('src/pages/client/design-studio/pilotStudio.css'), app = read('src/App.tsx');
 const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };

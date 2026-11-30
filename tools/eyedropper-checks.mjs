@@ -1,7 +1,8 @@
 // Source-contract checks for the panel workspace eyedropper. Run: node tools/eyedropper-checks.mjs
 import fs from 'node:fs';
+import { panelSources } from './panel-sources.mjs';
 const root = new URL('../', import.meta.url);
-const ws = fs.readFileSync(new URL('src/pages/client/design-studio/PanelWorkspace.tsx', root), 'utf8').replace(/\r\n/g, '\n');
+const ws = panelSources();
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else { fail++; console.log('FAIL ' + n); } };
 ok(/import \{ hasScreenEyedropper, pickScreenColour \} from '\.\/eyedropper'/.test(ws), 'uses the shared screen eyedropper helper');

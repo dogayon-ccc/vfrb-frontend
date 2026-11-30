@@ -1,6 +1,7 @@
 // Panel editor logic: the undo timeline and the shape geometry. Run: node tools/panel-editor-checks.mjs
 import fs from 'node:fs';
 import { build } from 'esbuild';
+import { panelSources } from './panel-sources.mjs';
 
 const dir = new URL('../src/pages/client/design-studio/', import.meta.url);
 const load = async (file) => {
@@ -38,7 +39,7 @@ if (A) {
   ok(A.readArt(A.makeShape('line', 0, 0, '#C8102E'), 1024).fill === '#C8102E', 'a line reports its stroke as its colour');
 } else ok(false, 'panelArtOps loads');
 ok(/await loadFont\(css, w\)/.test(ops), 'a self-hosted face is loaded before text is measured');
-const ws = fs.readFileSync(new URL('PanelWorkspace.tsx', dir), 'utf8'), flat = fs.readFileSync(new URL('panelFlat.ts', dir), 'utf8'), ds = fs.readFileSync(new URL('../DesignStudio.tsx', dir), 'utf8');
+const ws = panelSources(), flat = fs.readFileSync(new URL('panelFlat.ts', dir), 'utf8'), ds = fs.readFileSync(new URL('../DesignStudio.tsx', dir), 'utf8');
 ok(/await ensureFonts\(/.test(ws) && /await ensureFonts\(objects/.test(flat), 'restore and export both register saved web fonts');
 ok(/bakedRef\.current\) panelApi\.current\?\.undo\(\); else undo\(\)/.test(ds) && /baked \? panelCan\.undo : canUndo/.test(ds), 'the host undo drives the panel timeline for baked garments');
 ok(/o \|\| readOnly \|\|/.test(ws), 'arrow and delete keys cannot change a read-only design');

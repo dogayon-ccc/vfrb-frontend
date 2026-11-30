@@ -1,6 +1,7 @@
 // Checks for the baked-panel artwork contract and its wiring into the main Studio. Run: node tools/panel-art-checks.mjs
 import fs from 'node:fs';
 import ts from 'typescript';
+import { panelSources } from './panel-sources.mjs';
 
 const root = new URL('../', import.meta.url);
 const text = p => fs.readFileSync(new URL(p, root), 'utf8').replace(/\r\n/g, '\n');
@@ -39,7 +40,7 @@ ok(/Print files are not available for this garment/.test(ds), 'print files are r
 ok(/renderBakedFace\(asset/.test(text('src/pages/client/design-studio/SetView2D.tsx')), 'the set preview draws a baked piece from its design');
 ok(!/(uvBakedAssetFor|bakedAssetForDesign)\(.*allowPending/.test(ds), 'the Studio does not bypass the rights gate');
 
-const ws = text('src/pages/client/design-studio/PanelWorkspace.tsx');
+const ws = panelSources();
 ok(!/localStorage/.test(ws), 'the shared workspace never touches localStorage (hosts own persistence)');
 ok(/PANEL_ART_MAX_OBJECTS/.test(ws), 'the workspace enforces the artwork count cap when adding');
 
@@ -66,7 +67,7 @@ ok(PP.pocketBackings(realPanels.filter(p => p.part !== 'chest_pocket' && p.part 
 ok(/rail=\{locked \|\| baked \? null : \{ history:/.test(ds), 'the silhouette tool rail (brush, bucket, eraser) is not offered for a baked garment');
 ok(/whileSwapping, exportPNG, cfg\]\);/.test(ds), 'the order preview re-reads current colours (cfg is a dependency of exportFrontBack)');
 ok(/bakedRef\.current \? partColourRow\(/.test(ds), 'the PDF spec sheet lists every part colour of a baked garment');
-ok(/viewMode=\{baked \? \(bakedMode === '3d' \? '3d' : '2d'\) : viewMode\}/.test(ds) && /setViewMode=\{baked \? \(\(m\) => setBakedMode\(m === '3d' \? '3d' : default2dMode\(\)\)\) : setViewMode\}/.test(ds), 'the top-bar 2D/3D switch drives the panel workspace for a baked garment');
+ok(/viewMode=\{baked \? \(bakedMode === 'pattern' \? '2d' : bakedMode\) : viewMode\}/.test(ds) && /setViewMode=\{baked \? \(\(m: any\) => setBakedMode\(m === '2d' \? 'pattern' : m\)\) : setViewMode\}/.test(ds), 'the top-bar 2D/Split/3D switch drives the panel workspace for a baked garment');
 ok(/mode=\{bakedMode\} onMode=\{setBakedMode\}/.test(ds) && /mode: modeProp/.test(ws) && /modeProp \?\? modeLocal/.test(ws), 'the workspace view is controlled by the Studio when embedded and local when standalone');
 // The silhouette stage keeps ONE tree position (Fabric binds to its <canvas> once); moving it left every later garment blank (the Jogger).
 ok(/<div className=\{`ds-stage-host\$\{stageAway \? ' ds-away' : ''\}`\}/.test(ds) && !/!baked \? stage :/.test(ds), 'the silhouette stage is always rendered in the same place (never remounted when a garment becomes baked or not)');
