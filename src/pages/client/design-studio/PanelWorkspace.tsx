@@ -299,9 +299,14 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   );
   const designPanel = sel ? [artGroup, layerGroup, fabricGroup] : [artGroup, fabricGroup, layerGroup];
 
+  // Every way of changing side drops the other side's selection, so the inspector can never edit a hidden piece of artwork.
+  const changeSide = (s: PanelSide) => {
+    if (s !== side) { fcs.current[side]?.discardActiveObject(); fcs.current[side]?.requestRenderAll(); setSide(s); setSel(null); setConfirmClear(false); }
+  };
+
   const sideSwitch = (
     <div className="ps-seg" role="group" aria-label="Garment side">
-      {SIDES.map(s => <button key={s} type="button" aria-pressed={side === s} onClick={() => { if (s !== side) { fcs.current[side]?.discardActiveObject(); fcs.current[side]?.requestRenderAll(); } setSide(s); setSel(null); setConfirmClear(false); setView3d(v => ({ ...v, angle: null })); }}>{s === 'front' ? 'Front' : 'Back'}</button>)}
+      {SIDES.map(s => <button key={s} type="button" aria-pressed={side === s} onClick={() => { changeSide(s); setView3d(v => ({ ...v, angle: null })); }}>{s === 'front' ? 'Front' : 'Back'}</button>)}
     </div>
   );
   const saveNote = (
@@ -345,7 +350,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
         {embedded && <div className="ps-stagebar">{headerExtra}{showPanel && sideSwitch}{saveNote}</div>}
         {SIDES.map(s => (
           <section key={s} className="ps-panel" hidden={!showPanel || (!pair && side !== s)} aria-label={`${s} panel`} data-current={(pair && side === s) || undefined} tabIndex={0} data-pan={pan.panning || undefined} data-dragging={pan.dragging || undefined} onKeyDown={e => { if (!pan.panKey(s, e) && s === side) onStageKey(e); }}
-            onPointerDownCapture={() => { if (side !== s) { fcs.current[side]?.discardActiveObject(); fcs.current[side]?.requestRenderAll(); setSide(s); setSel(null); setConfirmClear(false); } }}>
+            onPointerDownCapture={() => changeSide(s)}>
             <div className="ps-host" ref={el => { hosts.current[s] = el; }}>
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
@@ -368,7 +373,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
                   errorLabel="The 3D preview could not load. Your colours and artwork are still here and still save." />
               </Suspense>
             ) : <p className="ps-state ps-alert" role="alert">This browser cannot draw 3D. The panels still work.</p>}
-            {webgl && <View3DButtons side={side} view={view3d.angle} onView={angle => { if (angle === 'front' || angle === 'back') setSide(angle); setView3d(v => ({ ...v, angle })); }} onReset={() => setView3d(v => ({ angle: null, reset: v.reset + 1 }))} />}
+            {webgl && <View3DButtons side={side} view={view3d.angle} onView={angle => { if (angle === 'front' || angle === 'back') changeSide(angle); setView3d(v => ({ ...v, angle })); }} onReset={() => setView3d(v => ({ angle: null, reset: v.reset + 1 }))} />}
           </section>
         )}
         {embedded && <p className="ps-foot">{subtitle}</p>}

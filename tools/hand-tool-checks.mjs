@@ -20,5 +20,6 @@ t('Hand layer covers the whole mat, not only the garment sheet', /<\/div>\n     
 t('panel panning does not depend on scrollable overflow', !/scrollLeft|scrollTop/.test(ws + hook));
 t('Fit recentres the panels', /onFit=\{\(\) => \{ setZoom\(1\); pan\.reset\(\); \}\}/.test(ws));
 t('panning never edits artwork or colours', !/setColors|setArtTick|\.set\(\{/.test(hook));
+t('the 3D view buttons change side through the same path as the panel switch', /angle === 'back'\) changeSide\(angle\)/.test(ws) && (ws.match(/setSide\(/g) ?? []).length === 1);
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
