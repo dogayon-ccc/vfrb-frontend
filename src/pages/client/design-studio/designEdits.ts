@@ -21,6 +21,15 @@ export function templateFacts(cfg) {
   };
 }
 
+// The server's contract (backend DesignEditValidator + AIController): it answers 422 to anything outside these. checkEdit still uses the full facts.
+export const AI_LIMITS = { zones: ['body', 'collar', 'sleeve', 'pocket', 'tipping'], patterns: 80, texts: 20, textLength: 200 };
+export function aiRequest(facts, texts) {
+  return {
+    template: { ...facts, zones: facts.zones.filter(z => AI_LIMITS.zones.includes(z)), patterns: facts.patterns.slice(0, AI_LIMITS.patterns) },
+    texts: texts.slice(0, AI_LIMITS.texts).map(t => ({ ...t, text: t.text.slice(0, AI_LIMITS.textLength) })),
+  };
+}
+
 // Why an operation cannot be applied to this template, or '' when it can.
 export function checkEdit(op, facts, textIds) {
   const has = (list, v) => typeof v === 'string' && list.includes(v);

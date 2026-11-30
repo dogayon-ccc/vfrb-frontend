@@ -7,7 +7,7 @@ import { useState } from 'react';
 import axios from 'axios';
 import { Wand2, Eye, Undo2, Check, Box, Loader2, CircleAlert, Info, X } from 'lucide-react';
 import { ZONE_LABEL, LOGO_PRESETS } from './design-studio/dsShared';
-import { templateFacts, describeEdit, briefToStart } from './design-studio/designEdits';
+import { templateFacts, aiRequest, describeEdit, briefToStart } from './design-studio/designEdits';
 
 const zoneLabel = (z) => ZONE_LABEL[z] ?? z;
 const placementLabel = (id) => LOGO_PRESETS.find((p) => p.id === id)?.label ?? id;
@@ -36,8 +36,9 @@ export default function AIDesignChat({ cfg, textItems, ai }: any) {
         push({ id, ask, plan: { start: s.cfg, ops: s.ops, rejected: s.skipped.map((x) => ({ reason: x.why })), notes: s.notes,
           summary: `Starts from the VFRB ${s.cfg.garment} template${s.cfg.sleeve ? ` (${s.cfg.sleeve.toLowerCase()} sleeve)` : ''}.` } });
       } else {
+        const sent = aiRequest(templateFacts(cfg), textItems());
         const { data } = await axios.post('/api/ai/design-edits', {
-          instruction: ask, template: templateFacts(cfg), state: { colors: cfg.colors, patterns: cfg.patterns, texts: textItems() },
+          instruction: ask, template: sent.template, state: { colors: cfg.colors, patterns: cfg.patterns, texts: sent.texts },
         });
         push({ id, ask, plan: { start: null, ops: data.operations ?? [], rejected: data.rejected ?? [], notes: [], summary: data.summary ?? '' } });
       }

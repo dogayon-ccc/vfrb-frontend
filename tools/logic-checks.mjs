@@ -1776,6 +1776,17 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('waistband: 2D and 3D share one rule (it copies the body until it gets its own colour or pattern)',
     CW.waistbandSource({ body: '#111111' }, { body: 'polka' }) === 'body' && CW.waistbandSource({ waistband: '#222222' }, {}) === 'waistband' && CW.waistbandSource({}, { waistband: 'polka' }) === 'waistband'
     && ['useGarmentCanvas.ts', 'ScannedGarmentMesh.tsx'].every(f => /waistbandSource\(/.test(rd(f)))); }
+{ const DE = await L('/src/pages/client/design-studio/designEdits.ts'), CT = await L('/src/pages/client/design-studio/garmentCatalog.ts');
+  const php = fsx.readFileSync(`${process.env.VFRB_BACKEND ?? '../vfrb-capstone'}/app/Services/DesignEditValidator.php`, 'utf8'), ctl = fsx.readFileSync(`${process.env.VFRB_BACKEND ?? '../vfrb-capstone'}/app/Http/Controllers/Api/AIController.php`, 'utf8');
+  const words = k => [...php.match(new RegExp(`${k}\\s*=\\s*\\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const max = k => Number(ctl.match(new RegExp(`'${k}'\\s*=>\\s*'[^']*max:(\\d+)`))[1]), Z = words('ZONE_KEYS'), P = words('PLACEMENT_IDS'), bad = [];
+  let seen = 0;
+  for (const cat of CT.CATALOG) for (const fam of cat.families) for (const fit of fam.fits?.length ? fam.fits : [null]) for (const sleeve of fam.styles?.length ? fam.styles : [null]) {
+    const r = CT.resolveTarget(fam.id, sleeve, fit); if (!r || r.status === 'reference') continue;
+    const { template: x } = DE.aiRequest(DE.templateFacts({ garment: fam.id, sleeve: r.sleeve, fit: r.fit }), []); seen++;
+    if (!x.zones.length || x.zones.length > max('template.zones') || x.zones.some(z => !Z.includes(z)) || x.placements.length > max('template.placements') || x.placements.some(v => !P.includes(v)) || x.patterns.length > max('template.patterns')) bad.push(x.id);
+  }
+  t(`AI design edits: every editable template is inside the server's contract (${seen} checked)`, seen > 40 && bad.length === 0); }
 { // Pants flat from the authored GLB (flatPaths.ts buildTrousers): same parts as the 3D model, both pocket islands, fly front only, template body box at every size, template details kept
   const GP = await L('/src/pages/client/design-studio/garmentPaths.ts'), GD = await L('/src/pages/client/design-studio/garmentDetails.ts'), CG = await L('/src/pages/client/design-studio/customGarment.ts');
   const svg = f => [...fsx.readFileSync(urlx.fileURLToPath(new URL(`../src/assets/flats/pants-straight/${f}.svg`, import.meta.url)), 'utf8').matchAll(/<path id="([^"]+)"[^>]*?\sd="([^"]+)"/g)].map(m => [m[1], m[2]]);
