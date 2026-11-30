@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Decal, useGLTF } from '@react-three/drei';
+import { useGLTF } from '@react-three/drei';
 import { renderDecals, bodyBounds } from './overlayDecals';
+import { placeArtwork, facingDecal, type Placement } from './surfaceDecals';
 import { waistbandSource } from './garmentCapabilities';
 import { buildRegionTexture, DEFAULT_GARMENT_COLOR } from './regionTexture';
 import { ensureZoneMask, createZoneUniforms, setZoneUniforms, patchZoneMaterial } from './regionShader';
@@ -86,25 +87,15 @@ function useDecals(overlays) {
   return decals;
 }
 
-// Places each 2D overlay at the same spot relative to the torso, then drops it onto the surface hit along Z.
-// Width is anchored to the torso and height to the body, so arm pose in the scan cannot shift the design.
-function placeDecals(geometry, decals, frame, torso) {
-  geometry.computeBoundingBox();
-  const { min, max } = geometry.boundingBox;
-  const bh = max.y - min.y, fw = frame.x1 - frame.x0, fh = frame.y1 - frame.y0, cx = (frame.x0 + frame.x1) / 2;
-  const k = (2 * torso) / fw;
-  const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
-  const ray = new THREE.Raycaster();
-  return ['front', 'back'].flatMap(side => decals[side].map((d, i) => {
-    const dir = side === 'front' ? -1 : 1, dx = (d.cx - cx) * k;
-    const x = side === 'front' ? dx : -dx;
-    const y = max.y - ((d.cy - frame.y0) / fh) * bh;
-    ray.set(new THREE.Vector3(x, y, -dir * 2), new THREE.Vector3(0, 0, dir));
-    const hit = ray.intersectObject(probe)[0];
-    if (!hit) return null;
-    // Box biased toward the inside so folds (lapels, pockets) stay inside it while the far shell does not.
-    return { key: `${side}${i}`, tex: d.tex, position: [x, y, hit.point.z + dir * 0.03], rotation: [0, side === 'front' ? 0 : Math.PI, 0], scale: [d.w * k, d.h * k, 0.22] };
-  })).filter(Boolean);
+// One piece of artwork on one part. depthTest and the facing clip keep each print on its own side.
+function SurfaceArt({ geometry, placement, order }: { geometry: THREE.BufferGeometry; placement: Placement; order: number }) {
+  const art = useMemo(() => facingDecal(geometry, placement), [geometry, placement]);
+  useEffect(() => () => art?.dispose(), [art]);
+  return art && (
+    <mesh geometry={art} renderOrder={order + 1} raycast={() => null}>
+      <meshStandardMaterial map={placement.tex} roughness={0.75} transparent depthTest depthWrite={false} polygonOffset polygonOffsetFactor={-10 - order} />
+    </mesh>
+  );
 }
 
 const TEX_SIZE = window.matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
@@ -150,7 +141,7 @@ const aliasZone = ({ from, to }, c, p, pp) => {
   return { colors: { ...c, [to]: c?.[src] ?? c?.[to] }, patterns: { ...p, [to]: p?.[src] ?? (band ? 'solid' : p?.[to]) }, patternParams: { ...pp, [to]: pp?.[src] ?? (band ? undefined : pp?.[to]) } };
 };
 
-function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns, patternParams: allParams, decals, frame, torso, exploded = false, onPick = null }: any) {
+function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns, patternParams: allParams, artwork, frame, torso, exploded = false, onPick = null }: any) {
   const { colors, patterns, patternParams } = useMemo(() => (part.zoneAlias ? aliasZone(part.zoneAlias, allColors, allPatterns, allParams) : { colors: allColors, patterns: allPatterns, patternParams: allParams }), [part, allColors, allPatterns, allParams]);
   const color = part.fixedColor ?? colors[part.colorKey] ?? colors[part.fallbackKey] ?? colors.body ?? DEFAULT_GARMENT_COLOR;
   const pxToModel = (2 * torso) / (frame.x1 - frame.x0);
@@ -158,7 +149,6 @@ function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns,
   const zoneMaterial = useZoneMaterial(geometry, part, colors, patterns, patternParams, pxToModel);
   const material = useMemo(() => zoneMaterial ?? partMaterial(zoneMap ? '#ffffff' : color, part, zoneMap), [zoneMaterial, color, part, zoneMap]);
   useEffect(() => () => { if (!zoneMaterial) material.dispose(); }, [material, zoneMaterial]);
-  const placed = useMemo(() => (part.decals ? placeDecals(geometry, decals, frame, torso) : []), [geometry, decals, frame, torso, part]);
   // Exploded view: the part eases along its `explode` offset (~0.4 s) and back; reduced motion jumps straight there.
   const ref = useRef(null);
   const target = useMemo(() => new THREE.Vector3(), []);
@@ -174,8 +164,8 @@ function ScannedPart({ geometry, part, colors: allColors, patterns: allPatterns,
   return (
     <group ref={ref}>
       <mesh geometry={geometry} material={material} onClick={pick} onPointerOver={pick && hover(true)} onPointerOut={pick && hover(false)}>
-        {placed.map((p, i) => <Decal key={p.key} position={p.position} rotation={p.rotation} scale={p.scale} map={p.tex} roughness={0.75} depthTest depthWrite={false} renderOrder={i + 1} polygonOffsetFactor={-10 - i} />)}
       </mesh>
+      {part.decals && artwork.map((p, i) => <SurfaceArt key={p.key} geometry={geometry} placement={p} order={i} />)}
     </group>
   );
 }
@@ -190,10 +180,12 @@ export default function ScannedGarmentMesh({ manifest, colors = {}, patterns, pa
   const frame = useMemo(() => bodyBounds(garment, sleeve), [garment, sleeve]);
   const torso = manifest.torso[key] ?? Object.values(manifest.torso)[0];
   const { rotation, scale, position } = manifest.transform;
+  // Artwork is placed once over every part that takes it, so a garment made of several meshes lines up as one.
+  const artwork = useMemo(() => placeArtwork(manifest.parts.filter(p => p.decals).map(p => nodes[p.node]?.geometry).filter(Boolean), decals, frame, torso), [manifest, nodes, decals, frame, torso]);
   return (
     <group rotation={rotation} scale={scale} position={position}>
       {manifest.parts.filter(part => !(part.detail && details?.[part.detail]?.show === false)).map(part => nodes[part.node]?.geometry && (
-        <ScannedPart key={part.node} geometry={nodes[part.node].geometry} part={part} colors={colors} patterns={patterns} patternParams={patternParams} decals={decals} frame={frame} torso={torso}
+        <ScannedPart key={part.node} geometry={nodes[part.node].geometry} part={part} colors={colors} patterns={patterns} patternParams={patternParams} artwork={artwork} frame={frame} torso={torso}
           exploded={exploded} onPick={onPickZone} />
       ))}
     </group>

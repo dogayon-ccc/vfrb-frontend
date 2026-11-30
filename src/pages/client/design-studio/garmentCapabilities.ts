@@ -434,7 +434,17 @@ const DERIVED_MODELS = DERIVED_FAMILIES.filter(d => !d.no3D).map(d => ({
 export const GATED_3D = { pants: 'The trousers model is not a clean garment mesh (one fused generated surface with no separate parts), so 3D is off for trousers' };
 // Pants is served again by the authored trousers (AUTHORED_GARMENTS below), never by the gated Meshy file.
 const SCANNED_ALL = [...SCANNED_BASE, ...SCRUB_TOP, ...MANDARIN_TUNIC, ...ROUND_NECK, ...BIR_BLOUSE, ...UTILITY_LONG, ...CORPORATE_MODELS, ...MEDICAL_MODELS, ...MANDARIN_SHIRT_LONG, ...MORE_MODELS, ...AUTHORED_MODELS, ...AUTHORED_GARMENTS, ...DERIVED_MODELS];
-export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]);
+// Text and logos are projected straight onto the model's own surface from the front or back (ScannedGarmentMesh placeDecals), which
+// needs no UVs or cut panels. Render results per model: docs/STUDIO_3D_ARTWORK.md. A model that fails that test goes in NO_ARTWORK_3D.
+export const NO_ARTWORK_3D: Record<string, string> = {};
+const withArtwork = entry => (entry.parts.some(p => p.decals) || NO_ARTWORK_3D[entry.id] ? entry : {
+  ...entry,
+  parts: entry.parts.map(p => ({ ...p, decals: true })),
+  capabilities: { ...entry.capabilities, text: true, logo: true, frontBack: true,
+    limitations: [...(entry.capabilities.limitations ?? []).filter(l => !/^no text/i.test(l)).map(l => l.replace(/^no text, logos or patterns/i, 'no patterns')),
+      'text and logos are projected from the front or back onto the surface: they are not stitched to a cut panel'] },
+});
+export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]).map(withArtwork);
 // Why a garment has no 3D, when the reason is a decision rather than a missing file: a gated model or a derived bottom.
 export function no3DReason(garment) {
   const name = String(garment ?? '');
