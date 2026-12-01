@@ -41,7 +41,7 @@ function Row({ o, onOpen, onReorder, showStatus = true, role }: any) {
   const canReorder = Object.keys(cfg).length > 0 && o.status !== 'pending'; // a pending order is still under VFRB review
   return (
     <li className="ox-row">
-      <button type="button" className="ox-row-open" onClick={onOpen} aria-label={`View order ${o.order_id}, ${orderTitle(o)}`}>
+      <button type="button" className="ox-row-open" onClick={onOpen}>
         <span className="ox-thumb"><OrderThumb order={o} size={52} /></span>
         <span className="ox-main">
           <strong>{role ? `${role}: ` : ''}{orderTitle(o)}</strong>

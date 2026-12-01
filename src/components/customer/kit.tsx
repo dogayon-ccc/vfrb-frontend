@@ -231,13 +231,15 @@ export const rise = (i, className = '') => ({ className: `cx-rise ${className}`.
 
 export function useToast() {
   const [t, setT] = useState(null);
-  useEffect(() => { if (!t) return; const id = setTimeout(() => setT(null), 3200); return () => clearTimeout(id); }, [t]);
+  useEffect(() => { if (!t) return; const id = setTimeout(() => setT(null), t.type === 'error' ? 7000 : 3200); return () => clearTimeout(id); }, [t]);
   const show = useCallback((msg, type = 'success') => setT({ msg, type }), []);
-  // The live region stays mounted so screen readers announce the message when it appears.
+  // Both live regions stay mounted so a message is announced when it appears; failures interrupt (alert), confirmations wait (status).
+  const bubble = (type) => t?.type === type && <div className="cx-toast" style={{ background: type === 'error' ? 'var(--danger)' : 'var(--teal)' }}>{t.msg}</div>;
   const node = (
-    <div role="status" aria-live="polite">
-      {t && <div className="cx-toast" style={{ background: t.type === 'error' ? 'var(--danger)' : 'var(--teal)' }}>{t.msg}</div>}
-    </div>
+    <>
+      <div role="status" aria-live="polite">{t && t.type !== 'error' && bubble(t.type)}</div>
+      <div role="alert">{bubble('error')}</div>
+    </>
   );
   return [node, show];
 }

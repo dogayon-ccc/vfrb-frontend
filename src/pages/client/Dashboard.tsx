@@ -52,8 +52,7 @@ function OrderRow({ order, meta, setLine }: any) {
   const nav = useNavigate();
   return (
     <li>
-      <button type="button" className="dx-orow" onClick={() => nav(`/orders/${order.order_id}`)}
-        aria-label={`Open order ${order.order_id}, ${orderTitle(order)}`}>
+      <button type="button" className="dx-orow" onClick={() => nav(`/orders/${order.order_id}`)}>
         <OrderThumb order={order} size={44} />
         <span className="dx-row-txt"><strong>{orderTitle(order)}</strong><small>{meta}</small>{setLine && <small className="dx-row-set">{setLine}</small>}</span>
         <StatusPill status={order.status} />
@@ -169,8 +168,7 @@ export default function CustomerDashboard() {
           ) : featured ? (
             <div className="dx-board">
               <article className="dx-order">
-                <button type="button" className="dx-order-main" onClick={() => nav(`/orders/${featured.order_id}`)}
-                  aria-label={`Open order ${featured.order_id}, ${orderTitle(featured)}`}>
+                <button type="button" className="dx-order-main" onClick={() => nav(`/orders/${featured.order_id}`)}>
                   <OrderThumb order={featured} size={64} />
                   <span className="dx-order-name"><strong>{orderTitle(featured)}</strong>
                     {featured.status === 'pending' && featured.created_at && <small>Waiting for VFRB since {shortDate(featured.created_at)}</small>}
@@ -207,8 +205,8 @@ export default function CustomerDashboard() {
               <strong>Start a new design</strong><span>Pick a garment and make it yours</span>
             </button></li>
             {draft && (
-              <li><button type="button" className="dz-tile" data-draft="" onClick={openStudio} aria-label={`Continue your draft, ${draftTitle}`}>
-                <span className="dz-art"><DesignThumb src={draft.preview_dataurl} garment={draft.studio_config.garment} colors={draft.studio_config.colors} name={draftTitle} scale={1.6} /></span>
+              <li><button type="button" className="dz-tile" data-draft="" onClick={openStudio}>
+                <span className="dz-art" aria-hidden="true"><DesignThumb src={draft.preview_dataurl} garment={draft.studio_config.garment} colors={draft.studio_config.colors} name={draftTitle} scale={1.6} /></span>
                 <strong>{draftTitle}</strong><small>Draft · edited {reltime(draft.updated_at)}</small>
               </button></li>
             )}
@@ -216,8 +214,8 @@ export default function CustomerDashboard() {
               const name = garmentLabel(savedDesignName(d.config) || d.label || humanize(d.garment));
               const kind = d.locked ? 'Ordered · view only' : d.is_copy ? 'Copy' : 'Ordered before';
               return (
-                <li key={d.id}><button type="button" className="dz-tile" onClick={() => openDesign(d, nav)} aria-label={`${d.locked ? 'View' : 'Open'} ${name}`}>
-                  <span className="dz-art"><DesignThumb src={d.is_copy ? null : d.photo_path} garment={d.garment} colors={d.config?.colors} name={name} scale={1.6} /></span>
+                <li key={d.id}><button type="button" className="dz-tile" onClick={() => openDesign(d, nav)}>
+                  <span className="dz-art" aria-hidden="true"><DesignThumb src={d.is_copy ? null : d.photo_path} garment={d.garment} colors={d.config?.colors} name={name} scale={1.6} /></span>
                   <strong>{name}</strong><small>{[kind, editedLine(d, reltime)].filter(Boolean).join(' · ')}</small>
                 </button></li>
               );

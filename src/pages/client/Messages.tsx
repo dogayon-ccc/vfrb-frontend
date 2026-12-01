@@ -267,6 +267,7 @@ export default function CustomerMessages() {
         }
       `}</style>
 
+      {mobileView === 'thread' && <h1 className="sr-only">Messages</h1>}
       <div className="cust-msg-head"><PageHeader title="Messages" subtitle="Chat with the VFRB team about your orders"/></div>
 
       <div className={`cust-msg-wrap ${mobileView === 'thread' ? 'in-thread' : ''}`}>

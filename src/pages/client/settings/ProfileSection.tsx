@@ -86,11 +86,11 @@ export function ProfileSection() {
   );
 }
 
-function PwField({ label, value, onChange, placeholder }: any) {
+function PwField({ label, value, onChange, placeholder, auto }: any) {
   const [show, setShow] = useState(false);
   return (
     <div style={{ position: 'relative' }}>
-      <Field label={label} type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} style={{ paddingRight: 48 }} />
+      <Field label={label} type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} autoComplete={auto} style={{ paddingRight: 48 }} />
       <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'}
         className="st-eye"><NavIcon name={show ? 'hide' : 'show'} size={16} /></button>
     </div>
@@ -122,9 +122,9 @@ export function PasswordSection() {
     <div className="st-stack">
       <Card title="Change password">
         <div className="st-stack">
-          <PwField label="Current password" value={pw.current_password} onChange={on('current_password')} placeholder="Enter current password" />
-          <PwField label="New password" value={pw.password} onChange={on('password')} placeholder="8+ chars, Aa, number, symbol" />
-          <PwField label="Confirm new password" value={pw.password_confirmation} onChange={on('password_confirmation')} placeholder="Repeat new password" />
+          <PwField label="Current password" value={pw.current_password} onChange={on('current_password')} placeholder="Enter current password" auto="current-password" />
+          <PwField label="New password" value={pw.password} onChange={on('password')} placeholder="8+ chars, Aa, number, symbol" auto="new-password" />
+          <PwField label="Confirm new password" value={pw.password_confirmation} onChange={on('password_confirmation')} placeholder="Repeat new password" auto="new-password" />
           {pw.password && (
             <div className="st-meter" aria-live="polite">
               {[1, 2, 3, 4].map(i => <i key={i} data-on={i <= level} data-l={level} />)}

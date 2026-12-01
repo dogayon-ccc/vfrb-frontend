@@ -37,7 +37,7 @@ function DesignCard({ img, garment, colors, title, meta, badge, tone, primary, s
   return (
     <Card as={motion.article} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
       padding="none" className="mx-card" bodyClassName="mx-card-in">
-      <button type="button" className="mx-stage" onClick={primary?.onClick} disabled={primary?.disabled} aria-label={`${primary?.label ?? 'Open'}: ${title}`}>
+      <button type="button" className="mx-stage" onClick={primary?.onClick} disabled={primary?.disabled} aria-label={`${primary?.label ?? 'Open'}: ${title}`} aria-hidden="true" tabIndex={-1}>
         {pieces?.length > 1 ? <SetThumb pieces={pieces} name={title} what={what} />
           : <DesignThumb src={img} garment={garment} colors={colors} name={title} what={what} scale={2.3} />}
         <span className="mx-badge"><Badge tone={tone}>{badge}</Badge></span>

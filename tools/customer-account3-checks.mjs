@@ -72,5 +72,15 @@ t('css: no raw hex colours and no looping animation in the new stylesheet', !/#[
 t('css: entry options keep a 44px target and honour reduced motion', /\.de-opt\{[^}]*min-height:88px/.test(css) && /\.de-close\{min-height:44px;min-width:44px/.test(css) && /prefers-reduced-motion:reduce\)\{\.de-opt\{transition:none/.test(css));
 t('entry component: uses router links for routes and a button only for the Studio handoff', /<Link to=\{o\.to\}/.test(comp) && /<button type="button" className="de-opt"/.test(comp));
 
+const lay = rd('src/layouts/CustomerLayout.tsx'), shell = rd('src/styles/customer-shell.css'), msg = rd('src/pages/client/Messages.tsx'), kit = rd('src/components/customer/kit.tsx'), prof = rd('src/pages/client/settings/ProfileSection.tsx');
+t('a11y: brand and account links are named by their visible text (label in name), with the purpose as a title', /className="cx-brand" title="Back to dashboard"/.test(lay) && /className="cx-user" title="Account settings"/.test(lay) && !/className="cx-(brand|user)"[^>]*aria-label/.test(lay));
+t('a11y: the account link keeps a name on narrow screens where only initials show', /<span className="cx-user-n">\{name\}<\/span><span className="sr-only">, account settings<\/span>/.test(lay));
+t('a11y: order rows and dashboard tiles take their name from visible text, art stays out of it', !/aria-label=\{`(Open|View) order/.test(dash + ord) && (dash.match(/className="dz-art" aria-hidden="true"/g) ?? []).length === 2);
+t('a11y: the image-only stage button of a design card is out of the tab order and the tree', /className="mx-stage"[^>]*aria-hidden="true" tabIndex=\{-1\}/.test(md));
+t('a11y: the auto-hidden Design Studio button leaves the tab order once hidden', /\.cm-studio-fab\[data-hidden=true\]\{[^}]*visibility:hidden/.test(shell));
+t('a11y: mobile thread view still has one h1', /mobileView === 'thread' && <h1 className="sr-only">Messages<\/h1>/.test(msg));
+t('a11y: failures use an alert region, confirmations a polite status, and errors stay up longer', /<div role="alert">\{bubble\('error'\)\}<\/div>/.test(kit) && /<div role="status" aria-live="polite">/.test(kit) && /t\.type === 'error' \? 7000 : 3200/.test(kit));
+t('a11y: password fields declare current-password and new-password for managers and AT', (prof.match(/auto="(current|new)-password"/g) ?? []).length === 3 && /autoComplete=\{auto\}/.test(prof));
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

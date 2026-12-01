@@ -127,9 +127,9 @@ export default function CustomerLayout() {
     <div className="cm-shell" onPointerDown={onTap}>
       <a href="#cm-main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('cm-main')?.focus(); }}>Skip to content</a>
       <header className="cx-bar" data-hidden={barHidden}>
-        <Link to="/dashboard" className="cx-brand" aria-label="VFRB Enterprise, back to dashboard">
+        <Link to="/dashboard" className="cx-brand" title="Back to dashboard">
           <img src={logo} alt="" />
-          <span><b>VFRB</b><small>Customer portal</small></span>
+          <span><b>VFRB</b>{' '}<small>Customer portal</small></span>
         </Link>
         <div className="cx-bar-sp" />
         <div className="cx-bell" ref={bellRef}>
@@ -167,9 +167,9 @@ export default function CustomerLayout() {
             </div>
           )}
         </div>
-        <NavLink to="/settings" className="cx-user" aria-label="Account settings">
+        <NavLink to="/settings" className="cx-user" title="Account settings">
           <span className="cx-av" aria-hidden="true">{me.avatar ? <img src={me.avatar} alt="" /> : initials}</span>
-          <span className="cx-user-n" aria-hidden="true">{name}</span>
+          <span className="cx-user-n">{name}</span><span className="sr-only">, account settings</span>
         </NavLink>
       </header>
 
