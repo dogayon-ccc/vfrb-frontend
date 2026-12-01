@@ -11,7 +11,9 @@ import {
 } from '../../components/customer/kit';
 import { ROLE_LABEL } from './design-studio/uniformSet';
 import { reorderDesign } from '../../utils/designActions';
+import { awaitingReply, splitActive } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
+import '../../styles/customer-entry.css';
 
 const SORTS = [
   { id: 'new', label: 'Newest first' },
@@ -19,6 +21,7 @@ const SORTS = [
   { id: 'due', label: 'Due date' },
 ];
 
+const REPLY = 'reply';
 const isOpen = (o: any) => o.status !== 'completed' && o.status !== 'cancelled';
 
 // One slim progress line instead of a five-step tracker per order.
@@ -43,6 +46,7 @@ function Row({ o, onOpen, onReorder, showStatus = true, role }: any) {
         <span className="ox-main">
           <strong>{role ? `${role}: ` : ''}{orderTitle(o)}</strong>
           <small>Order #{o.order_id} · {o.quantity_ordered ?? 0} pcs · Ordered {fmtDate(o.created_at)}</small>
+          {awaitingReply(o) && <span className="ox-reply">Waiting for your reply</span>}
         </span>
         <span className="ox-due">{o.target_delivery_date ? <><small>Due</small>{fmtDate(o.target_delivery_date)}</> : <small>No due date yet</small>}</span>
         <Progress o={o} />
@@ -72,7 +76,7 @@ export default function CustomerOrders() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [sp] = useSearchParams(); // ?status=<group id>
-  const [group, setGroup] = useState(() => (GROUPS.some(g => g.id === sp.get('status')) ? sp.get('status') : 'all'));
+  const [group, setGroup] = useState(() => (GROUPS.some(g => g.id === sp.get('status')) || sp.get('status') === REPLY ? sp.get('status') : 'all'));
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('new');
   const [actErr, setActErr] = useState('');
@@ -90,12 +94,12 @@ export default function CustomerOrders() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const counts = useMemo(() => Object.fromEntries(GROUPS.map(g => [g.id, orders.filter(o => g.test(o.status)).length])), [orders]);
+  const counts = useMemo(() => ({ ...Object.fromEntries(GROUPS.map(g => [g.id, orders.filter(o => g.test(o.status)).length])), [REPLY]: orders.filter(awaitingReply).length }), [orders]);
 
   const list = useMemo(() => {
     const g = GROUPS.find(x => x.id === group) ?? GROUPS[0];
     const q = search.toLowerCase().trim();
-    const hit = (o: any) => g.test(o.status) && (!q
+    const hit = (o: any) => (group === REPLY ? awaitingReply(o) : g.test(o.status)) && (!q
       || String(o.order_id).includes(q)
       || orderTitle(o).toLowerCase().includes(q)
       || o.garment_type?.toLowerCase().includes(q)
@@ -109,8 +113,11 @@ export default function CustomerOrders() {
       : sort === 'due' ? due(a) - due(b) : key(b, 'max') - key(a, 'max'));
   }, [orders, group, search, sort]);
 
-  const chips = GROUPS.map(g => ({ id: g.id, label: g.label, count: counts[g.id] }));
+  const chips = [...GROUPS.map(g => ({ id: g.id, label: g.label, count: counts[g.id] })), ...(counts[REPLY] ? [{ id: REPLY, label: 'Needs your reply', count: counts[REPLY] }] : [])];
   const blank = group === 'all' && !search;
+  const { active, past } = splitActive(list);
+  const sectioned = blank && active.length > 0 && past.length > 0;
+  const cards = (gs: any[]) => gs.map(g => <Group key={g.key} g={g} onOpen={(o) => nav(`/orders/${o.order_id}`)} onReorder={reorder} />);
 
   return (
     <div className="cx-page">
@@ -143,11 +150,16 @@ export default function CustomerOrders() {
           cta={{ label: 'Retry', onClick: () => load(true) }} />
       ) : list.length === 0 ? (
         <EmptyState illustration="order"
-          headline={search ? `No results for "${search}"` : blank ? "You haven't placed an order yet" : 'No orders in this filter'}
+          headline={search ? `No results for "${search}"` : blank ? "You haven't placed an order yet" : group === REPLY ? 'Nothing is waiting for your reply' : 'No orders in this filter'}
           sub={blank ? 'Upload a picture or drawing of the complete uniform to place your first order.' : 'Try a different filter or clear your search.'}
           cta={blank ? { label: 'Start a uniform-set order', onClick: () => nav('/order/create') } : { label: 'Clear filters', onClick: () => { setSearch(''); setGroup('all'); } }} />
       ) : (
-        <div className="ox-list">{list.map(g => <Group key={g.key} g={g} onOpen={(o) => nav(`/orders/${o.order_id}`)} onReorder={reorder} />)}</div>
+        sectioned ? (
+          <>
+            <section className="ox-sec" aria-labelledby="ox-act"><div className="ox-sec-h"><h2 id="ox-act">In progress</h2><small>{active.length}</small></div><div className="ox-list">{cards(active)}</div></section>
+            <section className="ox-sec" aria-labelledby="ox-done"><div className="ox-sec-h"><h2 id="ox-done">Finished</h2><small>{past.length}</small></div><div className="ox-list">{cards(past)}</div></section>
+          </>
+        ) : <div className="ox-list">{cards(list)}</div>
       )}
     </div>
   );

@@ -12,6 +12,7 @@ import { BASE_PATHS } from '../../pages/client/design-studio/garmentPaths';
 import { setOrders, ROLE_LABEL } from '../../pages/client/design-studio/uniformSet';
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { humanize } from '../../utils/humanize';
+import { parseServerTime } from '../../utils/serverTime';
 
 // Derived set garments (e.g. Midi Pencil Skirt) have no silhouette of their own; use the base Skirt, not the Polo fallback.
 const thumbGarment = (g) => (BASE_PATHS[g] || !/skirt/i.test(g ?? '') ? g : 'Skirt');
@@ -93,8 +94,7 @@ export const parseCfg = (o) => {
   if (!raw) return {};
   try { return typeof raw === 'string' ? JSON.parse(raw) : raw; } catch { return {}; }
 };
-// A raw DB timestamp ("2026-11-08 15:15:47", no zone) is the server's UTC; ISO strings with a zone pass through.
-export const parseServerTime = (ts) => new Date(typeof ts === 'string' && /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(ts) ? `${ts.replace(' ', 'T')}Z` : ts);
+export { parseServerTime };
 export function reltime(ts, now = Date.now()) {
   if (!ts) return '';
   const s = (now - parseServerTime(ts).getTime()) / 1000;

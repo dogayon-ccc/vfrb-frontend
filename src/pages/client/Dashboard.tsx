@@ -8,12 +8,15 @@ import axios from 'axios';
 import { asList } from '../../utils/asList';
 import { fetchAllPages } from '../../utils/fetchAllPages';
 import { cacheGet, cacheSet, cacheClear, TTL } from '../../utils/cache';
-import { Button, Stepper, Skeleton, EmptyState, AlertBanner, ConfirmDialog } from '../../components/ui';
+import { Button, Stepper, Skeleton, EmptyState, AlertBanner, ConfirmDialog, AttentionStrip } from '../../components/ui';
 import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { openDesign } from '../../utils/designActions';
-import { setStudioLock } from '../../utils/studioLock';
+import { startBlankStudio } from '../../utils/designEntry';
+import { recentOwnDesigns, editedLine } from '../../utils/designList';
+import { attentionItems } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
+import '../../styles/customer-entry.css';
 import heroPhoto from '../../assets/brand/uniforms.webp';
 import {
   StatusPill, OrderThumb, DesignThumb, LIFECYCLE, lifecycleIndex, nextStep,
@@ -78,7 +81,7 @@ export default function CustomerDashboard() {
     try { await discardDraft(); setDraft(null); setAskDiscard(false); } catch { setDiscardErr('Could not discard the draft. Check your connection and try again.'); }
   };
   const openStudio = () => { try { if (draft?.studio_config) sessionStorage.setItem('studio_config', JSON.stringify(draft.studio_config)); else sessionStorage.removeItem('studio_config'); } catch { /* private mode */ } nav('/design-studio'); };
-  const startNew = () => { try { sessionStorage.removeItem('studio_config'); } catch { /* storage blocked */ } setStudioLock(null); nav('/design-studio'); };
+  const startNew = () => startBlankStudio(nav);
   const [designs, setDesigns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -109,7 +112,7 @@ export default function CustomerDashboard() {
     if (o.status === 'fulfilled' && o.value) { const l = o.value; setOrders(l); cacheSet('orders_list', l, TTL.ORDERS); }
     else if (o.status === 'rejected' && !co) setError(true);
     if (d.status === 'fulfilled' && d.value.data?.draft?.studio_config?.garment) setDraft(d.value.data.draft);
-    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) setDesigns(g.value.data.filter((x: any) => x.config?.garment).slice(0, 4));
+    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) setDesigns(recentOwnDesigns(g.value.data, 5));
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -124,6 +127,7 @@ export default function CustomerDashboard() {
   const moreActive = active.slice(1, 3);
   const recent = sorted.filter(o => o !== featured && !moreActive.includes(o)).slice(0, 3);
   const next = nextStep(featured);
+  const attention = useMemo(() => attentionItems(orders), [orders]);
   const pcs = (o) => `Order #${o.order_id} · ${Number(o.quantity_ordered ?? 0)} pcs${o.created_at ? ` · ${fmtDate(o.created_at)}` : ''}`;
 
   return (
@@ -152,6 +156,8 @@ export default function CustomerDashboard() {
       </motion.section>
       {/* Outside the navy hero: it must not inherit the hero's light-on-dark colours or be clipped by it. */}
       <ConfirmDialog open={askDiscard} {...DISCARD_DRAFT} body={discardErr || DISCARD_DRAFT.body} onCancel={() => setAskDiscard(false)} onConfirm={confirmDiscard}/>
+
+      {!loading && !error && attention.length > 0 && <AttentionStrip className="dx-attn" title="Needs your reply" items={attention} />}
 
       <section className="dx-sec" aria-labelledby="ord-h">
         <div className="cx-sec-h"><h2 id="ord-h">{loading || openStatus(featured) ? 'Your orders' : featured ? 'Latest order' : 'How ordering works'}</h2>
@@ -193,11 +199,11 @@ export default function CustomerDashboard() {
           )}
       </section>
 
-      {!loading && (draft || designs.length > 0) && (
+      {!loading && (
         <section className="dx-sec" aria-labelledby="dz-h">
-          <div className="cx-sec-h"><h2 id="dz-h">Recent designs</h2><Link to="/my-designs" className="cx-link">View all</Link></div>
+          <div className="cx-sec-h"><h2 id="dz-h">Recent designs</h2><Link to="/my-designs" className="cx-link cx-link-lg">View all designs</Link></div>
           <ul className="dz-row">
-            <li><button type="button" className="cx-newtile" onClick={() => { try { sessionStorage.removeItem('studio_config'); } catch { /* storage unavailable */ } nav('/design-studio'); }}>
+            <li><button type="button" className="cx-newtile" onClick={startNew}>
               <strong>Start a new design</strong><span>Pick a garment and make it yours</span>
             </button></li>
             {draft && (
@@ -208,14 +214,16 @@ export default function CustomerDashboard() {
             )}
             {designs.slice(0, draft ? 4 : 5).map((d: any) => {
               const name = garmentLabel(savedDesignName(d.config) || d.label || humanize(d.garment));
+              const kind = d.locked ? 'Ordered · view only' : d.is_copy ? 'Copy' : 'Ordered before';
               return (
                 <li key={d.id}><button type="button" className="dz-tile" onClick={() => openDesign(d, nav)} aria-label={`${d.locked ? 'View' : 'Open'} ${name}`}>
                   <span className="dz-art"><DesignThumb src={d.is_copy ? null : d.photo_path} garment={d.garment} colors={d.config?.colors} name={name} scale={1.6} /></span>
-                  <strong>{name}</strong><small>{d.locked ? 'Ordered · view only' : 'Saved design'}</small>
+                  <strong>{name}</strong><small>{[kind, editedLine(d, reltime)].filter(Boolean).join(' · ')}</small>
                 </button></li>
               );
             })}
           </ul>
+          {!draft && designs.length === 0 && <p className="mx-count">Designs you save in the Studio appear here, ready to continue or order.</p>}
         </section>
       )}
     </div>
