@@ -43,6 +43,7 @@ const workShirtZone = (x, y, z, f) => {
 const bodyOnly = () => 'body';
 
 import { GLB_SLOTS, slotLive } from './glbSlots';
+import { SCAN_ZONES, scanZoneOf } from './scanZones';
 import { DERIVED_FAMILIES, DERIVED_APPROVAL, DERIVED_SOURCE, DERIVED_LICENCE, isDerived } from './derivedFamilies';
 
 
@@ -444,7 +445,22 @@ const withArtwork = entry => (entry.parts.some(p => p.decals) || NO_ARTWORK_3D[e
     limitations: [...(entry.capabilities.limitations ?? []).filter(l => !/^no text/i.test(l)).map(l => l.replace(/^no text, logos or patterns/i, 'no patterns')),
       'text and logos are projected from the front or back onto the surface: they are not stitched to a cut panel'] },
 });
-export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]).map(withArtwork);
+// Fused scans with measured sleeve/collar zones (scanZones.ts) replace their one-body-colour rule.
+const withScanZones = entry => {
+  const found = SCAN_ZONES[entry.id];
+  if (!found) return entry;
+  const zones = ['body', ...(['sleeve', 'collar'] as const).filter(z => found[z])], caps = entry.capabilities;
+  return {
+    ...entry,
+    parts: entry.parts.map(p => ({ ...p, zoneOf: scanZoneOf(found) })),
+    capabilities: { ...caps, zones,
+      regionMethod: 'vertex-mask', regionAccuracy: 'approximate (sleeve and collar traced per model, no cut panels in the GLB)',
+      patterns: caps.patterns?.ids?.length ? { ...caps.patterns, zones } : caps.patterns,
+      limitations: [...(caps.limitations ?? []).filter(l => !/^one body colour|^no arbitrary|body colour only/i.test(l)),
+        `${zones.slice(1).join(' and ')} colour follows boundaries traced on this scan, so edges are approximate; pockets and trim take the body colour`] },
+  };
+};
+export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]).map(withScanZones).map(withArtwork);
 // Why a garment has no 3D, when the reason is a decision rather than a missing file: a gated model or a derived bottom.
 export function no3DReason(garment) {
   const name = String(garment ?? '');

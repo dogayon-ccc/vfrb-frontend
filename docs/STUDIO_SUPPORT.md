@@ -8,14 +8,13 @@ What this shows is what the code routes, with the production setting (`VITE_STUD
 - **3D preview (approximate):** a model coloured by zones. Its shape and seams can differ from the 2D drawing.
 - **2D only:** no model is offered for that choice.
 
-Rows: 46. Baked: 2. Approximate 3D: 29. 2D only: 15.
+Rows: 45. Baked: 2. Approximate 3D: 28. 2D only: 15.
 
 ## 2D and 3D by garment, sleeve and fit
 
 | Garment | Sleeve | Fit | 2D editor | 3D | 3D colour parts | 3D patterns | 3D text | 3D logo | 3D back |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Polo Shirt | Short | male, female | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
-| Polo Shirt | Short | unisex | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
+| Polo Shirt | Short | male, female, unisex | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Polo Shirt | Long | male, female, unisex | Silhouette | 2D only | - | - | No | No | No |
 | Round Neck | Short | female | Silhouette | 3D preview (approximate) | body | No | Yes | Yes | Yes |
 | Round Neck | Long | female | Flat panels | Baked from the panels | body, each sleeve, collar | Gradient | Yes | Yes | Yes |
@@ -26,15 +25,15 @@ Rows: 46. Baked: 2. Approximate 3D: 29. 2D only: 15.
 | Button-Down | Short | unisex, female | Silhouette | 3D preview (approximate) | body, sleeve, collar, pocket | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Button-Down | Long | unisex | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Button-Down | Long | female | Silhouette | 3D preview (approximate) | body | No | Yes | Yes | Yes |
-| Blouse | Short | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
-| Blazer | Long, 3/4 | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
-| Collarless Blazer | Long, Short | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
-| Mandarin Collar | Short | female | Silhouette | 3D preview (approximate) | body | No | Yes | Yes | Yes |
+| Blouse | Short | female | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
+| Blazer | Long, 3/4 | female | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
+| Collarless Blazer | Long, Short | female | Silhouette | 3D preview (approximate) | body, sleeve | 5 on body, sleeve | Yes | Yes | Yes |
+| Mandarin Collar | Short | female | Silhouette | 3D preview (approximate) | body, collar | No | Yes | Yes | Yes |
 | Mandarin Collar | Short | male | Silhouette | 2D only | - | - | No | No | No |
 | Mandarin Collar | Long | female | Silhouette | 2D only | - | - | No | No | No |
-| Mandarin Collar | Long | male | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
+| Mandarin Collar | Long | male | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | T-Shirt | Short | male, female | Flat panels | Baked from the panels | body, each sleeve, collar | Gradient | Yes | Yes | Yes |
-| Dress | Short | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
+| Dress | Short | female | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Pantsuit Trousers | - | - | Silhouette | 2D only | - | - | No | No | No |
 | Men's Slacks | - | - | Silhouette | 2D only | - | - | No | No | No |
 | Creased Trousers | - | - | Silhouette | 2D only | - | - | No | No | No |
@@ -49,11 +48,11 @@ Rows: 46. Baked: 2. Approximate 3D: 29. 2D only: 15.
 | Maternity Tunic Dress | - | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
 | Scrub Top | Short | female, male | Silhouette | 3D preview (approximate) | body | No | Yes | Yes | Yes |
 | Scrub Top | Short, 3/4 | unisex | Silhouette | 3D preview (approximate) | body, sleeve, sleeveR, collar, pocket | 5 on body, sleeve, sleeveR, pocket | Yes | Yes | Yes |
-| Scrub Top | 3/4 | female | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
+| Scrub Top | 3/4 | female | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Scrub Top | 3/4 | male | Silhouette | 2D only | - | - | No | No | No |
 | Jogger Scrub Pants | - | unisex | Silhouette | 3D preview (approximate) | body, waistband | 5 on body, waistband | Yes | Yes | Yes |
-| Lab Coat | Long | unisex | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
-| Lab Coverall | Long | unisex | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
+| Lab Coat | Long | unisex | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
+| Lab Coverall | Long | unisex | Silhouette | 3D preview (approximate) | body, sleeve, collar | 5 on body, sleeve, collar | Yes | Yes | Yes |
 | Mandarin Blouse | Short, Long | - | Silhouette | 2D only | - | - | No | No | No |
 | Jack Shirt | - | male | Silhouette | 3D preview (approximate) | body | 5 on body | Yes | Yes | Yes |
 | Custom Top | Short, Sleeveless, 3/4, Long | - | Silhouette | 2D only | - | - | No | No | No |
