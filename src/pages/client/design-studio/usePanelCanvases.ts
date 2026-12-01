@@ -4,19 +4,23 @@ import { Canvas as FabricCanvas } from 'fabric';
 import { canvasSize } from './pilotPanels';
 import { ensureFonts } from './studioFonts';
 import { SIDES, TEX_W, styleControls } from './panelCommon';
+import { attachSnap } from './panelSnap';
 
-export function usePanelCanvases({ frames, fcs, fabricRoots, loading, hydrated, takeRef, initialArtRef, recordRef, resetRef, bump, setCounts, setArtTick, setSel, setSelPart, setNotice, setPanelsVersion, syncSelection, touch3d, paintTex }: any) {
+export function usePanelCanvases({ frames, fcs, fabricRoots, loading, hydrated, takeRef, initialArtRef, recordRef, resetRef, bump, setCounts, setArtTick, setSel, setSelPart, setNotice, setPanelsVersion, setBusy, syncSelection, touch3d, paintTex }: any) {
   useEffect(() => {
     let cancelled = false; // this run's canvases are disposed on cleanup: a restore still in flight must stop, not report a failure (StrictMode and late-arriving frames both re-run this effect)
-    const made: FabricCanvas[] = [];
+    const made: FabricCanvas[] = [], detach: (() => void)[] = [];
     for (const s of SIDES) {
       const host = fabricRoots.current[s]; if (!host) continue;
       const el = document.createElement('canvas'), { width, height } = canvasSize(frames[s], TEX_W);
       host.appendChild(el);
-      const c = new FabricCanvas(el, { width, height, enableRetinaScaling: false, preserveObjectStacking: true, selection: false, backgroundColor: '' });
+      const c = new FabricCanvas(el, { width, height, enableRetinaScaling: false, preserveObjectStacking: true, selection: true, selectionKey: 'shiftKey', selectionColor: 'rgba(2, 195, 154, 0.14)', selectionBorderColor: '#016a77', selectionLineWidth: 1, backgroundColor: '' });
       fcs.current[s] = c; made.push(c);
       const changed = () => { if (loading.current) return; setCounts(n => ({ ...n, [s]: c.getObjects().length })); setArtTick(t => t + 1); };
       c.on('after:render', touch3d);
+      detach.push(attachSnap(c, () => (c.lowerCanvasEl.getBoundingClientRect().width / c.getWidth()) || 1));
+      for (const ev of ['object:moving', 'object:scaling', 'object:rotating']) c.on(ev as never, () => setBusy(true));
+      c.on('mouse:up', () => setBusy(false));
       c.on('object:added', changed); c.on('object:removed', changed); c.on('object:modified', () => { changed(); syncSelection(s); });
       c.on('selection:created', () => syncSelection(s)); c.on('selection:updated', () => syncSelection(s)); c.on('selection:cleared', () => setSel(null));
       c.on('mouse:down', (o: any) => {
@@ -64,6 +68,7 @@ export function usePanelCanvases({ frames, fcs, fabricRoots, loading, hydrated, 
     return () => {
       cancelled = true;
       hydrated.current = false; loading.current = false; resetRef.current();
+      detach.forEach(f => f());
       made.forEach(c => { c.off(); c.dispose(); });
       SIDES.forEach(s => fabricRoots.current[s]?.replaceChildren());
       fcs.current = {};

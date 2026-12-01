@@ -2,7 +2,7 @@ import { default2dMode } from './panelMode';
 import { hasScreenEyedropper, pickScreenColour } from './eyedropper';
 import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
-import { Canvas as FabricCanvas, type FabricObject } from 'fabric';
+import { ActiveSelection, Canvas as FabricCanvas, type FabricObject } from 'fabric';
 import { type UvBakedAsset, type PanelArt } from './studioAssets';
 import {
   canvasSize, frameSize,
@@ -14,7 +14,9 @@ import { ensureFonts } from './studioFonts';
 import PanelArtInspector from './PanelArtInspector';
 import PanelCanvasBar, { type PanelTool } from './PanelCanvasBar';
 import { usePanelHistory, type PanelSnapshot } from './usePanelHistory';
-import { usePair, bindUndoKeys } from './panelStage';
+import { useSideBySide, bindUndoKeys } from './panelStage';
+import PanelSelectionBar from './PanelSelectionBar';
+import { equalHost } from './panelGeometry';
 import { usePanelPan } from './usePanelPan';
 import View3DButtons, { type View3D } from './View3DButtons';
 import { hasWebGL } from './webglSupport';
@@ -22,7 +24,7 @@ import PreviewControls from './PreviewControls';
 import { backdropCss, loadPreview, savePreview, type PreviewLook } from './previewLook';
 import type { Viewer3D } from './previewCapture';
 import { loadPanels, paintParts, partColorOf, partHidden } from './panelFlat';
-import { SIDES, PALETTE, UPLOAD_TYPES, TEX_W, styleControls } from './panelCommon';
+import { SIDES, PALETTE, UPLOAD_TYPES, TEX_W, PANEL_PROPS, styleControls, isLocked } from './panelCommon';
 import { usePanelCanvases } from './usePanelCanvases';
 import { usePanelArtActions } from './usePanelArtActions';
 import PanelOutline from './PanelOutline';
@@ -101,6 +103,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   const [hostSize, setHostSize] = useState<Record<PanelSide, { w: number; h: number }>>({ front: { w: 0, h: 0 }, back: { w: 0, h: 0 } });
 
   const hosts = useRef<Record<PanelSide, HTMLDivElement | null>>({ front: null, back: null });
+  const panelEls = useRef<Record<PanelSide, HTMLElement | null>>({ front: null, back: null });
   const fabricRoots = useRef<Record<PanelSide, HTMLDivElement | null>>({ front: null, back: null });
   const texCanvases = useMemo(() => {
     const mk = (s: PanelSide) => { const c = document.createElement('canvas'), { width, height } = canvasSize(asset.frames[s], TEX_W); c.width = width; c.height = height; return c; };
@@ -118,10 +121,11 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   const initialArtRef = useRef(initialArt), onArtRef = useRef(onArt);
   const recordRef = useRef<() => void>(() => {}), resetRef = useRef<() => void>(() => {});
   onArtRef.current = onArt;
-  const objectsOf = (c: FabricCanvas | undefined): unknown[] => ((c?.toJSON() as { objects?: unknown[] } | undefined)?.objects ?? []);
+  const objectsOf = (c: FabricCanvas | undefined): unknown[] => ((c?.toObject(PANEL_PROPS) as { objects?: unknown[] } | undefined)?.objects ?? []);
+  const [busy, setBusy] = useState(false);
   const webgl = useMemo(() => hasWebGL(), []);
   const view = narrow && mode === 'split' ? 'pattern' : mode;
-  const pair = usePair() && view === 'pattern';
+  const sbs = useSideBySide(), pair = sbs.pair && view === 'pattern';
   const frames = asset.frames;
 
   const partColor = useCallback((node: string) => partColorOf(asset, colors, node), [asset, colors]);
@@ -150,10 +154,10 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
 
   const syncSelection = useCallback((s: PanelSide) => {
     const c = fcs.current[s];
-    setSel(readArt(c?.getActiveObject() ?? undefined, c?.getWidth() ?? TEX_W));
+    setSel(readArt(c?.getActiveObject() ?? undefined, c?.getWidth() ?? TEX_W, c?.getHeight() ?? TEX_W)); setBusy(false);
   }, []);
 
-  usePanelCanvases({ frames, fcs, fabricRoots, loading, hydrated, takeRef, initialArtRef, recordRef, resetRef, bump, setCounts, setArtTick, setSel, setSelPart, setNotice, setPanelsVersion, syncSelection, touch3d, paintTex });
+  usePanelCanvases({ frames, fcs, fabricRoots, loading, hydrated, takeRef, initialArtRef, recordRef, resetRef, bump, setCounts, setArtTick, setSel, setSelPart, setNotice, setPanelsVersion, setBusy, syncSelection, touch3d, paintTex });
 
   useEffect(() => {
     const obs = SIDES.map(s => {
@@ -168,9 +172,10 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
 
   const sheets = useMemo(() => {
     const r = {} as Record<PanelSide, { w: number; h: number }>;
-    for (const s of SIDES) { const { w, h } = frameSize(frames[s]), fit = sheetSize(hostSize[s].w > 0 ? hostSize[s] : { w: 1, h: 1 }, w / h); r[s] = { w: fit.w * zoom, h: fit.h * zoom }; }
+    const shared = pair ? equalHost(SIDES.map(s => hostSize[s])) : null;
+    for (const s of SIDES) { const { w, h } = frameSize(frames[s]), fit = sheetSize(shared ?? (hostSize[s].w > 0 ? hostSize[s] : { w: 1, h: 1 }), w / h); r[s] = { w: fit.w * zoom, h: fit.h * zoom }; }
     return r;
-  }, [hostSize, frames, zoom]);
+  }, [hostSize, frames, zoom, pair]);
 
   const pan = usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setTool });
 
@@ -214,7 +219,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   const active = fcs.current[side];
   const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W) : []), [svg, side, frames]);
   const art = usePanelArtActions({ fcs, side, readOnly, tool: setTool, spots, setProblem, setArtTick, syncSelection, setConfirmClear });
-  const { addShape, addText, addLogo, patch, setWidthPct, removeActive, reorder, duplicate, mirror, alignTo, placeAt, clearSide, onStageKey } = art;
+  const { addShape, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
   const applyPicked = (target: 'part' | 'text', hex: string) => {
     const h = hex.toUpperCase();
     if (target === 'part') { setColor(selPart, h); return; }
@@ -275,15 +280,25 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
   const show3d = view !== 'pattern', showPanel = view !== '3d';
 
   const layerObjs = (fcs.current[side]?.getObjects() ?? []).slice().reverse();
-  const pickLayer = (o: FabricObject) => { const c = fcs.current[side]; if (!c) return; c.setActiveObject(o); c.requestRenderAll(); syncSelection(side); };
+  const picked: FabricObject[] = fcs.current[side]?.getActiveObjects() ?? [];
+  const pickLayer = (o: FabricObject, additive = false) => {
+    const c = fcs.current[side]; if (!c || isLocked(o)) return;
+    const now = c.getActiveObjects(), next = additive ? (now.includes(o) ? now.filter(x => x !== o) : [...now, o]) : [o];
+    c.discardActiveObject(); if (next.length) c.setActiveObject(next.length > 1 ? new ActiveSelection(next, { canvas: c }) : next[0]);
+    c.requestRenderAll(); syncSelection(side);
+  };
   const toggleLayer = (o: FabricObject) => { o.set({ visible: !o.visible }); const c = fcs.current[side]; c?.discardActiveObject(); c?.requestRenderAll(); setArtTick(t => t + 1); };
-  const dropLayer = (o: FabricObject) => { const c = fcs.current[side]; if (!c) return; c.remove(o); c.discardActiveObject(); c.requestRenderAll(); };
+  // Actions rebuild the selection and its bar; focus goes back to the panel so Delete, Ctrl+D and the arrows keep working from the keyboard.
+  const stay = <A extends unknown[]>(f: (...a: A) => unknown) => (...a: A) => { f(...a); panelEls.current[side]?.focus({ preventScroll: true }); };
+  const lockLayer = (o: FabricObject) => setLocked([o], !isLocked(o));
+  const moveLayer = (o: FabricObject, how: 'forward' | 'backward') => { const c = fcs.current[side]; if (!c) return; if (!c.getActiveObjects().includes(o)) pickLayer(o); arrange(how); };
+  const dropLayer = (o: FabricObject) => removePieces([o]);
 
-  const { partsBlock, addBlock, layersBlock, colourBlock } = panelBlocks({ asset, colors, details, setColors, setDetails, selPart, setSelPart, takeRef, partColor, hidden, partHex, part, onThisSide, sharedNote, side, svgReady: svg.state === 'ready', readOnly, problem, addText, fileInput, layerObjs, active, pickLayer, toggleLayer, dropLayer, setColor, eyedrop });
+  const { partsBlock, addBlock, layersBlock, colourBlock } = panelBlocks({ asset, colors, details, setColors, setDetails, selPart, setSelPart, takeRef, partColor, hidden, partHex, part, onThisSide, sharedNote, side, svgReady: svg.state === 'ready', readOnly, problem, addText, fileInput, layerObjs, picked, pickLayer, toggleLayer, moveLayer, copyLayer: stay(() => void duplicate()), dropLayer: stay(dropLayer), lockLayer: stay(lockLayer), setColor, eyedrop });
 
   const artBlock = (
     <PanelArtInspector side={side} sel={sel} count={counts[side]} palette={PALETTE} spots={spots} readOnly={readOnly} textEyedropper={eyedrop('text')}
-      patch={patch} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} />
+      patch={patch} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} onLock={toggleLock} onArrange={arrange} setCentre={setCentre} />
   );
 
   const panelBlock = <PanelExport side={side} hasCanvas={!!active} count={counts[side]} confirmClear={confirmClear} setConfirmClear={setConfirmClear} onDownload={downloadPanel} onClear={clearSide} />;
@@ -344,17 +359,21 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
       <main className="ps-stage" data-split={view === 'split'} data-pair={pair || undefined}>
         <input ref={fileInput} type="file" accept={UPLOAD_TYPES.join(',')} hidden onChange={e => { void addLogo(e.target.files?.[0]); e.target.value = ''; }} />
         {showPanel && (
-          <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} onFit={() => { setZoom(1); pan.reset(); }} disabled={svg.state !== 'ready' || readOnly}
+          <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} onFit={() => { setZoom(1); pan.reset(); }} canPair={sbs.canPair && mode === 'pattern'} pair={pair} onPair={sbs.setPair} disabled={svg.state !== 'ready' || readOnly}
             onImage={() => fileInput.current?.click()} onText={() => void addText()} onShape={addShape} />
         )}
         {embedded && <div className="ps-stagebar">{headerExtra}{showPanel && sideSwitch}{saveNote}</div>}
         {SIDES.map(s => (
-          <section key={s} className="ps-panel" hidden={!showPanel || (!pair && side !== s)} aria-label={`${s} panel`} data-current={(pair && side === s) || undefined} tabIndex={0} data-pan={pan.panning || undefined} data-dragging={pan.dragging || undefined} onKeyDown={e => { if (!pan.panKey(s, e) && s === side) onStageKey(e); }}
+          <section key={s} ref={el => { panelEls.current[s] = el; }} className="ps-panel" hidden={!showPanel || (!pair && side !== s)} aria-label={`${s} panel`} data-current={(pair && side === s) || undefined} tabIndex={0} data-pan={pan.panning || undefined} data-dragging={pan.dragging || undefined} onKeyDown={e => { if (!pan.panKey(s, e) && s === side) onStageKey(e); }}
             onPointerDownCapture={() => changeSide(s)}>
             <div className="ps-host" ref={el => { hosts.current[s] = el; }}>
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
+                {s === side && sel?.box && !busy && tool === 'select' && !readOnly && (
+                  <PanelSelectionBar box={sel.box} scale={sheets[s].w / (fcs.current[s]?.getWidth() || TEX_W)} sheet={sheets[s]} count={sel.count}
+                    onCopy={stay(() => void duplicate())} onForward={stay(() => arrange('forward'))} onBackward={stay(() => arrange('backward'))} onLock={stay(toggleLock)} onDelete={stay(removeActive)} />
+                )}
               </div>
             </div>
             {pan.panning && <div className="ps-pan" onPointerDown={pan.startDrag(s)} aria-hidden="true" />}

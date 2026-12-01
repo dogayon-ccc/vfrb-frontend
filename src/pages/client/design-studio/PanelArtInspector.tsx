@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { ALL_FONTS, fontProps, weightsFor, gradientFill, type ArtInfo, type PanelGradient } from './panelArtOps';
 import type { PanelSpot } from './panelSpots';
+import type { Arrange } from './usePanelArtActions';
 import type { PanelSide } from './pilotPanels';
 
 export type AlignEdge = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom';
@@ -11,7 +12,11 @@ export interface PanelArtInspectorProps {
   side: PanelSide; sel: ArtInfo | null; count: number; palette: [string, string][]; spots: PanelSpot[]; readOnly: boolean; textEyedropper: ReactNode;
   patch: (p: Record<string, unknown>) => void; setWidthPct: (v: number) => void; placeAt: (s: PanelSpot) => void; alignTo: (e: AlignEdge) => void;
   onCopy: () => void; onMirror: () => void; onOrder: (up: boolean) => void; onDelete: () => void;
+  onLock: () => void; onArrange: (how: Arrange) => void; setCentre: (pct: { x?: number; y?: number }) => void;
 }
+
+const ALIGN: [AlignEdge, string][] = [['left', 'Left'], ['centerX', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['centerY', 'Middle'], ['bottom', 'Bottom']];
+const pct = (v: string) => Math.min(100, Math.max(0, Number(v)));
 
 export default function PanelArtInspector(p: PanelArtInspectorProps) {
   const { side, sel, patch, readOnly } = p;
@@ -22,7 +27,23 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
     <section>
       <h2>Artwork on the {side}</h2>
       {!sel && <p className="ps-note">{p.count === 0 ? 'Nothing here yet. Add text, an image or a shape.' : 'Select a piece of artwork on the panel to change it.'}</p>}
-      {sel && (
+      {sel?.kind === 'multi' && (
+        <fieldset className="ps-art" disabled={readOnly}>
+          <p className="ps-note" role="status">{sel.count} pieces selected. Drag to move them together. Hold Shift and tap a piece to add or remove it.</p>
+          <h3 className="ps-sub">Align to the panel</h3>
+          <div className="ps-row" role="group" aria-label="Align to the panel">
+            {ALIGN.map(([k, label]) => <button key={k} type="button" className="ps-btn ps-btn--quiet" onClick={() => p.alignTo(k)}>{label}</button>)}
+          </div>
+          <div className="ps-row">
+            <button type="button" className="ps-btn" onClick={p.onCopy}>Copy</button>
+            <button type="button" className="ps-btn" onClick={() => p.onArrange('forward')}>Bring forward</button>
+            <button type="button" className="ps-btn" onClick={() => p.onArrange('backward')}>Send back</button>
+            <button type="button" className="ps-btn" onClick={p.onLock}>Lock</button>
+            <button type="button" className="ps-btn ps-btn--danger" onClick={p.onDelete}>Delete {sel.count}</button>
+          </div>
+        </fieldset>
+      )}
+      {sel && sel.kind !== 'multi' && (
         <fieldset className="ps-art" disabled={readOnly}>
           {sel.kind === 'text' && (
             <>
@@ -98,6 +119,10 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
             <input type="range" min={10} max={100} value={Math.round(sel.opacity * 100)} onChange={e => patch({ opacity: Number(e.target.value) / 100 })} />
             <output>{Math.round(sel.opacity * 100)}%</output>
           </label>
+          <div className="ps-xy" role="group" aria-label="Position, centre of the artwork as a percentage of the panel">
+            <label className="ps-field">Across, %<input type="number" min={0} max={100} step={1} inputMode="numeric" value={sel.cx} onChange={e => e.target.value !== '' && p.setCentre({ x: pct(e.target.value) })} /></label>
+            <label className="ps-field">Down, %<input type="number" min={0} max={100} step={1} inputMode="numeric" value={sel.cy} onChange={e => e.target.value !== '' && p.setCentre({ y: pct(e.target.value) })} /></label>
+          </div>
           {p.spots.length > 0 && (
             <>
               <h3 className="ps-sub">Place at</h3>
@@ -108,9 +133,7 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
           )}
           <h3 className="ps-sub">Align to the panel</h3>
           <div className="ps-row" role="group" aria-label="Align to the panel">
-            {([['left', 'Left'], ['centerX', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['centerY', 'Middle'], ['bottom', 'Bottom']] as const).map(([k, label]) => (
-              <button key={k} type="button" className="ps-btn ps-btn--quiet" onClick={() => p.alignTo(k)}>{label}</button>
-            ))}
+            {ALIGN.map(([k, label]) => <button key={k} type="button" className="ps-btn ps-btn--quiet" onClick={() => p.alignTo(k)}>{label}</button>)}
           </div>
           <div className="ps-row">
             <button type="button" className="ps-btn ps-btn--quiet" onClick={() => patch({ angle: (sel.angle + 270) % 360 })}>Rotate 90° left</button>
@@ -121,9 +144,12 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
           <div className="ps-row">
             <button type="button" className="ps-btn" onClick={() => p.onOrder(true)}>Bring forward</button>
             <button type="button" className="ps-btn" onClick={() => p.onOrder(false)}>Send back</button>
+            <button type="button" className="ps-btn ps-btn--quiet" onClick={() => p.onArrange('front')}>To the front</button>
+            <button type="button" className="ps-btn ps-btn--quiet" onClick={() => p.onArrange('back')}>To the back</button>
+            <button type="button" className="ps-btn" onClick={p.onLock}>Lock</button>
             <button type="button" className="ps-btn ps-btn--danger" onClick={p.onDelete}>Delete</button>
           </div>
-          <p className="ps-note">Arrow keys nudge the selected artwork. Shift moves it ten steps.</p>
+          <p className="ps-note">Arrow keys nudge the selected artwork, Shift moves it ten steps. Ctrl+D copies, Ctrl+A selects all, hold Alt while dragging to skip the snap guides.</p>
         </fieldset>
       )}
     </section>

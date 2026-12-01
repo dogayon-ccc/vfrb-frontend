@@ -1,5 +1,7 @@
 // Artwork objects for the flat panels: shapes, font choices and what the inspector reads from a selected object.
 import { Gradient, Circle, Line, Polygon, Rect, Triangle, type FabricObject } from 'fabric';
+import { isLocked } from './panelCommon';
+import { toBox, centrePct, type Box } from './panelGeometry';
 import { WEB_FONTS, webFontFor, loadFont, nearestWeight, numericWeight } from './studioFonts';
 
 export const BASE_FONTS: [string, string][] = [['Serif', '"DM Serif Display", Georgia, serif'], ['Sans', 'Arial, Helvetica, sans-serif'], ['Bold sans', '"Arial Black", Arial, sans-serif']];
@@ -26,10 +28,11 @@ export function makeShape(kind: ShapeKind, cx: number, cy: number, fill = '#FFFF
   return new Line([0, 0, 220, 0], { ...at, fill: '', stroke: fill, strokeWidth: 10, ...(kind === 'dashed' ? { strokeDashArray: [28, 18] } : null) });
 }
 
-export type ArtKind = 'text' | 'image' | 'shape' | 'line';
+export type ArtKind = 'text' | 'image' | 'shape' | 'line' | 'multi';
 export interface ArtInfo {
   kind: ArtKind; text: string; fill: string; font: string; weight: number; italic: boolean; align: string; lineHeight: number; spacing: number;
   gradient: PanelGradient | null; outline: string; outlineWidth: number; angle: number; opacity: number; widthPct: number;
+  locked: boolean; count: number; cx: number; cy: number; box: Box | null; // box and centre are in panel units and percent of the panel
 }
 
 // A two-colour fill across the artwork. Angle 0 runs left to right, 90 top to bottom.
@@ -45,9 +48,9 @@ export function readGradient(fill: any): PanelGradient | null {
   return { from: String(sorted[0].color), to: String(sorted.at(-1)!.color), angle: (Math.round((Math.atan2(c.y2 - c.y1, c.x2 - c.x1) * 180) / Math.PI) + 360) % 360 };
 }
 
-export const kindOf = (o: any): ArtKind => (typeof o.text === 'string' ? 'text' : /^image$/i.test(o.type) ? 'image' : /^line$/i.test(o.type) ? 'line' : 'shape');
+export const kindOf = (o: any): ArtKind => (/^activeselection$/i.test(o.type) ? 'multi' : typeof o.text === 'string' ? 'text' : /^image$/i.test(o.type) ? 'image' : /^line$/i.test(o.type) ? 'line' : 'shape');
 
-export function readArt(o: FabricObject | undefined, panelW: number): ArtInfo | null {
+export function readArt(o: FabricObject | undefined, panelW: number, panelH = panelW): ArtInfo | null {
   if (!o) return null;
   const t = o as any, kind = kindOf(t), paint = kind === 'line' ? t.stroke : t.fill;
   const gradient = kind === 'line' ? null : readGradient(t.fill);
@@ -56,10 +59,15 @@ export function readArt(o: FabricObject | undefined, panelW: number): ArtInfo | 
     weight: numericWeight(t.fontWeight), italic: t.fontStyle === 'italic', align: String(t.textAlign ?? 'left'), lineHeight: t.lineHeight ?? 1.16, spacing: t.charSpacing ?? 0,
     outline: kind !== 'line' && typeof t.stroke === 'string' && t.stroke ? t.stroke : '#111111', outlineWidth: kind !== 'line' && t.stroke ? t.strokeWidth ?? 0 : 0,
     angle: Math.round(((o.angle ?? 0) % 360 + 360) % 360), opacity: o.opacity ?? 1, widthPct: Math.round((o.getScaledWidth() / panelW) * 100),
+    locked: isLocked(t), count: kind === 'multi' ? (t.getObjects?.().length ?? 2) : 1, ...(box => ({ box, ...(box ? (c => ({ cx: c.x, cy: c.y }))(centrePct(box, panelW, panelH)) : { cx: 50, cy: 50 }) }))(typeof t.getBoundingRect === 'function' ? toBox(t.getBoundingRect()) : null),
   };
 }
 
 const SHAPE_NAMES: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', triangle: 'Triangle', polygon: 'Star or diamond', line: 'Line' };
+// One stable key per piece, so a layer row keeps its identity while the list reorders.
+const keys = new WeakMap<object, number>(); let nextKey = 1;
+export const layerKey = (o: object): number => { let k = keys.get(o); if (!k) keys.set(o, (k = nextKey++)); return k; };
+export const layerKind = (o: any): 'text' | 'image' | 'shape' => (typeof o.text === 'string' ? 'text' : /^image$/i.test(o.type) ? 'image' : 'shape');
 export const layerName = (o: any): string => (typeof o.text === 'string' && o.text ? o.text.replace(/\s+/g, ' ').slice(0, 24) : SHAPE_NAMES[String(o.type).toLowerCase()] ?? 'Logo image');
 
 // Loads the face first so the text is measured with it, and snaps to a weight the face really has.
