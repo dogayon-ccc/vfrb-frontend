@@ -1,5 +1,5 @@
 /* Split: side by side from 1280px; below that the 3D preview stacks above the editor so the controls stay under the thumb. */
-.ds-cv .ds-stage-fit[data-split] { --ds-3d: 42%; }
+.ds-cv .ds-stage-fit[data-split] { --ds-3d: 45%; }
 .ds-cv .ds-stage-fit[data-split] > .ds-pane--3d { inset: 0 0 calc(100% - var(--ds-3d)) 0; border-bottom: 1px solid var(--cx-line, #46587f); }
 .ds-cv .ds-stage-fit[data-split] > .ds-pane--2d { inset: var(--ds-3d) 0 0 0; }
 .ds-ctrl-sep { align-self: center; width: 1px; height: 20px; background: var(--cx-line-strong, #7686a6); }
@@ -16,3 +16,4 @@
 @media (max-width: 599px) {
   .ds-lane-bottom[data-split] :is(.ds-ctrl[data-pane="3d"], .ds-ctrl-sep) { display: none; }
 }
+.ds-lane-bottom[data-split] button svg { flex-shrink: 0; }

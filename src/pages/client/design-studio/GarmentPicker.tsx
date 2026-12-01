@@ -79,19 +79,19 @@ function Legend({ labels, icons, present }: any) {
 
 // Header (title, close, tabs + Upload, badge key) and footer (actions) stick to the picker's scroll box. Once the grid scrolls, the
 // header collapses to one opaque row: the tabs and Upload (the picker sets data-compact).
-function Head({ title, sub, onClose, onExit, view, setView, legend, onUpload, side }: any) {
+function Head({ title, sub, onClose, onExit, exitLabel = 'Back to dashboard', view, setView, legend, onUpload, side }: any) {
   return (
     <div className="ds-pick-rail">
       <header className="ds-pick-head">
         <div className="ds-pick-titlebar">
-          {onExit && !onClose && <button type="button" className="ds-pick-exit" aria-label="Back to dashboard" title="Back to dashboard" onClick={onExit}><ArrowLeft size={18} aria-hidden="true"/></button>}
+          {onExit && !onClose && <button type="button" className="ds-pick-exit" aria-label={exitLabel} title={exitLabel} onClick={onExit}><ArrowLeft size={18} aria-hidden="true"/></button>}
           <h2 id="ds-pick-h">{title}</h2>
           {onClose && <button type="button" className="ds-pick-close" aria-label="Close" onClick={onClose}><X size={18} aria-hidden="true"/></button>}
         </div>
         {sub}
         <div className="ds-pick-row">
           <div className="ds-pick-tabs" role="radiogroup" aria-label="Garment source">
-            {[['inspiration', 'Start from a reference', 'Reference'], ['templates', 'Start from scratch', 'Scratch']].map(([id, label, short]) => (
+            {[['inspiration', 'Use a template', 'Templates'], ['templates', 'Build from scratch', 'Scratch']].map(([id, label, short]) => (
               <button key={id} type="button" role="radio" aria-checked={view === id} aria-label={label} onClick={() => setView(id)}>
                 <span className="ds-tab-long">{label}</span><span className="ds-tab-short" aria-hidden="true">{short}</span>
               </button>
@@ -312,7 +312,7 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
 }
 
 // A template card shows exactly what picking it opens: the model's own lighting for a derived template, or the vector sketch in the chosen
-// sleeve. Scratch is sketches only: a photo base is never drawn or opened from here (photos live under "Start from a reference").
+// sleeve. Scratch is sketches only: a photo base is never drawn or opened from here (photos live under "Use a template").
 function TemplateImage({ fam, cfg, pick = {} }: any) {
   const r = applyGarment(cfg, fam.id, pick);
   const base = BASE_PATHS[fam.id] ?? BASE_PATHS['Polo Shirt'];
@@ -322,7 +322,7 @@ function TemplateImage({ fam, cfg, pick = {} }: any) {
 
 const FIT_LABEL = { male: 'Men', female: 'Women', unisex: 'Unisex' };
 // Every fit and style of a family that resolves to an editable template, once each, with its tier (reference combinations are left out).
-// vectorOnly: template cards keep the vector templates; a real-photo base opens only from its photo under "Start from a reference".
+// vectorOnly: template cards keep the vector templates; a real-photo base opens only from its photo under "Use a template".
 export function combosFor(fam, { vectorOnly = false } = {}) {
   const seen = new Map();
   for (const fit of fam.fits.length ? fam.fits : [null]) for (const sleeve of fam.styles.length ? fam.styles : [null]) {
@@ -339,7 +339,7 @@ const ALL = 'all';
 const homeOf = (famId, cur) => (CATALOG.find(c => c.id === cur && c.families.some(f => f.id === famId)) ?? CATALOG.find(c => c.families.some(f => f.id === famId))).id;
 const ALL_FAMILIES = [...new Map(CATALOG.flatMap(c => c.families).map(f => [f.id, f])).values()].filter(f => f.status3D !== 'none');
 const OWN_FAMILIES = ALL_FAMILIES.filter(f => !f.derived);
-// Templates traced from a reference photo's model: listed under "Start from a reference", never under "Start from scratch".
+// Templates traced from a reference photo's model: listed under "Use a template", never under "Build from scratch".
 const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference');
 
 function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
@@ -368,7 +368,7 @@ function Choice({ label, items, value, set, text }: any) {
   );
 }
 
-// Step 2 of "Start from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
+// Step 2 of "Build from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
 function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' }: any) {
   const combos = combosFor(fam, VECTOR);
   const fits = [...new Set(combos.map(c => c.fit))];
@@ -554,7 +554,7 @@ function ArtScope({ value, onChange }: any) {
   );
 }
 
-export default function GarmentPicker({ tab = 'inspiration', inline = false, onExit = null, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, onAttachRefused = null, referenceName = null, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
+export default function GarmentPicker({ tab = 'inspiration', inline = false, onExit = null, exitLabel = undefined, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, onAttachRefused = null, referenceName = null, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
   // A landing tile's category (studioIntent.js) opens the scratch list filtered to it; an unknown id is ignored.
   const [startCat] = useState(() => { const c = inline && !cfg.garment ? peekStudioCategory() : null; return CATALOG.some(x => x.id === c) ? c : null; });
   useEffect(clearStudioCategory, []);
@@ -575,7 +575,7 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, onE
         )}
         {onSketchArt && !artRefused && <p><button type="button" className="ds-btn" onClick={onSketchArt} disabled={artChecking}><PencilRuler size={15} aria-hidden="true"/>Create a 2D garment from this photo</button> <span className="ds-note" role="status">{artChecking ? PERSON_CHECKING : 'Reads the outline into an editable sketch you confirm (2D only).'}</span></p>}</>
     : <><p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>{referenceName && <p className="ds-note">Reference photo attached: {referenceName}. It goes with your order.</p>}</>;
-  const head = (legend, side = null) => <Head title={title} sub={sub} onClose={onClose} onExit={onExit} view={view} setView={setView} legend={legend} side={side} onUpload={pendingArt ? null : onUpload}/>;
+  const head = (legend, side = null) => <Head title={title} sub={sub} onClose={onClose} onExit={onExit} exitLabel={exitLabel} view={view} setView={setView} legend={legend} side={side} onUpload={pendingArt ? null : onUpload}/>;
   // Compact header once the picker's scroll box (the inline stage or the modal) has scrolled. The gap between the two thresholds, with
   // scroll anchoring off (CSS), keeps the header's own height change from flipping it back.
   const root = useRef(null);

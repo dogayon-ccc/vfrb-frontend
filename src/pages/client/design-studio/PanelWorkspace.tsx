@@ -1,4 +1,6 @@
 import { default2dMode } from './panelMode';
+import TraceLayer from './TraceLayer';
+import TraceControls from './TraceControls';
 import { hasScreenEyedropper, pickScreenColour } from './eyedropper';
 import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
@@ -72,9 +74,12 @@ export interface PanelWorkspaceProps {
   /** The weave saved with the design (cloth garments only). */
   look?: string;
   onLook?: (id: string) => void;
+  /** Reference tracing guide: drawn over the panel in use, never part of the artwork. */
+  trace?: any;
+  setTrace?: (v: any) => void;
 }
 
-export function PanelWorkspace({ asset, colors, setColors, details, setDetails, initialArt, onArt, persist, embedded = false, title = 'Scrub top, short sleeve', subtitle = 'Pilot garment, base size only. Source licence not confirmed.', headerExtra, initialNotice = null, handleRef, readOnly = false, mode: modeProp, onMode: onModeProp, onHistory, look, onLook }: PanelWorkspaceProps) {
+export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColors, details, setDetails, initialArt, onArt, persist, embedded = false, title = 'Scrub top, short sleeve', subtitle = 'Pilot garment, base size only. Source licence not confirmed.', headerExtra, initialNotice = null, handleRef, readOnly = false, mode: modeProp, onMode: onModeProp, onHistory, look, onLook }: PanelWorkspaceProps) {
   const [preview, setPreviewState] = useState<PreviewLook>(loadPreview);
   const setPreview = useCallback((p: Partial<PreviewLook>) => setPreviewState(v => { const n = { ...v, ...p }; savePreview(n); return n; }), []);
   const viewer = useRef<Viewer3D>(null);
@@ -355,6 +360,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
+                {s === side && <TraceLayer trace={trace} w={sheets[s].w} h={sheets[s].h} over />}
               </div>
             </div>
             {pan.panning && <div className="ps-pan" onPointerDown={pan.startDrag(s)} aria-hidden="true" />}
@@ -386,6 +392,7 @@ export function PanelWorkspace({ asset, colors, setColors, details, setDetails, 
             <button type="button" aria-pressed={rightTab === 'scene'} onClick={() => setRightTab('scene')}>Scene and export</button>
           </div>
         )}
+        {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace} overOnly />}
         {!narrow && (rightTab === 'design' ? <>{designPanel}{panelBlock}</> : scenePanel)}
         {narrow && mtab === 'scene' && scenePanel}
         {narrow && mtab === 'parts' && <section><h2>Parts</h2>{partsBlock}</section>}

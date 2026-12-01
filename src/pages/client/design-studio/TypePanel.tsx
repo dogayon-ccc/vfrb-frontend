@@ -30,6 +30,8 @@ export default function TypePanel({ cfg, setCfg, onPickPart, onOpenTool, onChang
         {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
 
+      {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace}/>}
+
       <section>
         <PartButtons cfg={cfg} onPick={onPickPart}/>
         {photo && <p className="ds-note">{photoZoneNote(photo)}</p>}
@@ -38,8 +40,6 @@ export default function TypePanel({ cfg, setCfg, onPickPart, onOpenTool, onChang
       {/* Style options with no colourable part to live under (e.g. a photo base without a sleeve zone) */}
       {!parts.includes('body') && <PartStyles cfg={cfg} setCfg={setCfg} zone="body"/>}
       {!parts.includes('sleeve') && <PartStyles cfg={cfg} setCfg={setCfg} zone="sleeve"/>}
-
-      {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace}/>}
 
       {custom && (
         <section>

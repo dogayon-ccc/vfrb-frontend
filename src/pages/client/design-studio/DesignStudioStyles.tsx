@@ -451,6 +451,7 @@ export default function DesignStudioStyles() {
       .ds-trace-slot{position:absolute;inset:0;pointer-events:none;}
       .ds-trace{position:absolute;max-width:none;pointer-events:none;user-select:none;object-fit:contain;}
       .ds-trace[data-over]{z-index:3;mix-blend-mode:multiply;}
+      .ds-trace--panel{z-index:3;}
       .ds-trace-ctl{display:grid;gap:8px;}
       .ds-byo{display:grid;gap:8px;width:100%;}
       .ds-byo-range{padding:4px 16px;}

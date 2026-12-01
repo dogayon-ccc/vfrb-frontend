@@ -48,7 +48,7 @@ import { templateFacts, checkEdit, applyStateEdits } from './design-studio/desig
 import { describePatterns } from './design-studio/wovenPatterns';
 import { deserializeDesign, serializeDesign, draftLabel } from './design-studio/designSerialization';
 import { saveStatus, confirmedSave, saveErrorReason } from './design-studio/saveStatus';
-import { applyGarment, pieceOf, isCompleteOutfit, familyFor } from './design-studio/garmentCatalog';
+import { applyGarment, pieceOf, isCompleteOutfit, familyFor, FAMILY_BY_NAME } from './design-studio/garmentCatalog';
 import { withSleeve } from './design-studio/PartControls';
 import PanelSleeveSwitch from './design-studio/PanelSleeveSwitch';
 import { openTarget } from './design-studio/designGallery';
@@ -56,6 +56,7 @@ import { withPhotoColour } from './design-studio/photoColours';
 import { landingViewFor, type ViewMode } from './design-studio/studioView';
 import DraftStrip from './design-studio/DraftStrip';
 import GarmentPicker from './design-studio/GarmentPicker';
+import StartHub from './design-studio/StartHub';
 import { pickerTabFor } from './design-studio/pickerTab';
 import { selectFamily } from './design-studio/selectGarment';
 import { X } from 'lucide-react';
@@ -631,10 +632,18 @@ export default function DesignStudio() {
   }, [uset, cfg]);
   const prevGarment = useRef(cfg.garment);
   useEffect(() => {
-    if (!prevGarment.current && cfg.garment && tool === 'type') setTool('color');
+    // With a reference guide, stay on the Garment panel, where its controls are.
+    if (!prevGarment.current && cfg.garment && tool === 'type') { if (trace) setFlyOpen(true); else setTool('color'); }
     prevGarment.current = cfg.garment;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg.garment]);
+  const leaveStudio = useCallback(() => nav('/dashboard'), [nav]);
+  // "Start from a 3D model": the same garment selection as the picker, landing on the 3D view (panel garments open Split).
+  const openModel = useCallback((card, category, fit) => {
+    selectFamily(setCfg, FAMILY_BY_NAME[card.family], category, { sleeve: card.sleeve, fit });
+    if (card.kind === 'panels') { setBakedMode('split'); return; }
+    if (hasWebGL()) { keep3DRef.current = true; setHas3DLoaded(true); setViewMode('3d'); }
+  }, []);
   // "Upload my design": the file waits until a garment is chosen, then goes through the normal upload as artwork.
   const [pendingArt, setPendingArt] = useState(null);
   const [artScope, setArtScope] = useState(null); // what the uploaded photo shows: 'top' | 'bottom' | 'set' | null (not said)
@@ -1221,7 +1230,7 @@ export default function DesignStudio() {
           <div className={`ds-panelws${wsAway ? ' ds-away' : ''}`} aria-hidden={wsAway || undefined} {...(wsAway ? ({ inert: '' } as object) : null)}>
             <Suspense fallback={<p className="ps-state">Loading the garment panels</p>}>
               <PanelWorkspace key={`${baked.id}:${panelKey}`} embedded persist="design" asset={baked} handleRef={panelApi} readOnly={locked}
-                mode={bakedMode} onMode={setBakedMode} onHistory={setPanelCan}
+                mode={bakedMode} onMode={setBakedMode} onHistory={setPanelCan} trace={trace} setTrace={setTrace}
                 look={(cfg as any).fabricLook} onLook={(id: string) => setCfg((c: any) => ({ ...c, fabricLook: id }))}
                 colors={cfg.colors} setColors={setBakedColors} details={(cfg as any).details ?? {}} setDetails={setBakedDetails}
                 initialArt={panelArtRef.current} onArt={onPanelArt} title={garmentLabel(cfg.garment)} subtitle="Base-size preview only. Garment size is chosen separately in the bulk order."
@@ -1306,12 +1315,13 @@ export default function DesignStudio() {
               onUndo={locked ? null : lock?.warn ? () => setWarnAsk(true) : undo}
               rail={locked || baked ? null : { history: { undo: lock?.warn ? () => setWarnAsk(true) : undo, redo: lock?.warn ? () => setWarnAsk(true) : redo, canUndo, canRedo }, onShapes: () => setAssetsTab('shapes'), tool, setTool, flyTool: flyOpen && tool !== 'draw' ? tool : null, openFly, closeFly: () => setFlyOpen(false), pick, setPick, erasing, setErasing, color: brushColor, setColor: changeBrushColor, size: brushSize, setSize: changeBrushSize, opacity: brushOpacity, setOpacity: changeBrushOpacity, smooth: brushSmooth, setSmooth: changeBrushSmooth, brushKind, setBrushKind: changeBrushKind, sides: shapeSides, setSides: setShapeSides, colourOnly: colorOnly }}
               zoom={zoom} setZoom={setZoom} snapshot={snapshot} overlays={overlays}
-              blank={<GarmentPicker inline onExit={() => nav('/dashboard')} cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
-                onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
-                onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}
-                onUpload={null} pendingArt={pendingArt} onCancelArt={() => { setPendingArt(null); setArtRefused(null); }} onSketchArt={REF_PHOTO_TOOLS ? sketchPending : null}
-                artRefused={artRefused} artChecking={artChecking} onAttachRefused={attachRefusedArt} referenceName={logoUpload.reference?.name}
-                artScope={artScope} onArtScope={uset ? null : setArtScope}/>} setViewMode={setViewMode}
+              blank={<StartHub skip={!!pendingArt || !!uset} draft={pendingDraft} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel}
+                renderPicker={(view, back) => <GarmentPicker key={view} tab={view} inline onExit={back} exitLabel={back === leaveStudio ? 'Back to dashboard' : 'Back to the ways to start'} cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
+                  onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
+                  onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}
+                  onUpload={null} pendingArt={pendingArt} onCancelArt={() => { setPendingArt(null); setArtRefused(null); }} onSketchArt={REF_PHOTO_TOOLS ? sketchPending : null}
+                  artRefused={artRefused} artChecking={artChecking} onAttachRefused={attachRefusedArt} referenceName={logoUpload.reference?.name}
+                  artScope={artScope} onArtScope={uset ? null : setArtScope}/>}/>} setViewMode={setViewMode}
               viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>)}/>
 
         <StudioHelp mode={help} setMode={setHelp} ready={!!cfg.garment && !locked && !initFailed && !showInspo && !showShowcase}/>

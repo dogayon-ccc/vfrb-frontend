@@ -29,22 +29,10 @@ import { viewKey } from './railTools';
 import ToolRail from './ToolRail';
 import Navigator from './Navigator';
 import { panToFrac } from './navigatorView';
-import { traceBox } from './traceGuide';
+import TraceLayer from './TraceLayer';
 import { uses2DOnlyEffects } from './overlayTools';
 import './studioSplit.css';
 import useMedia from '../../../hooks/useMedia';
-
-// The tracing guide inside the artboard (canvas logical px, so it zooms and pans with the garment). Never a canvas object: exports,
-// thumbnails and saves render the Fabric canvas only. Under the garment by default (the canvas paints over it); over it while tracing.
-function TraceLayer({ trace, w, h }: any) {
-  const [nat, setNat] = useState(null);
-  useEffect(() => { setNat(null); }, [trace?.src]);
-  if (!trace || trace.hidden || !w || !h) return null;
-  const b = traceBox(trace, w, h, nat);
-  return <img className="ds-trace" src={trace.src} alt="" aria-hidden="true" draggable={false} data-over={trace.over ? '1' : undefined}
-    onLoad={e => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-    style={{ left: b.left, top: b.top, width: b.width, height: b.height, opacity: trace.opacity / 100 }}/>;
-}
 
 // Guides are remembered per user in this browser (the browser-wide key seeds a user's first visit); on a phone they start off.
 const guidesKey = () => { try { return guidePrefsKey(JSON.parse(localStorage.getItem('vfrb_user') || '{}')?.user_id); } catch { return guidePrefsKey(null); } };
@@ -202,7 +190,7 @@ export default function CanvasViewport({ panelArt = null,
   // ── Pan + pinned rulers ──
   // The wrapper is flex-centred in the pane's content box and transformed by translate(pan) scale(scale) about its centre, so
   // canvas (0, 0) lands at content centre + pan - size * scale / 2. Computed, not measured, so rulers never lag the canvas.
-  const split = false; // the split view is retired (2D edits do not render in 3D); the layout branches below stay inert
+  const split = show3D && viewMode === 'split';
   const view3D = show3D && (viewMode === '3d' || split);
   const wideSplit = useMedia('(min-width:1280px)'); // side by side; below it the panes stack and rulers step aside
   const show2D = viewMode !== '3d' || !show3D;
@@ -576,7 +564,7 @@ export default function CanvasViewport({ panelArt = null,
                   exploded={canExplode && explode} lighting={canExplode ? lighting : 'studio'} onPickZone={canExplode ? pickZone : null} turntable={spin}/>
               </Suspense>
             </ThreeEB>
-            {split && <span className="ds-pane-tag" aria-hidden="true">Preview · 3D</span>}
+            {split && <span className="ds-pane-tag">3D preview, approximate</span>}
             {!cfg.garment && (
               <p className="ds-stage-text" style={{ position:'absolute', top:'46%', left:0, right:0, textAlign:'center', pointerEvents:'none' }}>
                 Pick a garment to see it in 3D.

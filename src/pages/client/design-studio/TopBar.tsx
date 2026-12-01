@@ -39,8 +39,8 @@ function usePhone() {
 // The chip beside the switch says what 3D this exact design has (cap3D, shared Capability3D badge).
 export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels = false }: any) {
   const no3D = !panels && !has3DFor(cfg); // a flat-panel garment always has its own 3D
-  // Flat-panel garments add Split (2D beside 3D) to the same switch; narrow screens have no room for it (CSS hides it).
-  const modes: string[] = panels ? [VIEW_MODES[0], 'split', VIEW_MODES[1]] : [...VIEW_MODES];
+  // Narrow screens have no room for Split (CSS hides it).
+  const modes: readonly string[] = VIEW_MODES;
   const noGL = panels && !hasWebGL();
   const kind = panels && cap3D(cfg) === 'none' ? 'approx' : cap3D(cfg);
   const pickView = (m: any) => { if (m !== '2d') setHas3DLoaded(true); setViewMode(m); };
@@ -49,7 +49,7 @@ export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels 
       <div className="ds-bar-view" role="radiogroup" aria-label="2D or 3D view">
         {modes.map(m => (
           <button key={m} type="button" role="radio" data-view-mode={m} aria-checked={viewMode === m} disabled={m !== '2d' && (no3D || noGL)}
-            title={m === '2d' ? 'Exact 2D design view' : m === 'split' ? 'Flat pieces beside the 3D preview' : panels ? PANEL_3D_NOTE : view3DTitle(cfg, no3D)} onClick={() => pickView(m)}>
+            title={m === '2d' ? 'Exact 2D design view' : m === 'split' ? (panels ? 'Flat pieces beside the 3D preview' : no3D ? view3DTitle(cfg, no3D) : '2D editor beside the 3D preview') : panels ? PANEL_3D_NOTE : view3DTitle(cfg, no3D)} onClick={() => pickView(m)}>
             {m === 'split' ? 'Split' : m.toUpperCase()}
           </button>
         ))}

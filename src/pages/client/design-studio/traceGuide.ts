@@ -2,8 +2,8 @@
 // stage, never a Fabric object, so it cannot reach the design JSON, history, exports, thumbnails or the order. It is kept for this browser
 // tab only (sessionStorage), so a reload keeps it while the customer works, and nothing about it is ever sent anywhere.
 export const TRACE_KEY = 'ds_trace';
-export const TRACE_LIMITS = { opacity: [10, 90], scale: [25, 300], x: [-60, 60], y: [-60, 60] };
-const clamp = (v, [lo, hi], d) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(hi, Math.max(lo, n))) : d; };
+export const TRACE_LIMITS = { opacity: [10, 90], scale: [25, 300], x: [-60, 60], y: [-60, 60], rotate: [-180, 180] };
+const clamp = (v, [lo, hi]: number[], d) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(hi, Math.max(lo, n))) : d; };
 
 // A safe guide or null: an image data URL only (PNG, JPEG or WEBP, as the upload guard produces), numbers clamped.
 export function normalizeTrace(t) {
@@ -12,7 +12,7 @@ export function normalizeTrace(t) {
     src: t.src, name: typeof t.name === 'string' ? t.name.slice(0, 120) : 'reference',
     opacity: clamp(t.opacity, TRACE_LIMITS.opacity, 45), scale: clamp(t.scale, TRACE_LIMITS.scale, 100),
     x: clamp(t.x, TRACE_LIMITS.x, 0), y: clamp(t.y, TRACE_LIMITS.y, 0),
-    hidden: t.hidden === true, over: t.over === true,
+    rotate: clamp(t.rotate, TRACE_LIMITS.rotate, 0), hidden: t.hidden === true, over: t.over === true,
   };
 }
 export function readTrace() {

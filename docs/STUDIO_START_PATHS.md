@@ -1,0 +1,15 @@
+# Studio: four ways to start, and Split view
+
+All paths use the same editor and design format. Code: `StartHub.tsx`, `ModelLibrary.tsx`, `modelLibrary.ts`.
+
+| Path | What happens | Limits |
+|---|---|---|
+| Build from scratch | Category, blank vector garment, editor | Not pattern drafting. |
+| Use a template | VFRB template gallery, opens as the customer's own copy | |
+| Start from a reference | Image checked by the upload guard, shown as a guide: move, resize, rotate, fade, hide, remove | Kept in this browser tab only. Not saved with the design, exported or ordered. No locking control is needed: it cannot be dragged on the canvas. Panel garments show it over the panel only. |
+| Start from a 3D model | Library of served models with real-geometry thumbnails, then 3D (panel garments open Split) | No model is verified. No customer `.glb` import. |
+| Continue recent design | Restores the account draft; My Designs link | |
+
+**Split** is now on the 2D silhouette editor too. Colours, text and logos reach the 3D preview live. Effects the 3D view cannot draw are named by the existing 3D note. The switch is hidden at 900 px and narrower; between 901 and 1279 px the panes stack.
+
+Thumbnails: `node tools/model-thumbs.mjs <served models folder>` (needs `sharp`, already present in `node_modules` as a dependency of another package). Re-run it when a model file changes; `tools/start-paths-checks.mjs` fails if a card has no thumbnail for its file.
