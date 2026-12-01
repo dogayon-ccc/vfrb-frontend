@@ -38,8 +38,8 @@
 @media (min-width: 1024px) {
   .ds .ds-tool-slot { overflow-x: hidden; }
   .ds.ds .ds-tool-slot .ds-tools { grid-template-columns: repeat(2, 44px); column-gap: 1px; gap: 1px; }
-  .ds.ds .ds-tool-slot { overflow-x: hidden; }
   .ds.ds .ds-tool-slot .ds-tools-ink { margin: 0; }
+  .ds.ds .ds-tool-slot .ds-tools-ink input { display: block; }
   .ds.ds .ds-tool-slot { padding-top: 2px; }
 }
 @media (min-width: 1024px) and (max-height: 1000px) {
