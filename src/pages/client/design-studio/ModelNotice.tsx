@@ -1,4 +1,5 @@
 // Says what happened when a 3D model file cannot load. Drawn over the viewer; the 2D design is never touched.
+import './studioSplit.css';
 export interface ModelProblem { url: string; kind: 'missing' | 'substitute'; garment: string }
 
 export default function ModelNotice({ problems, attempt, onRetry }: { problems: ModelProblem[]; attempt: number; onRetry: () => void }) {
