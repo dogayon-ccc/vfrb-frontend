@@ -13,12 +13,11 @@ import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
 import { getStorageUrl } from '../../utils/fileUrl';
 import { fetchAllPages } from '../../utils/fetchAllPages';
 import { setStudioLock } from '../../utils/studioLock';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Palette } from 'lucide-react';
-import DesignEntryOptions from '../../components/customer/DesignEntryOptions';
 import { startBlankStudio } from '../../utils/designEntry';
 import { DESIGN_SORTS, sortDesigns, isStarter, editedLine } from '../../utils/designList';
 import '../../styles/customer-entry.css';
@@ -135,11 +134,6 @@ export default function MyDesigns() {
   const [tab, setTab] = useState(() => ['draft', 'ordered', 'inspo'].includes(sp.get('tab')) ? sp.get('tab') : 'all');
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('recent');
-  const [entryOpen, setEntryOpen] = useState(false);
-  const entryRef = useRef<HTMLDivElement>(null);
-  const tileRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (entryOpen) entryRef.current?.focus(); }, [entryOpen]);
-  const closeEntry = () => { setEntryOpen(false); tileRef.current?.focus(); };
 
   const load = () => {
     setLoading(true); setError(false);
@@ -271,7 +265,7 @@ export default function MyDesigns() {
       {error && <EmptyState illustration="error" headline="Couldn't load your designs" sub="Check your connection and try again." cta={{ label: 'Retry', onClick: load }} />}
       {empty && tab !== 'inspo' && (
         <Card padding="lg" className="mx-start" title="Create your first uniform design" subtitle="Designs you save appear here, ready to edit or order in bulk.">
-          <DesignEntryOptions hasTemplates={nInspo > 0} />
+          <Button variant="primary" size="lg" icon="designStudio" onClick={openStudioBlank}>Start a new design</Button>
           <ol className="mx-steps">
             {STEPS.map(([t, d], n) => <li key={t}><span aria-hidden="true">{n + 1}</span><strong>{t}</strong><p>{d}</p></li>)}
           </ol>
@@ -285,18 +279,12 @@ export default function MyDesigns() {
       <ConfirmDialog open={!!askDelete} {...DELETE_COPY} busy={deleting} onCancel={() => setAskDelete(null)} onConfirm={confirmDelete}/>
       {noMatch && <EmptyState illustration="order" headline="No designs match your search" sub="Try a different garment name." />}
 
-      {entryOpen && !loading && !error && total > 0 && (
-        <div className="de-panel" id="md-entry" ref={entryRef} tabIndex={-1} role="region" aria-label="Ways to start a design" onKeyDown={e => e.key === 'Escape' && closeEntry()}>
-          <div className="de-panel-h"><h2>How do you want to begin?</h2><button type="button" className="de-close" onClick={closeEntry}>Close</button></div>
-          <DesignEntryOptions hasTemplates={nInspo > 0} onPick={() => setEntryOpen(false)} />
-        </div>
-      )}
       {q.trim() && !loading && !error && nShown > 0 && <p className="mx-count" role="status">{nShown} {nShown === 1 ? 'design matches' : 'designs match'} your search</p>}
 
       {!loading && !error && (total > 0 || (tab === 'inspo' && nInspo > 0)) && !noMatch && (
         <div className="cx-dgrid">
-          {tab !== 'inspo' && <button type="button" ref={tileRef} className="cx-newtile" aria-expanded={entryOpen} aria-controls="md-entry" onClick={() => (entryOpen ? closeEntry() : setEntryOpen(true))}>
-            <Palette size={22} aria-hidden="true" /> <strong>Start a new design</strong><span>Choose how to begin</span>
+          {tab !== 'inspo' && <button type="button" className="cx-newtile" onClick={openStudioBlank}>
+            <Palette size={22} aria-hidden="true" /> <strong>Start a new design</strong><span>Opens the Design Studio</span>
           </button>}
           {showDraft && (
             <DesignCard i={0} img={draft.preview_dataurl} garment={cfg.garment} colors={cfg.colors} pieces={draftPieces(cfg, draft.preview_dataurl)}

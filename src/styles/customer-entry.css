@@ -1,21 +1,4 @@
-/* Design entry options, design sort, My Designs grid and Orders sections. Customer tokens only. */
-.de{display:grid;gap:10px}
-.de-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
-.de-opt{display:grid;height:100%;box-sizing:border-box;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:12px;width:100%;min-height:88px;padding:14px;text-align:left;font:inherit;color:inherit;text-decoration:none;cursor:pointer;
-  background:var(--cx-card);border:1px solid var(--cx-line);border-radius:12px;transition:border-color var(--cx-dur-2) var(--cx-ease),background var(--cx-dur-2) var(--cx-ease)}
-.de-opt:hover{border-color:var(--teal);background:var(--cx-thread-tint)}
-.de-opt:focus-visible{outline:3px solid var(--cx-thread-ink);outline-offset:2px}
-.de-ico{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--cx-thread-tint);color:var(--cx-thread-ink)}
-.de-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.de-txt strong{font-size:15px;font-weight:800;color:var(--ink)}
-.de-txt small{font-size:13px;line-height:1.45;color:var(--cx-ink-2)}
-.de-note{margin:0;font-size:13px;line-height:1.5;color:var(--cx-ink-2);max-width:68ch}
-.de-panel{margin:0 0 16px;padding:16px;background:var(--cx-paper-2);border:1px solid var(--cx-line);border-radius:14px}
-.de-panel-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.de-panel-h h2{margin:0;font-size:16px;font-weight:800}
-.de-close{min-height:44px;min-width:44px;padding:0 12px;border:0;background:none;font:inherit;font-weight:700;color:var(--cx-thread-ink);cursor:pointer;border-radius:8px}
-.de-close:focus-visible{outline:3px solid var(--cx-thread-ink);outline-offset:2px}
-
+/* My Designs sort and grid, Orders sections. Customer tokens only. */
 /* My Designs: search, sort and chips on one tool row; cards never narrower than 250px where the width allows. */
 .mx-tools-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mx-tools-row .mx-search{flex:1 1 220px;max-width:420px}
@@ -32,4 +15,3 @@
 .ox-reply{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;color:var(--attention-ink)}
 .ox-reply::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--attention)}
 .dx-attn{margin-bottom:18px}
-@media(prefers-reduced-motion:reduce){.de-opt{transition:none}}

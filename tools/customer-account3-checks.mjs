@@ -2,15 +2,16 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-const root = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../', import.meta.url));
 const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vfrb-a3-'));
 const load = async (name) => {
   const out = path.join(tmp, `${name}.mjs`);
   await build({ entryPoints: [path.join(root, `src/utils/${name}.ts`)], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
-  return import(out);
+  return import(pathToFileURL(out).href);
 };
 let pass = 0, fail = 0;
 const t = (n, ok) => { ok ? pass++ : (fail++, console.log('FAIL', n)); };
@@ -45,21 +46,12 @@ t('attention: counts, plural wording, and the filtered orders link', two[0].coun
 const sp = OA.splitActive([{ pieces: [o(1, 'completed')] }, { pieces: [o(2, 'cancelled'), o(3, 'sewing')] }, { pieces: [o(4, 'pending')] }]);
 t('split: a set with any active piece stays in progress; order is preserved', sp.active.length === 2 && sp.past.length === 1 && sp.past[0].pieces[0].order_id === 1);
 
-t('entry: with no starter rows the template option is hidden', DE.entryOptions(false).map(e => e.id).join() === 'studio,reference' && DE.entryOptions(true).map(e => e.id).join() === 'studio,template,reference');
-t('entry: routes point at pages that exist (template list, order wizard upload)', DE.ENTRY_OPTIONS.find(e => e.id === 'template').to === '/my-designs?tab=inspo' && DE.ENTRY_OPTIONS.find(e => e.id === 'reference').to === '/order/create');
-t('entry: no option promises 3D editing or build-from-blank', !DE.ENTRY_OPTIONS.some(e => /3d|blank|scratch/i.test(`${e.title} ${e.body}`)));
-{ const seen = []; const store = { studio_config: '{"a":1}', studio_lock: 'x' };
-  globalThis.sessionStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
-  DE.startBlankStudio(to => seen.push(to));
-  t('entry: starting from the picker clears the stale design handoff and opens the Studio', seen.join() === '/design-studio' && !('studio_config' in store) && !('studio_lock' in store));
-  delete globalThis.sessionStorage; }
 
-const dash = rd('src/pages/client/Dashboard.tsx'), md = rd('src/pages/client/MyDesigns.tsx'), ord = rd('src/pages/client/Orders.tsx'), css = rd('src/styles/customer-entry.css'), comp = rd('src/components/customer/DesignEntryOptions.tsx');
+const dash = rd('src/pages/client/Dashboard.tsx'), md = rd('src/pages/client/MyDesigns.tsx'), ord = rd('src/pages/client/Orders.tsx'), css = rd('src/styles/customer-entry.css');
 t('dashboard: still exactly four data requests (no extra poll for the strip)', (dash.match(/axios\.get\(|fetchAllPages\(/g) ?? []).length === 4);
 t('dashboard: recent designs come from own designs only, five at most, and the empty state is explained', /recentOwnDesigns\(g\.value\.data, 5\)/.test(dash) && /designs\.slice\(0, draft \? 4 : 5\)/.test(dash) && /Designs you save in the Studio appear here/.test(dash));
 t('dashboard: attention strip is derived from loaded orders and hidden while loading or on error', /!loading && !error && attention\.length > 0 && <AttentionStrip/.test(dash) && /attentionItems\(orders\)/.test(dash));
 t('my designs: sort select is labelled and every option comes from DESIGN_SORTS', /htmlFor="md-sort"/.test(md) && /id="md-sort"/.test(md) && /DESIGN_SORTS\.map/.test(md));
-t('my designs: the first tile discloses the entry options with aria-expanded/aria-controls and Escape closes them', /aria-expanded=\{entryOpen\}/.test(md) && /aria-controls="md-entry"/.test(md) && /key === 'Escape'/.test(md) && /id="md-entry"/.test(md));
 t('my designs: ownership filtering unchanged (past = archived non-copy, copies = is_copy) and starters use isStarter', /x\.is_archived && !x\.is_copy/.test(md) && /rows\.filter\(x => x\.is_copy/.test(md) && /rows\.filter\(isStarter\)/.test(md));
 t('my designs: delete still goes through ConfirmDialog and the ownership guard', md.includes('<ConfirmDialog open={!!askDelete}') && md.includes('if (!d || !canDeleteCopy(d, orders))'));
 t('my designs: one gallery is sorted across copies, in-order and past cards (draft stays pinned)', /const gallery = sortDesigns\(\[/.test(md) && /gallery\.map\(/.test(md));
@@ -69,8 +61,14 @@ t('orders: sections only when both active and finished orders exist and nothing 
 t('orders: page source still carries no payment, quotation or invoice wording', !/payment|proposal|invoice/i.test(ord));
 t('css: card grid never goes below 250px from 620px up', /@media\(min-width:620px\)\{\.cx-page \.cx-dgrid\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)\}\}/.test(css));
 t('css: no raw hex colours and no looping animation in the new stylesheet', !/#[0-9a-f]{3,8}\b/i.test(css) && !/infinite/.test(css));
-t('css: entry options keep a 44px target and honour reduced motion', /\.de-opt\{[^}]*min-height:88px/.test(css) && /\.de-close\{min-height:44px;min-width:44px/.test(css) && /prefers-reduced-motion:reduce\)\{\.de-opt\{transition:none/.test(css));
-t('entry component: uses router links for routes and a button only for the Studio handoff', /<Link to=\{o\.to\}/.test(comp) && /<button type="button" className="de-opt"/.test(comp));
+
+{ const seen = []; const store = { studio_config: '{"a":1}', studio_lock: 'x' };
+  globalThis.sessionStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
+  DE.startBlankStudio(to => seen.push(to));
+  t('entry: starting a design clears the stale handoff and opens the Studio, which owns the start paths', seen.join() === '/design-studio' && !('studio_config' in store) && !('studio_lock' in store));
+  delete globalThis.sessionStorage; }
+t('entry: My Designs has one start control, a direct Studio link, and no second chooser', /className="cx-newtile" onClick=\{openStudioBlank\}/.test(md) && !/DesignEntryOptions|md-entry|entryOpen/.test(md) && !fs.existsSync(path.join(root, 'src/components/customer/DesignEntryOptions.tsx')));
+t('entry: the shared helper no longer carries a second list of start options', !/ENTRY_OPTIONS|entryOptions/.test(rd('src/utils/designEntry.ts')));
 
 const lay = rd('src/layouts/CustomerLayout.tsx'), shell = rd('src/styles/customer-shell.css'), msg = rd('src/pages/client/Messages.tsx'), kit = rd('src/components/customer/kit.tsx'), prof = rd('src/pages/client/settings/ProfileSection.tsx');
 t('a11y: brand and account links are named by their visible text (label in name), with the purpose as a title', /className="cx-brand" title="Back to dashboard"/.test(lay) && /className="cx-user" title="Account settings"/.test(lay) && !/className="cx-(brand|user)"[^>]*aria-label/.test(lay));
