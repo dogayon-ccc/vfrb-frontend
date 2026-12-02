@@ -8,6 +8,7 @@ import { getGarmentPaths } from './garmentPaths';
 import { ENTRIES } from './designGallery';
 import { CATALOG } from './garmentCatalog';
 import { modelLibrary } from './modelCatalog';
+import { closestMatches, catalogNames, needsSleeve, PIECE_QUESTION, SLEEVE_QUESTION, NECK_QUESTION, type Answers } from './referenceMatch';
 import { prepareUpload, fitForCanvas } from './uploadGuard';
 import { peekStudioCategory } from '../../../utils/studioIntent';
 import './startHub.css';
@@ -46,10 +47,15 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
     return c && CATALOG.some((x: any) => x.id === c) ? 'scratch' : null;
   });
   const [tracing, setTracing] = useState(false); // reference chosen, now picking the garment it guides
+  const [asking, setAsking] = useState(false); // reference chosen, answering the three garment questions
+  const [answers, setAnswers] = useState<Answers>({ piece: 'top', sleeve: 'Short', neck: 'collar' });
+  const [match, setMatch] = useState<string[]>([]); // closest garment names, shown while picking
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const home = () => { setPath(null); setTracing(false); };
+  const home = () => { setPath(null); setTracing(false); setAsking(false); setMatch([]); };
+  const names = () => catalogNames(CATALOG as any);
+  const go = (use: boolean) => { setMatch(use ? closestMatches(answers, names()).map(m => m.garment) : []); setAsking(false); setTracing(true); };
 
   if (skip) return <>{renderPicker('templates', onExit)}</>;
   if (path === 'scratch') return <>{renderPicker('templates', home)}</>;
@@ -66,11 +72,39 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
     } catch { setProblem('Could not read that image. Try another file.'); } finally { setBusy(false); }
   };
 
+  if (path === 'reference' && asking && trace) {
+    const guess = closestMatches(answers, names());
+    const set = (k: keyof Answers, v: string) => setAnswers(a => ({ ...a, [k]: v } as Answers));
+    const Opts = ({ k, list }: { k: keyof Answers; list: [string, string][] }) => (
+      <div className="ds-hub-opts" role="radiogroup">{list.map(([v, l]) => (
+        <button key={v} type="button" role="radio" aria-checked={answers[k] === v} className={`ds-btn${answers[k] === v ? ' ds-btn--primary' : ''}`} onClick={() => set(k, v)}>{l}</button>))}</div>);
+    return (
+      <div className="ds-hub">
+        <Bar title="What is in your picture?" onBack={() => setAsking(false)}/>
+        <div className="ds-hub-ask">
+          <img src={trace.src} alt="Your reference image"/>
+          <div>
+            <fieldset><legend>What kind of garment?</legend><Opts k="piece" list={PIECE_QUESTION}/></fieldset>
+            {needsSleeve(answers.piece) && <fieldset><legend>Sleeves</legend><Opts k="sleeve" list={SLEEVE_QUESTION}/></fieldset>}
+            {needsSleeve(answers.piece) && <fieldset><legend>Neckline</legend><Opts k="neck" list={NECK_QUESTION}/></fieldset>}
+            <p className="ds-hub-note" role="status">{guess.length ? `Closest garments: ${guess.map(g => g.garment).join(', ')}.` : 'No garment here is close to that. You can still browse them all.'}</p>
+            <div className="ds-hub-actions">
+              <button type="button" className="ds-btn ds-btn--primary" onClick={() => go(true)}>Show garments</button>
+              <button type="button" className="ds-btn" onClick={() => go(false)}>Skip, browse all</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (path === 'reference' && tracing && trace) return (
     <div className="ds-hub-withref">
       <div className="ds-hub-refbar" role="status">
         <img src={trace.src} alt=""/>
-        <span><strong>Pick the garment to trace over.</strong> Your image stays a separate guide.</span>
+        <span><strong>Pick the garment to trace over.</strong> Your image stays a separate guide.
+          {match.length > 0 && <> Closest to your picture: <strong>{match.join(', ')}</strong>.</>}
+</span>
       </div>
       <div className="ds-hub-refpick">{renderPicker('templates', () => setTracing(false))}</div>
     </div>
@@ -96,7 +130,7 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
           <p>It does not become editable garment parts, and it is not saved with the design, exported or sent with your order. It stays in this browser tab.</p>
           {trace && (
             <div className="ds-hub-actions">
-              <button type="button" className="ds-btn ds-btn--primary" onClick={() => setTracing(true)}>Use as guide and pick a garment</button>
+              <button type="button" className="ds-btn ds-btn--primary" onClick={() => setAsking(true)}>Use as guide and pick a garment</button>
               <button type="button" className="ds-btn" onClick={() => setTrace?.(null)}>Remove image</button>
             </div>
           )}

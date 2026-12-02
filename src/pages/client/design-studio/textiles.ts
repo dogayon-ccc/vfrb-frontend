@@ -4,6 +4,8 @@
 // a (colour 1), b (colour 2). Nothing here is a verified textile of any community: the Philippine-inspired set is original VFRB artwork.
 // Params live in cfg.patternParams[zone] next to cfg.patterns[zone] = id; they are clamped on use so an old or hand-edited record cannot break rendering.
 
+import { UNIFORM_TEXTILES } from './textilesUniform';
+
 export type Role = 'a' | 'b' | 'bg';
 type Pt = [number, number];
 export type Shape =
@@ -13,7 +15,7 @@ export type Shape =
   | { t: 'l'; pts: Pt[]; w: number; c: Role; o?: number; closed?: boolean };
 export interface Textile { id: string; label: string; cat: string; note: string; w: number; h: number; shapes: Shape[] }
 
-export const TEXTILE_CATEGORIES = ['Stripes & checks', 'Plaids', 'Herringbone', 'Houndstooth-inspired', 'Woven bands', 'Diamonds & steps', 'Zigzag & chevron', 'Dots & grids', 'Botanical', 'Abstract ornamental', 'Philippine-inspired'] as const;
+export const TEXTILE_CATEGORIES = ['Stripes & checks', 'Plaids', 'Herringbone', 'Houndstooth-inspired', 'Woven bands', 'Diamonds & steps', 'Zigzag & chevron', 'Dots & grids', 'Botanical', 'Abstract ornamental', 'Philippine-inspired', 'Uniform fabrics'] as const;
 
 const r2 = (n: number) => Math.round(n * 1e4) / 1e4;
 const R = (x: number, y: number, w: number, h: number, c: Role, o?: number): Shape => ({ t: 'r', x, y, w, h, c, o });
@@ -113,6 +115,7 @@ export const TEXTILES: Textile[] = [
   T('t-alon', 'Alon waves', PH, PHN, 32, 24, [wave(0.2, 0.1, 1, 0.07, 'a'), wave(0.5, 0.1, 1, 0.07, 'b'), wave(0.8, 0.1, 1, 0.07, 'a')]),
   T('t-palay', 'Palay stalks', PH, PHN, 30, 36, [L([[0.5, 0], [0.5, 1]], 0.03, 'a'), ...[0.15, 0.4, 0.65, 0.9].flatMap(y => [oval(0.4, y, 0.09, 0.035, -55, 'b'), oval(0.6, y - 0.08, 0.09, 0.035, 55, 'b')])]),
   T('t-tikog', 'Tikog stripes', PH, PHN, 30, 10, [R(0, 0, 0.3, 1, 'a'), R(0.38, 0, 0.1, 1, 'b'), R(0.56, 0, 0.18, 1, 'a', 0.6), R(0.82, 0, 0.06, 1, 'b')]),
+  ...UNIFORM_TEXTILES,
 ];
 
 const BY_ID = new Map(TEXTILES.map(t => [t.id, t]));

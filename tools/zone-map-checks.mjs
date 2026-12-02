@@ -152,7 +152,7 @@ const SF = await v.ssrLoadModule('/src/pages/client/design-studio/studioFonts.ts
 const FAMILIES = [...new Set(G.CATALOG.flatMap(c => c.families).map(f => f.id))];
 const corners = (it) => { const a = (it.angle ?? 0) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return [[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(([u, w]) => [it.x + (u * it.width * c - w * it.drawH * sn) / 2, it.y + (u * it.width * sn + w * it.drawH * c) / 2]); };
 
-t('layout library: unique ids, only shapes the factory draws, only fonts the Studio loads, all 12 categories present', () => {
+t('layout library: unique ids, only shapes the factory draws, only fonts the Studio loads, every category present', () => {
   const kinds = new Set(['rect', 'roundrect', 'circle', 'ellipse', 'triangle', 'line', 'star', 'polygon', 'arrow', ...Object.keys(OT.SHAPE_PATHS)]);
   const fonts = new Set(SF.WEB_FONTS.map(f => f.family));
   assert.equal(new Set(LL.LAYOUTS.map(l => l.id)).size, LL.LAYOUTS.length);

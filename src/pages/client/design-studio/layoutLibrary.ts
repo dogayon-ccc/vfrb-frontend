@@ -3,8 +3,9 @@
 // current garment and face AND the whole composition fits on the cloth (layoutFit); there is no cuff zone in any VFRB template, so no cuff layout.
 import { inPoly, snapInside, boxesOverlap } from './zoneMap';
 import type { Pt, Zone, ZoneSet, Box } from './zoneMap';
+import { BUSINESS_CATEGORIES, BUSINESS_LAYOUTS } from './layoutBusiness';
 
-export const CATEGORIES = ['Left chest', 'Center chest', 'Full front', 'Back', 'Sleeve', 'Collar', 'Hem', 'Monogram', 'Badge', 'Woven bands', 'Floral', 'Geometric'] as const;
+export const CATEGORIES = ['Left chest', 'Center chest', 'Full front', 'Back', 'Sleeve', 'Collar', 'Hem', 'Monogram', 'Badge', 'Woven bands', 'Floral', 'Geometric', ...BUSINESS_CATEGORIES] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 // fx/fy: centre as a fraction of the zone box (fy of the zone height, or of its width when the layout has uw, so round motifs stay round).
@@ -89,6 +90,7 @@ export const LAYOUTS: Layout[] = [
     S('polygon', 0.5, 0.5, 0.42, INK, 'Hexagon'), S('star', 0.5, 0.5, 0.3, GOLD, 'Star'), S('circle', 0.5, 0.5, 0.08, INK, 'Core')] },
   { id: 'geo-diagonals', name: 'Diagonal stripes', note: 'Three slanted bars', cat: 'Geometric', zone: 'body', face: 'front', uw: true, items: [
     S('rect', 0.5, 0.45, 0.6, INK, 'Bar 1', { h: 0.06, angle: -30 }), S('rect', 0.5, 0.55, 0.6, GOLD, 'Bar 2', { h: 0.06, angle: -30 }), S('rect', 0.5, 0.65, 0.6, INK, 'Bar 3', { h: 0.06, angle: -30 })] },
+  ...BUSINESS_LAYOUTS,
 ];
 
 // h/w of each factory shape at its natural aspect (overlayTools.makeShape); only used to size the fit test and the preview.

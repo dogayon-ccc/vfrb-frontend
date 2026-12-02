@@ -55,3 +55,11 @@
   .ds-lib[data-picked] .ds-lib-detail{order:-1;position:static;max-height:none;}
   .ds-lib-detail>.ds-btn{position:static;}
 }
+
+.ds-hub-ask{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;padding:16px;align-items:start;}
+.ds-hub-ask img{width:100%;max-height:60vh;object-fit:contain;background:#fff;border-radius:8px;}
+.ds-hub-ask fieldset{border:0;margin:0 0 14px;padding:0;}
+.ds-hub-ask legend{font-weight:600;margin-bottom:6px;}
+.ds-hub-opts{display:flex;flex-wrap:wrap;gap:8px;}
+.ds-hub-opts .ds-btn{min-height:44px;}
+@media (max-width:640px){.ds-hub-ask{grid-template-columns:minmax(0,1fr);}}
