@@ -1,7 +1,8 @@
 // Moves the flat panels like paper on a table: Hand tool, Space+drag, middle button, wheel, arrows and two fingers, at any zoom.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import type { PanelSide } from './pilotPanels';
-import { clampZoom, type PanelTool } from './PanelCanvasBar';
+import { clampZoom, ZOOM_STEP, type PanelTool } from './PanelCanvasBar';
+import { zoomAbout } from './panelGeometry';
 import { SIDES } from './panelCommon';
 
 export interface Offset { x: number; y: number }
@@ -43,11 +44,13 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
   }, []);
   const reset = useCallback(() => setOffsets({ front: ZERO, back: ZERO }), []);
 
-  // Zooming keeps the middle of the view where it was.
-  const lastZoom = useRef(zoom);
+  // Zooming keeps the point under the cursor (or the middle of the view) where it was.
+  const lastZoom = useRef(zoom), anchor = useRef<Offset>(ZERO);
+  const zoomTo = useCallback((z: number, at: Offset = ZERO) => { const next = clampZoom(z); if (next !== live.current.zoom) anchor.current = at; setZoom(next); }, [setZoom]);
   useEffect(() => {
     const k = zoom / lastZoom.current; lastZoom.current = zoom;
-    setOffsets(v => Object.fromEntries(SIDES.map(s => [s, clampOffset({ x: v[s].x * k, y: v[s].y * k }, sheets[s], hostSize[s])])) as Record<PanelSide, Offset>);
+    const at = anchor.current; anchor.current = ZERO;
+    setOffsets(v => Object.fromEntries(SIDES.map(s => [s, clampOffset(zoomAbout(v[s], k, at), sheets[s], hostSize[s])])) as Record<PanelSide, Offset>);
   }, [zoom, sheets, hostSize]);
 
   // One drag, followed on the window so it survives leaving the mat; releasing or cancelling ends it.
@@ -72,11 +75,16 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
   useEffect(() => {
     const off = SIDES.map(s => {
       const el = hosts.current[s]; if (!el) return () => {};
+      // A point on screen as a distance from the middle of the mat's content box, which is where the sheet is centred.
+      const fromMid = (x: number, y: number): Offset => {
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+        return { x: x - (r.left + pl + (r.width - pl - pr) / 2), y: y - (r.top + pt + (r.height - pt - pb) / 2) };
+      };
       const mouse = (e: MouseEvent) => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); drag(s, e.clientX, e.clientY, null); } };
       const wheel = (e: WheelEvent) => {
         e.preventDefault();
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1;
-        if (e.ctrlKey || e.metaKey) { setZoom(clampZoom(live.current.zoom + (e.deltaY < 0 ? 0.25 : -0.25))); return; }
+        if (e.ctrlKey || e.metaKey) { zoomTo(live.current.zoom + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP), fromMid(e.clientX, e.clientY)); return; }
         const sideways = e.shiftKey && !e.deltaX;
         moveBy(s, -(sideways ? e.deltaY : e.deltaX) * unit, sideways ? 0 : -e.deltaY * unit);
       };
@@ -86,7 +94,7 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
       const touchMove = (e: TouchEvent) => {
         if (!two || e.touches.length !== 2) return;
         e.preventDefault(); e.stopPropagation();
-        const n = read(e.touches); moveBy(s, n.x - two.x, n.y - two.y); setZoom(clampZoom(two.z * n.d / (two.d || 1))); two.x = n.x; two.y = n.y;
+        const n = read(e.touches); moveBy(s, n.x - two.x, n.y - two.y); zoomTo(two.z * n.d / (two.d || 1), fromMid(n.x, n.y)); two.x = n.x; two.y = n.y;
       };
       const touchEnd = (e: TouchEvent) => { if (e.touches.length < 2) two = null; };
       const opt = { capture: true, passive: false } as const;
@@ -98,7 +106,7 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
       };
     });
     return () => off.forEach(f => f());
-  }, [hosts, drag, moveBy, setZoom]);
+  }, [hosts, drag, moveBy, zoomTo]);
 
   // H and V pick the tool; holding Space borrows the Hand.
   useEffect(() => {
@@ -109,13 +117,16 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
       if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) setSpace(true); return; }
       const k = e.key.toLowerCase();
       if (k === 'h') setTool('pan'); else if (k === 'v') setTool('select');
+      else if (e.key === '+' || e.key === '=') zoomTo(live.current.zoom + ZOOM_STEP);
+      else if (e.key === '-') zoomTo(live.current.zoom - ZOOM_STEP);
+      else if (e.key === '0') { zoomTo(1); reset(); }
     };
     const up = (e: KeyboardEvent) => { if (e.code === 'Space') setSpace(false); };
     const blur = () => setSpace(false);
     const pointer = () => { keyboard = false; };
     window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', blur); window.addEventListener('pointerdown', pointer, true);
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); window.removeEventListener('pointerdown', pointer, true); };
-  }, [setTool]);
+  }, [setTool, zoomTo, reset]);
 
   const panning = tool === 'pan' || space;
   // With the Hand active the arrows move the view; returns true when it used the key.
@@ -126,5 +137,5 @@ export function usePanelPan({ hosts, sheets, hostSize, zoom, setZoom, tool, setT
     e.preventDefault(); moveBy(s, ...d[e.key]); return true;
   }, [panning, moveBy]);
 
-  return { offsets, panning, dragging, startDrag, panKey, reset };
+  return { offsets, panning, dragging, startDrag, panKey, reset, zoomTo };
 }

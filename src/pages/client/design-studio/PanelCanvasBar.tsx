@@ -1,6 +1,6 @@
 // The two floating bars over the cutting mat: the tool rail (pointer, pan, add artwork) and the zoom bar with the calibration status.
 import { useEffect, useRef, useState } from 'react';
-import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Minus, Plus, Grid3x3, type LucideIcon } from 'lucide-react';
+import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Minus, Plus, Grid3x3, Columns2, type LucideIcon } from 'lucide-react';
 import { SHAPES, type ShapeKind } from './panelArtOps';
 
 export type PanelTool = 'select' | 'pan';
@@ -9,12 +9,12 @@ export const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Ma
 
 export interface PanelCanvasBarProps {
   tool: PanelTool; setTool: (t: PanelTool) => void; zoom: number; setZoom: (z: number) => void; grid: boolean; setGrid: (g: boolean) => void;
-  onFit: () => void; disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void;
+  onFit: () => void; canPair?: boolean; pair?: boolean; onPair?: (on: boolean) => void; disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void;
 }
 
 const face = (Icon: LucideIcon, label: string) => <><Icon size={20} strokeWidth={2} aria-hidden="true" /><span>{label}</span></>;
 
-export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, disabled, onImage, onText, onShape }: PanelCanvasBarProps) {
+export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, canPair, pair, onPair, disabled, onImage, onText, onShape }: PanelCanvasBarProps) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -46,6 +46,7 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
         <button type="button" aria-label="Zoom in" onClick={() => setZoom(clampZoom(zoom + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}><Plus size={18} aria-hidden="true" /></button>
         <button type="button" onClick={onFit}>Fit</button>
         <button type="button" aria-label="Grid" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Each square is a tenth of the panel width. It is not a real-world unit."><Grid3x3 size={18} aria-hidden="true" /></button>
+        {canPair && <button type="button" aria-label="Show front and back side by side" aria-pressed={!!pair} onClick={() => onPair?.(!pair)} title="Front and back side by side. Turn it off for one larger sheet."><Columns2 size={18} aria-hidden="true" /></button>}
         <span className="ps-bar-flag" title="No measured calibration for this garment, so no centimetres, DPI or print files are claimed.">Not calibrated</span>
       </div>
     </div>

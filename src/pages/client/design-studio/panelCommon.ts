@@ -11,7 +11,12 @@ export const PALETTE: [string, string][] = [
 export const MAX_UPLOAD = 4 * 1024 * 1024, UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export const TEX_W = 1024;
 
-export const styleControls = (o: FabricObject) => o.set({ transparentCorners: false, cornerColor: '#016a77', cornerStrokeColor: '#ffffff', cornerStyle: 'rect', cornerSize: 22, touchCornerSize: 44, borderColor: '#016a77', borderDashArray: [6, 4], padding: 4 });
+// A locked piece stays visible and saves, but cannot be picked or dragged on the canvas; the layers list and the bar unlock it.
+export const isLocked = (o: unknown): boolean => (o as { locked?: boolean } | null)?.locked === true;
+export const lockProps = (locked: boolean) => ({ selectable: !locked, evented: !locked, hasControls: !locked });
+export const PANEL_PROPS = ['locked'];
+
+export const styleControls = (o: FabricObject) => { o.set({ transparentCorners: false, cornerColor: '#016a77', cornerStrokeColor: '#ffffff', cornerStyle: 'rect', cornerSize: 22, touchCornerSize: 44, borderColor: '#016a77', borderDashArray: [6, 4], padding: 4 }); o.set(lockProps(isLocked(o))); };
 
 export async function downscaleToDataUrl(file: File, max = 1024): Promise<string> {
   const url = URL.createObjectURL(file);

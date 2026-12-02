@@ -1,9 +1,11 @@
 // The inspector's building blocks: parts, add artwork, layers, part colour and the per-side export.
 import { PART_LABEL } from './pilotPanels';
-import { layerName } from './panelArtOps';
+import { Eye, EyeOff, Lock, Unlock, Type, Image as ImageIcon, Shapes, ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
+import { layerName, layerKey, layerKind } from './panelArtOps';
+import { isLocked } from './panelCommon';
 import { HEX, PALETTE } from './panelCommon';
 
-export function panelBlocks({ asset, colors, details: _details, setColors, setDetails, selPart, setSelPart, takeRef, partColor, hidden, partHex, part, onThisSide, sharedNote, side, svgReady, readOnly, problem, addText, fileInput, layerObjs, active, pickLayer, toggleLayer, dropLayer, setColor, eyedrop }: any) {
+export function panelBlocks({ asset, colors, details: _details, setColors, setDetails, selPart, setSelPart, takeRef, partColor, hidden, partHex, part, onThisSide, sharedNote, side, svgReady, readOnly, problem, addText, fileInput, layerObjs, picked, pickLayer, toggleLayer, lockLayer, moveLayer, copyLayer, dropLayer, setColor, eyedrop }: any) {
   const partsBlock = (
     <ul>
       {asset.parts.map(p => (
@@ -29,17 +31,31 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
     </>
   );
 
+  const KIND_ICON = { text: Type, image: ImageIcon, shape: Shapes };
+  const ico = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
   const layersBlock = layerObjs.length === 0
-    ? <p className="ps-note">No layers on the {side} yet. Add text or a logo and it is listed here.</p>
+    ? <p className="ps-note">No layers on the {side} yet. Add text, an image or a shape and it is listed here, top layer first.</p>
     : (
-      <ul className="ps-layers">
-        {layerObjs.map((o, i) => (
-          <li key={i} className="ps-layer" data-active={active?.getActiveObject() === o || undefined}>
-            <button type="button" className="ps-layer-main" onClick={() => pickLayer(o)}>{layerName(o)}</button>
-            <button type="button" className="ps-icon" aria-label={o.visible ? `Hide ${layerName(o)}` : `Show ${layerName(o)}`} aria-pressed={!o.visible} onClick={() => toggleLayer(o)}>{o.visible ? 'Hide' : 'Show'}</button>
-            <button type="button" className="ps-icon ps-icon--danger" aria-label={`Delete ${layerName(o)}`} onClick={() => dropLayer(o)}>Delete</button>
-          </li>
-        ))}
+      <ul className="ps-layers" aria-label={`Layers on the ${side}, top first`}>
+        {layerObjs.map((o: any) => {
+          const name = layerName(o), locked = isLocked(o), on = picked.includes(o), Kind = KIND_ICON[layerKind(o)];
+          return (
+            <li key={layerKey(o)} className="ps-layer" data-active={on || undefined} data-locked={locked || undefined} data-hidden={!o.visible || undefined}>
+              <button type="button" className="ps-layer-main" aria-pressed={on} disabled={locked} title={locked ? 'Locked. Unlock it to edit.' : 'Select. Shift-click adds to the selection.'} onClick={e => pickLayer(o, e.shiftKey || e.ctrlKey || e.metaKey)}><Kind {...ico} /><span>{name}</span></button>
+              <button type="button" className="ps-icon" aria-label={o.visible ? `Hide ${name}` : `Show ${name}`} onClick={() => toggleLayer(o)}>{o.visible ? <Eye {...ico} /> : <EyeOff {...ico} />}</button>
+              <button type="button" className="ps-icon" aria-label={locked ? `Unlock ${name}` : `Lock ${name}`} onClick={() => lockLayer(o)}>{locked ? <Lock {...ico} /> : <Unlock {...ico} />}</button>
+              {on && !locked && (
+                <div className="ps-layer-acts" role="group" aria-label={`${name} actions`}>
+                  <button type="button" className="ps-icon" aria-label={`Move ${name} up`} onClick={() => moveLayer(o, 'forward')}><ArrowUp {...ico} /></button>
+                  <button type="button" className="ps-icon" aria-label={`Move ${name} down`} onClick={() => moveLayer(o, 'backward')}><ArrowDown {...ico} /></button>
+                  <button type="button" className="ps-icon" aria-label={`Copy ${name}`} onClick={() => copyLayer()}><Copy {...ico} /></button>
+                  <button type="button" className="ps-icon ps-icon--danger" aria-label={`Delete ${name}`} onClick={() => dropLayer(o)}><Trash2 {...ico} /></button>
+                </div>
+              )}
+              {locked && <button type="button" className="ps-icon ps-icon--danger" aria-label={`Delete ${name}`} onClick={() => dropLayer(o)}><Trash2 {...ico} /></button>}
+            </li>
+          );
+        })}
       </ul>
     );
 
