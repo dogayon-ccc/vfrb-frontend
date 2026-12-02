@@ -1,6 +1,6 @@
 # Studio: four ways to start, and Split view
 
-All paths use the same editor and design format. Code: `StartHub.tsx`, `ModelLibrary.tsx`, `modelLibrary.ts`.
+All paths use the same editor and design format. Code: `StartHub.tsx`, `ModelLibrary.tsx`, `modelCatalog.ts`.
 
 | Path | What happens | Limits |
 |---|---|---|

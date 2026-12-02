@@ -11,7 +11,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 
 const root = new URL('../', import.meta.url).pathname, served = process.argv[2];
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-const { modelLibrary } = await server.ssrLoadModule('/src/pages/client/design-studio/modelLibrary.ts');
+const { modelLibrary } = await server.ssrLoadModule('/src/pages/client/design-studio/modelCatalog.ts');
 await server.close();
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'draco3d.decoder': await draco3d.createDecoderModule(), 'meshopt.decoder': MeshoptDecoder });
 const fileFor = url => {

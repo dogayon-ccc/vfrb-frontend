@@ -5,7 +5,7 @@ import { createServer } from 'vite';
 const root = new URL('../', import.meta.url).pathname;
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}.ts`);
-const [M, G, K, A, T, S] = [await load('modelLibrary'), await load('garmentCatalog'), await load('garmentCapabilities'), await load('studioAssets'), await load('traceGuide'), await load('designSerialization')];
+const [M, G, K, A, T, S] = [await load('modelCatalog'), await load('garmentCatalog'), await load('garmentCapabilities'), await load('studioAssets'), await load('traceGuide'), await load('designSerialization')];
 await server.close();
 const src = f => fs.readFileSync(root + f, 'utf8');
 let pass = 0, fail = 0;

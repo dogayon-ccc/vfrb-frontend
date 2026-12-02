@@ -5,7 +5,7 @@ import path from 'node:path';
 import { createServer } from 'vite';
 const root = new URL('../', import.meta.url).pathname, inv = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
-const { modelLibrary, KIND_LABEL, zoneLabel } = await server.ssrLoadModule('/src/pages/client/design-studio/modelLibrary.ts');
+const { modelLibrary, KIND_LABEL, zoneLabel } = await server.ssrLoadModule('/src/pages/client/design-studio/modelCatalog.ts');
 await server.close();
 
 // The served copy of a URL: tracked public files first, then the uploaded set.

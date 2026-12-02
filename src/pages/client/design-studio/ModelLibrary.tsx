@@ -1,6 +1,6 @@
 // Start from a 3D model: browse the real model files the Studio serves, read what each one supports, then open it in the shared editor.
 import { useMemo, useState } from 'react';
-import { modelLibrary, zoneLabel, KIND_LABEL, type ModelCard } from './modelLibrary';
+import { modelLibrary, zoneLabel, KIND_LABEL, type ModelCard } from './modelCatalog';
 import { hasWebGL } from './webglSupport';
 
 const FIT_LABEL: Record<string, string> = { male: "Men's cut", female: "Women's cut", unisex: 'Unisex' };

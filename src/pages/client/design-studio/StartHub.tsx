@@ -7,7 +7,7 @@ import GarmentThumb from './GarmentThumb';
 import { getGarmentPaths } from './garmentPaths';
 import { ENTRIES } from './designGallery';
 import { CATALOG } from './garmentCatalog';
-import { modelLibrary } from './modelLibrary';
+import { modelLibrary } from './modelCatalog';
 import { prepareUpload, fitForCanvas } from './uploadGuard';
 import { peekStudioCategory } from '../../../utils/studioIntent';
 import './startHub.css';

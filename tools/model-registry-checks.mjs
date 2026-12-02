@@ -7,7 +7,7 @@ const inv = JSON.parse(fs.readFileSync(process.argv[2] ?? root + 'docs/STUDIO_GL
 const served = JSON.parse(fs.readFileSync(root + 'tools/glb-extract/served-sha256.json', 'utf8')).models;
 process.env.VITE_MODEL_BASE_URL = 'https://models.example.test/v2';
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true }, define: { 'import.meta.env.VITE_MODEL_BASE_URL': JSON.stringify(process.env.VITE_MODEL_BASE_URL) } });
-const { modelLibrary } = await server.ssrLoadModule('/src/pages/client/design-studio/modelLibrary.ts');
+const { modelLibrary } = await server.ssrLoadModule('/src/pages/client/design-studio/modelCatalog.ts');
 const { modelUrl } = await server.ssrLoadModule('/src/lib/modelUrl.ts');
 await server.close();
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
