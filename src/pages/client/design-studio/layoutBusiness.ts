@@ -81,4 +81,37 @@ export const BUSINESS_LAYOUTS: Layout[] = [
     T('BATCH 2026', 0.5, 0.2, 0.1, INK, 'Batch', 'Oswald'), S('line', 0.5, 0.26, 0.55, GOLD, 'Rule'), T('SECTION A', 0.5, 0.3, 0.06, INK, 'Section', 'Montserrat')] },
   { id: 'school-sleeve-chevrons', name: 'Sleeve chevrons', note: 'Three stacked chevrons for year level', cat: 'School', zone: 'sleeveL', face: 'front', items: [
     S('triangle', 0.5, 0.5, 0.4, GOLD, 'Chevron 1'), S('triangle', 0.5, 0.64, 0.4, GOLD, 'Chevron 2'), S('triangle', 0.5, 0.78, 0.4, GOLD, 'Chevron 3')] },
+
+  // More everyday compositions: pocket and cuff marks, role bars, ward and shift tags, school section marks.
+  { id: 'name-initials-box', name: 'Initials box', note: 'Framed initials for aprons and coats', cat: 'Name & ID', zone: 'body', face: 'front', uw: true, items: [
+    S('rect', 0.7, 0.28, 0.16, INK, 'Frame'), S('rect', 0.7, 0.28, 0.145, WHITE, 'Field'), T('MS', 0.7, 0.28, 0.07, INK, 'Initials', 'Cinzel')] },
+  { id: 'name-role-bar', name: 'Role bar', note: 'Full-width coloured role strip', cat: 'Name & ID', zone: 'body', face: 'front', items: [
+    S('rect', 0.5, 0.3, 0.7, TEAL, 'Bar', { h: 0.06 }), T('TEAM LEADER', 0.5, 0.3, 0.032, WHITE, 'Role', 'Oswald')] },
+  { id: 'name-two-tone-plate', name: 'Two-tone plate', note: 'Name on white, role on colour', cat: 'Name & ID', zone: 'body', face: 'front', items: [
+    S('rect', 0.7, 0.215, 0.32, WHITE, 'Name field', { h: 0.05 }), S('rect', 0.7, 0.265, 0.32, NAVY, 'Role field', { h: 0.045 }),
+    T('DELA CRUZ', 0.7, 0.215, 0.032, INK, 'Surname', 'Montserrat'), T('CASHIER', 0.7, 0.265, 0.026, WHITE, 'Role', 'Oswald')] },
+  { id: 'med-shift-tag', name: 'Shift tag', note: 'Small tag with a shift label', cat: 'Medical', zone: 'body', face: 'front', items: [
+    S('roundrect', 0.3, 0.22, 0.2, TEAL, 'Tag', { h: 0.055 }), T('NIGHT', 0.3, 0.22, 0.032, WHITE, 'Shift', 'Oswald')] },
+  { id: 'med-lab-pocket', name: 'Lab coat pocket mark', note: 'Hospital word above the pocket', cat: 'Medical', zone: 'body', face: 'front', items: [
+    T('CITY HOSPITAL', 0.7, 0.3, 0.036, TEAL, 'Hospital', 'Montserrat'), S('line', 0.7, 0.335, 0.26, TEAL, 'Rule')] },
+  { id: 'med-back-dept', name: 'Back: department', note: 'Large department name', cat: 'Medical', zone: 'body', face: 'back', items: [
+    T('EMERGENCY', 0.5, 0.2, 0.11, RED, 'Department', 'Oswald'), S('rect', 0.5, 0.27, 0.6, RED, 'Rule', { h: 0.012 })] },
+  { id: 'work-name-tape', name: 'Name tape', note: 'Narrow tape with a surname', cat: 'Industrial', zone: 'body', face: 'front', items: [
+    S('rect', 0.7, 0.22, 0.3, CHAR, 'Tape', { h: 0.045 }), T('DELA CRUZ', 0.7, 0.22, 0.028, HIVIS, 'Surname', 'Oswald')] },
+  { id: 'work-shoulder-bars', name: 'Shoulder bars', note: 'Two bars across each shoulder', cat: 'Industrial', zone: 'body', face: 'any', items: [
+    S('rect', 0.5, 0.12, 0.9, HIVIS, 'Bar 1', { h: 0.025 }), S('rect', 0.5, 0.17, 0.9, HIVIS, 'Bar 2', { h: 0.025 })] },
+  { id: 'work-back-warning', name: 'Back: warning title', note: 'Safety word in a dark panel', cat: 'Industrial', zone: 'body', face: 'back', items: [
+    S('rect', 0.5, 0.24, 0.7, CHAR, 'Panel', { h: 0.12 }), T('SAFETY FIRST', 0.5, 0.24, 0.07, HIVIS, 'Warning', 'Anton')] },
+  { id: 'hosp-service-bar', name: 'Service bar', note: 'Thin gold bar with a title', cat: 'Hospitality', zone: 'body', face: 'front', items: [
+    S('rect', 0.5, 0.3, 0.7, CHAR, 'Bar', { h: 0.05 }), T('GUEST SERVICES', 0.5, 0.3, 0.032, GOLD, 'Title', 'Cinzel')] },
+  { id: 'hosp-back-venue', name: 'Back: venue and city', note: 'Venue name, rule, city', cat: 'Hospitality', zone: 'body', face: 'back', items: [
+    T('THE GRILL ROOM', 0.5, 0.2, 0.09, CHAR, 'Venue', 'Cinzel'), S('line', 0.5, 0.255, 0.5, GOLD, 'Rule'), T('CALAMBA CITY', 0.5, 0.29, 0.04, CHAR, 'City', 'Montserrat')] },
+  { id: 'corp-initial-ring', name: 'Initial ring', note: 'Ring monogram for a front desk', cat: 'Corporate', zone: 'body', face: 'front', uw: true, items: [
+    S('circle', 0.7, 0.26, 0.15, NAVY, 'Ring'), S('circle', 0.7, 0.26, 0.125, WHITE, 'Disc'), T('A', 0.7, 0.26, 0.075, NAVY, 'Initial', 'Cinzel')] },
+  { id: 'corp-dept-bar', name: 'Department bar', note: 'Navy bar with the department', cat: 'Corporate', zone: 'body', face: 'front', items: [
+    S('rect', 0.5, 0.3, 0.6, NAVY, 'Bar', { h: 0.055 }), T('CUSTOMER CARE', 0.5, 0.3, 0.03, WHITE, 'Department', 'Montserrat')] },
+  { id: 'school-section', name: 'Section tag', note: 'Section and grade on one line', cat: 'School', zone: 'body', face: 'front', items: [
+    S('roundrect', 0.7, 0.22, 0.3, GREEN, 'Tag', { h: 0.06 }), T('GR. 7 - ST. LUKE', 0.7, 0.22, 0.026, WHITE, 'Section', 'Montserrat')] },
+  { id: 'school-motto', name: 'School motto', note: 'Motto in serif under a rule', cat: 'School', zone: 'body', face: 'front', items: [
+    S('line', 0.5, 0.3, 0.55, GOLD, 'Rule'), T('Honor and Service', 0.5, 0.345, 0.045, INK, 'Motto', 'Lora')] },
 ];

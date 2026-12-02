@@ -33,4 +33,12 @@ export const UNIFORM_TEXTILES: Textile[] = [
   T('u-tweed-fleck', 'Tweed fleck', 'Scattered flecks of a second yarn: blazers and vests', 18, 18, [C(0.15, 0.2, 0.05, 'a', 0.8), C(0.55, 0.12, 0.04, 'b', 0.8), C(0.8, 0.45, 0.05, 'a', 0.8), C(0.3, 0.6, 0.04, 'b', 0.8), C(0.7, 0.85, 0.05, 'a', 0.8), C(0.1, 0.9, 0.04, 'b', 0.8)]),
   T('u-pique-dot', 'Dotted pique', 'Raised dots on a tight grid: polo shirts', 12, 12, [C(0.25, 0.25, 0.1, 'a', 0.5), C(0.75, 0.75, 0.1, 'a', 0.5)]),
   T('u-herringbone-wool', 'Suiting herringbone', 'Narrow reversing bars: blazers', 16, 16, [P([[0, 0.5], [0.5, 0], [0.5, 0.2], [0, 0.7]], 'a', 0.8), P([[0, 1], [0.5, 0.5], [0.5, 0.7], [0, 1.2]], 'a', 0.8), P([[0.5, 0], [1, 0.5], [1, 0.7], [0.5, 0.2]], 'b', 0.8), P([[0.5, 0.5], [1, 1], [1, 1.2], [0.5, 0.7]], 'b', 0.8)]),
+  T('u-scrub-dot', 'Scrub micro-dots', 'Small dots on a grid: scrub tops and caps', 14, 14, [C(0.25, 0.25, 0.06, 'a', 0.7), C(0.75, 0.75, 0.06, 'a', 0.7)]),
+  T('u-scrub-leaf', 'Scrub leaf print', 'Small scattered leaves: ward and clinic scrubs', 30, 30, [P([[0.2, 0.3], [0.3, 0.15], [0.4, 0.3], [0.3, 0.42]], 'a', 0.8), P([[0.7, 0.75], [0.8, 0.6], [0.9, 0.75], [0.8, 0.87]], 'b', 0.8), C(0.7, 0.25, 0.03, 'b', 0.8), C(0.25, 0.8, 0.03, 'a', 0.8)]),
+  T('u-corduroy', 'Corduroy wale', 'Fine vertical ribs: vests and jackets', 12, 8, [R(0, 0, 0.2, 1, 'a', 0.4), R(0.5, 0, 0.2, 1, 'a', 0.4)]),
+  T('u-denim-twill', 'Denim twill', 'Diagonal twill with fine speckle: work wear', 8, 8, [L([[-0.1, 1.1], [1.1, -0.1]], 0.2, 'a', 0.45), L([[-0.6, 1.1], [1.1, -0.6]], 0.2, 'a', 0.45), C(0.3, 0.2, 0.04, 'b', 0.5), C(0.75, 0.7, 0.04, 'b', 0.5)]),
+  T('u-apron-stripe', 'Apron stripe', 'Wide stripe with a thin edge line: kitchen and bar aprons', 30, 10, [R(0, 0, 0.45, 1, 'a', 0.7), R(0.5, 0, 0.03, 1, 'b'), R(0.57, 0, 0.03, 1, 'b')]),
+  T('u-window-pane', 'Window pane', 'Open check of thin lines: shirting and dresses', 36, 36, [R(0.47, 0, 0.04, 1, 'a', 0.8), R(0, 0.47, 1, 0.04, 'a', 0.8)]),
+  T('u-tattersall', 'Tattersall', 'Two alternating fine lines in a grid: shirting', 40, 40, [R(0.2, 0, 0.02, 1, 'a', 0.8), R(0.7, 0, 0.02, 1, 'b', 0.8), R(0, 0.2, 1, 0.02, 'b', 0.8), R(0, 0.7, 1, 0.02, 'a', 0.8)]),
+  T('u-jacquard-diamond', 'Jacquard diamond', 'Small woven diamonds: hotel and event wear', 18, 18, [P([[0.5, 0.1], [0.9, 0.5], [0.5, 0.9], [0.1, 0.5]], 'a', 0.5), P([[0.5, 0.3], [0.7, 0.5], [0.5, 0.7], [0.3, 0.5]], 'b', 0.7)]),
 ];
