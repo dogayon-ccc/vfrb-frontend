@@ -56,5 +56,20 @@ t('delete, order and copy act on every selected piece, not only the first', /get
 t('panning still never edits artwork', !/setColors|setArtTick|\.set\(\{/.test(pan));
 t('selection bar and layer actions hand focus back to the panel', /panelEls\.current\[side\]\?\.focus/.test(ws));
 t('pair view shares one sheet size', /equalHost\(SIDES\.map/.test(ws));
+const blocks = read('panelBlocks.tsx');
+t('layer hide and lock buttons name their state in the label, not also in aria-pressed (it would read "Show x, pressed")', !/aria-label=\{o\.visible \? [^}]*\}\s+aria-pressed/.test(blocks) && !/aria-label=\{locked \? [^}]*\}\s+aria-pressed/.test(blocks));
+// Merge guard: run after resolving a conflict in PanelWorkspace.tsx. Fails on leftover markers or a dropped integration point.
+const dir = new URL('../src/pages/client/design-studio/', import.meta.url);
+const marked = fs.readdirSync(dir).filter(f => /\.(tsx?|css)$/.test(f) && /^(<<<<<<<|=======|>>>>>>>)( |$)/m.test(fs.readFileSync(new URL(f, dir), 'utf8')));
+t('no conflict markers left in any design-studio file' + (marked.length ? ': ' + marked.join(', ') : ''), marked.length === 0);
+for (const [what, re] of [
+  ['useSideBySide drives pair, and pair still requires the pattern view', /useSideBySide\(\)[^;]*pair = sbs\.pair && view === 'pattern'/],
+  ['PanelSelectionBar is rendered', /<PanelSelectionBar /],
+  ['busy state reaches usePanelCanvases as setBusy', /setBusy, syncSelection/],
+  ['side-by-side switch is passed to the canvas bar', /onPair=\{sbs\.setPair\}/],
+  ['layers receive the lock, move and copy handlers', [/lockLayer: stay\(lockLayer\)/, /moveLayer,/, /copyLayer:/]],
+  ['the inspector receives lock, arrange and centre handlers', /onLock=\{toggleLock\} onArrange=\{arrange\} setCentre=\{setCentre\}/],
+  ['sheets share one size when paired', /equalHost\(SIDES\.map/],
+]) t('PanelWorkspace keeps: ' + what, [].concat(re).every(r => r.test(ws)));
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

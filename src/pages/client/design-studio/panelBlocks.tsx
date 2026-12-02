@@ -42,8 +42,8 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
           return (
             <li key={layerKey(o)} className="ps-layer" data-active={on || undefined} data-locked={locked || undefined} data-hidden={!o.visible || undefined}>
               <button type="button" className="ps-layer-main" aria-pressed={on} disabled={locked} title={locked ? 'Locked. Unlock it to edit.' : 'Select. Shift-click adds to the selection.'} onClick={e => pickLayer(o, e.shiftKey || e.ctrlKey || e.metaKey)}><Kind {...ico} /><span>{name}</span></button>
-              <button type="button" className="ps-icon" aria-label={o.visible ? `Hide ${name}` : `Show ${name}`} aria-pressed={!o.visible} onClick={() => toggleLayer(o)}>{o.visible ? <Eye {...ico} /> : <EyeOff {...ico} />}</button>
-              <button type="button" className="ps-icon" aria-label={locked ? `Unlock ${name}` : `Lock ${name}`} aria-pressed={locked} onClick={() => lockLayer(o)}>{locked ? <Lock {...ico} /> : <Unlock {...ico} />}</button>
+              <button type="button" className="ps-icon" aria-label={o.visible ? `Hide ${name}` : `Show ${name}`} onClick={() => toggleLayer(o)}>{o.visible ? <Eye {...ico} /> : <EyeOff {...ico} />}</button>
+              <button type="button" className="ps-icon" aria-label={locked ? `Unlock ${name}` : `Lock ${name}`} onClick={() => lockLayer(o)}>{locked ? <Lock {...ico} /> : <Unlock {...ico} />}</button>
               {on && !locked && (
                 <div className="ps-layer-acts" role="group" aria-label={`${name} actions`}>
                   <button type="button" className="ps-icon" aria-label={`Move ${name} up`} onClick={() => moveLayer(o, 'forward')}><ArrowUp {...ico} /></button>
