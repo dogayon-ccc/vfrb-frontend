@@ -35,10 +35,19 @@ describe('parseRecommend', () => {
     const s = parseRecommend({ recommendation: '', source: 'ai', materials: [line({ quantity: 9, price: 5, quantity_in_stock: 3, estimated_range: '10-20', unit_cost: 1 })] });
     expect(Object.keys(s.lines[0]).join(' ')).not.toMatch(/quantity|price|stock|estimated|cost|yardage/i);
   });
-  it('falls back to the note field and ignores unreadable lines', () => {
+  it('falls back to the note field, skips non-objects, and labels a nameless entry instead of dropping it', () => {
     const s = parseRecommend({ recommendation: '', source: 'ai', materials: [line({ ai_note: undefined, note: 'From note.' }), 'bad', { category: 'Fabric' }] });
-    expect(s.lines).toHaveLength(1);
+    expect(s.lines).toHaveLength(2);
     expect(s.lines[0].reason).toBe('From note.');
+    expect(s.lines[1].name).toBe('Fabric material (name not recorded)');
+  });
+  it('keeps duplicate names as separate lines with unique keys', () => {
+    const s = parseRecommend({ recommendation: '', source: 'ai', materials: [line({ rec_id: 1 }), line({ rec_id: 2 })] });
+    expect(s.lines).toHaveLength(2);
+    expect(new Set(s.lines.map((l) => l.key)).size).toBe(2);
+  });
+  it('a non-empty list with nothing readable is a contract error, not an empty result', () => {
+    expect(() => parseRecommend({ recommendation: '', source: 'ai', materials: ['x', 3] })).toThrow(AiError);
   });
   it('rejects a body without a materials array', () => {
     expect(() => parseRecommend({ recommendation: 'x' })).toThrow(AiError);
@@ -62,11 +71,49 @@ describe('parseShow', () => {
     expect(s.lines[0]).toMatchObject({ name: 'Navy Thread', reason: 'Matches the fabric.', colourMatch: 'exact', unit: 'cone' });
     expect(s.source).toBe('cache');
   });
-  it('uses the key as the name only when it is not an index', () => {
-    const body = (key: string, name?: string) => ({ recommendation: { status: 'ready', source: 'ai', materials_json: { [key]: { category: 'Fabric', unit: 'yard', ...(name ? { name } : {}) } } } });
-    expect(parseShow(body('Navy Thread')).lines[0].name).toBe('Navy Thread');
-    expect(parseShow(body('0', 'Navy Thread')).lines[0].name).toBe('Navy Thread');
-    expect(parseShow(body('0')).lines).toHaveLength(0);
+  const entry = (extra = {}) => ({ category: 'Fabric', unit: 'yard', note: 'Why.', ...extra });
+  const shown = (materials_json: unknown) => parseShow({ recommendation: { status: 'ready', source: 'ai', materials_json } });
+
+  describe('materials_json shapes', () => {
+    it('object keyed by material name: the entry name wins, the key is the fallback', () => {
+      const s = shown({ 'Cotton-Poly Blend Fabric (Navy)': entry({ id: 2, name: 'Cotton-Poly Blend Fabric (Navy)' }), 'Navy Thread': entry({ category: 'Thread' }) });
+      expect(s.lines.map((l) => l.name)).toEqual(['Cotton-Poly Blend Fabric (Navy)', 'Navy Thread']);
+    });
+    it('entry name beats a different key', () => {
+      expect(shown({ 'old key': entry({ name: 'Catalogue Name' }) }).lines[0].name).toBe('Catalogue Name');
+    });
+    it('array (PHP list serialization): uses each item name and never the position', () => {
+      const s = shown([entry({ name: 'Cotton Fabric' }), entry({ name: 'Navy Thread', category: 'Thread' })]);
+      expect(s.lines.map((l) => l.name)).toEqual(['Cotton Fabric', 'Navy Thread']);
+      expect(s.lines.map((l) => l.name).join(' ')).not.toMatch(/(^|\s)[01](\s|$)/);
+    });
+    it('array item without a name is labelled, not shown as 0 or 1', () => {
+      expect(shown([entry()]).lines[0].name).toBe('Fabric material (name not recorded)');
+    });
+    it('numeric-looking object key is a real name when the entry has no name', () => {
+      expect(shown({ '2024': entry() }).lines[0].name).toBe('2024');
+    });
+    it('numeric key never overrides the entry name', () => {
+      expect(shown({ '0': entry({ name: 'Navy Thread' }) }).lines[0].name).toBe('Navy Thread');
+    });
+    it('empty object and empty array both mean no list', () => {
+      expect(shown({}).lines).toHaveLength(0);
+      expect(shown([]).lines).toHaveLength(0);
+      expect(shown([]).decision).toBe('none');
+    });
+    it('duplicate names inside an array are all kept with unique keys', () => {
+      const s = shown([entry({ name: 'Navy Thread' }), entry({ name: 'Navy Thread' })]);
+      expect(s.lines).toHaveLength(2);
+      expect(new Set(s.lines.map((l) => l.key)).size).toBe(2);
+    });
+    it('keeps the reason for every entry in either shape', () => {
+      expect(shown([entry({ name: 'A', note: 'Because A.' })]).lines[0].reason).toBe('Because A.');
+      expect(shown({ B: entry({ note: 'Because B.' }) }).lines[0].reason).toBe('Because B.');
+    });
+    it('rejects entries that are all unreadable instead of showing an empty list', () => {
+      expect(() => shown(['x'])).toThrow(AiError);
+      expect(() => shown({ A: 'x' })).toThrow(AiError);
+    });
   });
   it.each([['generating', 'generating'], ['failed', 'awaiting'], ['not_requested', 'awaiting']])('backend status %s with stored rows → %s, not an error', (status, decision) => {
     expect(parseShow(stored(status)).decision).toBe(decision);

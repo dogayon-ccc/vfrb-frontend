@@ -57,9 +57,7 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 const colour = (v: unknown): ColourMatch => (v === 'exact' || v === 'near' || v === 'other' ? v : null);
 const source = (v: unknown): Source | null => (SOURCES.includes(v as Source) ? (v as Source) : null);
 
-// API status → what the customer can still do. orders.ai_recommendation_status can also be generating / failed / not_requested
-// while earlier rows still exist (backend recommendMaterials keeps them until the new list is stored), so those must not break the page.
-// Enabling the buttons for failed / not_requested is safe: the server still enforces every answer (409 / 422).
+// The status can also be generating / failed / not_requested while earlier rows still exist. The server still enforces every answer.
 export function decisionFromStatus(status: unknown): Decision | null {
   if (status === 'generating') return 'generating';
   if (status === 'ready' || status === 'pending' || status === 'failed' || status === 'not_requested') return 'awaiting';
@@ -68,15 +66,18 @@ export function decisionFromStatus(status: unknown): Decision | null {
   return null;
 }
 
-function toLine(raw: Record<string, any>, fallbackName: string, index: number): MaterialLine | null {
-  const name = str(raw.material_name) || str(raw.name) || (/^\d+$/.test(fallbackName) ? '' : fallbackName); // a numeric key is an index, not a name
-  if (!name) return null;
+// keyName is the object key from materials_json (the backend writes the material name there), or null for array items and
+// generation results. An array position is never a name.
+function toLine(raw: Record<string, any>, keyName: string | null, index: number): MaterialLine {
+  const category = str(raw.category) || 'Other';
+  const name = str(raw.material_name) || str(raw.name) || (keyName ?? '').trim() || `${category} material (name not recorded)`;
+  const recId = num(raw.rec_id);
   return {
-    key: String(num(raw.rec_id) ?? `${name}-${index}`),
-    recId: num(raw.rec_id),
+    key: `${recId ?? 'row'}-${index}-${name}`,
+    recId,
     materialId: num(raw.material_id) ?? num(raw.id),
     name,
-    category: str(raw.category) || 'Other',
+    category,
     unit: str(raw.unit),
     reason: str(raw.ai_note) || str(raw.note),
     description: str(raw.description),
@@ -92,9 +93,8 @@ const contract = (what: string) => new AiError('contract', `The server sent an a
 // POST /ai/recommend-materials → { recommendation, source, materials[] }. A new list always starts awaiting the customer.
 export function parseRecommend(data: unknown): Snapshot {
   if (!isObj(data) || !Array.isArray(data.materials)) throw contract('materials');
-  const lines = data.materials
-    .map((m, i) => (isObj(m) ? toLine(m, '', i) : null))
-    .filter((l): l is MaterialLine => l !== null);
+  const lines = data.materials.filter(isObj).map((m, i) => toLine(m, null, i));
+  if (data.materials.length > 0 && lines.length === 0) throw contract('materials');
   const status = data.materials.find((m) => isObj(m) && m.status)?.status;
   return {
     lines,
@@ -114,10 +114,11 @@ export function parseShow(data: unknown): Snapshot {
   if (!decision) throw contract('status');
   let json: unknown = rec.materials_json;
   if (typeof json === 'string') { try { json = JSON.parse(json); } catch { throw contract('materials_json'); } }
-  if (json != null && !isObj(json)) throw contract('materials_json');
-  const lines = Object.entries((json as Record<string, any>) ?? {})
-    .map(([name, info], i) => (isObj(info) ? toLine(info, name, i) : null))
-    .filter((l): l is MaterialLine => l !== null);
+  if (json != null && typeof json !== 'object') throw contract('materials_json');
+  // PHP encodes an array with sequential numeric keys as a JSON list, so both shapes are valid.
+  const entries: Array<[string | null, unknown]> = Array.isArray(json) ? json.map((v) => [null, v]) : Object.entries((json as object) ?? {});
+  const lines = entries.filter(([, v]) => isObj(v)).map(([k, v], i) => toLine(v as Record<string, any>, k, i));
+  if (entries.length > 0 && lines.length === 0) throw contract('materials_json');
   return { lines, summary: '', source: source(rec.source), decision: lines.length ? decision : 'none' };
 }
 

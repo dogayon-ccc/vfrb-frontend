@@ -239,7 +239,7 @@ export default function AIMaterials() {
                 <div className="aimx-main">
                   <SourceBanner source={snapshot.source} summary={snapshot.summary}/>
                   <h2 className="aimx-h">{snapshot.lines.length} suggested {snapshot.lines.length === 1 ? 'material' : 'materials'}</h2>
-                  <div className="aim-grid aimx-grid">{snapshot.lines.map((l, i) => <MaterialCard key={l.key} line={l} index={i}/>)}</div>
+                  <div className="aim-grid aimx-grid">{snapshot.lines.map((l) => <MaterialCard key={l.key} line={l}/>)}</div>
                 </div>
                 <div className="aimx-side">
                   <DecisionPanel decision={snapshot.decision} busy={deciding} regenerating={generating}

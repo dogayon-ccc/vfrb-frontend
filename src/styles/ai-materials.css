@@ -2,8 +2,6 @@
 .aimx .aim-rec-b p.aimx-why-t,.aimx .aim-rec-b p.aimx-desc,.aimx .aim-rec-b p.aimx-why-none{white-space:normal;overflow:visible;text-overflow:clip}
 .aimx-card{height:100%}
 .aimx-body{display:flex;flex-direction:column;gap:8px;min-width:0}
-.aimx-body h3{display:flex;gap:8px;align-items:flex-start}
-.aimx-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--cx-r-pill);font-size:13px;font-weight:800;background:var(--cx-thread-tint);color:var(--cx-ink)}
 .aimx-body .aimx-unit{margin:0;font-size:13px;color:var(--cx-ink-3)}
 .aimx-chip{align-self:flex-start;padding:3px 10px;border-radius:var(--cx-r-pill);font-size:13px;font-weight:700}
 .aimx-chip--ok{background:var(--success-bg);color:var(--success-text)}

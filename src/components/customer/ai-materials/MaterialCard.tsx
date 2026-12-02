@@ -53,7 +53,7 @@ const COLOUR: Record<Exclude<ColourMatch, null>, { text: string; tone: string }>
   other: { text: 'Different colour family', tone: 'warn' },
 };
 
-export function MaterialCard({ line, index }: { line: MaterialLine; index?: number }) {
+export function MaterialCard({ line }: { line: MaterialLine }) {
   const cat = CAT[line.category] ?? CAT.Other;
   const name = stripCodes(line.name);
   const desc = stripCodes(line.description).replace(/\s+/g, ' ');
@@ -70,7 +70,7 @@ export function MaterialCard({ line, index }: { line: MaterialLine; index?: numb
         : kind === 'spool' ? <SpoolGlyph hex={hex} label={line.category}/>
         : <div className="aim-tile aim-tile--paper" aria-hidden="true"><NavIcon name={cat.icon} size={32} color={cat.color}/><span className="aim-type">{line.category}</span></div>}
       <div className="aim-rec-b aimx-body">
-        <h3 id={headId}>{index != null && <span className="aimx-n" aria-hidden="true">{index + 1}</span>}{name}</h3>
+        <h3 id={headId}>{name}</h3>
         {line.unit && <p className="aimx-unit">Unit: {line.unit}</p>}
         {fit && <span className={`aimx-chip aimx-chip--${fit.tone}`} title="Compared with your order colour in the VFRB catalogue. VFRB staff check the real fabric.">{fit.text}</span>}
         {reason ? (
@@ -95,7 +95,7 @@ export function MaterialCard({ line, index }: { line: MaterialLine; index?: numb
 export function legacyToLine(rec: Record<string, any>, index = 0): MaterialLine {
   const name = String(rec.material_name ?? rec.name ?? '');
   return {
-    key: String(rec.rec_id ?? `${name}-${index}`),
+    key: `${rec.rec_id ?? 'row'}-${index}-${name}`,
     recId: typeof rec.rec_id === 'number' ? rec.rec_id : null,
     materialId: typeof rec.material_id === 'number' ? rec.material_id : typeof rec.id === 'number' ? rec.id : null,
     name,

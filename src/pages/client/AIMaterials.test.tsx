@@ -115,6 +115,43 @@ describe('stored list', () => {
     expect(await screen.findByText(/already accepted these materials. Nothing changed/)).toBeInTheDocument();
   });
 
+  it('a repeated decline (200, already_rejected) is a no-op, not a new decision', async () => {
+    seq(stored('ready'), stored('rejected'));
+    http.onPost('/api/customer/orders/9/reject-materials').reply(200, { message: 'm', materials_accepted: false, already_rejected: true });
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: 'Decline these materials' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Decline and tell VFRB/ }));
+    expect(await screen.findByText(/already declined these materials. Nothing changed/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Declined by you')).toBeInTheDocument());
+  });
+
+  it('409 the other way: declining after an accepted answer shows Accepted, never Declined', async () => {
+    seq(stored('ready'), stored('accepted'));
+    http.onPost('/api/customer/orders/9/reject-materials').reply(409, { message: 'x', materials_accepted: true, already_accepted: true });
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: 'Decline these materials' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: /Decline and tell VFRB/ }));
+    expect(await within(dialog).findByText('You already accepted these materials, so they cannot be declined.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.getByText('Accepted by you')).toBeInTheDocument());
+    expect(screen.queryByText('Declined by you')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline these materials' })).not.toBeInTheDocument();
+  });
+
+  it('409 with a body that names no decision never changes the shown answer', async () => {
+    http.onPost('/api/customer/orders/9/accept-materials').reply(409, { message: 'A recommendation is already being generated.' });
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole('button', { name: 'Accept these materials' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Accept and tell VFRB/ }));
+    expect(await screen.findByText(/already being prepared/)).toBeInTheDocument();
+    expect(screen.queryByText('Accepted by you')).not.toBeInTheDocument();
+    expect(screen.getByText('Waiting for your answer')).toBeInTheDocument();
+  });
+
   it('422: shows the problem inside the dialog and keeps the list and the answer buttons', async () => {
     http.onPost('/api/customer/orders/9/accept-materials').reply(422, { message: 'There is no recommendation to answer yet.' });
     const user = userEvent.setup();
@@ -157,6 +194,20 @@ describe('stored list', () => {
     await user.click(await screen.findByRole('button', { name: 'Ask the AI again' }));
     expect(await screen.findByText(/locked because VFRB has already started work/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('Accepted by you')).toBeInTheDocument());
+  });
+});
+
+describe('array-format materials_json (PHP list serialization)', () => {
+  it('shows real names and reasons, never 0/1 positions', async () => {
+    http.onGet(SHOW).reply(200, { recommendation: { rec_id: 1, status: 'ready', source: 'ai', notes: '', materials_json: [
+      { category: 'Fabric', unit: 'yard', id: 2, name: 'Cotton-Poly Blend Fabric (Navy)', note: 'Durable.' },
+      { category: 'Thread', unit: 'cone', id: 4, name: 'Navy Thread', note: 'Matches.' },
+    ] } });
+    mount();
+    expect(await screen.findByText('Cotton-Poly Blend Fabric (Navy)')).toBeInTheDocument();
+    expect(screen.getByText('Navy Thread')).toBeInTheDocument();
+    expect(screen.getByText('Durable.')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^[01]$/ })).not.toBeInTheDocument();
   });
 });
 
