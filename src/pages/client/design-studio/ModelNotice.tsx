@@ -1,0 +1,18 @@
+// Says what happened when a 3D model file cannot load. Drawn over the viewer; the 2D design is never touched.
+export interface ModelProblem { url: string; kind: 'missing' | 'substitute'; garment: string }
+
+export default function ModelNotice({ problems, attempt, onRetry }: { problems: ModelProblem[]; attempt: number; onRetry: () => void }) {
+  if (!problems.length) return null;
+  const missing = problems.filter(p => p.kind === 'missing');
+  const names = (list: ModelProblem[]) => [...new Set(list.map(p => p.garment))].join(' and ');
+  return (
+    <div className="ds-model-notice" role="alert" data-kind={missing.length ? 'missing' : 'substitute'}>
+      <p>{missing.length
+        ? `The 3D model for ${names(missing)} could not load. Your design is safe and you can keep working in 2D.`
+        : `The detailed 3D model for ${names(problems)} could not load. This is the approximate model, and it may not show your panel artwork.`}</p>
+      <button type="button" className="ds-btn ds-btn--primary" onClick={attempt >= 2 ? () => window.location.reload() : onRetry}>
+        {attempt >= 2 ? 'Reload page' : 'Try the 3D model again'}
+      </button>
+    </div>
+  );
+}

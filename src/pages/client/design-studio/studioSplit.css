@@ -17,3 +17,8 @@
   .ds-lane-bottom[data-split] :is(.ds-ctrl[data-pane="3d"], .ds-ctrl-sep) { display: none; }
 }
 .ds-lane-bottom[data-split] button svg { flex-shrink: 0; }
+/* A model that failed to load: centred when nothing is drawn, a bottom strip when the approximate model stands in. */
+.ds-model-notice { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: min(360px, calc(100% - 24px)); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 12px; background: #0b2027; color: #fff; text-align: center; font-size: 13px; line-height: 1.5; }
+.ds-model-notice p { margin: 0; }
+.ds-model-notice button { min-height: 44px; }
+.ds-model-notice[data-kind='substitute'] { top: auto; bottom: 12px; transform: translateX(-50%); }

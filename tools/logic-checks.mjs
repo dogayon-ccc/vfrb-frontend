@@ -1986,9 +1986,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial|surfaceDecals)'/m.test(rd(f)));
   t('three, R3F and the 3D scene load only through lazy imports (no static import outside the 3D modules)', staticThree.length === 0
     && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/FabricStage3D'\)/.test(rd('src/pages/landing/FabricStage.tsx')) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
-  t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); textures and primitive materials are disposed; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',
+  t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); decal textures are disposed; the viewer builds no garment geometry of its own; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',
     /SYNC_3D_MS - \(performance\.now\(\) - last3D\.current\.at\)/.test(ds) && /if \(json !== last3D\.current\.json\) setOverlays/.test(ds)
-    && /useEffect\(\(\) => \(\) => texture\?\.dispose\(\), \[texture\]\)/.test(d3) && /useEffect\(\(\) => \(\) => m\.dispose\(\), \[m\]\)/.test(d3) && (d3.match(/useMemo\(\(\) => mat\(/g) ?? []).length === 1
+    && !/(cylinder|torus|box|sphere|plane)Geometry|(Shirt|Pants|Shorts|Skirt)Mesh\b|new THREE\.\w*(Material|TextureLoader)/.test(d3) // no code-built garment, so no materials or textures of its own to free
     && /d\.tex\.dispose\(\)\), \[decals\]\)/.test(sm) && /if \(stale\) \[\.\.\.front, \.\.\.back\]\.forEach\(d => d\.tex\.dispose\(\)\)/.test(sm)
     && /\(pointer: coarse\)'\)\.matches \? \[1, 1\.5\]/.test(d3) && /const spin = !CALM && /.test(d3) && /disabled: CALM/.test(cv)
     && /uses2DOnlyEffects\(placed, cfg\.patterns\) && \{ id: 'fx2d', text: 'Some effects appear in 2D only' \}/.test(cv));
