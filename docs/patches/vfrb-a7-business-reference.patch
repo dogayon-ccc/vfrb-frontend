@@ -1,0 +1,648 @@
+From dfd001ba8ae972f6aff56eb3a6b7c443bc2555a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 19:56:45 +0800
+Subject: [PATCH 1/3] Studio: business layouts, uniform fabrics, reference
+ closest match, GLB checklist
+
+- 26 business layouts (Name & ID, Medical, Industrial, Hospitality, Corporate, School)
+- 18 uniform fabrics (stripes, checks, school plaid, work-wear grids)
+- Reference start path asks three questions and names the closest real garments
+- Panel-ready GLB checklist and reference-match checks
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016jPwKDrUUdWtaMDDMfeHUa
+---
+ docs/STUDIO_PANEL_READY_GLB_CHECKLIST.md      | 47 +++++++++++
+ src/pages/client/design-studio/StartHub.tsx   | 40 ++++++++-
+ .../client/design-studio/layoutBusiness.ts    | 84 +++++++++++++++++++
+ .../client/design-studio/layoutLibrary.ts     |  4 +-
+ .../client/design-studio/referenceMatch.ts    | 62 ++++++++++++++
+ src/pages/client/design-studio/startHub.css   |  8 ++
+ src/pages/client/design-studio/textiles.ts    |  5 +-
+ .../client/design-studio/textilesUniform.ts   | 36 ++++++++
+ tools/reference-match-checks.mjs              | 32 +++++++
+ tools/zone-map-checks.mjs                     |  2 +-
+ 10 files changed, 314 insertions(+), 6 deletions(-)
+ create mode 100644 docs/STUDIO_PANEL_READY_GLB_CHECKLIST.md
+ create mode 100644 src/pages/client/design-studio/layoutBusiness.ts
+ create mode 100644 src/pages/client/design-studio/referenceMatch.ts
+ create mode 100644 src/pages/client/design-studio/textilesUniform.ts
+ create mode 100644 tools/reference-match-checks.mjs
+
+diff --git a/docs/STUDIO_PANEL_READY_GLB_CHECKLIST.md b/docs/STUDIO_PANEL_READY_GLB_CHECKLIST.md
+new file mode 100644
+index 0000000..638b597
+--- /dev/null
++++ b/docs/STUDIO_PANEL_READY_GLB_CHECKLIST.md
+@@ -0,0 +1,47 @@
++# Panel-ready GLB checklist
++
++A GLB is **panel-ready** only when every box below is ticked with evidence. Opening in a viewer is not evidence. Status words follow the project constitution: CODE-VERIFIED, RUNTIME-VERIFIED, UNVERIFIED, BLOCKED.
++
++Current state (`docs/STUDIO_GLB_INVENTORY.json`): 193 of 212 unique GLBs have no UVs and no texture, so none of those can become flat panels as they are. They stay "3D preview only" until re-authored or replaced.
++
++## 1. Intake gates (tools/model-registry-checks.mjs, logic-checks GLB intake)
++- [ ] Garment only: no fused body, head, hands or mannequin. No skin or armature.
++- [ ] Each mesh at or under 20,000 triangles; whole file at a size the host can serve (see hosting audit).
++- [ ] Source and licence recorded (who made it, where from, licence text or purchase, date). No record, no use.
++- [ ] Hosted at an allowed path; the registry check lists it once, no duplicate by hash.
++
++## 2. Panel structure
++- [ ] Separate named meshes per cut piece: front, back, left sleeve, right sleeve, collar, plus pockets or cuffs where the garment has them.
++- [ ] Mesh names match the zone names the 2D editor already uses (body, sleeveL, sleeveR, collar, pocket, waistband). A mapping table is acceptable only if written down beside the model.
++- [ ] Every panel has a non-overlapping UV island in 0..1 with no flipped faces and even texel density between pieces.
++- [ ] Seam and hem lines sit on island edges, so artwork cannot run across a seam by accident.
++
++## 3. Orientation, scale, pivot
++- [ ] Front faces +Z, up is +Y, units in metres, origin at the centre of the hem.
++- [ ] Left and right sleeves are mirrors, or both are present as separate meshes.
++- [ ] Size is consistent with sibling garments in the same family so the fit switch does not jump.
++
++## 4. Renderer evidence (tools/browser)
++- [ ] Loads in the real renderer with no console error and no model-load notice.
++- [ ] artwork-3d.py: front and back test marks both appear (more than 40 pixels), no mark in the wrong place (under 8), no page errors.
++- [ ] Colour on each zone changes only that panel.
++- [ ] Frame time on a mid-range phone profile is acceptable; recorded, not guessed.
++
++## 5. 2D to 3D parity
++- [ ] The flat panel outline derived from the GLB matches the 2D template for that garment within tolerance, or the template is replaced by the derived outline.
++- [ ] A design saved in 2D restores identically in 3D and back (zones, layer order, front/back).
++
++## 6. Honesty labels
++- [ ] Until sections 1 to 5 are all ticked, the card keeps its current label ("3D preview only"). Never present an unticked model as editable 3D.
++- [ ] Limitations are listed on the card in plain words (for example, "no collar panel").
++
++## Sign-off record (one per model)
++| Field | Value |
++| --- | --- |
++| Model id / URL | |
++| Source and licence | |
++| Triangles / size | |
++| Panels found | |
++| Artwork test result | |
++| Checked by / date | |
++| Status | UNVERIFIED |
+diff --git a/src/pages/client/design-studio/StartHub.tsx b/src/pages/client/design-studio/StartHub.tsx
+index ba4db92..c661a29 100644
+--- a/src/pages/client/design-studio/StartHub.tsx
++++ b/src/pages/client/design-studio/StartHub.tsx
+@@ -8,6 +8,7 @@ import { getGarmentPaths } from './garmentPaths';
+ import { ENTRIES } from './designGallery';
+ import { CATALOG } from './garmentCatalog';
+ import { modelLibrary } from './modelCatalog';
++import { closestMatches, catalogNames, needsSleeve, PIECE_QUESTION, SLEEVE_QUESTION, NECK_QUESTION, type Answers } from './referenceMatch';
+ import { prepareUpload, fitForCanvas } from './uploadGuard';
+ import { peekStudioCategory } from '../../../utils/studioIntent';
+ import './startHub.css';
+@@ -46,10 +47,15 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
+     return c && CATALOG.some((x: any) => x.id === c) ? 'scratch' : null;
+   });
+   const [tracing, setTracing] = useState(false); // reference chosen, now picking the garment it guides
++  const [asking, setAsking] = useState(false); // reference chosen, answering the three garment questions
++  const [answers, setAnswers] = useState<Answers>({ piece: 'top', sleeve: 'Short', neck: 'collar' });
++  const [match, setMatch] = useState<string[]>([]); // closest garment names, shown while picking
+   const [problem, setProblem] = useState('');
+   const [busy, setBusy] = useState(false);
+   const input = useRef<HTMLInputElement>(null);
+-  const home = () => { setPath(null); setTracing(false); };
++  const home = () => { setPath(null); setTracing(false); setAsking(false); setMatch([]); };
++  const names = () => catalogNames(CATALOG as any);
++  const go = (use: boolean) => { setMatch(use ? closestMatches(answers, names()).map(m => m.garment) : []); setAsking(false); setTracing(true); };
+ 
+   if (skip) return <>{renderPicker('templates', onExit)}</>;
+   if (path === 'scratch') return <>{renderPicker('templates', home)}</>;
+@@ -66,11 +72,39 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
+     } catch { setProblem('Could not read that image. Try another file.'); } finally { setBusy(false); }
+   };
+ 
++  if (path === 'reference' && asking && trace) {
++    const guess = closestMatches(answers, names());
++    const set = (k: keyof Answers, v: string) => setAnswers(a => ({ ...a, [k]: v } as Answers));
++    const Opts = ({ k, list }: { k: keyof Answers; list: [string, string][] }) => (
++      <div className="ds-hub-opts" role="radiogroup">{list.map(([v, l]) => (
++        <button key={v} type="button" role="radio" aria-checked={answers[k] === v} className={`ds-btn${answers[k] === v ? ' ds-btn--primary' : ''}`} onClick={() => set(k, v)}>{l}</button>))}</div>);
++    return (
++      <div className="ds-hub">
++        <Bar title="What is in your picture?" onBack={() => setAsking(false)}/>
++        <div className="ds-hub-ask">
++          <img src={trace.src} alt="Your reference image"/>
++          <div>
++            <fieldset><legend>What kind of garment?</legend><Opts k="piece" list={PIECE_QUESTION}/></fieldset>
++            {needsSleeve(answers.piece) && <fieldset><legend>Sleeves</legend><Opts k="sleeve" list={SLEEVE_QUESTION}/></fieldset>}
++            {needsSleeve(answers.piece) && <fieldset><legend>Neckline</legend><Opts k="neck" list={NECK_QUESTION}/></fieldset>}
++            <p className="ds-hub-note" role="status">{guess.length ? `Closest garments: ${guess.map(g => g.garment).join(', ')}.` : 'No garment here is close to that. You can still browse them all.'}</p>
++            <div className="ds-hub-actions">
++              <button type="button" className="ds-btn ds-btn--primary" onClick={() => go(true)}>Show garments</button>
++              <button type="button" className="ds-btn" onClick={() => go(false)}>Skip, browse all</button>
++            </div>
++          </div>
++        </div>
++      </div>
++    );
++  }
++
+   if (path === 'reference' && tracing && trace) return (
+     <div className="ds-hub-withref">
+       <div className="ds-hub-refbar" role="status">
+         <img src={trace.src} alt=""/>
+-        <span><strong>Pick the garment to trace over.</strong> Your image stays a separate guide.</span>
++        <span><strong>Pick the garment to trace over.</strong> Your image stays a separate guide.
++          {match.length > 0 && <> Closest to your picture: <strong>{match.join(', ')}</strong>.</>}
++</span>
+       </div>
+       <div className="ds-hub-refpick">{renderPicker('templates', () => setTracing(false))}</div>
+     </div>
+@@ -96,7 +130,7 @@ export default function StartHub({ renderPicker, skip = false, draft = null, onR
+           <p>It does not become editable garment parts, and it is not saved with the design, exported or sent with your order. It stays in this browser tab.</p>
+           {trace && (
+             <div className="ds-hub-actions">
+-              <button type="button" className="ds-btn ds-btn--primary" onClick={() => setTracing(true)}>Use as guide and pick a garment</button>
++              <button type="button" className="ds-btn ds-btn--primary" onClick={() => setAsking(true)}>Use as guide and pick a garment</button>
+               <button type="button" className="ds-btn" onClick={() => setTrace?.(null)}>Remove image</button>
+             </div>
+           )}
+diff --git a/src/pages/client/design-studio/layoutBusiness.ts b/src/pages/client/design-studio/layoutBusiness.ts
+new file mode 100644
+index 0000000..9880a2d
+--- /dev/null
++++ b/src/pages/client/design-studio/layoutBusiness.ts
+@@ -0,0 +1,84 @@
++// Business uniform layouts: name plates, IDs, clinic, hospitality, corporate, school and work-wear compositions. Original artwork made of the
++// same ordinary shape and text layers as layoutLibrary, so each one stays editable. Words in capitals are placeholders the customer replaces.
++// Nothing here uses a real company, school or hospital name or mark.
++import type { Layout, LayoutItem } from './layoutLibrary';
++
++const NAVY = '#1F3A5F', INK = '#1B2A4A', GOLD = '#C9A227', WHITE = '#FFFFFF', RED = '#B3262E', TEAL = '#0F7C8A', CHAR = '#2B2F36', SILVER = '#C9CDD2', HIVIS = '#F2C200', GREEN = '#2E6B4A';
++const S = (shape: string, fx: number, fy: number, w: number, color: string, name: string, extra: Partial<LayoutItem> = {}): LayoutItem => ({ kind: 'shape', shape, fx, fy, w, color, name, ...extra });
++const T = (text: string, fx: number, fy: number, w: number, color: string, name: string, font: string): LayoutItem => ({ kind: 'text', text, fx, fy, w, color, name, font });
++const r2 = (n: number) => Math.round(n * 1000) / 1000;
++const row = (n: number, x0: number, dx: number, make: (i: number, fx: number) => LayoutItem): LayoutItem[] => Array.from({ length: n }, (_, i) => make(i, r2(x0 + dx * i)));
++
++export const BUSINESS_CATEGORIES = ['Name & ID', 'Medical', 'Industrial', 'Hospitality', 'Corporate', 'School'] as const;
++
++export const BUSINESS_LAYOUTS: Layout[] = [
++  // Name & ID: wearer's left chest (viewer's right), where staff name plates are worn.
++  { id: 'name-plate', name: 'Name plate', note: 'Rounded plate with a surname', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.7, 0.22, 0.3, NAVY, 'Plate', { h: 0.07 }), T('DELA CRUZ', 0.7, 0.22, 0.04, WHITE, 'Surname', 'Montserrat')] },
++  { id: 'name-plate-role', name: 'Name and role', note: 'Surname over a job title', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.7, 0.235, 0.32, CHAR, 'Plate', { h: 0.1 }), T('DELA CRUZ', 0.7, 0.215, 0.042, WHITE, 'Surname', 'Montserrat'), T('SUPERVISOR', 0.7, 0.26, 0.028, GOLD, 'Role', 'Oswald')] },
++  { id: 'name-two-line', name: 'Name, no plate', note: 'First name over a surname', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    T('MARIA', 0.7, 0.2, 0.04, INK, 'First name', 'Montserrat'), T('SANTOS', 0.7, 0.245, 0.055, INK, 'Surname', 'Oswald'), S('line', 0.7, 0.285, 0.2, GOLD, 'Rule')] },
++  { id: 'id-box', name: 'Employee ID box', note: 'Framed box with an ID number', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('rect', 0.7, 0.23, 0.28, INK, 'Frame', { h: 0.09 }), S('rect', 0.7, 0.23, 0.265, WHITE, 'Field', { h: 0.078 }), T('ID NO. 0000', 0.7, 0.23, 0.03, INK, 'ID number', 'JetBrains Mono')] },
++  { id: 'name-badge-dept', name: 'Name and department', note: 'Plate with a department stripe', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('rect', 0.7, 0.24, 0.3, WHITE, 'Plate', { h: 0.09 }), S('rect', 0.7, 0.2, 0.3, TEAL, 'Stripe', { h: 0.022 }), T('SANTOS', 0.7, 0.235, 0.04, INK, 'Surname', 'Montserrat'), T('FRONT DESK', 0.7, 0.268, 0.024, TEAL, 'Department', 'Oswald')] },
++
++  // Medical: clinic and ward wear. The cross is two ordinary bars, not a protected emblem.
++  { id: 'med-cross', name: 'Clinic cross', note: 'Red cross in a white disc', cat: 'Medical', zone: 'body', face: 'front', uw: true, items: [
++    S('circle', 0.7, 0.3, 0.2, WHITE, 'Disc'), S('rect', 0.7, 0.3, 0.05, TEAL, 'Upright', { h: 0.13 }), S('rect', 0.7, 0.3, 0.13, TEAL, 'Crossbar', { h: 0.05 })] },
++  { id: 'med-ward-plate', name: 'Ward plate', note: 'Teal plate with the ward name', cat: 'Medical', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.7, 0.22, 0.32, TEAL, 'Plate', { h: 0.07 }), T('WARD 3', 0.7, 0.22, 0.045, WHITE, 'Ward', 'Montserrat')] },
++  { id: 'med-department', name: 'Department and name', note: 'Department over a nurse name', cat: 'Medical', zone: 'body', face: 'front', items: [
++    T('PEDIATRICS', 0.7, 0.2, 0.035, TEAL, 'Department', 'Oswald'), S('line', 0.7, 0.232, 0.28, TEAL, 'Rule'), T('RN SANTOS', 0.7, 0.268, 0.045, INK, 'Name', 'Montserrat')] },
++  { id: 'med-back-service', name: 'Back: service title', note: 'Hospital and service on the back', cat: 'Medical', zone: 'body', face: 'back', items: [
++    T('CITY HOSPITAL', 0.5, 0.16, 0.085, TEAL, 'Hospital', 'Montserrat'), S('line', 0.5, 0.215, 0.6, TEAL, 'Rule'), T('NURSING SERVICE', 0.5, 0.255, 0.05, INK, 'Service', 'Oswald')] },
++  { id: 'med-sleeve-stripe', name: 'Sleeve rank stripes', note: 'Two bands for seniority', cat: 'Medical', zone: 'sleeveL', face: 'front', items: [
++    S('rect', 0.5, 0.72, 0.85, TEAL, 'Band', { h: 0.06 }), S('rect', 0.5, 0.82, 0.85, TEAL, 'Band', { h: 0.06 })] },
++
++  // Industrial: work wear. Reflective bands are drawn as plain colour; real reflective tape is confirmed with VFRB.
++  { id: 'work-hivis-bands', name: 'Hi-vis bands', note: 'Two bands and two shoulder straps', cat: 'Industrial', zone: 'body', face: 'any', items: [
++    S('rect', 0.5, 0.62, 0.96, SILVER, 'Band upper', { h: 0.04 }), S('rect', 0.5, 0.72, 0.96, SILVER, 'Band lower', { h: 0.04 }),
++    S('rect', 0.27, 0.34, 0.07, SILVER, 'Strap left', { h: 0.5 }), S('rect', 0.73, 0.34, 0.07, SILVER, 'Strap right', { h: 0.5 })] },
++  { id: 'work-hem-bands', name: 'Reflective hem bands', note: 'Two bands above the hem', cat: 'Industrial', zone: 'body', face: 'any', items: [
++    S('rect', 0.5, 0.84, 0.96, SILVER, 'Band', { h: 0.035 }), S('rect', 0.5, 0.91, 0.96, SILVER, 'Band', { h: 0.035 })] },
++  { id: 'work-company', name: 'Company name', note: 'Bold name over a yellow rule', cat: 'Industrial', zone: 'body', face: 'front', items: [
++    T('COMPANY', 0.5, 0.2, 0.15, CHAR, 'Name', 'Anton'), S('rect', 0.5, 0.265, 0.55, HIVIS, 'Rule', { h: 0.014 })] },
++  { id: 'work-shield', name: 'Safety shield', note: 'Shield with a company word', cat: 'Industrial', zone: 'body', face: 'front', items: [
++    S('badge', 0.7, 0.21, 0.22, CHAR, 'Shield'), T('SAFE', 0.7, 0.21, 0.05, HIVIS, 'Word', 'Anton')] },
++  { id: 'work-back-crew', name: 'Back: crew title', note: 'Crew name with a department line', cat: 'Industrial', zone: 'body', face: 'back', items: [
++    T('CREW', 0.5, 0.2, 0.2, CHAR, 'Crew', 'Anton'), S('rect', 0.5, 0.29, 0.6, HIVIS, 'Rule', { h: 0.014 }), T('MAINTENANCE', 0.5, 0.34, 0.075, CHAR, 'Department', 'Oswald')] },
++  { id: 'work-hazard-band', name: 'Hazard band', note: 'Slanted yellow bars on a dark band', cat: 'Industrial', zone: 'body', face: 'any', items: [
++    S('rect', 0.5, 0.88, 0.94, CHAR, 'Band', { h: 0.05 }), ...row(9, 0.1, 0.1, (_, fx) => S('rect', fx, 0.88, 0.035, HIVIS, 'Bar', { h: 0.05, angle: -45 }))] },
++
++  // Hospitality: restaurant, hotel and service staff.
++  { id: 'hosp-name-plate', name: 'Service name plate', note: 'Dark plate with a gold name', cat: 'Hospitality', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.7, 0.22, 0.3, CHAR, 'Plate', { h: 0.07 }), T('MARIA', 0.7, 0.22, 0.045, GOLD, 'Name', 'Cinzel')] },
++  { id: 'hosp-venue', name: 'Venue title', note: 'Venue name, rule and year', cat: 'Hospitality', zone: 'body', face: 'front', items: [
++    T('THE GRILL ROOM', 0.5, 0.28, 0.07, CHAR, 'Venue', 'Cinzel'), S('line', 0.5, 0.335, 0.5, GOLD, 'Rule'), T('EST. 2010', 0.5, 0.37, 0.035, CHAR, 'Year', 'Montserrat')] },
++  { id: 'hosp-service-stars', name: 'Service stars', note: 'Five stars for years of service', cat: 'Hospitality', zone: 'body', face: 'front', items: row(5, 0.56, 0.07, (i, fx) => S('star', fx, 0.2, 0.06, GOLD, `Star ${i + 1}`)) },
++  { id: 'hosp-back-kitchen', name: 'Back: kitchen title', note: 'Large word with the year under it', cat: 'Hospitality', zone: 'body', face: 'back', items: [
++    T('KITCHEN', 0.5, 0.2, 0.14, CHAR, 'Title', 'Anton'), S('line', 0.5, 0.275, 0.5, GOLD, 'Rule'), T('EST. 2010', 0.5, 0.31, 0.045, CHAR, 'Year', 'Montserrat')] },
++  { id: 'hosp-crest', name: 'Hotel crest', note: 'Ring, initial and a title', cat: 'Hospitality', zone: 'body', face: 'front', uw: true, items: [
++    S('circle', 0.5, 0.5, 0.3, GOLD, 'Ring'), S('circle', 0.5, 0.5, 0.26, CHAR, 'Disc'), T('H', 0.5, 0.5, 0.15, GOLD, 'Initial', 'Cinzel'), T('GRAND HOTEL', 0.5, 0.78, 0.07, CHAR, 'Title', 'Cinzel')] },
++
++  // Corporate: office and front-of-house.
++  { id: 'corp-logo-dept', name: 'Logo and department', note: 'Round logo over a department', cat: 'Corporate', zone: 'body', face: 'front', items: [
++    S('circle', 0.7, 0.2, 0.12, NAVY, 'Logo'), T('C', 0.7, 0.2, 0.075, WHITE, 'Initial', 'Montserrat'), T('FINANCE', 0.7, 0.275, 0.038, NAVY, 'Department', 'Montserrat')] },
++  { id: 'corp-monogram-rule', name: 'Initials and rule', note: 'Serif initials over a rule', cat: 'Corporate', zone: 'body', face: 'front', items: [
++    T('ABC', 0.7, 0.2, 0.075, NAVY, 'Initials', 'Cinzel'), S('line', 0.7, 0.245, 0.22, GOLD, 'Rule')] },
++  { id: 'corp-back-company', name: 'Back: company title', note: 'Company name, rule and tagline', cat: 'Corporate', zone: 'body', face: 'back', items: [
++    T('COMPANY NAME', 0.5, 0.17, 0.085, NAVY, 'Company', 'Montserrat'), S('line', 0.5, 0.225, 0.6, GOLD, 'Rule'), T('Professional Services', 0.5, 0.265, 0.04, CHAR, 'Tagline', 'Lora')] },
++  { id: 'corp-tagline-chest', name: 'Centre tagline', note: 'Company over a one-line tagline', cat: 'Corporate', zone: 'body', face: 'front', items: [
++    T('COMPANY', 0.5, 0.28, 0.1, NAVY, 'Company', 'Montserrat'), T('Service you can trust', 0.5, 0.34, 0.038, CHAR, 'Tagline', 'Lora')] },
++
++  // School: grade, batch and section marks. No sports teams.
++  { id: 'school-grade', name: 'Grade badge', note: 'Round badge with the grade number', cat: 'School', zone: 'body', face: 'front', uw: true, items: [
++    S('circle', 0.7, 0.26, 0.17, RED, 'Badge'), T('10', 0.7, 0.26, 0.09, WHITE, 'Grade', 'Bebas Neue'), T('GRADE', 0.7, 0.4, 0.04, INK, 'Label', 'Montserrat')] },
++  { id: 'school-crest', name: 'School crest', note: 'Shield, star and school initials', cat: 'School', zone: 'body', face: 'front', items: [
++    S('badge', 0.7, 0.21, 0.2, GREEN, 'Shield'), S('star', 0.7, 0.19, 0.08, GOLD, 'Star'), T('SCHOOL', 0.7, 0.285, 0.035, GREEN, 'Name', 'Oswald')] },
++  { id: 'school-back-batch', name: 'Back: batch and section', note: 'Batch year over a section', cat: 'School', zone: 'body', face: 'back', items: [
++    T('BATCH 2026', 0.5, 0.2, 0.1, INK, 'Batch', 'Oswald'), S('line', 0.5, 0.26, 0.55, GOLD, 'Rule'), T('SECTION A', 0.5, 0.3, 0.06, INK, 'Section', 'Montserrat')] },
++  { id: 'school-sleeve-chevrons', name: 'Sleeve chevrons', note: 'Three stacked chevrons for year level', cat: 'School', zone: 'sleeveL', face: 'front', items: [
++    S('triangle', 0.5, 0.5, 0.4, GOLD, 'Chevron 1'), S('triangle', 0.5, 0.64, 0.4, GOLD, 'Chevron 2'), S('triangle', 0.5, 0.78, 0.4, GOLD, 'Chevron 3')] },
++];
+diff --git a/src/pages/client/design-studio/layoutLibrary.ts b/src/pages/client/design-studio/layoutLibrary.ts
+index b8ba165..a1ad635 100644
+--- a/src/pages/client/design-studio/layoutLibrary.ts
++++ b/src/pages/client/design-studio/layoutLibrary.ts
+@@ -3,8 +3,9 @@
+ // current garment and face AND the whole composition fits on the cloth (layoutFit); there is no cuff zone in any VFRB template, so no cuff layout.
+ import { inPoly, snapInside, boxesOverlap } from './zoneMap';
+ import type { Pt, Zone, ZoneSet, Box } from './zoneMap';
++import { BUSINESS_CATEGORIES, BUSINESS_LAYOUTS } from './layoutBusiness';
+ 
+-export const CATEGORIES = ['Left chest', 'Center chest', 'Full front', 'Back', 'Sleeve', 'Collar', 'Hem', 'Monogram', 'Badge', 'Woven bands', 'Floral', 'Geometric'] as const;
++export const CATEGORIES = ['Left chest', 'Center chest', 'Full front', 'Back', 'Sleeve', 'Collar', 'Hem', 'Monogram', 'Badge', 'Woven bands', 'Floral', 'Geometric', ...BUSINESS_CATEGORIES] as const;
+ export type Category = (typeof CATEGORIES)[number];
+ 
+ // fx/fy: centre as a fraction of the zone box (fy of the zone height, or of its width when the layout has uw, so round motifs stay round).
+@@ -89,6 +90,7 @@ export const LAYOUTS: Layout[] = [
+     S('polygon', 0.5, 0.5, 0.42, INK, 'Hexagon'), S('star', 0.5, 0.5, 0.3, GOLD, 'Star'), S('circle', 0.5, 0.5, 0.08, INK, 'Core')] },
+   { id: 'geo-diagonals', name: 'Diagonal stripes', note: 'Three slanted bars', cat: 'Geometric', zone: 'body', face: 'front', uw: true, items: [
+     S('rect', 0.5, 0.45, 0.6, INK, 'Bar 1', { h: 0.06, angle: -30 }), S('rect', 0.5, 0.55, 0.6, GOLD, 'Bar 2', { h: 0.06, angle: -30 }), S('rect', 0.5, 0.65, 0.6, INK, 'Bar 3', { h: 0.06, angle: -30 })] },
++  ...BUSINESS_LAYOUTS,
+ ];
+ 
+ // h/w of each factory shape at its natural aspect (overlayTools.makeShape); only used to size the fit test and the preview.
+diff --git a/src/pages/client/design-studio/referenceMatch.ts b/src/pages/client/design-studio/referenceMatch.ts
+new file mode 100644
+index 0000000..1593f8e
+--- /dev/null
++++ b/src/pages/client/design-studio/referenceMatch.ts
+@@ -0,0 +1,62 @@
++// Closest-match suggestions for the reference-image start path. The customer answers three plain questions about the garment in their
++// picture; this ranks the garments VFRB really has by those answers. It never reads the image and never invents a garment.
++export type Piece = 'top' | 'bottom' | 'skirt' | 'onepiece' | 'coat';
++export type SleeveAnswer = 'Short' | 'Long' | '3/4' | 'None';
++export type NeckAnswer = 'collar' | 'mandarin' | 'round' | 'vneck' | 'lapel' | 'none';
++export interface Answers { piece: Piece; sleeve: SleeveAnswer; neck: NeckAnswer }
++export interface Match { garment: string; score: number; why: string[] }
++
++interface Feature { piece: Piece; sleeves: SleeveAnswer[]; necks: NeckAnswer[] }
++// What each garment the catalog ships looks like; custom and traced pieces are matched by piece only.
++const FEATURES: Record<string, Feature> = {
++  'Polo Shirt': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['collar'] },
++  'T-Shirt': { piece: 'top', sleeves: ['Short'], necks: ['round'] },
++  'Round Neck': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['round'] },
++  'Mandarin Collar': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['mandarin'] },
++  'Button-Down': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['collar'] },
++  'Blouse': { piece: 'top', sleeves: ['Short'], necks: ['collar', 'round'] },
++  'Scrub Top': { piece: 'top', sleeves: ['Short', '3/4'], necks: ['vneck'] },
++  'Blazer': { piece: 'coat', sleeves: ['Long', '3/4'], necks: ['lapel'] },
++  'Collarless Blazer': { piece: 'coat', sleeves: ['Long', 'Short'], necks: ['none', 'round'] },
++  'Lab Coat': { piece: 'coat', sleeves: ['Long'], necks: ['collar', 'lapel'] },
++  'Lab Coverall': { piece: 'onepiece', sleeves: ['Long'], necks: ['collar'] },
++  'Dress': { piece: 'onepiece', sleeves: ['Short'], necks: ['round', 'collar'] },
++  'Pants': { piece: 'bottom', sleeves: ['None'], necks: ['none'] },
++  'Shorts': { piece: 'bottom', sleeves: ['None'], necks: ['none'] },
++  'Jogger Scrub Pants': { piece: 'bottom', sleeves: ['None'], necks: ['none'] },
++  'Skirt': { piece: 'skirt', sleeves: ['None'], necks: ['none'] },
++  'Pleated Skirt': { piece: 'skirt', sleeves: ['None'], necks: ['none'] },
++};
++const WORD: Record<NeckAnswer, string> = { collar: 'a collar', mandarin: 'a mandarin collar', round: 'a round neck', vneck: 'a V-neck', lapel: 'lapels', none: 'no collar' };
++
++export const hasOwnFeatures = (garment: string) => garment in FEATURES;
++export const PIECE_QUESTION: [Piece, string][] = [['top', 'Shirt or top'], ['coat', 'Jacket or coat'], ['onepiece', 'Dress or coverall'], ['bottom', 'Pants or shorts'], ['skirt', 'Skirt']];
++export const SLEEVE_QUESTION: [SleeveAnswer, string][] = [['Short', 'Short'], ['3/4', 'Three-quarter'], ['Long', 'Long'], ['None', 'None']];
++export const NECK_QUESTION: [NeckAnswer, string][] = [['collar', 'Folded collar'], ['mandarin', 'Mandarin (stand-up)'], ['round', 'Round neck'], ['vneck', 'V-neck'], ['lapel', 'Lapels'], ['none', 'No collar']];
++// Garments with no sleeve or collar need no such question.
++export const needsSleeve = (p: Piece) => p === 'top' || p === 'coat' || p === 'onepiece';
++export const needsNeck = needsSleeve;
++
++// Rank the garments in `available` (catalog names). Ties keep catalog order. Garments of another piece are dropped, so an empty list means nothing close exists.
++export function closestMatches(a: Answers, available: string[], limit = 4): Match[] {
++  const out: Match[] = [], order = new Map<string, number>();
++  for (const g of new Set(available)) {
++    order.set(g, order.size);
++    const f = FEATURES[g]; if (!f || f.piece !== a.piece) continue;
++    const why: string[] = [`It is a ${PIECE_QUESTION.find(p => p[0] === f.piece)![1].toLowerCase()}`];
++    let score = 10;
++    if (needsSleeve(a.piece)) {
++      if (f.sleeves.includes(a.sleeve)) { score += 4; why.push(`comes with ${a.sleeve.toLowerCase()} sleeves`); } else why.push(`sleeves differ (${f.sleeves.join(', ').toLowerCase()} here)`);
++      if (f.necks.includes(a.neck)) { score += 5; why.push(`has ${WORD[a.neck]}`); } else why.push(`neckline differs (${f.necks.map(n => WORD[n]).join(' or ')} here)`);
++    }
++    out.push({ garment: g, score, why });
++  }
++  return out.sort((x, y) => y.score - x.score || order.get(x.garment)! - order.get(y.garment)!).slice(0, limit);
++}
++
++// Garment names of a catalog tree (category -> families), in display order.
++export function catalogNames(catalog: { families: { id?: string }[] }[]): string[] {
++  const out: string[] = [];
++  for (const c of catalog) for (const f of c.families) if (f?.id) out.push(f.id);
++  return out;
++}
+diff --git a/src/pages/client/design-studio/startHub.css b/src/pages/client/design-studio/startHub.css
+index 248b1b1..7f1394e 100644
+--- a/src/pages/client/design-studio/startHub.css
++++ b/src/pages/client/design-studio/startHub.css
+@@ -55,3 +55,11 @@
+   .ds-lib[data-picked] .ds-lib-detail{order:-1;position:static;max-height:none;}
+   .ds-lib-detail>.ds-btn{position:static;}
+ }
++
++.ds-hub-ask{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;padding:16px;align-items:start;}
++.ds-hub-ask img{width:100%;max-height:60vh;object-fit:contain;background:#fff;border-radius:8px;}
++.ds-hub-ask fieldset{border:0;margin:0 0 14px;padding:0;}
++.ds-hub-ask legend{font-weight:600;margin-bottom:6px;}
++.ds-hub-opts{display:flex;flex-wrap:wrap;gap:8px;}
++.ds-hub-opts .ds-btn{min-height:44px;}
++@media (max-width:640px){.ds-hub-ask{grid-template-columns:minmax(0,1fr);}}
+diff --git a/src/pages/client/design-studio/textiles.ts b/src/pages/client/design-studio/textiles.ts
+index 84e9c95..d000530 100644
+--- a/src/pages/client/design-studio/textiles.ts
++++ b/src/pages/client/design-studio/textiles.ts
+@@ -4,6 +4,8 @@
+ // a (colour 1), b (colour 2). Nothing here is a verified textile of any community: the Philippine-inspired set is original VFRB artwork.
+ // Params live in cfg.patternParams[zone] next to cfg.patterns[zone] = id; they are clamped on use so an old or hand-edited record cannot break rendering.
+ 
++import { UNIFORM_TEXTILES } from './textilesUniform';
++
+ export type Role = 'a' | 'b' | 'bg';
+ type Pt = [number, number];
+ export type Shape =
+@@ -13,7 +15,7 @@ export type Shape =
+   | { t: 'l'; pts: Pt[]; w: number; c: Role; o?: number; closed?: boolean };
+ export interface Textile { id: string; label: string; cat: string; note: string; w: number; h: number; shapes: Shape[] }
+ 
+-export const TEXTILE_CATEGORIES = ['Stripes & checks', 'Plaids', 'Herringbone', 'Houndstooth-inspired', 'Woven bands', 'Diamonds & steps', 'Zigzag & chevron', 'Dots & grids', 'Botanical', 'Abstract ornamental', 'Philippine-inspired'] as const;
++export const TEXTILE_CATEGORIES = ['Stripes & checks', 'Plaids', 'Herringbone', 'Houndstooth-inspired', 'Woven bands', 'Diamonds & steps', 'Zigzag & chevron', 'Dots & grids', 'Botanical', 'Abstract ornamental', 'Philippine-inspired', 'Uniform fabrics'] as const;
+ 
+ const r2 = (n: number) => Math.round(n * 1e4) / 1e4;
+ const R = (x: number, y: number, w: number, h: number, c: Role, o?: number): Shape => ({ t: 'r', x, y, w, h, c, o });
+@@ -113,6 +115,7 @@ export const TEXTILES: Textile[] = [
+   T('t-alon', 'Alon waves', PH, PHN, 32, 24, [wave(0.2, 0.1, 1, 0.07, 'a'), wave(0.5, 0.1, 1, 0.07, 'b'), wave(0.8, 0.1, 1, 0.07, 'a')]),
+   T('t-palay', 'Palay stalks', PH, PHN, 30, 36, [L([[0.5, 0], [0.5, 1]], 0.03, 'a'), ...[0.15, 0.4, 0.65, 0.9].flatMap(y => [oval(0.4, y, 0.09, 0.035, -55, 'b'), oval(0.6, y - 0.08, 0.09, 0.035, 55, 'b')])]),
+   T('t-tikog', 'Tikog stripes', PH, PHN, 30, 10, [R(0, 0, 0.3, 1, 'a'), R(0.38, 0, 0.1, 1, 'b'), R(0.56, 0, 0.18, 1, 'a', 0.6), R(0.82, 0, 0.06, 1, 'b')]),
++  ...UNIFORM_TEXTILES,
+ ];
+ 
+ const BY_ID = new Map(TEXTILES.map(t => [t.id, t]));
+diff --git a/src/pages/client/design-studio/textilesUniform.ts b/src/pages/client/design-studio/textilesUniform.ts
+new file mode 100644
+index 0000000..a0ab07f
+--- /dev/null
++++ b/src/pages/client/design-studio/textilesUniform.ts
+@@ -0,0 +1,36 @@
++// Uniform fabrics: the printed and woven looks real uniform suppliers carry (shirting stripes, checks, school plaid, work-wear grids).
++// Original geometry in the same 0..1 tile units as textiles.ts; none of it reproduces a named tartan, school or company cloth.
++import type { Textile, Shape } from './textiles';
++
++type Role = 'a' | 'b' | 'bg';
++type Pt = [number, number];
++const R = (x: number, y: number, w: number, h: number, c: Role, o?: number): Shape => ({ t: 'r', x, y, w, h, c, o });
++const C = (x: number, y: number, r: number, c: Role, o?: number): Shape => ({ t: 'c', x, y, r, c, o });
++const P = (pts: Pt[], c: Role, o?: number): Shape => ({ t: 'p', pts, c, o });
++const L = (pts: Pt[], w: number, c: Role, o?: number): Shape => ({ t: 'l', pts, w, c, o });
++const U = 'Uniform fabrics';
++const T = (id: string, label: string, note: string, w: number, h: number, shapes: Shape[]): Textile => ({ id, label, cat: U, note, w, h, shapes });
++const tooth = (cells: number): Shape[] => Array.from({ length: cells * cells }, (_, k) => { const i = k % cells, j = Math.floor(k / cells), s = 1 / cells, x = i * s, y = j * s;
++  return (i + j) % 2 === 0 ? R(x, y, s, s, 'a') : P([[x, y], [x + s, y], [x + s, y + s]], 'b'); });
++
++export const UNIFORM_CATEGORY = U;
++export const UNIFORM_TEXTILES: Textile[] = [
++  T('u-seersucker', 'Seersucker stripe', 'Flat stripe beside a lighter puckered one: summer shirting', 22, 8, [R(0.05, 0, 0.4, 1, 'a', 0.55), R(0.55, 0, 0.4, 1, 'b', 0.18)]),
++  T('u-pinpoint', 'Pinpoint stripe', 'Two hairlines in each repeat: office shirts', 18, 8, [R(0.3, 0, 0.035, 1, 'a'), R(0.67, 0, 0.035, 1, 'a')]),
++  T('u-chalk', 'Chalk stripe', 'Soft wide line on a plain ground: suiting and blazers', 34, 8, [R(0.42, 0, 0.12, 1, 'a', 0.6)]),
++  T('u-shadow', 'Shadow stripe', 'Tone-on-tone bars that show in the light', 22, 8, [R(0, 0, 0.16, 1, 'a', 0.22), R(0.5, 0, 0.16, 1, 'a', 0.22)]),
++  T('u-banker', 'Banker stripe', 'One bold bar with a fine partner: corporate shirting', 30, 8, [R(0.1, 0, 0.2, 1, 'a', 0.5), R(0.52, 0, 0.04, 1, 'a')]),
++  T('u-bengal', 'Bengal stripe', 'Even bars in two colours', 26, 8, [R(0, 0, 0.5, 1, 'a', 0.75), R(0.5, 0, 0.5, 1, 'b', 0.35)]),
++  T('u-glen', 'Glen check', 'Broken check with fine overcheck: office suiting', 40, 40, [...tooth(2), R(0.49, 0, 0.025, 1, 'b', 0.8), R(0, 0.49, 1, 0.025, 'b', 0.8)]),
++  T('u-nailhead', 'Nailhead', 'Tiny dots on a grid: tailoring', 14, 14, [C(0.25, 0.25, 0.07, 'a'), C(0.75, 0.75, 0.07, 'a')]),
++  T('u-birdseye', 'Birdseye', 'Offset small diamonds: suiting and aprons', 12, 12, [P([[0.25, 0.1], [0.4, 0.25], [0.25, 0.4], [0.1, 0.25]], 'a'), P([[0.75, 0.6], [0.9, 0.75], [0.75, 0.9], [0.6, 0.75]], 'a')]),
++  T('u-school-plaid', 'School plaid', 'Large two-colour plaid with fine overchecks: skirts and jumpers', 64, 64, [R(0, 0, 0.38, 1, 'a', 0.65), R(0, 0, 1, 0.38, 'a', 0.65), R(0.62, 0, 0.06, 1, 'b', 0.9), R(0, 0.62, 1, 0.06, 'b', 0.9), R(0.82, 0, 0.02, 1, 'a'), R(0, 0.82, 1, 0.02, 'a')]),
++  T('u-school-gingham', 'School gingham', 'Small even check: pinafores and blouses', 16, 16, [R(0, 0, 0.5, 1, 'a', 0.55), R(0, 0, 1, 0.5, 'a', 0.55)]),
++  T('u-chambray', 'Chambray cross-hatch', 'Fine woven cross: work shirts', 8, 8, [R(0, 0.46, 1, 0.1, 'a', 0.3), R(0.46, 0, 0.1, 1, 'a', 0.3)]),
++  T('u-ripstop', 'Ripstop grid', 'Reinforcing threads in a square grid: work and field wear', 20, 20, [R(0, 0, 0.06, 1, 'a', 0.5), R(0, 0, 1, 0.06, 'a', 0.5)]),
++  T('u-gabardine', 'Gabardine twill', 'Steep fine diagonal: trousers and skirts', 8, 8, [L([[-0.1, 1.1], [1.1, -0.1]], 0.12, 'a', 0.5), L([[-0.6, 1.1], [1.1, -0.6]], 0.12, 'a', 0.5)]),
++  T('u-hazard', 'Hazard stripe', 'Slanted bars for safety trim', 22, 22, [P([[0, 0.5], [0.5, 0], [1, 0], [0, 1]], 'a'), P([[0.5, 1], [1, 0.5], [1, 1]], 'a')]),
++  T('u-tweed-fleck', 'Tweed fleck', 'Scattered flecks of a second yarn: blazers and vests', 18, 18, [C(0.15, 0.2, 0.05, 'a', 0.8), C(0.55, 0.12, 0.04, 'b', 0.8), C(0.8, 0.45, 0.05, 'a', 0.8), C(0.3, 0.6, 0.04, 'b', 0.8), C(0.7, 0.85, 0.05, 'a', 0.8), C(0.1, 0.9, 0.04, 'b', 0.8)]),
++  T('u-pique-dot', 'Dotted pique', 'Raised dots on a tight grid: polo shirts', 12, 12, [C(0.25, 0.25, 0.1, 'a', 0.5), C(0.75, 0.75, 0.1, 'a', 0.5)]),
++  T('u-herringbone-wool', 'Suiting herringbone', 'Narrow reversing bars: blazers', 16, 16, [P([[0, 0.5], [0.5, 0], [0.5, 0.2], [0, 0.7]], 'a', 0.8), P([[0, 1], [0.5, 0.5], [0.5, 0.7], [0, 1.2]], 'a', 0.8), P([[0.5, 0], [1, 0.5], [1, 0.7], [0.5, 0.2]], 'b', 0.8), P([[0.5, 0.5], [1, 1], [1, 1.2], [0.5, 0.7]], 'b', 0.8)]),
++];
+diff --git a/tools/reference-match-checks.mjs b/tools/reference-match-checks.mjs
+new file mode 100644
+index 0000000..bea43a5
+--- /dev/null
++++ b/tools/reference-match-checks.mjs
+@@ -0,0 +1,32 @@
++// Closest-match ranking for the reference start path: pure logic, no image reading. Run: node tools/reference-match-checks.mjs
++import { build } from 'esbuild';
++import { mkdtempSync, readFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { fileURLToPath as f2p, pathToFileURL } from 'node:url';
++const root = f2p(new URL('../', import.meta.url));
++const out = join(mkdtempSync(join(tmpdir(), 'rm-')), 'rm.mjs');
++await build({ entryPoints: [join(root, 'src/pages/client/design-studio/referenceMatch.ts')], outfile: out, bundle: true, format: 'esm', platform: 'node', logLevel: 'silent' });
++const M = await import(pathToFileURL(out).href);
++const { CATALOG } = await import(pathToFileURL(join(root, 'src/pages/client/design-studio/garmentCatalog.ts')).href).catch(() => ({ CATALOG: null }));
++let pass = 0, fail = 0;
++const ok = (c, m) => { c ? pass++ : fail++; console.log(`${c ? 'PASS' : 'FAIL'} ${m}`); };
++const all = ['Polo Shirt', 'T-Shirt', 'Round Neck', 'Mandarin Collar', 'Button-Down', 'Blouse', 'Scrub Top', 'Blazer', 'Collarless Blazer', 'Lab Coat', 'Lab Coverall', 'Dress', 'Pants', 'Shorts', 'Skirt', 'Pleated Skirt', 'Jogger Scrub Pants'];
++let r = M.closestMatches({ piece: 'top', sleeve: 'Short', neck: 'collar' }, all);
++ok(r.slice(0, 3).map(x => x.garment).sort().join() === 'Blouse,Button-Down,Polo Shirt' && r[0].garment === 'Polo Shirt', 'short-sleeve collared top: polo, button-down and blouse lead, polo first by catalog order');
++r = M.closestMatches({ piece: 'top', sleeve: '3/4', neck: 'vneck' }, all);
++ok(r[0]?.garment === 'Scrub Top', 'three-quarter V-neck top is the scrub top');
++r = M.closestMatches({ piece: 'skirt', sleeve: 'None', neck: 'none' }, all);
++ok(r.map(x => x.garment).sort().join() === 'Pleated Skirt,Skirt', 'skirt answers offer only skirts and ask nothing about sleeves');
++r = M.closestMatches({ piece: 'top', sleeve: 'Short', neck: 'collar' }, ['Pants', 'Skirt']);
++ok(r.length === 0, 'nothing close in the catalog gives an empty list, never an invented garment');
++r = M.closestMatches({ piece: 'top', sleeve: 'Short', neck: 'round' }, ['T-Shirt', 'T-Shirt', 'Hoodie']);
++ok(r.length === 1 && r[0].garment === 'T-Shirt', 'duplicates collapse and unknown names are ignored');
++ok(M.closestMatches({ piece: 'coat', sleeve: 'Long', neck: 'lapel' }, all, 2).length === 2, 'limit is honoured');
++ok(all.every(g => M.hasOwnFeatures(g)), 'every shipped base garment has a feature row');
++if (CATALOG) {
++  const names = new Set(); for (const c of CATALOG) for (const fam of c.families) names.add(fam.id);
++  const base = [...names].filter(n => all.includes(n));
++  ok(base.every(n => M.hasOwnFeatures(n)), 'catalog garments with known names resolve to a feature row');
++}
++console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+diff --git a/tools/zone-map-checks.mjs b/tools/zone-map-checks.mjs
+index b5b8a88..f4f74db 100644
+--- a/tools/zone-map-checks.mjs
++++ b/tools/zone-map-checks.mjs
+@@ -152,7 +152,7 @@ const SF = await v.ssrLoadModule('/src/pages/client/design-studio/studioFonts.ts
+ const FAMILIES = [...new Set(G.CATALOG.flatMap(c => c.families).map(f => f.id))];
+ const corners = (it) => { const a = (it.angle ?? 0) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return [[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(([u, w]) => [it.x + (u * it.width * c - w * it.drawH * sn) / 2, it.y + (u * it.width * sn + w * it.drawH * c) / 2]); };
+ 
+-t('layout library: unique ids, only shapes the factory draws, only fonts the Studio loads, all 12 categories present', () => {
++t('layout library: unique ids, only shapes the factory draws, only fonts the Studio loads, every category present', () => {
+   const kinds = new Set(['rect', 'roundrect', 'circle', 'ellipse', 'triangle', 'line', 'star', 'polygon', 'arrow', ...Object.keys(OT.SHAPE_PATHS)]);
+   const fonts = new Set(SF.WEB_FONTS.map(f => f.family));
+   assert.equal(new Set(LL.LAYOUTS.map(l => l.id)).size, LL.LAYOUTS.length);
+-- 
+2.43.0
+
+
+From 71e04f10142fc01545fd559dcac7c50558a29aae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:04:23 +0800
+Subject: [PATCH 2/3] Studio: second batch of business layouts and uniform
+ fabrics
+
+- 15 more layouts (name tapes, role bars, shift tags, pocket marks, back titles, school section/motto)
+- 8 more fabrics (scrub dot/leaf, corduroy, denim twill, apron stripe, window pane, tattersall, jacquard diamond)
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016jPwKDrUUdWtaMDDMfeHUa
+---
+ .../client/design-studio/layoutBusiness.ts    | 33 +++++++++++++++++++
+ .../client/design-studio/textilesUniform.ts   |  8 +++++
+ 2 files changed, 41 insertions(+)
+
+diff --git a/src/pages/client/design-studio/layoutBusiness.ts b/src/pages/client/design-studio/layoutBusiness.ts
+index 9880a2d..b2c1186 100644
+--- a/src/pages/client/design-studio/layoutBusiness.ts
++++ b/src/pages/client/design-studio/layoutBusiness.ts
+@@ -81,4 +81,37 @@ export const BUSINESS_LAYOUTS: Layout[] = [
+     T('BATCH 2026', 0.5, 0.2, 0.1, INK, 'Batch', 'Oswald'), S('line', 0.5, 0.26, 0.55, GOLD, 'Rule'), T('SECTION A', 0.5, 0.3, 0.06, INK, 'Section', 'Montserrat')] },
+   { id: 'school-sleeve-chevrons', name: 'Sleeve chevrons', note: 'Three stacked chevrons for year level', cat: 'School', zone: 'sleeveL', face: 'front', items: [
+     S('triangle', 0.5, 0.5, 0.4, GOLD, 'Chevron 1'), S('triangle', 0.5, 0.64, 0.4, GOLD, 'Chevron 2'), S('triangle', 0.5, 0.78, 0.4, GOLD, 'Chevron 3')] },
++
++  // More everyday compositions: pocket and cuff marks, role bars, ward and shift tags, school section marks.
++  { id: 'name-initials-box', name: 'Initials box', note: 'Framed initials for aprons and coats', cat: 'Name & ID', zone: 'body', face: 'front', uw: true, items: [
++    S('rect', 0.7, 0.28, 0.16, INK, 'Frame'), S('rect', 0.7, 0.28, 0.145, WHITE, 'Field'), T('MS', 0.7, 0.28, 0.07, INK, 'Initials', 'Cinzel')] },
++  { id: 'name-role-bar', name: 'Role bar', note: 'Full-width coloured role strip', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('rect', 0.5, 0.3, 0.7, TEAL, 'Bar', { h: 0.06 }), T('TEAM LEADER', 0.5, 0.3, 0.032, WHITE, 'Role', 'Oswald')] },
++  { id: 'name-two-tone-plate', name: 'Two-tone plate', note: 'Name on white, role on colour', cat: 'Name & ID', zone: 'body', face: 'front', items: [
++    S('rect', 0.7, 0.215, 0.32, WHITE, 'Name field', { h: 0.05 }), S('rect', 0.7, 0.265, 0.32, NAVY, 'Role field', { h: 0.045 }),
++    T('DELA CRUZ', 0.7, 0.215, 0.032, INK, 'Surname', 'Montserrat'), T('CASHIER', 0.7, 0.265, 0.026, WHITE, 'Role', 'Oswald')] },
++  { id: 'med-shift-tag', name: 'Shift tag', note: 'Small tag with a shift label', cat: 'Medical', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.3, 0.22, 0.2, TEAL, 'Tag', { h: 0.055 }), T('NIGHT', 0.3, 0.22, 0.032, WHITE, 'Shift', 'Oswald')] },
++  { id: 'med-lab-pocket', name: 'Lab coat pocket mark', note: 'Hospital word above the pocket', cat: 'Medical', zone: 'body', face: 'front', items: [
++    T('CITY HOSPITAL', 0.7, 0.3, 0.036, TEAL, 'Hospital', 'Montserrat'), S('line', 0.7, 0.335, 0.26, TEAL, 'Rule')] },
++  { id: 'med-back-dept', name: 'Back: department', note: 'Large department name', cat: 'Medical', zone: 'body', face: 'back', items: [
++    T('EMERGENCY', 0.5, 0.2, 0.11, RED, 'Department', 'Oswald'), S('rect', 0.5, 0.27, 0.6, RED, 'Rule', { h: 0.012 })] },
++  { id: 'work-name-tape', name: 'Name tape', note: 'Narrow tape with a surname', cat: 'Industrial', zone: 'body', face: 'front', items: [
++    S('rect', 0.7, 0.22, 0.3, CHAR, 'Tape', { h: 0.045 }), T('DELA CRUZ', 0.7, 0.22, 0.028, HIVIS, 'Surname', 'Oswald')] },
++  { id: 'work-shoulder-bars', name: 'Shoulder bars', note: 'Two bars across each shoulder', cat: 'Industrial', zone: 'body', face: 'any', items: [
++    S('rect', 0.5, 0.12, 0.9, HIVIS, 'Bar 1', { h: 0.025 }), S('rect', 0.5, 0.17, 0.9, HIVIS, 'Bar 2', { h: 0.025 })] },
++  { id: 'work-back-warning', name: 'Back: warning title', note: 'Safety word in a dark panel', cat: 'Industrial', zone: 'body', face: 'back', items: [
++    S('rect', 0.5, 0.24, 0.7, CHAR, 'Panel', { h: 0.12 }), T('SAFETY FIRST', 0.5, 0.24, 0.07, HIVIS, 'Warning', 'Anton')] },
++  { id: 'hosp-service-bar', name: 'Service bar', note: 'Thin gold bar with a title', cat: 'Hospitality', zone: 'body', face: 'front', items: [
++    S('rect', 0.5, 0.3, 0.7, CHAR, 'Bar', { h: 0.05 }), T('GUEST SERVICES', 0.5, 0.3, 0.032, GOLD, 'Title', 'Cinzel')] },
++  { id: 'hosp-back-venue', name: 'Back: venue and city', note: 'Venue name, rule, city', cat: 'Hospitality', zone: 'body', face: 'back', items: [
++    T('THE GRILL ROOM', 0.5, 0.2, 0.09, CHAR, 'Venue', 'Cinzel'), S('line', 0.5, 0.255, 0.5, GOLD, 'Rule'), T('CALAMBA CITY', 0.5, 0.29, 0.04, CHAR, 'City', 'Montserrat')] },
++  { id: 'corp-initial-ring', name: 'Initial ring', note: 'Ring monogram for a front desk', cat: 'Corporate', zone: 'body', face: 'front', uw: true, items: [
++    S('circle', 0.7, 0.26, 0.15, NAVY, 'Ring'), S('circle', 0.7, 0.26, 0.125, WHITE, 'Disc'), T('A', 0.7, 0.26, 0.075, NAVY, 'Initial', 'Cinzel')] },
++  { id: 'corp-dept-bar', name: 'Department bar', note: 'Navy bar with the department', cat: 'Corporate', zone: 'body', face: 'front', items: [
++    S('rect', 0.5, 0.3, 0.6, NAVY, 'Bar', { h: 0.055 }), T('CUSTOMER CARE', 0.5, 0.3, 0.03, WHITE, 'Department', 'Montserrat')] },
++  { id: 'school-section', name: 'Section tag', note: 'Section and grade on one line', cat: 'School', zone: 'body', face: 'front', items: [
++    S('roundrect', 0.7, 0.22, 0.3, GREEN, 'Tag', { h: 0.06 }), T('GR. 7 - ST. LUKE', 0.7, 0.22, 0.026, WHITE, 'Section', 'Montserrat')] },
++  { id: 'school-motto', name: 'School motto', note: 'Motto in serif under a rule', cat: 'School', zone: 'body', face: 'front', items: [
++    S('line', 0.5, 0.3, 0.55, GOLD, 'Rule'), T('Honor and Service', 0.5, 0.345, 0.045, INK, 'Motto', 'Lora')] },
+ ];
+diff --git a/src/pages/client/design-studio/textilesUniform.ts b/src/pages/client/design-studio/textilesUniform.ts
+index a0ab07f..267018b 100644
+--- a/src/pages/client/design-studio/textilesUniform.ts
++++ b/src/pages/client/design-studio/textilesUniform.ts
+@@ -33,4 +33,12 @@ export const UNIFORM_TEXTILES: Textile[] = [
+   T('u-tweed-fleck', 'Tweed fleck', 'Scattered flecks of a second yarn: blazers and vests', 18, 18, [C(0.15, 0.2, 0.05, 'a', 0.8), C(0.55, 0.12, 0.04, 'b', 0.8), C(0.8, 0.45, 0.05, 'a', 0.8), C(0.3, 0.6, 0.04, 'b', 0.8), C(0.7, 0.85, 0.05, 'a', 0.8), C(0.1, 0.9, 0.04, 'b', 0.8)]),
+   T('u-pique-dot', 'Dotted pique', 'Raised dots on a tight grid: polo shirts', 12, 12, [C(0.25, 0.25, 0.1, 'a', 0.5), C(0.75, 0.75, 0.1, 'a', 0.5)]),
+   T('u-herringbone-wool', 'Suiting herringbone', 'Narrow reversing bars: blazers', 16, 16, [P([[0, 0.5], [0.5, 0], [0.5, 0.2], [0, 0.7]], 'a', 0.8), P([[0, 1], [0.5, 0.5], [0.5, 0.7], [0, 1.2]], 'a', 0.8), P([[0.5, 0], [1, 0.5], [1, 0.7], [0.5, 0.2]], 'b', 0.8), P([[0.5, 0.5], [1, 1], [1, 1.2], [0.5, 0.7]], 'b', 0.8)]),
++  T('u-scrub-dot', 'Scrub micro-dots', 'Small dots on a grid: scrub tops and caps', 14, 14, [C(0.25, 0.25, 0.06, 'a', 0.7), C(0.75, 0.75, 0.06, 'a', 0.7)]),
++  T('u-scrub-leaf', 'Scrub leaf print', 'Small scattered leaves: ward and clinic scrubs', 30, 30, [P([[0.2, 0.3], [0.3, 0.15], [0.4, 0.3], [0.3, 0.42]], 'a', 0.8), P([[0.7, 0.75], [0.8, 0.6], [0.9, 0.75], [0.8, 0.87]], 'b', 0.8), C(0.7, 0.25, 0.03, 'b', 0.8), C(0.25, 0.8, 0.03, 'a', 0.8)]),
++  T('u-corduroy', 'Corduroy wale', 'Fine vertical ribs: vests and jackets', 12, 8, [R(0, 0, 0.2, 1, 'a', 0.4), R(0.5, 0, 0.2, 1, 'a', 0.4)]),
++  T('u-denim-twill', 'Denim twill', 'Diagonal twill with fine speckle: work wear', 8, 8, [L([[-0.1, 1.1], [1.1, -0.1]], 0.2, 'a', 0.45), L([[-0.6, 1.1], [1.1, -0.6]], 0.2, 'a', 0.45), C(0.3, 0.2, 0.04, 'b', 0.5), C(0.75, 0.7, 0.04, 'b', 0.5)]),
++  T('u-apron-stripe', 'Apron stripe', 'Wide stripe with a thin edge line: kitchen and bar aprons', 30, 10, [R(0, 0, 0.45, 1, 'a', 0.7), R(0.5, 0, 0.03, 1, 'b'), R(0.57, 0, 0.03, 1, 'b')]),
++  T('u-window-pane', 'Window pane', 'Open check of thin lines: shirting and dresses', 36, 36, [R(0.47, 0, 0.04, 1, 'a', 0.8), R(0, 0.47, 1, 0.04, 'a', 0.8)]),
++  T('u-tattersall', 'Tattersall', 'Two alternating fine lines in a grid: shirting', 40, 40, [R(0.2, 0, 0.02, 1, 'a', 0.8), R(0.7, 0, 0.02, 1, 'b', 0.8), R(0, 0.2, 1, 0.02, 'b', 0.8), R(0, 0.7, 1, 0.02, 'a', 0.8)]),
++  T('u-jacquard-diamond', 'Jacquard diamond', 'Small woven diamonds: hotel and event wear', 18, 18, [P([[0.5, 0.1], [0.9, 0.5], [0.5, 0.9], [0.1, 0.5]], 'a', 0.5), P([[0.5, 0.3], [0.7, 0.5], [0.5, 0.7], [0.3, 0.5]], 'b', 0.7)]),
+ ];
+-- 
+2.43.0
+
+
+From e166502d8c67c8ece50292872ebeefd7538a1673 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 20:23:18 +0800
+Subject: [PATCH 3/3] Order wizard: fabric is an optional preference; Studio
+ tour is marked seen when it opens
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016jPwKDrUUdWtaMDDMfeHUa
+---
+ src/pages/client/design-studio/StudioHelp.tsx  | 2 +-
+ src/pages/client/order-wizard/OrderSummary.tsx | 2 +-
+ src/pages/client/order-wizard/WizardSteps.tsx  | 8 ++++----
+ src/pages/client/order-wizard/orderForm.ts     | 1 -
+ 4 files changed, 6 insertions(+), 7 deletions(-)
+
+diff --git a/src/pages/client/design-studio/StudioHelp.tsx b/src/pages/client/design-studio/StudioHelp.tsx
+index bc6fb36..010e197 100644
+--- a/src/pages/client/design-studio/StudioHelp.tsx
++++ b/src/pages/client/design-studio/StudioHelp.tsx
+@@ -184,7 +184,7 @@ function Keys({ onClose, onTour, onHowTo }: any) {
+ export default function StudioHelp({ mode, setMode, ready }: any) {
+   useEffect(() => {
+     if (!ready || mode || readSeen()) return undefined;
+-    const t = setTimeout(() => setMode('tour'), 700); // after the stage has laid out, so the spotlight lands on real controls
++    const t = setTimeout(() => { markSeen(); setMode('tour'); }, 700); // after the stage has laid out, so the spotlight lands on real controls
+     return () => clearTimeout(t);
+   }, [ready, mode, setMode]);
+   useEffect(() => {
+diff --git a/src/pages/client/order-wizard/OrderSummary.tsx b/src/pages/client/order-wizard/OrderSummary.tsx
+index c231d48..52f29e8 100644
+--- a/src/pages/client/order-wizard/OrderSummary.tsx
++++ b/src/pages/client/order-wizard/OrderSummary.tsx
+@@ -24,7 +24,7 @@ function SummaryBody({ forms, studios }: any) {
+   const shared = forms[0], isSet = forms.length > 1;
+   const rows = [
+     ...(isSet ? [['Set total', qtyLabel(total(forms))]] : []),
+-    ['Preferred date', shared.deadline], ['Fabric', shared.fabric_type], ['Deliver to', shared.delivery_method === 'pickup' ? 'Pick up at VFRB' : shared.delivery_address], ['PO reference', shared.po_reference],
++    ['Preferred date', shared.deadline], ['Fabric preference', shared.fabric_type || 'VFRB recommends'], ['Deliver to', shared.delivery_method === 'pickup' ? 'Pick up at VFRB' : shared.delivery_address], ['PO reference', shared.po_reference],
+   ].filter(([, v]) => v);
+   return (
+     <div className="wz-sbody">
+diff --git a/src/pages/client/order-wizard/WizardSteps.tsx b/src/pages/client/order-wizard/WizardSteps.tsx
+index 14d6936..ea0f0f7 100644
+--- a/src/pages/client/order-wizard/WizardSteps.tsx
++++ b/src/pages/client/order-wizard/WizardSteps.tsx
+@@ -223,9 +223,9 @@ export function StepDelivery({ form, set, errors }: any) {
+       <div className="wz-grid2">
+         <Field type="date" label="Preferred date (optional)" min={minDeadline()} value={form.deadline} error={errors.deadline} hint="VFRB confirms the final date."
+           onChange={e => set('deadline', e.target.value)}/>
+-        <Field as="select" label="Fabric" value={form.fabric_type} error={errors.fabric_type} onChange={e => set('fabric_type', e.target.value)}>
+-          <option value="">Choose a fabric</option>
+-          {FABRIC_TYPES.map(f => <option key={f}>{f}</option>)}
++        <Field as="select" label="Fabric preference (optional)" value={form.fabric_type} error={errors.fabric_type} hint="Only a starting preference. VFRB recommends the exact material from your design." onChange={e => set('fabric_type', e.target.value)}>
++          <option value="">Let VFRB recommend</option>
++          {FABRIC_TYPES.filter(f => f !== 'Not sure').map(f => <option key={f}>{f}</option>)}
+         </Field>
+       </div>
+       <div className="wz-seg" role="group" aria-label="Delivery method">
+@@ -259,7 +259,7 @@ function reviewRows(form, studio) {
+     { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file?.name],
+       ['Notes', studio ? form.extra_notes : form.client_design_notes]] },
+     { t: 'Sizes', go: 1, rows: [['Color', form.color], ['Method', custom ? 'Custom (inches)' : 'Standard'], ...sizes, ['Total', `${orderQty(form)} pcs`]] },
+-    { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric', form.fabric_type], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],
++    { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric preference', form.fabric_type || 'VFRB recommends'], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],
+       ['PO reference', form.po_reference], ['Notes', form.special_notes]] },
+   ].map(s => ({ ...s, rows: s.rows.filter(([, v]) => v) }));
+ }
+diff --git a/src/pages/client/order-wizard/orderForm.ts b/src/pages/client/order-wizard/orderForm.ts
+index 89ce351..0409d27 100644
+--- a/src/pages/client/order-wizard/orderForm.ts
++++ b/src/pages/client/order-wizard/orderForm.ts
+@@ -79,7 +79,6 @@ export function validateStep(step, f, studio, today = new Date()) {
+     if (short) e.sizes = `Minimum ${MIN_ORDER_QTY} pieces: add ${short} more.`;
+   }
+   if (step === 2) {
+-    if (!f.fabric_type) e.fabric_type = 'Choose a fabric, or "Not sure".';
+     if (f.delivery_method !== 'pickup' && !f.delivery_address.trim()) e.delivery_address = 'Enter where VFRB should deliver.';
+     if (f.deadline && f.deadline < minDeadline(today)) e.deadline = `Pick ${minDeadline(today)} or later.`;
+   }
+-- 
+2.43.0
+
