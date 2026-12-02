@@ -36,7 +36,6 @@ export const equalHost = (hosts: { w: number; h: number }[]): { w: number; h: nu
   return live.length ? { w: Math.min(...live.map(h => h.w)), h: Math.min(...live.map(h => h.h)) } : { w: 1, h: 1 };
 };
 
-// Centre of a box as a percentage of the panel, and the reverse.
 export const centrePct = (box: Box, w: number, h: number): Pt => ({ x: Math.round(((box.l + box.r) / 2 / w) * 100), y: Math.round(((box.t + box.b) / 2 / h) * 100) });
 export const shiftForCentre = (box: Box, w: number, h: number, pct: Partial<Pt>): Pt => ({
   x: pct.x == null ? 0 : (pct.x / 100) * w - (box.l + box.r) / 2,

@@ -17,12 +17,13 @@ let pass = 0, fail = 0;
 const t = (name, ok, extra = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ' ' + extra}`); };
 const near = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
 
-async function open(viewport, { touch = false, pair } = {}) {
+async function open(viewport, { touch = false, pair, query = '', noGlb = false } = {}) {
   const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch && viewport.width <= 430 });
   if (pair !== undefined) await ctx.addInitScript(v => localStorage.setItem('vfrb.studio.pair', v), pair ? '1' : '0');
+  if (noGlb) await ctx.route(/\.(glb|gltf)(\?|$)/, r => r.abort());
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-  await page.goto(URL); await page.waitForSelector('canvas.upper-canvas'); await page.waitForTimeout(1200);
+  await page.goto(URL + query); await page.waitForSelector('canvas.upper-canvas'); await page.waitForTimeout(1200);
   page.errors = errors; page.ctx = ctx;
   return page;
 }
@@ -187,6 +188,35 @@ try {
       return { h: document.documentElement.scrollWidth > vw, bad, off, bar: bar ? bar.left >= 0 && bar.right <= vw && bar.top >= 0 : null };
     });
     t(`${w}px: no sideways scroll, nothing clipped, 44px targets, selection bar on screen`, !r.h && r.off.length === 0 && r.bad.length === 0 && r.bar === true, JSON.stringify(r));
+    await p.ctx.close();
+  }
+
+  // 9. Save and restore: a locked piece comes back locked, still renders, and the saved art keeps the flag.
+  { const p = await open({ width: 1440, height: 900 });
+    await addText(p); await p.locator('.ps-selbar').getByRole('button', { name: /^Lock/ }).click();
+    const saved = await art(p); await p.evaluate(a => localStorage.setItem('studio2d.art', JSON.stringify(a)), await p.evaluate(() => window.__art));
+    await p.reload(); await p.waitForSelector('canvas.upper-canvas'); await p.waitForTimeout(1500);
+    t('the restored locked piece is listed as locked', (await p.getByRole('button', { name: 'Unlock Your text' }).count()) === 1);
+    const s = await screenOf(p, saved[0]); await drag(p, s, { x: s.x + 70, y: s.y + 20 });
+    t('a restored locked piece cannot be dragged (no bar, no selection)', (await p.locator('.ps-selbar').count()) === 0);
+    await addShape(p, 'Circle'); const back = (await art(p)).find(o => o.type.toLowerCase() === 'text');
+    t('the restored piece keeps its place and its lock in the next save', !!back && back.locked === true && near(back.left, saved[0].left, 0.01) && near(back.top, saved[0].top, 0.01), JSON.stringify(back));
+    const pixel = await p.evaluate(() => { const c = document.querySelector('canvas.lower-canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n; });
+    t('the locked piece still renders on the canvas', pixel > 500, `opaque pixels=${pixel}`);
+    await p.evaluate(() => localStorage.removeItem('studio2d.art')); await p.ctx.close(); }
+
+  // 10. Split view (2D panel beside the 3D preview). GLBs are blocked: software WebGL in CI starves the page's main thread, so this covers the 2D layout and editing beside the 3D stage, not 3D rendering.
+  //     (Verified separately: with the real GLB the 3D canvas mounts and the split stage lays out, but pointer tests are unreliable under software GL.)
+  // Split view: no pair view, editing and the selection bar still work, nothing overflows.
+  for (const [w, h] of [[1920, 1080], [1440, 900], [1366, 768], [1280, 800]]) {
+    const p = await open({ width: w, height: h }, { pair: true, query: '?mode=split', noGlb: true });
+    const splitOn = await p.evaluate(() => document.querySelector('.ps-stage')?.getAttribute('data-split'));
+    const panels = await p.locator('.ps-panel:not([hidden])').count();
+    t(`${w}px split view: stage is split and shows one 2D panel even when side-by-side is switched on`, splitOn === 'true' && panels === 1, `split=${splitOn} panels=${panels}`);
+    await addText(p); const o = (await art(p))[0], s = await screenOf(p, o); await drag(p, s, { x: s.x + 40, y: s.y + 25 });
+    const o2 = (await art(p))[0];
+    const r = await p.evaluate(() => { const b = document.querySelector('.ps-selbar')?.getBoundingClientRect(), st = document.querySelector('.ps-panel:not([hidden]) .ps-sheet').getBoundingClientRect(), host = document.querySelector('.ps-panel:not([hidden]) .ps-host').getBoundingClientRect(); return { h: document.documentElement.scrollWidth > innerWidth, bar: b ? b.left >= 0 && b.right <= innerWidth && b.top >= 0 : null, sheetFits: st.right <= host.right + 1 && st.left >= host.left - 1, stage3d: !!document.querySelector('.ps-stage canvas:not(.upper-canvas):not(.lower-canvas)') }; });
+    t(`${w}px split view: drag is exact, the bar is on screen, no sideways scroll, sheet inside its host`, near(o2.left - o.left, 40 / s.k) && r.bar === true && !r.h && r.sheetFits, JSON.stringify(r));
     await p.ctx.close();
   }
 } finally { await browser.close(); await server.close(); }

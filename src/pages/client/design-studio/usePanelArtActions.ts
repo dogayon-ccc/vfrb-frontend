@@ -90,7 +90,6 @@ export function usePanelArtActions({ fcs, side, readOnly, tool, setProblem, setA
     const dy = edge === 'top' ? -b.top : edge === 'bottom' ? H - (b.top + b.height) : edge === 'centerY' ? (H - b.height) / 2 - b.top : 0;
     o.set({ left: (o.left ?? 0) + dx, top: (o.top ?? 0) + dy }); o.setCoords(); touched(); syncSelection(side);
   };
-  // Centre of the selection as a percentage of the panel, typed into the inspector.
   const setCentre = (pct: { x?: number; y?: number }) => {
     const c = canvas(), o = c?.getActiveObject(); if (!c || !o || readOnly) return;
     const s = shiftForCentre(toBox(o.getBoundingRect()), c.getWidth(), c.getHeight(), pct);

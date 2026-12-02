@@ -1,4 +1,4 @@
-// A small bar that rides above the selected artwork: the five things people reach for most. It follows the selection and flips below it near the top edge.
+// Flips below the selection when there is no room above it.
 import { Copy, Lock, BringToFront, SendToBack, Trash2 } from 'lucide-react';
 import { barPlacement, type Box } from './panelGeometry';
 

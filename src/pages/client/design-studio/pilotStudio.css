@@ -291,7 +291,6 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
 .ps[data-embedded="1"] .ps-panel .ps-state--hint { top: 3.75rem; left: 5.5rem; } @media (max-width: 900px) { .ps[data-embedded="1"] .ps-panel .ps-state--hint { display: none; } }
 .ps[data-embedded="1"] .ps-stagebar .ps-seg button[aria-pressed="true"] { background: #072226; color: #7ff0d3; }
 
-/* Selection bar, layer rows and position fields */
 .ps-selbar { position: absolute; z-index: 6; display: flex; gap: 2px; padding: 4px; background: #ffffff; border: 1px solid rgba(16, 48, 58, 0.2); border-radius: 10px; box-shadow: 0 6px 18px rgba(7, 34, 38, 0.22); touch-action: manipulation; }
 .ps-selbar button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #10303a; cursor: pointer; transition: background-color 120ms; }
 .ps-selbar button:hover { background: rgba(4, 106, 120, 0.12); }
