@@ -4,10 +4,11 @@
 // docs/engineering/ASSET-REGISTRY.md from the same data (the registries stay the source of truth; the doc is a checked snapshot).
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { fetchModels, studioModelPaths, modelFile } from './modelFiles.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIRS = ['models', 'garments2d', 'gallery'];
 // Files on disk that nothing references on purpose. Anything else unreferenced fails the audit.
 export const UNREFERENCED_OK = {
