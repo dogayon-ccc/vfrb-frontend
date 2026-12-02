@@ -375,14 +375,11 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
-<<<<<<< HEAD
                 {s === side && <TraceLayer trace={trace} w={sheets[s].w} h={sheets[s].h} over />}
-=======
                 {s === side && sel?.box && !busy && tool === 'select' && !readOnly && (
                   <PanelSelectionBar box={sel.box} scale={sheets[s].w / (fcs.current[s]?.getWidth() || TEX_W)} sheet={sheets[s]} count={sel.count}
                     onCopy={stay(() => void duplicate())} onForward={stay(() => arrange('forward'))} onBackward={stay(() => arrange('backward'))} onLock={stay(toggleLock)} onDelete={stay(removeActive)} />
                 )}
->>>>>>> studio2d-on-a7
               </div>
             </div>
             {pan.panning && <div className="ps-pan" onPointerDown={pan.startDrag(s)} aria-hidden="true" />}
