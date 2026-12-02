@@ -68,6 +68,10 @@ describe('parseShow', () => {
     expect(parseShow(body('0', 'Navy Thread')).lines[0].name).toBe('Navy Thread');
     expect(parseShow(body('0')).lines).toHaveLength(0);
   });
+  it.each([['generating', 'generating'], ['failed', 'awaiting'], ['not_requested', 'awaiting']])('backend status %s with stored rows → %s, not an error', (status, decision) => {
+    expect(parseShow(stored(status)).decision).toBe(decision);
+    expect(parseShow(stored(status)).lines).toHaveLength(1);
+  });
   it('rejects an unknown status rather than guessing a decision', () => {
     expect(() => parseShow(stored('approved'))).toThrow(AiError);
   });
@@ -106,7 +110,7 @@ describe('toAiError', () => {
   });
   it('distinguishes timeout from network failure', async () => {
     http.onGet('/t').timeout(); http.onGet('/n').networkError();
-    const t = await axios.get('/t').catch(toAiError); const n = await axios.get('/n').catch(toAiError);
+    const t = (await axios.get('/t').catch(toAiError)) as AiError; const n = (await axios.get('/n').catch(toAiError)) as AiError;
     expect(t.kind).toBe('timeout'); expect(n.kind).toBe('network');
   });
 });

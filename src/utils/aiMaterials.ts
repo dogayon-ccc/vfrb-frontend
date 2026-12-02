@@ -4,7 +4,8 @@ import axios from 'axios';
 
 export type Source = 'ai' | 'cache' | 'catalog_default';
 // 'none' = no list yet · 'awaiting' = list waits for the customer (API status "ready"/"pending") · answered by the customer.
-export type Decision = 'none' | 'awaiting' | 'accepted' | 'rejected';
+// 'generating' = the server is rebuilding the list; the stored rows are the previous list and cannot be answered meanwhile.
+export type Decision = 'none' | 'awaiting' | 'accepted' | 'rejected' | 'generating';
 export type ColourMatch = 'exact' | 'near' | 'other' | null;
 export type DecisionAction = 'accept' | 'reject';
 
@@ -56,9 +57,12 @@ const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFi
 const colour = (v: unknown): ColourMatch => (v === 'exact' || v === 'near' || v === 'other' ? v : null);
 const source = (v: unknown): Source | null => (SOURCES.includes(v as Source) ? (v as Source) : null);
 
-// API status → what the customer can still do. "ready" and "pending" both mean the customer has not answered.
+// API status → what the customer can still do. orders.ai_recommendation_status can also be generating / failed / not_requested
+// while earlier rows still exist (backend recommendMaterials keeps them until the new list is stored), so those must not break the page.
+// Enabling the buttons for failed / not_requested is safe: the server still enforces every answer (409 / 422).
 export function decisionFromStatus(status: unknown): Decision | null {
-  if (status === 'ready' || status === 'pending') return 'awaiting';
+  if (status === 'generating') return 'generating';
+  if (status === 'ready' || status === 'pending' || status === 'failed' || status === 'not_requested') return 'awaiting';
   if (status === 'accepted') return 'accepted';
   if (status === 'rejected') return 'rejected';
   return null;
@@ -148,8 +152,8 @@ export function toAiError(err: unknown): AiError {
     case 403: return new AiError('forbidden', TEXT.forbidden, 403);
     case 404: return new AiError('not_found', TEXT.not_found, 404);
     case 409: {
-      if (body.already_accepted === true) return new AiError('conflict', TEXT.conflict, 409, 'accepted');
-      if (body.already_rejected === true) return new AiError('conflict', TEXT.conflict, 409, 'rejected');
+      if (body.already_accepted === true) return new AiError('conflict', 'You already accepted these materials, so they cannot be declined.', 409, 'accepted');
+      if (body.already_rejected === true) return new AiError('conflict', 'You already declined these materials, so they cannot be accepted.', 409, 'rejected');
       if (/locked/i.test(message)) return new AiError('locked', TEXT.locked, 409);
       return new AiError('busy', TEXT.busy, 409);
     }
@@ -198,7 +202,7 @@ export async function sendDecision(orderId: number, action: DecisionAction, note
 // Whether a decision can still be made from the current decision state.
 export const canDecide = (d: Decision) => d === 'awaiting';
 export const decisionLabel = (d: Decision) =>
-  d === 'accepted' ? 'Accepted by you' : d === 'rejected' ? 'Declined by you' : d === 'awaiting' ? 'Waiting for your answer' : 'No suggestions yet';
+  d === 'accepted' ? 'Accepted by you' : d === 'rejected' ? 'Declined by you' : d === 'awaiting' ? 'Waiting for your answer' : d === 'generating' ? 'Being refreshed' : 'No suggestions yet';
 
 export const SOURCE_COPY: Record<Source, { label: string; detail: string }> = {
   ai: { label: 'AI suggestion', detail: 'The AI read your order and picked these from the VFRB materials catalogue just now.' },

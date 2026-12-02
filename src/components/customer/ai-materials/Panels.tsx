@@ -80,6 +80,7 @@ export function LimitationsPanel() {
 
 const STATE_TEXT: Record<Decision, string> = {
   none: 'Ask for suggestions to begin.',
+  generating: 'New suggestions are being prepared for this order. Check again in a moment. You can answer once they are ready.',
   awaiting: 'Review the suggestions, then accept or decline them. Staff are notified when you answer.',
   accepted: 'You accepted this list. VFRB staff will review it and confirm the final materials.',
   rejected: 'You declined this list. VFRB staff have been told. You can ask for new suggestions or choose your own.',
@@ -107,7 +108,7 @@ export function DecisionPanel({ decision, busy, onAccept, onReject, onRegenerate
       {decision !== 'accepted' && (
         <div className="aimx-more">
           <p>{decision === 'rejected' ? 'Next step' : 'Not quite right?'}</p>
-          <Button variant="ghost" icon="ai" fullWidth onClick={onRegenerate} disabled={working} loading={regenerating}>Ask the AI again</Button>
+          <Button variant="ghost" icon="ai" fullWidth onClick={onRegenerate} disabled={working || decision === 'generating'} loading={regenerating}>Ask the AI again</Button>
           <Button variant="ghost" icon="materials" fullWidth onClick={onSelfPick} disabled={working}>Choose my own materials</Button>
         </div>
       )}
