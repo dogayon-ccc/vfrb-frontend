@@ -223,9 +223,9 @@ export function StepDelivery({ form, set, errors }: any) {
       <div className="wz-grid2">
         <Field type="date" label="Preferred date (optional)" min={minDeadline()} value={form.deadline} error={errors.deadline} hint="VFRB confirms the final date."
           onChange={e => set('deadline', e.target.value)}/>
-        <Field as="select" label="Fabric" value={form.fabric_type} error={errors.fabric_type} onChange={e => set('fabric_type', e.target.value)}>
-          <option value="">Choose a fabric</option>
-          {FABRIC_TYPES.map(f => <option key={f}>{f}</option>)}
+        <Field as="select" label="Fabric preference (optional)" value={form.fabric_type} error={errors.fabric_type} hint="Only a starting preference. VFRB recommends the exact material from your design." onChange={e => set('fabric_type', e.target.value)}>
+          <option value="">Let VFRB recommend</option>
+          {FABRIC_TYPES.filter(f => f !== 'Not sure').map(f => <option key={f}>{f}</option>)}
         </Field>
       </div>
       <div className="wz-seg" role="group" aria-label="Delivery method">
@@ -259,7 +259,7 @@ function reviewRows(form, studio) {
     { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file?.name],
       ['Notes', studio ? form.extra_notes : form.client_design_notes]] },
     { t: 'Sizes', go: 1, rows: [['Color', form.color], ['Method', custom ? 'Custom (inches)' : 'Standard'], ...sizes, ['Total', `${orderQty(form)} pcs`]] },
-    { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric', form.fabric_type], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],
+    { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric preference', form.fabric_type || 'VFRB recommends'], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],
       ['PO reference', form.po_reference], ['Notes', form.special_notes]] },
   ].map(s => ({ ...s, rows: s.rows.filter(([, v]) => v) }));
 }

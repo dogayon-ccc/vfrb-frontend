@@ -184,7 +184,7 @@ function Keys({ onClose, onTour, onHowTo }: any) {
 export default function StudioHelp({ mode, setMode, ready }: any) {
   useEffect(() => {
     if (!ready || mode || readSeen()) return undefined;
-    const t = setTimeout(() => setMode('tour'), 700); // after the stage has laid out, so the spotlight lands on real controls
+    const t = setTimeout(() => { markSeen(); setMode('tour'); }, 700); // after the stage has laid out, so the spotlight lands on real controls
     return () => clearTimeout(t);
   }, [ready, mode, setMode]);
   useEffect(() => {

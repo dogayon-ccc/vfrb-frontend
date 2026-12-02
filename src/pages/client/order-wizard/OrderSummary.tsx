@@ -24,7 +24,7 @@ function SummaryBody({ forms, studios }: any) {
   const shared = forms[0], isSet = forms.length > 1;
   const rows = [
     ...(isSet ? [['Set total', qtyLabel(total(forms))]] : []),
-    ['Preferred date', shared.deadline], ['Fabric', shared.fabric_type], ['Deliver to', shared.delivery_method === 'pickup' ? 'Pick up at VFRB' : shared.delivery_address], ['PO reference', shared.po_reference],
+    ['Preferred date', shared.deadline], ['Fabric preference', shared.fabric_type || 'VFRB recommends'], ['Deliver to', shared.delivery_method === 'pickup' ? 'Pick up at VFRB' : shared.delivery_address], ['PO reference', shared.po_reference],
   ].filter(([, v]) => v);
   return (
     <div className="wz-sbody">

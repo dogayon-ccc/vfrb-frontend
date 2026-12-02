@@ -79,7 +79,6 @@ export function validateStep(step, f, studio, today = new Date()) {
     if (short) e.sizes = `Minimum ${MIN_ORDER_QTY} pieces: add ${short} more.`;
   }
   if (step === 2) {
-    if (!f.fabric_type) e.fabric_type = 'Choose a fabric, or "Not sure".';
     if (f.delivery_method !== 'pickup' && !f.delivery_address.trim()) e.delivery_address = 'Enter where VFRB should deliver.';
     if (f.deadline && f.deadline < minDeadline(today)) e.deadline = `Pick ${minDeadline(today)} or later.`;
   }
