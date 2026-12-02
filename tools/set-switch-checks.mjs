@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 // Top -> Bottom -> Top switching, set save/reopen and the Pilot gate, on the real serializer. Run: node tools/set-switch-checks.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const load = async pilot => {
   const out = path.join(dir, `m${pilot}.mjs`);
   await build({ entryPoints: [path.join(dir, 'entry.ts')], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error', define: { 'import.meta.env.VITE_STUDIO_PILOT': JSON.stringify(pilot) },
     plugins: [{ name: 'glob', setup(b) { b.onLoad({ filter: /\.tsx?$/ }, a => { const t = fs.readFileSync(a.path, 'utf8'); return t.includes('import.meta.glob') ? { contents: t.replace(/import\.meta\.glob\([^)]*\)/g, '({})'), loader: a.path.endsWith('x') ? 'tsx' : 'ts' } : null; }); } }] });
-  return import(out);
+  return import(pathToFileURL(out).href);
 };
 const P = await load('1'), N = await load('0');
 let n = 0;

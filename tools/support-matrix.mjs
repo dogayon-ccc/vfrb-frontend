@@ -1,9 +1,10 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // Writes docs/STUDIO_SUPPORT.md from the live catalog. Run: node tools/support-matrix.mjs (--check fails when the doc is stale).
 import fs from 'node:fs';
 import { createServer } from 'vite';
 
 const OUT = new URL('../docs/STUDIO_SUPPORT.md', import.meta.url);
-const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+const server = await createServer({ configFile: false, root: __f2p(new URL('../', import.meta.url)), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}.ts`);
 const [C, K, A, D] = [await load('garmentCatalog'), await load('garmentCapabilities'), await load('studioAssets'), await load('dsShared')];
 await server.close();

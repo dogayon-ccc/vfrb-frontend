@@ -1,6 +1,7 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // Sleeve/collar zones traced on fused scans: data integrity plus known points on each garment. Run: node tools/scan-zone-checks.mjs
 import { createServer } from 'vite';
-const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+const server = await createServer({ configFile: false, root: __f2p(new URL('../', import.meta.url)), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}.ts`);
 const [Z, K] = [await load('scanZones'), await load('garmentCapabilities')];
 await server.close();

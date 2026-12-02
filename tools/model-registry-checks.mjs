@@ -1,8 +1,9 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // Every model the Studio can ask for must be a real, inventoried file; URL mapping must not leave spaces; nothing is marked verified.
 // Run: node tools/model-registry-checks.mjs [inventory.json]
 import fs from 'node:fs';
 import { createServer } from 'vite';
-const root = new URL('../', import.meta.url).pathname;
+const root = __f2p(new URL('../', import.meta.url));
 const inv = JSON.parse(fs.readFileSync(process.argv[2] ?? root + 'docs/STUDIO_GLB_INVENTORY.json', 'utf8'));
 const served = JSON.parse(fs.readFileSync(root + 'tools/glb-extract/served-sha256.json', 'utf8')).models;
 process.env.VITE_MODEL_BASE_URL = 'https://models.example.test/v2';

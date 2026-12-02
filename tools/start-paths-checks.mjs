@@ -1,8 +1,9 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // The four ways to start a project: the 3D model library matches the editor's own lookups, and the reference guide stays a guide.
 // Run: node tools/start-paths-checks.mjs
 import fs from 'node:fs';
 import { createServer } from 'vite';
-const root = new URL('../', import.meta.url).pathname;
+const root = __f2p(new URL('../', import.meta.url));
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}.ts`);
 const [M, G, K, A, T, S] = [await load('modelCatalog'), await load('garmentCatalog'), await load('garmentCapabilities'), await load('studioAssets'), await load('traceGuide'), await load('designSerialization')];

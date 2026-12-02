@@ -1,6 +1,7 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // 3D artwork placement on real geometry: openings, front/back isolation and multi-part garments. Run: node tools/surface-decal-checks.mjs
 import { createServer } from 'vite';
-const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true }, ssr: { noExternal: ['three'] } });
+const server = await createServer({ configFile: false, root: __f2p(new URL('../', import.meta.url)), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true }, ssr: { noExternal: ['three'] } });
 const S = await server.ssrLoadModule('/src/pages/client/design-studio/surfaceDecals.ts');
 const THREE = await server.ssrLoadModule('three');
 let pass = 0, fail = 0;

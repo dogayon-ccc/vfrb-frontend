@@ -1,9 +1,10 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // docs/STUDIO_MODEL_MATRIX.md: the model chosen for each garment, joined with the file facts from tools/glb-inventory.mjs.
 // Run: node tools/model-matrix.mjs <inventory.json>
 import fs from 'node:fs';
 import path from 'node:path';
 import { createServer } from 'vite';
-const root = new URL('../', import.meta.url).pathname, inv = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const root = __f2p(new URL('../', import.meta.url)), inv = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const { modelLibrary, KIND_LABEL, zoneLabel } = await server.ssrLoadModule('/src/pages/client/design-studio/modelCatalog.ts');
 await server.close();

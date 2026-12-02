@@ -1,7 +1,8 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // Hand tool rules: both 2D editors move the garment at any zoom and never lose it. Run: node tools/hand-tool-checks.mjs
 import fs from 'node:fs';
 import { createServer } from 'vite';
-const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+const server = await createServer({ configFile: false, root: __f2p(new URL('../', import.meta.url)), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}`);
 const { clampOffset, KEEP_VISIBLE } = await load('usePanelPan.ts');
 const { panLimits, clampPan, PAN_KEEP } = await load('snapGuides.ts');

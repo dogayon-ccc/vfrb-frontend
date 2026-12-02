@@ -1,3 +1,4 @@
+import { fileURLToPath as __f2p } from 'node:url';
 // Thumbnails for the 3D model library, drawn from each model's real triangles (front view, flat neutral fabric, no WebGL).
 // Run: node tools/model-thumbs.mjs <folder that holds the served /models files>. Writes public/studio-assets/model-thumbs/*.webp.
 import fs from 'node:fs';
@@ -9,7 +10,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import draco3d from 'draco3dgltf';
 import { MeshoptDecoder } from 'meshoptimizer';
 
-const root = new URL('../', import.meta.url).pathname, served = process.argv[2];
+const root = __f2p(new URL('../', import.meta.url)), served = process.argv[2];
 const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const { modelLibrary } = await server.ssrLoadModule('/src/pages/client/design-studio/modelCatalog.ts');
 await server.close();
