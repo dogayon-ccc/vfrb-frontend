@@ -7,7 +7,7 @@ const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}`);
 const { clampOffset, KEEP_VISIBLE } = await load('usePanelPan.ts');
 const { panLimits, clampPan, PAN_KEEP } = await load('snapGuides.ts');
 await server.close();
-const read = f => fs.readFileSync(new URL(`../src/pages/client/design-studio/${f}`, import.meta.url), 'utf8');
+const read = f => fs.readFileSync(new URL(`../src/pages/client/design-studio/${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 let pass = 0, fail = 0;
 const t = (name, ok) => { ok ? pass++ : fail++; console.log(`${ok ? 'ok ' : 'FAIL'} ${name}`); };
 const sheet = { w: 500, h: 600 }, host = { w: 700, h: 700 };
