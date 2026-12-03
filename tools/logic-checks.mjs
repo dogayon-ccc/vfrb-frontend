@@ -492,7 +492,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const unverified = combos.filter(c => C.resolveTarget(c.garment, c.sleeve, c.fit)?.status !== '2d-3d');
   t('a garment lands in 2D unless its 3D is verified (every catalog garment/sleeve/fit today; a verified one keeps the current view)', combos.length > 20 && unverified.every(c => V.landingViewFor(c, '3d') === '2d') && V.landingView('2d-3d', '3d') === '3d' && V.landingView('2d-3d-approx', '3d') === '2d' && V.landingViewFor({ garment: null }, '3d') === '2d');
   const ds = src('../src/pages/client/DesignStudio.tsx');
-  t('the draft offer is an in-flow strip shown only on an empty canvas; restoring over existing work asks first', /pendingDraft && !cfg\.garment && layers\.length === 0 && \(\s*<DraftStrip/.test(ds) && /hasWork \? setAsk\('replace'\) : onRestore\(\)/.test(src('../src/pages/client/design-studio/DraftStrip.tsx')) && !/position:'absolute', top:58/.test(ds));
+  t('the draft offer is an in-flow strip shown only on an empty canvas; restoring over existing work asks first', /pendingDraft && !hubHome && !cfg\.garment && layers\.length === 0 && \(\s*<DraftStrip/.test(ds) && /hasWork \? setAsk\('replace'\) : onRestore\(\)/.test(src('../src/pages/client/design-studio/DraftStrip.tsx')) && !/position:'absolute', top:58/.test(ds));
 }
 // Studio: every element once. One garment picker, undo/redo only in the top bar, rail tools wait for a garment.
 {
