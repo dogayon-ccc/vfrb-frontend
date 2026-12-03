@@ -528,15 +528,20 @@ export default function DesignStudio() {
   // set the config the caller wants — an unrelated older DB draft must not
   // override that on the very next mount).
   const [pendingDraft, setPendingDraft] = useState(null);
-  useEffect(() => {
-    if (sessionStorage.getItem('studio_config')) return;
+  const [draftState, setDraftState] = useState<'loading' | 'ready' | 'error'>('loading'); // Blank Builder: loading | ready | error
+  const [hubHome, setHubHome] = useState(false); // the start screen shows its own draft panel, so the strip stays off it
+  const loadDraft = useCallback(() => {
+    if (sessionStorage.getItem('studio_config')) { setDraftState('ready'); return; }
+    setDraftState('loading');
     axios.get('/api/customer/drafts/latest')
       .then(r => {
         const draft = r.data?.draft;
         if (draft?.studio_config?.garment) setPendingDraft(draft);
+        setDraftState('ready');
       })
-      .catch(() => {});
+      .catch(() => setDraftState('error'));
   }, []);
+  useEffect(() => { loadDraft(); }, [loadDraft]);
 
   // ── Restore canvas overlays when sessionStorage already has a config ─────
   // BUG FIX (this session): INIT_CFG (dsShared.js) restores cfg fields
@@ -644,6 +649,8 @@ export default function DesignStudio() {
     if (card.kind === 'panels') { setBakedMode('split'); return; }
     if (hasWebGL()) { keep3DRef.current = true; setHas3DLoaded(true); setViewMode('3d'); }
   }, []);
+  // "Start from a reference photo": a suggested garment, selected exactly like a picker choice.
+  const pickMatch = useCallback((garment, category, sleeve) => selectFamily(setCfg, FAMILY_BY_NAME[garment], category, { sleeve }), []);
   // "Upload my design": the file waits until a garment is chosen, then goes through the normal upload as artwork.
   const [pendingArt, setPendingArt] = useState(null);
   const [artScope, setArtScope] = useState(null); // what the uploaded photo shows: 'top' | 'bottom' | 'set' | null (not said)
@@ -1263,7 +1270,7 @@ export default function DesignStudio() {
           lock={locked ? lock : null} onReorder={reorderThis} onDuplicate={duplicateToEdit} copying={copying} phoneItems={phoneItems}/>
 
         {/* ── DRAFT OFFER ── in the page flow under the bar, so it can never cover menus or stage controls */}
-        {pendingDraft && !cfg.garment && layers.length === 0 && (
+        {pendingDraft && !hubHome && !cfg.garment && layers.length === 0 && (
           <DraftStrip draft={pendingDraft} hasWork={!!cfg.name?.trim() || layers.length > 0} onRestore={restoreDraft} onDismiss={dismissDraft} onDiscard={discardPending}/>
         )}
 
@@ -1315,7 +1322,7 @@ export default function DesignStudio() {
               onUndo={locked ? null : lock?.warn ? () => setWarnAsk(true) : undo}
               rail={locked || baked ? null : { history: { undo: lock?.warn ? () => setWarnAsk(true) : undo, redo: lock?.warn ? () => setWarnAsk(true) : redo, canUndo, canRedo }, onShapes: () => setAssetsTab('shapes'), tool, setTool, flyTool: flyOpen && tool !== 'draw' ? tool : null, openFly, closeFly: () => setFlyOpen(false), pick, setPick, erasing, setErasing, color: brushColor, setColor: changeBrushColor, size: brushSize, setSize: changeBrushSize, opacity: brushOpacity, setOpacity: changeBrushOpacity, smooth: brushSmooth, setSmooth: changeBrushSmooth, brushKind, setBrushKind: changeBrushKind, sides: shapeSides, setSides: setShapeSides, colourOnly: colorOnly }}
               zoom={zoom} setZoom={setZoom} snapshot={snapshot} overlays={overlays}
-              blank={<StartHub skip={!!pendingArt || !!uset} draft={pendingDraft} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel}
+              blank={<StartHub skip={!!pendingArt || !!uset} draft={pendingDraft} draftState={draftState} onRetryDraft={loadDraft} onDiscardDraft={discardPending} onHome={setHubHome} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel} onPickGarment={pickMatch}
                 renderPicker={(view, back) => <GarmentPicker key={view} tab={view} inline onExit={back} exitLabel={back === leaveStudio ? 'Back to dashboard' : 'Back to the ways to start'} cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
                   onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
                   onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}

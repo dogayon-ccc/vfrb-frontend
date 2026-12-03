@@ -12,7 +12,7 @@
 .ds-hub-cards button>span:last-child{color:var(--vf-on-chrome-2);}
 .ds-hub-art{width:100%;height:150px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:rgb(255 255 255 / .05);}
 .ds-hub-art img{max-width:100%;height:150px;object-fit:contain;}
-.ds-hub-recent,.ds-hub-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.ds-hub-actions{display:flex;flex-wrap:wrap;gap:8px;}
 .ds-hub .ds-btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
 .ds-hub-note{margin:0;font-size:13px;color:var(--vf-on-chrome-2);}
 .ds-hub-error{margin:0;padding:8px 12px;border-radius:8px;background:#4a1620;color:#ffd9de;font-size:13px;}
@@ -56,10 +56,37 @@
   .ds-lib-detail>.ds-btn{position:static;}
 }
 
-.ds-hub-ask{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;padding:16px;align-items:start;}
-.ds-hub-ask img{width:100%;max-height:60vh;object-fit:contain;background:#fff;border-radius:8px;}
-.ds-hub-ask fieldset{border:0;margin:0 0 14px;padding:0;}
-.ds-hub-ask legend{font-weight:600;margin-bottom:6px;}
-.ds-hub-opts{display:flex;flex-wrap:wrap;gap:8px;}
-.ds-hub-opts .ds-btn{min-height:44px;}
-@media (max-width:640px){.ds-hub-ask{grid-template-columns:minmax(0,1fr);}}
+.ds-hub-bar h2:focus{outline:none;}
+.ds-hub-new{display:flex;flex-direction:column;gap:10px;}
+.ds-hub-new h3,.ds-hub-matches h3,.ds-hub-continue h3{margin:0;font:600 15px var(--cx-sans);color:var(--vf-on-chrome);}
+.ds-hub-continue{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px;border:1px solid var(--vf-chrome-line);border-radius:var(--cx-r-md);}
+.ds-hub-continue[data-has-draft]{border-color:rgb(var(--vf-mint-rgb) / .7);}
+.ds-hub-continue img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px;}
+.ds-hub-continue>div:first-of-type{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere;}
+.ds-hub .ds-btn:not(.ds-btn--primary){background:transparent;color:var(--vf-on-chrome);border:1px solid var(--vf-chrome-line);}
+.ds-hub-ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;}
+.ds-hub-questions img{display:block;width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:8px;margin-bottom:14px;}
+.ds-hub-ask fieldset{border:0;margin:0 0 14px;padding:0;min-width:0;}
+.ds-hub-ask legend{font-weight:600;font-size:13px;margin-bottom:6px;}
+.ds-hub-opts{display:flex;flex-wrap:wrap;gap:6px;}
+.ds-hub-opt{position:relative;display:inline-flex;}
+.ds-hub-opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;}
+.ds-hub-opt span{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--vf-chrome-line);border-radius:var(--cx-r-md);font:600 13px var(--cx-sans);pointer-events:none;}
+.ds-hub-opt input:checked+span{background:rgb(var(--vf-mint-rgb) / .18);border-color:rgb(var(--vf-mint-rgb));}
+.ds-hub-opt input:focus-visible+span{outline:2px solid rgb(var(--vf-mint-rgb));outline-offset:2px;}
+.ds-hub-matches{display:flex;flex-direction:column;gap:10px;position:sticky;top:0;}
+.ds-hub-matches ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.ds-hub-matches li{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--vf-chrome-line);border-radius:var(--cx-r-md);}
+.ds-hub-matches li>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;}
+.ds-hub-matches li p{margin:0;font-size:13px;line-height:1.5;color:var(--vf-on-chrome-2);}
+.ds-hub-sub{font-weight:400;margin-left:.3em;}
+@container (max-width:700px){.ds-hub-ask{grid-template-columns:minmax(0,1fr);}.ds-hub-matches{position:static;}}
+/* Four starts: one row, then two by two, then compact rows on phones. Never three and an orphan. */
+.ds-hub-cards{grid-template-columns:repeat(4,minmax(0,1fr));}
+@container (max-width:900px){.ds-hub-cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@container (max-width:480px){
+  .ds-hub-cards{grid-template-columns:minmax(0,1fr);}
+  .ds-hub-cards button{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;align-content:center;padding:10px;}
+  .ds-hub-cards .ds-hub-art{grid-row:span 2;width:84px;height:84px;}
+  .ds-hub-cards .ds-hub-art img,.ds-hub-cards .ds-hub-art svg{max-width:100%;height:80px;width:auto;}
+}
