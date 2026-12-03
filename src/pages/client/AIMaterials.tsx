@@ -224,7 +224,7 @@ export default function AIMaterials() {
                 {generating ? (
                   <div className="aim-grid" aria-busy="true" role="status"><span className="sr-only">Reading your order</span>{[1, 2, 3].map((i) => <Skeleton key={i} variant="block" height={220} label="Reading your order"/>)}</div>
                 ) : (
-                  <EmptyState title="No suggestions yet" icon="ai">
+                  <EmptyState title="No suggestions yet" art={<NavIcon name="ai" size={32} color="currentColor"/>}>
                     Ask the AI to read this order and suggest materials from the VFRB catalogue. Each suggestion comes with its reason.
                   </EmptyState>
                 )}
@@ -239,7 +239,7 @@ export default function AIMaterials() {
                 <div className="aimx-main">
                   <SourceBanner source={snapshot.source} summary={snapshot.summary}/>
                   <h2 className="aimx-h">{snapshot.lines.length} suggested {snapshot.lines.length === 1 ? 'material' : 'materials'}</h2>
-                  <div className="aim-grid aimx-grid">{snapshot.lines.map((l) => <MaterialCard key={l.key} line={l}/>)}</div>
+                  <div className="aim-grid aimx-grid">{snapshot.lines.map((l) => <MaterialCard key={l.key} line={l} garment={garmentLabel(order?.garment_type) || undefined}/>)}</div>
                 </div>
                 <div className="aimx-side">
                   <DecisionPanel decision={snapshot.decision} busy={deciding} regenerating={generating}

@@ -58,7 +58,7 @@ export function ReviewNotice() {
   return (
     <div className="aimx-review" role="note">
       <NavIcon name="info" size={18} color="currentColor"/>
-      <p><strong>A person reviews this.</strong> These are suggestions, not approved materials. VFRB staff check every line and decide the real materials, quantities and purchases.</p>
+      <p><strong>A person reviews this.</strong> These are suggestions only. They are not approved materials, not a stock check and not a purchase. VFRB staff decide the real materials, quantities and buying.</p>
     </div>
   );
 }
@@ -82,7 +82,7 @@ const STATE_TEXT: Record<Decision, string> = {
   none: 'Ask for suggestions to begin.',
   generating: 'New suggestions are being prepared for this order. Check again in a moment. You can answer once they are ready.',
   awaiting: 'Review the suggestions, then accept or decline them. Staff are notified when you answer.',
-  accepted: 'You accepted this list. VFRB staff will review it and confirm the final materials.',
+  accepted: 'You accepted this list. VFRB staff will review it and confirm the final materials. Accepting does not buy, reserve or approve anything by itself.',
   rejected: 'You declined this list. VFRB staff have been told. You can ask for new suggestions or choose your own.',
 };
 
@@ -109,7 +109,7 @@ export function DecisionPanel({ decision, busy, onAccept, onReject, onRegenerate
         <div className="aimx-more">
           <p>{decision === 'rejected' ? 'Next step' : 'Not quite right?'}</p>
           <Button variant="ghost" icon="ai" fullWidth onClick={onRegenerate} disabled={working || decision === 'generating'} loading={regenerating}>Ask the AI again</Button>
-          <Button variant="ghost" icon="materials" fullWidth onClick={onSelfPick} disabled={working}>Choose my own materials</Button>
+          <Button variant="ghost" icon="materials" fullWidth onClick={onSelfPick} disabled={working}>Modify: choose my own materials</Button>
         </div>
       )}
     </aside>
@@ -152,8 +152,8 @@ export function DecisionDialog({ action, subtitle, names, onClose, submit, onDon
       <p className="aimx-dlg-note">{accept
         ? 'This records your answer for the VFRB team. Staff still review the list and confirm the final materials.'
         : 'This records your answer for the VFRB team. You can ask for new suggestions or choose your own afterwards.'}</p>
-      <Field as="textarea" label="Note for the VFRB team (optional)" rows={3} maxLength={1000} value={notes} disabled={final} onChange={(e: any) => setNotes(e.target.value)}
-        placeholder={accept ? 'For example: prefer a cotton blend, navy thread' : 'For example: the colour is too light'} style={{ resize: 'vertical', minHeight: 88 }}/>
+      <Field as="textarea" label={accept ? 'Note for the VFRB team (optional)' : 'Why are you declining? (optional, helps the team)'} rows={3} maxLength={1000} value={notes} disabled={final} onChange={(e: any) => setNotes(e.target.value)}
+        placeholder={accept ? 'For example: prefer a cotton blend, navy thread' : 'For example: the colour is too light, or I need a stretch fabric'} style={{ resize: 'vertical', minHeight: 88 }}/>
       {err && <AlertBanner tone={err.kind === 'conflict' ? 'warning' : 'error'} title={err.kind === 'conflict' ? 'Already answered' : 'Not sent'} style={{ marginTop: 12 }}>{err.message}</AlertBanner>}
     </AimDialog>
   );

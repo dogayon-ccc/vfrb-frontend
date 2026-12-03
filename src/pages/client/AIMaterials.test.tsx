@@ -35,7 +35,8 @@ describe('stored list', () => {
     mount();
     expect(await screen.findByText('Durable and keeps its colour after many washes.')).toBeInTheDocument();
     expect(screen.getByText('Matches the fabric.')).toBeInTheDocument();
-    expect(screen.getAllByText('Why this was suggested')).toHaveLength(2);
+    expect(screen.getAllByText('Why it may suit your Polo Shirt')).toHaveLength(2);
+    expect(screen.getByText(/not a stock check and not a purchase/)).toBeInTheDocument();
     expect(screen.getByText('AI suggestion')).toBeInTheDocument();
     expect(screen.getByText('Near colour match')).toBeInTheDocument();
     expect(screen.getByText('Matches your colour')).toBeInTheDocument();
@@ -86,7 +87,7 @@ describe('stored list', () => {
     await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /Decline and tell VFRB/ }));
     await waitFor(() => expect(screen.getByText('Declined by you')).toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Ask the AI again' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Choose my own materials' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Modify: choose my own materials' })).toBeInTheDocument();
   });
 
   it('409: the opposite answer already exists, so the current answer is shown and nothing is claimed', async () => {
