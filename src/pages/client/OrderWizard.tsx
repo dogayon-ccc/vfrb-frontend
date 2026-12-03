@@ -1,6 +1,6 @@
 // Order Wizard: Design → Sizes → Delivery → Review, then MaterialsReveal for each created order.
 // A Studio design (or each piece of a uniform set) arrives via sessionStorage and is never re-entered here.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -9,18 +9,17 @@ import MaterialsReveal from './MaterialsReveal';
 import { AlertBanner, NavIcon, PageHeader } from '../../components/ui';
 import { clearStudioHandoff, draftFingerprint, peekDesignRef } from '../../utils/studioHandoff';
 import { qtyShort } from '../../utils/orderQuantity';
-import { orderQueue, setNote, ROLE_LABEL } from './design-studio/uniformSet';
-import { STEPS, INIT, SHARED, prefillFrom, validateStep, orderFields, garmentKind, garmentOf } from './order-wizard/orderForm';
+import { orderQueue, ROLE_LABEL } from './design-studio/uniformSet';
+import { isCompleteOutfit } from './design-studio/garmentCatalog';
+import { STEPS, INIT, SHARED, prefillFrom, validateStep, garmentKind, garmentOf } from './order-wizard/orderForm';
+import { INCOMPLETE_COPY, orderKind, sizeProblems, submitStudioOrder, onceAtATime, type StudioPiece } from './order-wizard/studioSetOrder';
 import { StepDesign, StepSizes, StepDelivery, StepReview } from './order-wizard/WizardSteps';
 import { SummaryPanel, SummaryBar } from './order-wizard/OrderSummary';
 import { garmentLabel } from '../../utils/designName';
 import SetUploadOrder from './order-wizard/SetUploadOrder';
 
-// Pieces of a set already placed, so a retry or refresh after a part-failed submit never places one twice.
-const PLACED_KEY = 'set_orders_placed';
-const readPlaced = id => { try { return JSON.parse(sessionStorage.getItem(PLACED_KEY) || '{}')[id] ?? {}; } catch { return {}; } };
-const writePlaced = (id, placed) => { try { sessionStorage.setItem(PLACED_KEY, JSON.stringify({ [id]: placed })); } catch { /* quota */ } };
-const dataUrlBlob = async url => (await fetch(url)).blob();
+// Older builds placed one order per piece and remembered progress here; the key is cleared once so nothing stale is read.
+const LEGACY_PLACED_KEY = 'set_orders_placed';
 
 // Reads the Studio / My Designs handoff once: one form per piece, or one empty form for an upload order.
 function readHandoff() {
@@ -36,12 +35,8 @@ function readHandoff() {
   }
 }
 
-const apiMessage = e => {
-  const fe = e.response?.data?.errors;
-  return (fe && Object.values(fe)[0]?.[0]) ?? e.response?.data?.message ?? (e.response ? 'The order could not be submitted.' : 'No connection. Check your internet and submit again.');
-};
-
-// Upload-first orders are a complete top + bottom set with two size matrices; Studio designs keep the piece-by-piece wizard.
+// Upload-first orders are a complete top + bottom set with two size matrices. A Studio design is sent as ONE parent order: a set (top + bottom)
+// or a full-length garment, through studio_set + size_matrix (order-wizard/studioSetOrder.ts).
 export default function OrderWizard() {
   const [studioOrder] = useState(() => { try { return !!sessionStorage.getItem('studio_config') || !!peekDesignRef(); } catch { return false; } });
   return studioOrder ? <StudioOrderWizard /> : <SetUploadOrder />;
@@ -58,16 +53,31 @@ function StudioOrderWizard() {
   const [busy, setBusy] = useState(false);
   const [apiErr, setApiErr] = useState('');
   const [created, setCreated] = useState(null);
+  const [failStep, setFailStep] = useState<number | null>(null);
+  const [dupId, setDupId] = useState<number | null>(null);
   const [revealIdx, setRevealIdx] = useState(0);
   const cardRef = useRef(null);
   const moved = useRef(false);
 
   const isSet = forms.length > 1;
-  const setId = studios[0]?.uniformSet?.id ?? null;
   const roleOf = i => studios[i]?.uniformSet?.role ?? null;
   const pieceName = i => `${ROLE_LABEL[roleOf(i)] ?? `Piece ${i + 1}`}: ${garmentLabel(forms[i].garment_type) || 'Garment'}`;
   const titleOf = i => (isSet ? pieceName(i) : null);
   const kindOf = i => garmentKind(forms[i].garment_type || garmentOf(studios[i]), roleOf(i));
+  // What the server is sent: each piece's slot (top, bottom or full), garment, saved design and size form.
+  const pieces: StudioPiece[] = useMemo(() => studios.map((st, i) => ({
+    slot: st?.uniformSet?.role ?? (isCompleteOutfit(garmentOf(st)) ? 'full' : null), garment: forms[i].garment_type || garmentOf(st),
+    cfg: st, form: forms[i], previewPng: st?.previewPng ?? null,
+  })) as StudioPiece[], [studios, forms]);
+  const kind = orderKind(pieces);
+  const incomplete = kind === 'incomplete';
+  const live = useRef<any>(null);
+  live.current = { pieces, forms };
+  // One request for the whole order; a second click while it runs gets the same promise.
+  const send = useRef(onceAtATime(() => {
+    const { pieces: ps, forms: fs } = live.current;
+    return submitStudioOrder(fd => axios.post('/api/customer/orders', fd, { headers: { 'Content-Type': 'multipart/form-data' } }), ps, { colour: fs[0].color, snapshot: fs[0].design_3d_snapshot, reference: fs[0].design_ref_file });
+  })).current;
 
   useEffect(() => {
     document.documentElement.dataset.wizard = '1';
@@ -91,6 +101,10 @@ function StudioOrderWizard() {
   const goTo = n => { moved.current = true; setApiErr(''); setErrs(forms.map(() => ({}))); setStep(n); };
   const validate = () => {
     const all = forms.map((f, i) => (step === 2 && i > 0 ? {} : validateStep(step, f, studios[i])));
+    if (step === 1 && kind === 'set') {
+      const gap = sizeProblems(pieces).find(m => m.startsWith('A full set'));
+      if (gap) all[all.length - 1] = { ...all[all.length - 1], sizes: all[all.length - 1].sizes || gap };
+    }
     setErrs(all);
     return all.every(e => !Object.values(e).some(Boolean));
   };
@@ -116,46 +130,27 @@ function StudioOrderWizard() {
     goTo(0);
   };
 
-  // One order; `linked` = order ids already placed for this set, named in the staff note and saved config.
-  const postOrder = async (f, s, linked) => {
-    const uset = s?.uniformSet ? { ...s.uniformSet, ...(linked.length && { linkedOrderIds: linked }) } : null;
-    const { previewPng, ...cfg } = s ?? {};
-    const fd = new FormData();
-    Object.entries(orderFields(f, s ? (uset ? { ...cfg, uniformSet: uset } : cfg) : null, uset ? setNote(uset) : '')).forEach(([k, v]) => fd.append(k, v));
-    if (f.design_ref_file) fd.append('design_ref_file', f.design_ref_file);
-    // The backend stores the preview as a file and strips it from studio_config.
-    if (previewPng?.startsWith('data:image/png')) fd.append('design_preview_file', await dataUrlBlob(previewPng), `design-${Date.now()}.png`);
-    if (f.design_3d_snapshot?.startsWith('data:image/png')) fd.append('design_3d_snapshot_file', await dataUrlBlob(f.design_3d_snapshot), `design-3d-${Date.now()}.png`);
-    const r = await axios.post('/api/customer/orders', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-    return r.data.order ?? { order_id: r.data.order_id, garment_type: f.garment_type, quantity_ordered: fd.get('quantity_ordered') };
-  };
-
   const submit = async () => {
-    setBusy(true); setApiErr('');
-    const placed = setId ? readPlaced(setId) : {};
-    const done = [];
-    let i = 0;
-    try {
-      for (; i < forms.length; i++) {
-        const role = roleOf(i);
-        if (role && placed[role]) { done.push(placed[role]); continue; }
-        const o = await postOrder(forms[i], studios[i], done.map(d => d.order_id));
-        done.push(o);
-        if (setId) { placed[role] = { order_id: o.order_id, garment_type: o.garment_type, quantity_ordered: o.quantity_ordered }; writePlaced(setId, placed); }
-      }
-      // Retire the account draft only if it still holds the design that was handed in.
-      const fp = init.fp;
-      if (fp) axios.get('/api/customer/drafts/latest')
-        .then(d => { if (draftFingerprint(d.data?.draft?.studio_config) === fp) return axios.delete('/api/customer/drafts/latest'); })
-        .catch(() => {});
-      clearStudioHandoff();
-      try { sessionStorage.removeItem(PLACED_KEY); } catch { /* storage blocked */ }
-      setRevealIdx(0); setCreated(done);
-    } catch (e) {
-      const msg = apiMessage(e);
-      setApiErr(done.length ? `${pieceName(0)} was placed as order #${done.map(o => o.order_id).join(', #')}. ${pieceName(i)} failed: ${msg} Submit again to place it.` : msg);
-    } finally { setBusy(false); }
+    setBusy(true); setApiErr(''); setDupId(null); setFailStep(null);
+    const r = await send();
+    if (r.ok === false) {
+      const f = r.failure;
+      setApiErr(f.message);
+      if (f.kind === 'duplicate') setDupId(f.orderId ?? null);
+      if (f.kind === 'invalid' && f.step != null) setFailStep(f.step);
+      setBusy(false);
+      return;
+    }
+    // Retire the account draft only if it still holds the design that was handed in.
+    const fp = init.fp;
+    if (fp) axios.get('/api/customer/drafts/latest')
+      .then(d => { if (draftFingerprint(d.data?.draft?.studio_config) === fp) return axios.delete('/api/customer/drafts/latest'); })
+      .catch(() => {});
+    clearStudioHandoff();
+    try { sessionStorage.removeItem(LEGACY_PLACED_KEY); } catch { /* storage blocked */ }
+    setRevealIdx(0); setCreated([r.order]); setBusy(false);
   };
+  const openDuplicate = () => { clearStudioHandoff(); nav(`/orders/${dupId}`); };
 
   const createdOrder = created?.[revealIdx];
   if (createdOrder) return (
@@ -167,7 +162,7 @@ function StudioOrderWizard() {
   const common = i => ({ form: forms[i], set: setFor(i), errors: errs[i] ?? {}, studio: studios[i], title: titleOf(i), uid: `wz${i}` });
   const body = [
     () => perPiece((_, i) => <StepDesign {...common(i)} onOpenStudio={() => nav('/design-studio')}/>),
-    () => perPiece((_, i) => <StepSizes {...common(i)} kind={kindOf(i)}/>),
+    () => perPiece((_, i) => <StepSizes {...common(i)} kind={kindOf(i)} allowCustom={false}/>),
     () => <StepDelivery form={forms[0]} set={setFor(0)} errors={errs[0] ?? {}}/>,
     () => perPiece((_, i) => <StepReview {...common(i)} sharedShown={i > 0} onEdit={goTo}/>),
   ][step];
@@ -190,7 +185,12 @@ function StudioOrderWizard() {
       </ol>
 
       {init.bad && <AlertBanner tone="warning" title="Your saved design couldn't be read">Reopen it from My Designs, or order from your own file below.</AlertBanner>}
-      {isSet && <p className="wz-set" role="note">Uniform set: <strong>{forms.map((_, i) => pieceName(i)).join(' + ')}</strong>. Submitting places one linked order per piece.</p>}
+      {incomplete && (
+        <AlertBanner tone="warning" title="This design is not a complete uniform">
+          {INCOMPLETE_COPY} <button type="button" className="wz-clear" onClick={() => nav('/design-studio')}>Open Design Studio</button>
+        </AlertBanner>
+      )}
+      {isSet && <p className="wz-set" role="note">Uniform set: <strong>{forms.map((_, i) => pieceName(i)).join(' + ')}</strong>. Both pieces are placed together as one order.</p>}
 
       <div className="wz-cols">
         <div className="wz-main">
@@ -200,14 +200,20 @@ function StudioOrderWizard() {
             {step === 0 && studios[0] && <button type="button" className="wz-clear" onClick={clearDesign}>Order from my own file instead</button>}
           </motion.section>
 
-          {apiErr && <div className="wz-err" role="alert" tabIndex={-1} ref={el => el?.focus({ preventScroll: false })}><NavIcon name="warning" size={14}/> {apiErr}</div>}
+          {apiErr && (
+            <div className="wz-err" role="alert" tabIndex={-1} ref={el => el?.focus({ preventScroll: false })}>
+              <NavIcon name="warning" size={14}/> {apiErr}
+              {dupId && <> <button type="button" className="wz-clear" onClick={openDuplicate}>View order #{dupId}</button></>}
+              {failStep != null && failStep !== step && <> <button type="button" className="wz-clear" onClick={() => goTo(failStep)}>Go to {STEPS[failStep]}</button></>}
+            </div>
+          )}
 
           <div className="wz-actions">
             <SummaryBar forms={forms} studios={studios}/>
             <div className="wz-btns">
               <button type="button" className="cx-btn cx-btn-s" onClick={step ? () => goTo(step - 1) : () => nav(-1)}>{step ? 'Back' : 'Cancel'}</button>
-              <button type="button" className="cx-btn cx-btn-p wz-next" aria-busy={busy || undefined} disabled={busy || (last && belowMin)} onClick={last ? submit : next}>
-                {busy ? 'Submitting…' : last ? (isSet ? `Submit ${forms.length} orders` : 'Submit order') : `Next: ${STEPS[step + 1]}`}
+              <button type="button" className="cx-btn cx-btn-p wz-next" aria-busy={busy || undefined} disabled={busy || incomplete || (last && belowMin)} onClick={last ? submit : next}>
+                {busy ? 'Submitting…' : last ? 'Submit order' : `Next: ${STEPS[step + 1]}`}
               </button>
             </div>
           </div>

@@ -865,7 +865,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 {
   const src = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
   const UG = await L('/src/pages/client/design-studio/uploadGuard.ts');
-  const ug = src('../src/pages/client/design-studio/uploadGuard.ts'), up = src('../src/pages/client/design-studio/useLogoUpload.ts'), wiz = ['OrderWizard.tsx', 'order-wizard/WizardSteps.tsx', 'order-wizard/OrderSummary.tsx'].map(f => src(`../src/pages/client/${f}`)).join(' ');
+  const ug = src('../src/pages/client/design-studio/uploadGuard.ts'), up = src('../src/pages/client/design-studio/useLogoUpload.ts'), wiz = ['OrderWizard.tsx', 'order-wizard/WizardSteps.tsx', 'order-wizard/OrderSummary.tsx', 'order-wizard/studioSetOrder.ts'].map(f => src(`../src/pages/client/${f}`)).join(' ');
   const B = a => Uint8Array.from(a);
   t('uploads are typed by their bytes (PNG, JPG, WEBP, SVG with prolog/comments/doctype); text, PDF or HTML named .png is rejected',
     UG.sniffBytes(B([0x89, 0x50, 0x4e, 0x47])) === 'png' && UG.sniffBytes(B([0xff, 0xd8, 0xff, 0xe0])) === 'jpg' && UG.sniffBytes(B([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])) === 'webp'
@@ -880,7 +880,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     /processLogo\(prep\.file, \{ mode: method/.test(up) && /removeBg: removed/.test(up) && /phase: 'review'/.test(up) && /const tryAi = /.test(up) && /s\.removeBg && s\.cut/.test(up)
     && /import\('\.\/bgRemove'\)/.test(src('../src/lib/logoBackground.ts')) && /Remove background/.test(src('../src/pages/client/design-studio/LogoAssets.tsx')));
   t('"Use as: artwork | reference photo": both accepted; a reference rides the order\'s existing design_ref_file field (no new field), within the server\'s JPG/PNG 5 MB rule',
-    /useAs === 'reference'/.test(up) && /attachReference\(ref\)/.test(up) && /setDesignRef\(file\)/.test(up) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', f\.design_ref_file\)/.test(wiz)
+    /useAs === 'reference'/.test(up) && /attachReference\(ref\)/.test(up) && /setDesignRef\(file\)/.test(up) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', b\.reference\)/.test(wiz)
     && /checkUpload\(f, rules\)/.test(wiz) && /prep\.kind === 'jpg' \|\| prep\.kind === 'png'\) return prep\.original/.test(ug) && /\['Reference', form\.design_ref_file\?\.name\]/.test(wiz)
     && /'studio_design_ref'/.test(src('../src/utils/studioHandoff.ts')));
   t('first-run "Upload my design" is no longer cancelled by its own effect (the file is cleared only when its timer fires)',
@@ -1636,11 +1636,11 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('stage bar: Fit is pressed only while fitted; full screen, stage light, turntable, exploded view and 3D lighting carry visible labels',
     /'aria-pressed': fitted/.test(srcy('../src/pages/client/design-studio/CanvasViewport.tsx')) && ['Turntable', 'Explode', 'LIGHT_PRESETS[lighting].label', 'Full screen'].every(k => srcy('../src/pages/client/design-studio/CanvasViewport.tsx').includes(k)) && /<b>Dark stage<\/b>/.test(srcy('../src/pages/client/design-studio/GuidesMenu.tsx')) && !/ds-stage-lbl/.test(srcy('../src/pages/client/design-studio/CanvasViewport.tsx')));
   {
-    const dp = srcy('../src/components/DesignPreview.tsx'), s3d = srcy('../src/pages/client/DesignStudio3D.tsx'), wz = srcy('../src/pages/client/OrderWizard.tsx');
+    const dp = srcy('../src/components/DesignPreview.tsx'), s3d = srcy('../src/pages/client/DesignStudio3D.tsx'), wz = srcy('../src/pages/client/OrderWizard.tsx') + srcy('../src/pages/client/order-wizard/studioSetOrder.ts');
     t('order 3D preview: logos/text ride as decals, turntable is off under reduced motion, a lost context drops to 2D, the snapshot is a PNG upload',
       /overlays=\{overlays\} turntable=\{spin\} captureRef=\{capture\} onContextLost=/.test(dp) && /useState\(\(\) => !calm\(\)\)/.test(dp) && /&& !lost;/.test(dp)
       && /const spin = !CALM && \(turntable \?\? ownSpin\);/.test(s3d) && /gl\.render\(scene, camera\); return gl\.domElement\.toDataURL\('image\/png'\)/.test(s3d)
-      && /fd\.append\('design_3d_snapshot_file', await dataUrlBlob\(f\.design_3d_snapshot\)/.test(wz));
+      && /fd\.append\('design_3d_snapshot_file', await dataUrlBlob\(b\.snapshot\)/.test(wz));
   }
   const removedNames = Object.keys(DFy.REMOVED_GARMENT);
   t('a saved design on a removed derived garment opens its nearest authored template, never crashes; a uniform set keeps the piece in its role',

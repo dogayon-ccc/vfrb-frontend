@@ -169,8 +169,8 @@ export function QtyMeter({ form }: any) {
   );
 }
 
-export function StepSizes({ form, set, errors, studio, kind, title, uid }: any) {
-  const custom = form.sizing_type === 'custom';
+export function StepSizes({ form, set, errors, studio, kind, title, uid, allowCustom = true }: any) {
+  const custom = allowCustom && form.sizing_type === 'custom';
   return (
     <div className="wz-stack">
       {title && <h2 className="wz-piece-h">{title}</h2>}
@@ -179,11 +179,13 @@ export function StepSizes({ form, set, errors, studio, kind, title, uid }: any) 
       ) : (
         <Field id={`${uid}-color`} label="Main color" value={form.color} error={errors.color} onChange={e => set('color', e.target.value)} placeholder="e.g. Navy Blue"/>
       )}
-      <div className="wz-seg" role="group" aria-label="Sizing method">
-        {[['standard', 'Standard sizes'], ['custom', 'Custom measurements']].map(([v, l]) => (
-          <button key={v} type="button" aria-pressed={form.sizing_type === v} onClick={() => set('sizing_type', v)}>{l}</button>
-        ))}
-      </div>
+      {allowCustom && (
+        <div className="wz-seg" role="group" aria-label="Sizing method">
+          {[['standard', 'Standard sizes'], ['custom', 'Custom measurements']].map(([v, l]) => (
+            <button key={v} type="button" aria-pressed={form.sizing_type === v} onClick={() => set('sizing_type', v)}>{l}</button>
+          ))}
+        </div>
+      )}
       {!custom && <>
         <SizeChartTable kind={kind} unit="in" note="General guide. VFRB confirms final measurements with you."/>
         <div className="wz-sizes">{STD_SIZES.map(s => <Stepper key={s} label={s} value={Number(form.sizes[s]) || 0} onChange={v => set('sizes', { ...form.sizes, [s]: v })}/>)}</div>
