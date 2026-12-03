@@ -1,7 +1,8 @@
 // 2D editor logic: snapping, cursor-anchored zoom, bar placement, equal sheets, lock, multi-select reads. Run: node tools/studio2d-checks.mjs
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { createServer } from 'vite';
-const server = await createServer({ configFile: false, root: new URL('../', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+const server = await createServer({ configFile: false, root: fileURLToPath(new URL('../', import.meta.url)), logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 const load = f => server.ssrLoadModule(`/src/pages/client/design-studio/${f}`);
 const G = await load('panelGeometry.ts'), C = await load('panelCommon.ts'), A = await load('panelArtOps.ts');
 await server.close();
