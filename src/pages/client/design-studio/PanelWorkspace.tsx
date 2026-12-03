@@ -365,7 +365,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
         <input ref={fileInput} type="file" accept={UPLOAD_TYPES.join(',')} hidden onChange={e => { void addLogo(e.target.files?.[0]); e.target.value = ''; }} />
         {showPanel && (
           <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} onFit={() => { setZoom(1); pan.reset(); }} canPair={sbs.canPair && mode === 'pattern'} pair={pair} onPair={sbs.setPair} disabled={svg.state !== 'ready' || readOnly}
-            onImage={() => fileInput.current?.click()} onText={() => void addText()} onShape={addShape} />
+            onImage={stay(() => fileInput.current?.click())} onText={stay(() => void addText())} onShape={stay(addShape)} />
         )}
         {embedded && <div className="ps-stagebar">{headerExtra}{showPanel && sideSwitch}{saveNote}</div>}
         {SIDES.map(s => (

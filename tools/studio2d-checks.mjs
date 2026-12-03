@@ -71,6 +71,7 @@ for (const [what, re] of [
   ['layers receive the lock, move and copy handlers', [/lockLayer: stay\(lockLayer\)/, /moveLayer,/, /copyLayer:/]],
   ['the inspector receives lock, arrange and centre handlers', /onLock=\{toggleLock\} onArrange=\{arrange\} setCentre=\{setCentre\}/],
   ['sheets share one size when paired', /equalHost\(SIDES\.map/],
+  ['toolbar actions (image, text, shapes) hand focus back to the panel so Delete and the arrow keys work straight after adding', [/onImage=\{stay\(/, /onText=\{stay\(/, /onShape=\{stay\(/]],
 ]) t('PanelWorkspace keeps: ' + what, [].concat(re).every(r => r.test(ws)));
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
