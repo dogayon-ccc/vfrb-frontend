@@ -10,13 +10,15 @@ const rd = p => fs.readFileSync(path.join(root, p), 'utf8');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vfrb-a3-'));
 const load = async (name) => {
   const out = path.join(tmp, `${name}.mjs`);
-  await build({ entryPoints: [path.join(root, `src/utils/${name}.ts`)], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent' });
+  // Vite-only calls (import.meta.glob in the Studio catalog) become empty maps so plain esbuild can bundle the helpers.
+  const viteShim = { name: 'vite-shim', setup(b) { b.onLoad({ filter: /\.tsx?$/ }, async a => ({ contents: (await fs.promises.readFile(a.path, 'utf8')).replace(/import\.meta\.glob\(/g, '(() => ({}))('), loader: a.path.endsWith('x') ? 'tsx' : 'ts' })); } };
+  await build({ entryPoints: [path.join(root, `src/utils/${name}.ts`)], bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'silent', plugins: [viteShim], define: { 'import.meta.env': '{}' } });
   return import(pathToFileURL(out).href);
 };
 let pass = 0, fail = 0;
 const t = (n, ok) => { ok ? pass++ : (fail++, console.log('FAIL', n)); };
 
-const DL = await load('designList'), OA = await load('orderAttention'), DE = await load('designEntry'), ST = await load('serverTime');
+const OP = await load('orderPieces'), DL = await load('designList'), OA = await load('orderAttention'), DE = await load('designEntry'), ST = await load('serverTime');
 const row = (id, o = {}) => ({ id, config: { garment: 'Polo Shirt', name: `D${id}` }, updated_at: '2026-11-20 10:00:00', ...o });
 
 t('serverTime: a bare DB timestamp is UTC, an ISO zone is respected', ST.parseServerTime('2026-11-08 15:15:47').toISOString() === '2026-11-08T15:15:47.000Z' && ST.parseServerTime('2026-11-08T15:15:47+08:00').toISOString() === '2026-11-08T07:15:47.000Z');
@@ -59,7 +61,7 @@ t('my designs: search result count is announced politely', /role="status">\{nSho
 t('orders: needs-reply is a filter chip only when something is waiting, and set grouping is untouched', /counts\[REPLY\] \? \[\{ id: REPLY/.test(ord) && /x\.pieces\.some\(hit\)/.test(ord));
 t('orders: sections only when both active and finished orders exist and nothing is filtered', /const sectioned = blank && active\.length > 0 && past\.length > 0/.test(ord));
 t('orders: page source still carries no payment, quotation or invoice wording', !/payment|proposal|invoice/i.test(ord));
-t('css: card grid never goes below 250px from 620px up', /@media\(min-width:620px\)\{\.cx-page \.cx-dgrid\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)\}\}/.test(css));
+t('css: the 250px card grid applies from 768px only; phones keep the one-column list from customer.css', /@media\(min-width:768px\)\{\.cx-page \.cx-dgrid\{grid-template-columns:repeat\(auto-fill,minmax\(min\(100%,250px\),1fr\)\)\}\}/.test(css) && !/^\.cx-page \.cx-dgrid\{/m.test(css));
 t('css: no raw hex colours and no looping animation in the new stylesheet', !/#[0-9a-f]{3,8}\b/i.test(css) && !/infinite/.test(css));
 
 { const seen = []; const store = { studio_config: '{"a":1}', studio_lock: 'x' };
@@ -79,6 +81,37 @@ t('a11y: the auto-hidden Design Studio button leaves the tab order once hidden',
 t('a11y: mobile thread view still has one h1', /mobileView === 'thread' && <h1 className="sr-only">Messages<\/h1>/.test(msg));
 t('a11y: failures use an alert region, confirmations a polite status, and errors stay up longer', /<div role="alert">\{bubble\('error'\)\}<\/div>/.test(kit) && /<div role="status" aria-live="polite">/.test(kit) && /t\.type === 'error' \? 7000 : 3200/.test(kit));
 t('a11y: password fields declare current-password and new-password for managers and AT', (prof.match(/auto="(current|new)-password"/g) ?? []).length === 3 && /autoComplete=\{auto\}/.test(prof));
+
+// ---- Studio order pieces: shapes as stored by the server (studio_config.studioSet) ----
+const piece = (garment, extra = {}) => ({ garment, config: { garment, colors: { body: '#123456' }, ...extra }, preview: `design-previews/${garment}.png` });
+const setCfg = { garment: 'Polo Shirt', name: 'Staff set', studioSet: { kind: 'set', pieces: { top: piece('Polo Shirt'), bottom: piece('Pants') } } };
+const dressCfg = { garment: 'Maternity Tunic Dress', studioSet: { kind: 'single', pieces: { full: piece('Maternity Tunic Dress') } } };
+t('pieces: a set yields top then bottom with their own garments and previews', OP.studioPieces(setCfg).map(p => `${p.role}:${p.garment}`).join() === 'top:Polo Shirt,bottom:Pants' && OP.studioPieces(setCfg)[1].preview === 'design-previews/Pants.png');
+t('pieces: a dress is one full garment and never a top or bottom', OP.studioPieces(dressCfg).length === 1 && OP.studioPieces(dressCfg)[0].role === 'full' && !OP.isStudioSet(dressCfg));
+t('pieces: JSON text, missing data and unknown kinds never throw and never invent a second piece', OP.studioPieces(JSON.stringify(setCfg)).length === 2 && OP.studioPieces(null).length === 0 && OP.studioPieces({ studioSet: { kind: 'set', pieces: { top: piece('Polo Shirt') } } }).length === 0 && OP.studioPieces({ studioSet: { kind: 'weird', pieces: {} } }).length === 0 && OP.studioPieces('{not json').length === 0);
+const snap = OP.reorderSnapshot({ studio_config: setCfg });
+t('reorder: a Studio set order hands both garments back, top active, server-only key removed', snap.uniformSet?.pieces?.top?.garment === 'Polo Shirt' && snap.uniformSet?.pieces?.bottom?.garment === 'Pants' && snap.uniformSet.active === 'top' && !('studioSet' in snap));
+t('reorder: every reorder gets a fresh set id so new orders cannot join the old set', OP.reorderSnapshot({ studio_config: setCfg }).uniformSet.id !== snap.uniformSet.id);
+const own = { garment: 'Polo Shirt', uniformSet: { id: 'old-id', active: 'top', pieces: { top: { garment: 'Polo Shirt' }, bottom: { garment: 'Pants' } } } };
+const ownSnap = OP.reorderSnapshot({ config: own });
+t('reorder: a saved Studio set copy keeps both pieces and gets a new id', ownSnap.uniformSet.pieces.bottom.garment === 'Pants' && ownSnap.uniformSet.id !== 'old-id');
+const legacy = [{ order_id: 7, studio_config: JSON.stringify({ garment: 'Polo Shirt', uniformSet: { id: 'L1', role: 'top', part: 1, of: 2 } }) }, { order_id: 8, studio_config: JSON.stringify({ garment: 'Pants', uniformSet: { id: 'L1', role: 'bottom', part: 2, of: 2 } }) }];
+const fromBottom = OP.reorderSnapshot(legacy[1], legacy);
+t('reorder: reordering either piece of an older two-order set brings back both, under a new id', fromBottom.uniformSet?.pieces?.top?.garment === 'Polo Shirt' && fromBottom.uniformSet?.pieces?.bottom?.garment === 'Pants' && fromBottom.uniformSet.id !== 'L1');
+const lone = OP.reorderSnapshot(legacy[0], [legacy[0]]);
+t('reorder: a lone piece loses the old set link instead of joining that set again', !('uniformSet' in lone) && lone.garment === 'Polo Shirt');
+t('reorder: a dress and a plain design are returned as they are, never forced into a set', OP.reorderSnapshot({ studio_config: dressCfg }).garment === 'Maternity Tunic Dress' && !('uniformSet' in OP.reorderSnapshot({ studio_config: dressCfg })) && !('studioSet' in OP.reorderSnapshot({ studio_config: dressCfg })) && OP.reorderSnapshot({ config: { garment: 'T-Shirt' } }).garment === 'T-Shirt');
+
+const od = rd('src/pages/client/OrderDetail.tsx');
+t('order detail: both garments are rendered from studio_config.studioSet, each with its own preview and PNG', /studioPieces\(order\.studio_config\)/.test(od) && /className="od-pieces"/.test(od) && /<DesignPreview cfg=\{\{ \.\.\.p\.config, garment: p\.garment \}\}/.test(od) && /PIECE_LABEL\[p\.role\]/.test(od));
+t('order detail: the older linked-order card shows only when the order has no embedded set', /\{!isSet && <UniformSetCard order=\{order\} nav=\{nav\} list=\{siblings\}\/>\}/.test(od));
+t('order detail: completed orders explain delivery, offer one reorder action, and collapse the agreed date to one line', /Order completed and delivered/.test(od) && /Reorder this set/.test(od) && /<QuietLine title="Agreed delivery date">/.test(od));
+t('order detail: the two delivery labels are distinct and a set lists its pieces instead of one piece\'s collar', /label:'Delivery method'/.test(od) && /'Delivery date' : 'Preferred date'/.test(od) && /label: 'Pieces'/.test(od) && !/label:'Delivery',/.test(od));
+t('order detail: no raw hex colour in the subtitle', /order\.color && !\/\^#\/\.test\(order\.color\)/.test(od));
+t('my designs: set cards offer one "Reorder the set" and pass through reorderSnapshot; no single-piece reorder of a set remains', /Reorder the set/.test(md) && !/Reorder the top|Reorder the bottom/.test(md) && /reorderSnapshot\(d, orders \?\? \[\]\)/.test(md) && /livePieces/.test(md));
+t('orders: reorder goes through reorderSnapshot, the second piece of a set has no duplicate button, rows name sets and complete outfits', /reorderSnapshot\(o, orders\)/.test(ord) && /noReorder=\{i > 0\}/.test(ord) && /Top \+ Bottom set/.test(ord) && /Complete outfit/.test(ord));
+t('thumbnails: a Studio set order draws both garments', /cx-thumb cx-thumb-pair/.test(kit) && /pair\.length === 2/.test(kit));
+t('orders css: Reorder wraps under the order on narrow screens', /\.ox-row-open\{flex:1 1 100%/.test(rd('src/styles/customer-home.css')));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

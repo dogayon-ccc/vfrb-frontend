@@ -13,6 +13,7 @@ import { setOrders, ROLE_LABEL } from '../../pages/client/design-studio/uniformS
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { humanize } from '../../utils/humanize';
 import { parseServerTime } from '../../utils/serverTime';
+import { studioPieces } from '../../utils/orderPieces';
 
 // Derived set garments (e.g. Midi Pencil Skirt) have no silhouette of their own; use the base Skirt, not the Polo fallback.
 const thumbGarment = (g) => (BASE_PATHS[g] || !/skirt/i.test(g ?? '') ? g : 'Skirt');
@@ -116,6 +117,19 @@ export function StatusPill({ status }: any) {
 export function OrderThumb({ order, size = 52, fit = 1 }: any) {
   const cfg = parseCfg(order);
   const scale = size / 66 * fit;
+  // A Studio set is one order with two garments: show both, never only the first.
+  const pair = studioPieces(cfg);
+  if (pair.length === 2) {
+    return (
+      <div className="cx-thumb cx-thumb-pair" style={{ width: size, height: size }} aria-hidden="true">
+        {pair.map(p => (
+          <span key={p.role} style={{ transform: `scale(${scale * 0.55})`, lineHeight: 0 }}>
+            <MiniPreview garment={thumbGarment(p.garment)} colors={p.config.colors ?? {}} />
+          </span>
+        ))}
+      </div>
+    );
+  }
   // Upload orders carry no Studio design: show the ordered garment's own silhouette (colour from order.color when valid), never a blank swatch.
   const typed = !cfg.garment && order?.garment_type && BASE_PATHS[order.garment_type] ? order.garment_type : null;
   const shown = cfg.garment || typed;

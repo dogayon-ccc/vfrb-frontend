@@ -37,6 +37,8 @@ import { Card, Button, Badge, PageHeader, Stepper, Skeleton, StatusChip, AlertBa
 import { setOrders, ROLE_LABEL } from './design-studio/uniformSet';
 import { pieceFits } from './design-studio/setScale';
 import { isCompleteOutfit, COMPLETE_OUTFIT } from './design-studio/garmentCatalog';
+import { studioPieces, reorderSnapshot, PIECE_LABEL } from '../../utils/orderPieces';
+import { reorderDesign } from '../../utils/designActions';
 
 
 
@@ -68,8 +70,9 @@ function SectionState({ id, state, onRetry }: any) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 // A uniform set's linked orders as one compact row per piece (thumb, role, status, link). Siblings come from the customer's order list by set id.
-function UniformSetCard({ order, nav }: any) {
-  const setId = parseCfg(order)?.uniformSet?.id;
+// The customer's other orders, loaded only for an older two-order set (linked by uniformSet.id); null until loaded, [] on failure.
+function useSiblingOrders(order: any) {
+  const setId = order ? parseCfg(order)?.uniformSet?.id : null;
   const [list, setList] = useState(null);
   useEffect(() => {
     if (!setId) return undefined;
@@ -79,6 +82,11 @@ function UniformSetCard({ order, nav }: any) {
       .catch(() => { if (live) setList([]); });
     return () => { live = false; };
   }, [setId]);
+  return list;
+}
+
+function UniformSetCard({ order, nav, list }: any) {
+  const setId = parseCfg(order)?.uniformSet?.id;
   if (!setId) return null;
   const pieces = setOrders(order, Array.isArray(list) ? list : []);
   const fits = pieces.length > 1 ? pieceFits(pieces.map(parseCfg)) : null;
@@ -211,9 +219,10 @@ export default function CustomerOrderDetail() {
   const [loadErr,  setLoadErr]  = useState(false); // the order request failed (network/5xx), as opposed to a missing order
   const [aiAction, setAiAction] = useState(null);
   const [toast,    setToast]    = useState(null);
-  const [dlBusy,   setDlBusy]   = useState(false);
+  const [dlBusy,   setDlBusy]   = useState<string | false>(false); // filename being prepared
   const [reasons,  setReasons]  = useState([]);
   const [secState, setSecState] = useState({}); // section id → 'loading' | 'error'
+  const siblings = useSiblingOrders(order);
 
   const CACHE_KEY = `order_detail_${orderId}`;
 
@@ -336,17 +345,25 @@ export default function CustomerOrderDetail() {
   const dueLine = agreedDate ? ` · Due ${fmtDate(agreedDate)}`
     : order?.target_delivery_date ? ` · Preferred ${fmtDate(order.target_delivery_date)}` : '';
 
+  const pieces = order ? studioPieces(order.studio_config) : [];
+  const isSet = pieces.length === 2;
+  const delivered = delivery?.delivery_status === 'delivered';
+  const canReorder = !!order && Object.keys(parseCfg(order)).length > 0 && status === 'completed';
+  const startReorder = () => { if (!reorderDesign({ config: reorderSnapshot(order, Array.isArray(siblings) ? siblings : []) }, nav)) showToast('Could not start the order in this browser. Try again.', 'error'); };
   const specs = [
     { label:'Garment type', value: garmentName(order?.garment_type) ?? '—'              },
     { label:'Color',        value: order?.color ?? '—'                      },
     { label:'Quantity',     value: order?.quantity_ordered
         ? `${order.quantity_ordered} pcs` : '—'                            },
-    { label:'Collar',       value: humanize(order?.collar_type) ?? '—'                },
-    { label:'Sleeve',       value: humanize(order?.sleeve_type) ?? '—'                },
-    { label:'Pocket',       value: humanize(order?.pocket_type) ?? '—'                },
-    { label:'Delivery',     value: METHOD_LABEL[order?.delivery_method] ?? '—' },
+    // A set's collar, sleeve and pocket columns describe only its first piece, so a set lists its pieces instead.
+    ...(pieces.length === 2 ? [{ label: 'Pieces', value: pieces.map(p => `${PIECE_LABEL[p.role]}: ${garmentName(p.garment)}`).join(' · ') }] : [
+      { label:'Collar',       value: humanize(order?.collar_type) ?? '—'                },
+      { label:'Sleeve',       value: humanize(order?.sleeve_type) ?? '—'                },
+      { label:'Pocket',       value: humanize(order?.pocket_type) ?? '—'                },
+    ]),
+    { label:'Delivery method', value: METHOD_LABEL[order?.delivery_method] ?? '—' },
     { label:'PO reference', value: order?.po_reference ?? '—' },
-    { label: agreedDate ? 'Delivery' : 'Preferred date', value: (agreedDate ?? order?.target_delivery_date)
+    { label: agreedDate ? 'Delivery date' : 'Preferred date', value: (agreedDate ?? order?.target_delivery_date)
         ? new Date(agreedDate ?? order.target_delivery_date).toLocaleDateString('en-PH',{
             year:'numeric', month:'long', day:'numeric',
           })
@@ -475,7 +492,7 @@ export default function CustomerOrderDetail() {
 
       <div className="od-wrap">
         <PageHeader back={{ to: '/orders', label: 'My Orders' }} title={`Order #${orderId}`}
-          subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && `${order.quantity_ordered} pcs`, order.color].filter(Boolean).join(' · ')}
+          subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && `${order.quantity_ordered} pcs`, order.color && !/^#/.test(order.color) && order.color].filter(Boolean).join(' · ')}
           actions={<StatusPill status={status}/>} className="od-head"/>
 
         {/* Desktop: main | aside, materials full width below. DOM order (main, materials, aside) is the phone order. */}
@@ -489,7 +506,8 @@ export default function CustomerOrderDetail() {
                   <div className="od-sum-txt">
                     <p className="od-sum-t" title={orderTitle(order)}>{orderTitle(order)}</p>
                     <p className="od-sum-m">{garmentLine}{dueLine}</p>
-                    {isCompleteOutfit(order.garment_type) && <span className="cx-tag-row"><Badge tone="success">{COMPLETE_OUTFIT}</Badge></span>}
+                    {(isCompleteOutfit(order.garment_type) || pieces[0]?.role === 'full') && <span className="cx-tag-row"><Badge tone="success">{COMPLETE_OUTFIT}</Badge></span>}
+                    {isSet && <span className="cx-tag-row"><Badge tone="success">Top + Bottom set</Badge></span>}
                   </div>
                   <Button icon="chat" onClick={() => nav(`/messages?order=${orderId}`)}>Messages</Button>
                 </div>
@@ -499,7 +517,10 @@ export default function CustomerOrderDetail() {
           )}
 
           {status === 'completed' && (
-            <AlertBanner tone="success" title="Order completed">Your order is ready. VFRB will contact you about the hand-over.</AlertBanner>
+            <AlertBanner tone="success" title={delivered ? 'Order completed and delivered' : 'Order completed'}>
+              {delivered ? 'Your order has been delivered. Message VFRB if anything is not right.' : 'Your order is ready. VFRB will contact you about the hand-over.'}
+              {canReorder && <span className="od-next"><Button variant="primary" onClick={startReorder}>{isSet ? 'Reorder this set' : 'Reorder this design'}</Button><span className="od-muted">Opens the Studio with this design to order again.</span></span>}
+            </AlertBanner>
           )}
           {status === 'cancelled' && (
             <AlertBanner tone="error" title="Order cancelled">
@@ -512,8 +533,10 @@ export default function CustomerOrderDetail() {
             </AlertBanner>
           )}
 
-          <ProposalCard order={order} orderId={orderId} showToast={showToast}
-            onDone={() => { cacheClear(CACHE_KEY, 'orders_list'); return load(true); }}/>
+          {status === 'completed' && order.proposal_status === 'accepted'
+            ? <QuietLine title="Agreed delivery date">{order.promised_date ? fmtDate(order.promised_date) : 'Agreed with VFRB'}</QuietLine>
+            : <ProposalCard order={order} orderId={orderId} showToast={showToast}
+                onDone={() => { cacheClear(CACHE_KEY, 'orders_list'); return load(true); }}/>}
 
           {reasons.length > 0 && status !== 'cancelled' && (
             <div className="od-reasons" role="note">{reasons.map(m => <p key={m.message_id ?? m.body}>{m.body}</p>)}</div>
@@ -523,7 +546,7 @@ export default function CustomerOrderDetail() {
             <Card className="od-card" title="Your design" subtitle={status === 'cancelled' ? orderTitle(order) : undefined}
               action={(order.design_preview_url || order.studio_config) && (
                 <div className="od-acts-inline">
-                  {order.design_preview_url && (
+                  {order.design_preview_url && pieces.length === 0 && (
                     <Button icon="download" loading={dlBusy === pngName} disabled={!!dlBusy} onClick={() => downloadDesign(order.design_preview_url, pngName)}>
                       {dlBusy === pngName ? 'Preparing…' : 'Download PNG'}
                     </Button>
@@ -537,11 +560,26 @@ export default function CustomerOrderDetail() {
                 </div>
               )}>
               {hasDesign && <>
-                <div className="od-stage">
-                  <DesignPreview cfg={order.studio_config} height={340} fit
-                    previewUrl={order.design_preview_url ?? null} snapshot={order.design_3d_snapshot_url ?? null}
-                    referenceImageUrl={!order.studio_config && refIsImage ? refUrl : null}/>
-                </div>
+                {pieces.length > 0 ? (
+                  <div className="od-pieces" data-count={pieces.length}>
+                    {pieces.map(p => {
+                      const url = p.preview ? getStorageUrl(p.preview) : null, file = `VFRB-ORD-${order.order_id}-${p.role}.png`;
+                      return (
+                        <figure key={p.role} className="od-piece">
+                          <figcaption><strong>{PIECE_LABEL[p.role]}</strong><span>{garmentName(p.garment)}</span></figcaption>
+                          <div className="od-stage"><DesignPreview cfg={{ ...p.config, garment: p.garment }} height={isSet ? 280 : 340} fit previewUrl={url}/></div>
+                          {url && <Button size="sm" icon="download" loading={dlBusy === file} disabled={!!dlBusy} onClick={() => downloadDesign(url, file)}>{dlBusy === file ? 'Preparing…' : `Download ${PIECE_LABEL[p.role].toLowerCase()} PNG`}</Button>}
+                        </figure>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="od-stage">
+                    <DesignPreview cfg={order.studio_config} height={340} fit
+                      previewUrl={order.design_preview_url ?? null} snapshot={order.design_3d_snapshot_url ?? null}
+                      referenceImageUrl={!order.studio_config && refIsImage ? refUrl : null}/>
+                  </div>
+                )}
                 <p className="od-muted od-gap">
                   {order.studio_config
                     ? 'This is the artwork submitted with your order. VFRB works from it, so check it matches what you expect.'
@@ -558,7 +596,7 @@ export default function CustomerOrderDetail() {
             </Card>
           )}
 
-          <UniformSetCard order={order} nav={nav}/>
+          {!isSet && <UniformSetCard order={order} nav={nav} list={siblings}/>}
         </div>
 
         <div className="od-col od-mat">

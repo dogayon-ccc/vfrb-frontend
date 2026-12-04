@@ -3,8 +3,8 @@
 .mx-tools-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mx-tools-row .mx-search{flex:1 1 220px;max-width:420px}
 .mx-sort{flex:0 0 auto;min-width:168px}
-.cx-page .cx-dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:620px){.cx-page .cx-dgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}}
+/* Phones keep customer.css's one-column list cards; from 768px the cards fill the row, never narrower than 250px. */
+@media(min-width:768px){.cx-page .cx-dgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}}
 .mx-count{margin:0 0 10px;font-size:13px;color:var(--cx-ink-2)}
 
 /* Orders: active work first, finished orders after. */

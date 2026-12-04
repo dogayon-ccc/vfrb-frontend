@@ -47,3 +47,11 @@
 @media (prefers-reduced-motion: reduce) {
   .dz-tile:hover .dz-art::after, .dz-tile:focus-visible .dz-art::after { opacity: 1; transform: none; }
 }
+/* Order Detail: both garments of a Studio set side by side, one full garment for a dress; next action in the completed banner. */
+.od-pieces{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.od-piece{margin:0;display:grid;gap:8px;align-content:start;min-width:0}
+.od-piece figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.od-piece figcaption strong{font-size:14px}
+.od-piece figcaption span{font-size:13px;color:var(--cx-ink-2)}
+.od-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+

@@ -10,6 +10,8 @@ import {
   Chips, StatusPill, OrderThumb, LIFECYCLE, lifecycleIndex, GROUPS, orderTitle, fmtDate, parseCfg, groupOrders,
 } from '../../components/customer/kit';
 import { ROLE_LABEL } from './design-studio/uniformSet';
+import { isCompleteOutfit } from './design-studio/garmentCatalog';
+import { studioPieces, reorderSnapshot } from '../../utils/orderPieces';
 import { reorderDesign } from '../../utils/designActions';
 import { awaitingReply, splitActive } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
@@ -36,23 +38,25 @@ function Progress({ o }: any) {
   );
 }
 
-function Row({ o, onOpen, onReorder, showStatus = true, role }: any) {
+function Row({ o, onOpen, onReorder, showStatus = true, role, noReorder = false }: any) {
   const cfg = parseCfg(o);
   const canReorder = Object.keys(cfg).length > 0 && o.status !== 'pending'; // a pending order is still under VFRB review
+  const pieces = studioPieces(cfg);
+  const kind = pieces.length === 2 ? 'Top + Bottom set' : pieces[0]?.role === 'full' || isCompleteOutfit(cfg.garment ?? o.garment_type) ? 'Complete outfit' : '';
   return (
     <li className="ox-row">
       <button type="button" className="ox-row-open" onClick={onOpen}>
         <span className="ox-thumb"><OrderThumb order={o} size={52} /></span>
         <span className="ox-main">
           <strong>{role ? `${role}: ` : ''}{orderTitle(o)}</strong>
-          <small>Order #{o.order_id} · {o.quantity_ordered ?? 0} pcs · Ordered {fmtDate(o.created_at)}</small>
+          <small>Order #{o.order_id} · {o.quantity_ordered ?? 0} pcs · Ordered {fmtDate(o.created_at)}{kind && ` · ${kind}`}</small>
           {awaitingReply(o) && <span className="ox-reply">Waiting for your reply</span>}
         </span>
         <span className="ox-due">{o.target_delivery_date ? <><small>Due</small>{fmtDate(o.target_delivery_date)}</> : <small>No due date yet</small>}</span>
         <Progress o={o} />
         {showStatus && <StatusPill status={o.status} />}
       </button>
-      {canReorder && <Button size="sm" onClick={() => onReorder({ config: cfg })} aria-label={`Reorder order #${o.order_id}`}>Reorder</Button>}
+      {canReorder && !noReorder && <Button size="sm" onClick={() => onReorder(o)} aria-label={role ? `Reorder the whole set, order #${o.order_id}` : `Reorder order #${o.order_id}`}>Reorder</Button>}
     </li>
   );
 }
@@ -64,7 +68,7 @@ function Group({ g, onOpen, onReorder }: any) {
   return (
     <section className="ox-card ox-set-card" aria-label={`Uniform set, orders ${g.pieces.map((p: any) => `#${p.order_id}`).join(' and ')}`}>
       <header><b>Uniform set</b><small>{g.pieces.length} orders, one per piece</small>{same && <StatusPill status={g.pieces[0].status} />}</header>
-      <ul>{g.pieces.map((p: any) => <Row key={p.order_id} o={p} showStatus={!same} role={ROLE_LABEL[parseCfg(p).uniformSet?.role]} onOpen={() => onOpen(p)} onReorder={onReorder} />)}</ul>
+      <ul>{g.pieces.map((p: any, i: number) => <Row key={p.order_id} o={p} showStatus={!same} role={ROLE_LABEL[parseCfg(p).uniformSet?.role]} noReorder={i > 0} onOpen={() => onOpen(p)} onReorder={onReorder} />)}</ul>
     </section>
   );
 }
@@ -80,7 +84,7 @@ export default function CustomerOrders() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('new');
   const [actErr, setActErr] = useState('');
-  const reorder = (d) => { setActErr(''); if (!reorderDesign(d, nav)) setActErr('Could not start the order in this browser. Try again.'); };
+  const reorder = (o) => { setActErr(''); if (!reorderDesign({ config: reorderSnapshot(o, orders) }, nav)) setActErr('Could not start the order in this browser. Try again.'); };
 
   const load = useCallback((force = false) => {
     if (force) cacheClear('orders_list');
