@@ -6,7 +6,7 @@ import GarmentThumb from './GarmentThumb';
 import { getGarmentPaths } from './garmentPaths';
 import { ENTRIES } from './designGallery';
 import { CATALOG } from './garmentCatalog';
-import ReferenceMatch from './ReferenceMatch';
+import ReferencePicker from './ReferencePicker';
 import ContinueWork, { type DraftState } from './ContinueWork';
 import { modelLibrary } from './modelCatalog';
 import { prepareUpload, fitForCanvas } from './uploadGuard';
@@ -77,7 +77,7 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
   if (path === 'reference' && asking && trace) return (
     <div className="ds-hub">
       <Bar title="What is in your picture?" onBack={() => setAsking(false)} backLabel="Back to the image"/>
-      <ReferenceMatch image={trace.src} onUse={onPickGarment} onBrowse={browse}/>
+      <ReferencePicker image={trace.src} onUse={onPickGarment} onBrowse={browse}/>
     </div>
   );
 
