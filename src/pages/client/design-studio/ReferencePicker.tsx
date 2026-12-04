@@ -29,7 +29,7 @@ interface Props {
   onBrowse: () => void;
 }
 
-export default function ReferenceMatch({ image, onUse, onBrowse }: Props) {
+export default function ReferencePicker({ image, onUse, onBrowse }: Props) {
   const [where, setWhere] = useState('');
   const [answers, setAnswers] = useState<Answers>({ piece: 'top', sleeve: 'Short', neck: 'collar' });
   const set = (k: keyof Answers) => (v: string) => setAnswers(a => ({ ...a, [k]: v } as Answers));

@@ -18,6 +18,6 @@ Thumbnails: `node tools/model-thumbs.mjs <served models folder>` (needs `sharp`,
 
 - One entry point: My Designs or Dashboard → New design → `/design-studio`. `utils/designEntry.ts` clears the earlier design, preview, tracing guide, category intent and reference photo for VFRB.
 - Continue a design (`ContinueWork.tsx`): loading, error with retry, empty, and draft states. The account keeps **one** unfinished draft (`order_drafts`); saving a new design replaces it. Saved and ordered designs open from My Designs.
-- Reference photo (`ReferenceMatch.tsx`): questions on category, garment kind, sleeves and neckline rank catalog garments and give reasons. The image is not analysed; no outline is extracted. Traced "From reference" families are not ranked (no feature metadata); they stay in Browse all garments.
+- Reference photo (`ReferencePicker.tsx`): questions on category, garment kind, sleeves and neckline rank catalog garments and give reasons. The image is not analysed; no outline is extracted. Traced "From reference" families are not ranked (no feature metadata); they stay in Browse all garments.
 - "Blank" means a blank catalog garment or Build your own. There is no free canvas without a garment, because the saved design format requires one.
 - Check: `node tools/blank-builder-checks.mjs`.
