@@ -6,7 +6,7 @@ All paths use the same editor and design format. Code: `StartHub.tsx`, `ModelLib
 |---|---|---|
 | Build from scratch | Category, blank vector garment, editor | Not pattern drafting. |
 | Use a template | VFRB template gallery, opens as the customer's own copy | |
-| Start from a reference | Image checked by the upload guard, shown as a guide: move, resize, rotate, fade, hide, remove | Kept in this browser tab only. Not saved with the design, exported or ordered. No locking control is needed: it cannot be dragged on the canvas. Panel garments show it over the panel only. |
+| Start from a reference | Front and optional back picture, each checked by the upload guard; swap, replace or remove; shown as guides: move, resize, rotate, fade, hide | Kept in this browser tab only. Not saved with the design, exported or ordered. No locking control is needed: it cannot be dragged on the canvas. Panel garments show it over the panel only. In the canvas editor the guide follows the garment view; the panel editor does not report its view, so the customer picks Front or Back (auto-follow needs `PanelWorkspace` to pass `face` to `TraceLayer` and `TraceControls`, Account 1). The untouched original file stays on the customer's device; the tab holds a smaller copy. |
 | Start from a 3D model | Library of served models with real-geometry thumbnails, then 3D (panel garments open Split) | No model is verified. No customer `.glb` import. |
 | Continue recent design | Restores the account draft; My Designs link | |
 

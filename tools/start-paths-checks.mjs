@@ -37,6 +37,7 @@ t('reference guide: rotate control, both editors draw it, panel artwork code nev
   /label="Rotate"/.test(src(D + 'TraceControls.tsx')) && /<TraceLayer/.test(src(D + 'CanvasViewport.tsx')) && /<TraceLayer trace=\{trace\}/.test(src(D + 'PanelWorkspace.tsx')) && !/trace/i.test(src(D + 'panelExport.ts') + src(D + 'panelArtOps.ts')));
 const hub = src(D + 'StartHub.tsx');
 t('start screen offers the four paths and a way back to earlier work', ['scratch', 'template', 'reference', 'model'].every(id => hub.includes(`'${id}'`)) && /<ContinueWork/.test(hub) && /Continue recent design[\s\S]*to="\/my-designs"/.test(src(D + 'ContinueWork.tsx')));
-t('reference upload goes through the upload guard before it is used', /prepareUpload\(file, 'artwork'\)/.test(hub) && hub.indexOf('if (!prep.ok)') < hub.indexOf('setTrace({ src'));
+const reader = src(D + 'readReference.ts'), views = src(D + 'ReferenceViews.tsx'); // the upload moved out of StartHub when front and back views were added
+t('reference upload goes through the upload guard before it is used', /<ReferenceViews/.test(hub) && /prepareUpload\(file, 'artwork'\)/.test(reader) && reader.indexOf('if (!prep.ok)') < reader.indexOf('fitForCanvas(prep.file') && views.indexOf('if (!r.ok)') < views.indexOf('setTrace((t'));
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

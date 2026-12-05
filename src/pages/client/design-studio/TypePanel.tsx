@@ -8,7 +8,7 @@ import TraceControls from './TraceControls';
 import { PartButtons, PartStyles, partsFor } from './PartControls';
 
 // Whole uniform: the real design at a glance, a button per part it has, then its layers. Choosing the garment happens in GarmentPicker.
-export default function TypePanel({ cfg, setCfg, onPickPart, onOpenTool, onChangeGarment, onRemove, trace = null, setTrace = null, layers = null }: any) {
+export default function TypePanel({ cfg, setCfg, onPickPart, onOpenTool, onChangeGarment, onRemove, trace = null, setTrace = null, layers = null, face }: any) {
   if (!cfg.garment) return null;
   const photo  = assetFor(cfg.garment, cfg.sleeve, 'front', cfg.fit);
   const custom = isParametric(cfg.garment); // a spec-driven shape: build-your-own or a rebuilt family
@@ -30,7 +30,7 @@ export default function TypePanel({ cfg, setCfg, onPickPart, onOpenTool, onChang
         {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
 
-      {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace}/>}
+      {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace} face={face}/>}
 
       <section>
         <PartButtons cfg={cfg} onPick={onPickPart}/>
