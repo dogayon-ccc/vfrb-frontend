@@ -1,5 +1,6 @@
 // Reference start: a few plain questions about the picture, then the closest catalog garments with the reasons. The image is never read.
 import { useState } from 'react';
+import { pictureFor } from './traceGuide';
 import GarmentThumb from './GarmentThumb';
 import { getGarmentPaths } from './garmentPaths';
 import { CATALOG, FAMILY_BY_NAME } from './garmentCatalog';
@@ -24,12 +25,12 @@ function Question({ legend, name, value, options, onPick }: { legend: string; na
 }
 
 interface Props {
-  image: string;
+  trace: any;
   onUse: (garment: string, category: string, sleeve: string | null) => void;
   onBrowse: () => void;
 }
 
-export default function ReferencePicker({ image, onUse, onBrowse }: Props) {
+export default function ReferencePicker({ trace, onUse, onBrowse }: Props) {
   const [where, setWhere] = useState('');
   const [answers, setAnswers] = useState<Answers>({ piece: 'top', sleeve: 'Short', neck: 'collar' });
   const set = (k: keyof Answers) => (v: string) => setAnswers(a => ({ ...a, [k]: v } as Answers));
@@ -39,7 +40,12 @@ export default function ReferencePicker({ image, onUse, onBrowse }: Props) {
   return (
     <div className="ds-hub-ask">
       <div className="ds-hub-questions">
-        <img src={image} alt="Your reference image"/>
+        <div className="ds-hub-pics">
+          {(['front', 'back'] as const).map(side => {
+            const pic = pictureFor(trace, side);
+            return pic && <figure key={side}><img src={pic.src} alt={`Your ${side} reference`}/><figcaption>{side === 'front' ? 'Front' : 'Back'}</figcaption></figure>;
+          })}
+        </div>
         <Question legend="Where will it be worn?" name="where" value={where} onPick={setWhere}
           options={[['', 'Not sure'], ...(CATALOG as any[]).map(c => [c.id, c.id] as [string, string])]}/>
         <Question legend="What kind of garment?" name="piece" value={answers.piece} options={PIECE_QUESTION} onPick={set('piece')}/>
@@ -73,6 +79,7 @@ export default function ReferencePicker({ image, onUse, onBrowse }: Props) {
             );
           })}
         </ul>
+        <p className="ds-hub-note">None of these is your garment? Browse the full list. If it is not there, VFRB has no template for it, and a picture cannot make one.</p>
         <button type="button" className="ds-btn" onClick={onBrowse}>Browse all garments</button>
       </section>
     </div>

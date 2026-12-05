@@ -1298,7 +1298,7 @@ export default function DesignStudio() {
               dock={{ layers, selectedId: selObj?.__layerId, onSelect: selectLayer, onToggleVisibility: toggleLayerVisibility, onAdd: () => setTool('assets'), onOpenLayers: () => setTool('layers') }}
               help={{ onTour: () => setHelp('tour'), onKeys: () => setHelp('keys'), onHowTo: () => setHelp('howto') }}/>}
           drawer={baked ? null :
-            <ToolDrawer onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
+            <ToolDrawer face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
               flyOpen={flyOpen} setFlyOpen={setFlyOpen} drawing={tool === 'draw' || pick === 'pen' || pick === 'line'}
               optsOpen={tool === 'draw' || pick === 'pen' || pick === 'line' || BOX_TOOLS.includes(pick)} endOpts={() => { setPick(null); if (tool === 'draw') setTool('assets'); }}
               activeZone={zone} setActiveZone={setActiveZone} detailFocus={detailFocus}

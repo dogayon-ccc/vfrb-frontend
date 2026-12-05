@@ -531,7 +531,7 @@ export default function CanvasViewport({ panelArt = null,
             ) : (
               <>
                 {/* Always mounted: Fabric moves the <canvas> into its own wrapper, so React must never insert a sibling before it later. */}
-                <div className="ds-trace-slot" aria-hidden="true">{cfg.garment && <TraceLayer trace={trace} w={canvasSize.w} h={canvasSize.h}/>}{flat?.body && <CutLine paths={flat}/>}</div>
+                <div className="ds-trace-slot" aria-hidden="true">{cfg.garment && <TraceLayer trace={trace} face={face} w={canvasSize.w} h={canvasSize.h}/>}{flat?.body && <CutLine paths={flat}/>}</div>
                 <canvas ref={canvasEl} role="img" aria-label="Your garment design. Use the Layers list to select items with the keyboard." style={{ display:'block' }}/>
                 {opening && flat?.body && <StageOpening paths={flat} colors={cfg.colors} onEnd={endOpening}/>}
                 {aiPulse && <div className="ai-pulse"/>}
