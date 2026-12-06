@@ -259,7 +259,7 @@ function reviewRows(form, studio) {
     ? Object.entries(form.measurements).filter(([, v]) => Number(v) > 0).map(([k, v]) => [`${k[0].toUpperCase()}${k.slice(1).replace(/_/g, ' ')}`, `${v} in`])
     : STD_SIZES.filter(s => Number(form.sizes[s]) > 0).map(s => [s, `${form.sizes[s]} pcs`]);
   return [
-    { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file && (studio ? `${form.design_ref_file.name}: not sent. ${REFERENCE_NOT_STORED}` : form.design_ref_file.name)],
+    { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file?.name], ['Reference not sent', studio && form.design_ref_file ? REFERENCE_NOT_STORED : ''],
       ['Notes', studio ? form.extra_notes : form.client_design_notes]] },
     { t: 'Sizes', go: 1, rows: [['Color', form.color], ['Method', custom ? 'Custom (inches)' : 'Standard'], ...sizes, ['Total', `${orderQty(form)} pcs`]] },
     { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric preference', form.fabric_type || 'VFRB recommends'], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { StepDesign } from './WizardSteps';
+import { StepDesign, StepReview } from './WizardSteps';
 import { REFERENCE_NOT_STORED } from './studioSetOrder';
 import { INIT } from './orderForm';
 
@@ -18,6 +18,12 @@ describe('Studio order reference file', () => {
     render(<StepDesign uid="t" studio={{ garment: 'Dress' }} form={{ ...INIT, design_ref_file: file }} set={() => {}} errors={{}} onOpenStudio={() => {}} />);
     expect(screen.getByText(REFERENCE_NOT_STORED)).toBeTruthy();
     expect(screen.queryByText(/Sent with your order/)).toBeNull();
+  });
+  it('the review step names the file and says it is not sent', () => {
+    const file = new File(['%PDF-1.4'], 'sketch.pdf', { type: 'application/pdf' });
+    render(<StepReview studio={{ garment: 'Dress' }} form={{ ...INIT, garment_type: 'Dress', design_ref_file: file }} set={() => {}} onEdit={() => {}} />);
+    expect(screen.getByText('sketch.pdf')).toBeTruthy();
+    expect(screen.getByText(REFERENCE_NOT_STORED)).toBeTruthy();
   });
   it('the Studio upload and picker screens make no sending promise', () => {
     for (const f of ['design-studio/LogoAssets.tsx', 'design-studio/GarmentPicker.tsx']) {
