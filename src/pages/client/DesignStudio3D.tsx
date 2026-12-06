@@ -1,19 +1,6 @@
-// src/pages/customer/DesignStudio3D.jsx
-// BUG 3 FIX — replaced all BoxGeometry with CylinderGeometry per master prompt spec
-// FF-1 FIX — removed Environment preset="studio" (fetches CDN HDR → crashes WebGL offline)
-//             replaced with hemisphereLight + pointLight (no network calls)
-//
-// Master prompt geometry spec (locked):
-//   Body:    CylinderGeometry(0.35, 0.40, 1.1, 16)  — tapered shirt
-//   Sleeves: CylinderGeometry(0.12, 0.14, 0.5, 12)  rotated at shoulders
-//   Collar:  TorusGeometry(0.18, 0.04, 8, 16)        at neck
-//   Pocket:  PlaneGeometry(0.12, 0.10)               offset on body
-//   Cuffs:   CylinderGeometry(0.13, 0.13, 0.04, 12)  at sleeve ends
-//   Hem:     CylinderGeometry(0.40, 0.40, 0.04, 16)  at bottom
-//   Pants:   two CylinderGeometry legs + TorusGeometry waistband
-//
-// Lazy-loaded from DesignStudio.jsx:
-//   const Scene3D = lazy(() => import('./DesignStudio3D'))
+// 3D viewer for the Design Studio. Every garment drawn here comes from a GLB file (uv-baked panel asset or scanned model);
+// when a file cannot load the viewer draws nothing and ModelNotice says why. No code-built garment shape exists in this file.
+// No Environment preset: it fetches a CDN HDR and crashes WebGL offline, so lighting is the hemisphere + directional rig.
 
 import { useRef, useMemo, useState, useEffect, useLayoutEffect, useCallback, Suspense } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
