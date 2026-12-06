@@ -37,7 +37,7 @@ import { Card, Button, Badge, PageHeader, Stepper, Skeleton, StatusChip, AlertBa
 import { setOrders, ROLE_LABEL } from './design-studio/uniformSet';
 import { pieceFits } from './design-studio/setScale';
 import { isCompleteOutfit, COMPLETE_OUTFIT } from './design-studio/garmentCatalog';
-import { studioPieces, reorderSnapshot, PIECE_LABEL } from '../../utils/orderPieces';
+import { studioPieces, reorderSnapshot, PIECE_LABEL, quantityText } from '../../utils/orderPieces';
 import { reorderDesign } from '../../utils/designActions';
 
 
@@ -102,7 +102,7 @@ function UniformSetCard({ order, nav, list }: any) {
                 <OrderThumb order={o} size={48} fit={fits?.[i] ?? 1}/>
                 <div className="od-min od-set-txt">
                   <p className="od-set-name">{ROLE_LABEL[cfg?.uniformSet?.role] ?? 'Piece'} · #{o.order_id} {garmentName(o.garment_type) ?? 'Garment'}</p>
-                  <p className="od-set-sub">{cur ? 'This order · ' : ''}{o.quantity_ordered ?? 0} pcs{o.target_delivery_date ? ` · Due ${fmtDate(o.target_delivery_date)}` : ''}</p>
+                  <p className="od-set-sub">{cur ? 'This order · ' : ''}{quantityText(o)}{o.target_delivery_date ? ` · Due ${fmtDate(o.target_delivery_date)}` : ''}</p>
                 </div>
                 <StatusPill status={o.status}/>
                 {!cur && <Button size="sm" iconRight="chevronRight" onClick={() => nav(`/orders/${o.order_id}`)}>Open</Button>}
@@ -339,7 +339,7 @@ export default function CustomerOrderDetail() {
   const status    = order?.status ?? 'pending';
   // Summary title is the saved design name (orderTitle); the line under it keeps the garment when the name replaced it.
   const savedName = savedDesignName(order?.studio_config);
-  const garmentLine = [savedName && garmentName(order?.garment_type), parseCfg(order).category, `${order?.quantity_ordered ?? 0} pcs`].filter(Boolean).join(' · ');
+  const garmentLine = [savedName && garmentName(order?.garment_type), parseCfg(order).category, order && quantityText(order)].filter(Boolean).join(' · ');
   // The promised date counts only once the customer accepted it; before that target_delivery_date is just their preference.
   const agreedDate = order?.proposal_status === 'accepted' ? (order.promised_date ?? null) : null;
   const dueLine = agreedDate ? ` · Due ${fmtDate(agreedDate)}`
@@ -354,7 +354,7 @@ export default function CustomerOrderDetail() {
     { label:'Garment type', value: garmentName(order?.garment_type) ?? '—'              },
     { label:'Color',        value: order?.color ?? '—'                      },
     { label:'Quantity',     value: order?.quantity_ordered
-        ? `${order.quantity_ordered} pcs` : '—'                            },
+        ? quantityText(order) : '—'                            },
     // A set's collar, sleeve and pocket columns describe only its first piece, so a set lists its pieces instead.
     ...(pieces.length === 2 ? [{ label: 'Pieces', value: pieces.map(p => `${PIECE_LABEL[p.role]}: ${garmentName(p.garment)}`).join(' · ') }] : [
       { label:'Collar',       value: humanize(order?.collar_type) ?? '—'                },
@@ -492,7 +492,7 @@ export default function CustomerOrderDetail() {
 
       <div className="od-wrap">
         <PageHeader back={{ to: '/orders', label: 'My Orders' }} title={`Order #${orderId}`}
-          subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && `${order.quantity_ordered} pcs`, order.color && !/^#/.test(order.color) && order.color].filter(Boolean).join(' · ')}
+          subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && quantityText(order), order.color && !/^#/.test(order.color) && order.color].filter(Boolean).join(' · ')}
           actions={<StatusPill status={status}/>} className="od-head"/>
 
         {/* Desktop: main | aside, materials full width below. DOM order (main, materials, aside) is the phone order. */}

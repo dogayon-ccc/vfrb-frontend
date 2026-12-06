@@ -49,3 +49,14 @@ export function reorderSnapshot(source: any, orders: any[] = []) {
   }
   return strip(cfg, ['uniformSet', 'studioSet']);
 }
+
+// A set order's quantity_ordered counts sets: the server requires as many bottoms as tops, so 100 sets are 200 pieces.
+const isSetOrder = (o: any) => {
+  const m = parseConfig(o?.size_matrix);
+  return (isObj(m.top) && isObj(m.bottom)) || isStudioSet(o?.studio_config);
+};
+export const pieceCount = (o: any) => Number(o?.quantity_ordered ?? 0) * (isSetOrder(o) ? 2 : 1);
+export const quantityText = (o: any) => {
+  const n = Number(o?.quantity_ordered ?? 0);
+  return isSetOrder(o) ? `${n} sets (${pieceCount(o)} pieces)` : `${n} pcs`;
+};

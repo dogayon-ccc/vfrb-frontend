@@ -11,7 +11,7 @@ import {
 } from '../../components/customer/kit';
 import { ROLE_LABEL } from './design-studio/uniformSet';
 import { isCompleteOutfit } from './design-studio/garmentCatalog';
-import { studioPieces, reorderSnapshot } from '../../utils/orderPieces';
+import { studioPieces, reorderSnapshot, quantityText } from '../../utils/orderPieces';
 import { reorderDesign } from '../../utils/designActions';
 import { awaitingReply, splitActive } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
@@ -49,7 +49,7 @@ function Row({ o, onOpen, onReorder, showStatus = true, role, noReorder = false 
         <span className="ox-thumb"><OrderThumb order={o} size={52} /></span>
         <span className="ox-main">
           <strong>{role ? `${role}: ` : ''}{orderTitle(o)}</strong>
-          <small>Order #{o.order_id} · {o.quantity_ordered ?? 0} pcs · Ordered {fmtDate(o.created_at)}{kind && ` · ${kind}`}</small>
+          <small>Order #{o.order_id} · {quantityText(o)} · Ordered {fmtDate(o.created_at)}{kind && ` · ${kind}`}</small>
           {awaitingReply(o) && <span className="ox-reply">Waiting for your reply</span>}
         </span>
         <span className="ox-due">{o.target_delivery_date ? <><small>Due</small>{fmtDate(o.target_delivery_date)}</> : <small>No due date yet</small>}</span>

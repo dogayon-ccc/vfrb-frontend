@@ -1,4 +1,5 @@
 // src/pages/client/Dashboard.jsx — Customer home: navy hero, current order thread, other orders.
+import { quantityText, pieceCount } from '../../utils/orderPieces';
 import { humanize } from '../../utils/humanize';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
@@ -127,7 +128,7 @@ export default function CustomerDashboard() {
   const recent = sorted.filter(o => o !== featured && !moreActive.includes(o)).slice(0, 3);
   const next = nextStep(featured);
   const attention = useMemo(() => attentionItems(orders), [orders]);
-  const pcs = (o) => `Order #${o.order_id} · ${Number(o.quantity_ordered ?? 0)} pcs${o.created_at ? ` · ${fmtDate(o.created_at)}` : ''}`;
+  const pcs = (o) => `Order #${o.order_id} · ${quantityText(o)}${o.created_at ? ` · ${fmtDate(o.created_at)}` : ''}`;
 
   return (
     <div className="cx-page dx">
@@ -177,7 +178,7 @@ export default function CustomerDashboard() {
                 </button>
                 <dl className="dx-facts">
                   <div><dt>Order</dt><dd>#{featured.order_id}</dd></div>
-                  <div><dt>Pieces</dt><dd>{Number(featured.quantity_ordered ?? 0)}</dd></div>
+                  <div><dt>Pieces</dt><dd>{pieceCount(featured)}</dd></div>
                   <div><dt>Due</dt><dd>{featured.target_delivery_date ? shortDate(featured.target_delivery_date) : 'Not set yet'}</dd></div>
                 </dl>
                 {featured.status !== 'cancelled' && <Stepper className="dx-steps" steps={LIFECYCLE} label={`Order ${featured.order_id} progress`} current={lifecycleIndex(featured.status)} />}
