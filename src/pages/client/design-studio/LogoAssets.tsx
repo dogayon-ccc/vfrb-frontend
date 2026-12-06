@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { REFERENCE_NOT_STORED } from '../order-wizard/studioSetOrder';
 import { NavIcon } from '../../../components/ui/icons';
 import { useObjectUrl } from '../../../hooks/useObjectUrl';
 import { placementsFor, revealAlert } from './dsShared';
@@ -141,7 +142,7 @@ function StatusCard({ logo, onBrowse }: any) {
 
 // A reference is its own kind of file: a photo, sketch or PDF that shows VFRB what the customer has in mind. It rides with the order
 // (never saved with the design, never a layer, never drawn on the garment).
-const REFERENCE = { id: 'reference', label: 'Reference for VFRB', hint: 'A photo, sketch or PDF that shows VFRB what you have in mind. It goes with your order and is never printed on the garment.' };
+const REFERENCE = { id: 'reference', label: 'Reference for VFRB', hint: `A photo, sketch or PDF for your own reference. ${REFERENCE_NOT_STORED}` };
 const SESSION_MAX = 3 * 1024 * 1024; // studioHandoff keeps larger files in memory only
 const sizeLabel = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -155,7 +156,7 @@ function ReferenceCard({ file, onReplace, onRemove }: any) {
         <div className="ds-checker">{url ? <img src={url} alt="Your reference"/> : <NavIcon name="attachment" size={24}/>}</div>
         <p><strong>{file.name}</strong><span>{sizeLabel(file.size)}{url ? '' : ', PDF'}</span></p>
       </div>
-      <p className="ds-note">Sent with your next order as its reference file. It is not saved with the design{file.size > SESSION_MAX ? ', and reloading this page removes it' : ''}.</p>
+      <p className="ds-note">{REFERENCE_NOT_STORED} It is not saved with the design{file.size > SESSION_MAX ? ', and reloading this page removes it' : ''}.</p>
       <div className="ds-status-actions">
         {onReplace && <button type="button" className="ds-btn" onClick={onReplace}>Replace</button>}
         <button type="button" className="ds-btn" onClick={onRemove}>Remove</button>

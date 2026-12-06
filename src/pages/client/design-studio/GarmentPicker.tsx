@@ -1,5 +1,6 @@
 // The one garment picker: Inspiration (real VFRB photos with their honest status) and Templates (the catalog).
 // Used inline on the empty canvas and inside the picker modal ("Change garment"). Header and action footer stay in view while it scrolls.
+import { REFERENCE_NOT_STORED } from '../order-wizard/studioSetOrder';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, SlidersHorizontal, Eye, Square, CheckCircle2, Box, X, PencilRuler, ArrowLeft, LayoutGrid, List, Search } from 'lucide-react';
 import { BASE_PATHS, getGarmentPaths, customPaths } from './garmentPaths';
@@ -574,7 +575,7 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, onE
           </div>
         )}
         {onSketchArt && !artRefused && <p><button type="button" className="ds-btn" onClick={onSketchArt} disabled={artChecking}><PencilRuler size={15} aria-hidden="true"/>Create a 2D garment from this photo</button> <span className="ds-note" role="status">{artChecking ? PERSON_CHECKING : 'Reads the outline into an editable sketch you confirm (2D only).'}</span></p>}</>
-    : <><p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>{referenceName && <p className="ds-note">Reference photo attached: {referenceName}. It goes with your order.</p>}</>;
+    : <><p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>{referenceName && <p className="ds-note">Reference file attached: {referenceName}. {REFERENCE_NOT_STORED}</p>}</>;
   const head = (legend, side = null) => <Head title={title} sub={sub} onClose={onClose} onExit={onExit} exitLabel={exitLabel} view={view} setView={setView} legend={legend} side={side} onUpload={pendingArt ? null : onUpload}/>;
   // Compact header once the picker's scroll box (the inline stage or the modal) has scrolled. The gap between the two thresholds, with
   // scroll anchoring off (CSS), keeps the header's own height change from flipping it back.

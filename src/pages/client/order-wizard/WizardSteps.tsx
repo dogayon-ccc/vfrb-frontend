@@ -1,4 +1,5 @@
 // The four Order Wizard steps. Styles: .wz-* in styles/customer.css.
+import { REFERENCE_NOT_STORED } from './studioSetOrder';
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import DesignPreview from '../../../components/DesignPreview';
@@ -17,7 +18,7 @@ import { garmentLabel } from '../../../utils/designName';
 const isImage = f => !!f?.type?.startsWith('image/');
 const Err = ({ id, children }: any) => (children ? <p id={id} className="wz-error" role="alert"><NavIcon name="warning" size={13}/> {children}</p> : null);
 
-function RefFile({ file, error, onPick, onRemove }: any) {
+function RefFile({ file, error, onPick, onRemove, note = 'Sent with your order as the design reference.' }: any) {
   const input = useRef(null);
   const url = useObjectUrl(isImage(file) ? file : null);
   const [msg, setMsg] = useState('');
@@ -33,7 +34,7 @@ function RefFile({ file, error, onPick, onRemove }: any) {
       {file ? (
         <div className="wz-ref-file">
           {url ? <img src={url} alt="" /> : <span className="wz-ref-ic"><NavIcon name="attachment" size={22}/></span>}
-          <p><strong>{file.name}</strong><span>Sent with your order as the design reference.</span></p>
+          <p><strong>{file.name}</strong><span>{note}</span></p>
           <Button size="sm" onClick={() => input.current?.click()}>Change</Button>
           {onRemove && <Button size="sm" onClick={onRemove}>Remove</Button>}
         </div>
@@ -58,7 +59,7 @@ export function StepDesign({ form, set, errors, studio, onOpenStudio, title, uid
         <Button icon="designStudio" onClick={onOpenStudio}>Edit in Studio</Button>
       </div>
       <p className="wz-lead">Your Studio design is attached as it is. Change it in the Studio, not here.</p>
-      {form.design_ref_file && <RefFile file={form.design_ref_file} onPick={f => set('design_ref_file', f)} onRemove={() => set('design_ref_file', null)}/>}
+      {form.design_ref_file && <RefFile note={REFERENCE_NOT_STORED} file={form.design_ref_file} onPick={f => set('design_ref_file', f)} onRemove={() => set('design_ref_file', null)}/>}
       <Field id={`${uid}-extra`} as="textarea" rows={3} label="Anything VFRB should know about the design? (optional)" value={form.extra_notes}
         onChange={e => set('extra_notes', e.target.value)} placeholder="e.g. embroider the logo instead of printing it"/>
     </div>
@@ -258,7 +259,7 @@ function reviewRows(form, studio) {
     ? Object.entries(form.measurements).filter(([, v]) => Number(v) > 0).map(([k, v]) => [`${k[0].toUpperCase()}${k.slice(1).replace(/_/g, ' ')}`, `${v} in`])
     : STD_SIZES.filter(s => Number(form.sizes[s]) > 0).map(s => [s, `${form.sizes[s]} pcs`]);
   return [
-    { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file?.name],
+    { t: 'Design', go: 0, rows: [['Garment', garmentLabel(form.garment_type)], ['Source', studio ? 'Design Studio' : 'Your file'], ['Reference', form.design_ref_file && (studio ? `${form.design_ref_file.name}: not sent. ${REFERENCE_NOT_STORED}` : form.design_ref_file.name)],
       ['Notes', studio ? form.extra_notes : form.client_design_notes]] },
     { t: 'Sizes', go: 1, rows: [['Color', form.color], ['Method', custom ? 'Custom (inches)' : 'Standard'], ...sizes, ['Total', `${orderQty(form)} pcs`]] },
     { t: 'Delivery', go: 2, rows: [['Preferred date', form.deadline || 'VFRB will propose'], ['Fabric preference', form.fabric_type || 'VFRB recommends'], ['Deliver to', form.delivery_method === 'pickup' ? 'Pick up at VFRB' : form.delivery_address],

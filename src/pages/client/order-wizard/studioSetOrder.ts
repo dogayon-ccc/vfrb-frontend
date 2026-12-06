@@ -16,6 +16,8 @@ export type Failure = {
 };
 
 const SET_SLOTS: Slot[] = ['top', 'bottom'];
+// The server stores no reference file on a Design Studio order (client_design_ref_file stays empty), so no screen may say it was sent.
+export const REFERENCE_NOT_STORED = 'VFRB does not receive this file with a Design Studio order yet. Keep your copy and describe what matters in your order notes.';
 // Server limit for the studio_set field; a design this large is refused before it is sent.
 export const STUDIO_SET_MAX = 600000;
 
