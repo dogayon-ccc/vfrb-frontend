@@ -14,7 +14,7 @@ import { sha256Hex } from './pilotPanels';
 
 const COARSE = window.matchMedia('(pointer: coarse)').matches;
 const BIG = COARSE ? 1024 : 2048, SMALL = 1024;
-const SIZES: Record<string, number> = { body: BIG, sleeve_l: BIG, sleeve_r: BIG, neck_band: SMALL, chest_pocket: SMALL, lower_pockets: SMALL };
+const SIZES: Record<string, number> = { body: BIG, sleeve_l: BIG, sleeve_r: BIG, neck_band: SMALL, chest_pocket: SMALL, lower_pockets: SMALL, leg_l: BIG, leg_r: BIG, waistband: SMALL, side_pockets: SMALL, fly: SMALL, back_pockets: SMALL };
 const PANEL_VIEWS: PanelView[] = ['front', 'back'];
 
 const mappings = new Map<string, Promise<StudioMapping>>();

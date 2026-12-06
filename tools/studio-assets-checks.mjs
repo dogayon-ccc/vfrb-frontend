@@ -92,9 +92,12 @@ ok(M.bakedAssetForDesign({ garment: 'Round Neck', sleeve: 'Long' }, { front: [{}
 ok(M.bakedSleevesFor('Round Neck', false).join() === 'Long' && M.bakedSleevesFor('Scrub Top', false).length === 0, 'crew: sleeve labels list only approved panel sleeves');
 // Flat pieces must not overlap, or part of one could not be edited. Sampled points of one piece may not fall inside another.
 const inside = ([x, y], ring) => ring.reduce((hit, [ax, ay], i) => { const [bx, by] = ring[(i + ring.length - 1) % ring.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit; }, false);
+const shrink = r => { const cx = r.reduce((t, p) => t + p[0], 0) / r.length, cy = r.reduce((t, p) => t + p[1], 0) / r.length; return r.map(([x, y]) => [x + (cx - x) * 0.02, y + (cy - y) * 0.02]); }; // pieces may touch along a seam
 for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of ['front', 'back']) {
   const rings = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/ d="M([^"]+)Z"/g)].map(m => m[1].split(' L').map(p => p.split(',').map(Number)));
-  ok(rings.length === 4 && rings.every((r, i) => rings.every((o, j) => i === j || !r.some(p => inside(p, o)))), `${a.id}: ${v} flat pieces do not overlap`);
+  const ids = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/<path[^>]*data-panel="([^"]+)"[^>]* d="M([^"]+)Z"/g)].map(m => m[1].split('.')[0]);
+  const base = rings.map((r, i) => [r, ids[i]]).filter(([, n]) => !(a.parts.find(x => x.node === n)?.detail) && n !== 'fly'); // pockets and fly are overlays on a base piece
+  ok(base.length >= 1 && base.every(([r], i) => base.every(([o], j) => i === j || !shrink(r).some(p => inside(p, o)))), `${a.id}: ${v} base flat pieces do not overlap`);
 }
 
 console.log(`${pass}/${pass + fail} passed`);

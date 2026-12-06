@@ -36,6 +36,33 @@ function tee(cut: 'mens' | 'womens' | 'long', fits: string[], sha: { glb: string
   };
 }
 
+// VFRB's straight pants: authored mesh, panels derived from its own triangles (node tools/bake/bake-asset.mjs pants-straight --check proves the files match).
+const PANTS = '/studio-assets/pants-straight-pilot01';
+const PANTS_PILOT: UvBakedAsset = {
+  id: 'vfrb.pants-straight.pilot01', version: '1.0.0', garment: /^pants$/i, sleeve: '', fits: ['unisex'],
+  glb: `${PANTS}/pants-straight-pilot01.glb`, glbSha256: '82c11c4e2b60f73beb0c6cec79214625f5a39da29fe89d8ec596d7ec824b90b8',
+  manifest: `${PANTS}/mapping_manifest.json`, mappingSha256: 'a5e3f6222f3626225cfe7c11cbb16c6c9215a0a97b22f235528085ca6abcf48a', mappingVersion: '1.0.0',
+  rights: 'rights_pending', xMirror: true, exactOutline: true, slug: 'pants',
+  panelSvg: {
+    front: { url: `${PANTS}/panels_front.svg`, sha256: 'd9967a03522f329d37821f93e5e6f515807344b8198c056be8e9ad6fd0c256c0' },
+    back: { url: `${PANTS}/panels_back.svg`, sha256: 'b57d35df46c8210bfc366fa05a75ea45034d12deb8802b6b1b8ff2ad711a4ff3' },
+  },
+  frames: {
+    front: { x0: -0.44457, x1: 0.44461, y0: -0.95, y1: 0.94999 },
+    back: { x0: -0.44461, x1: 0.44457, y0: -0.95, y1: 0.94999 },
+  },
+  transform: { rotation: [0, 0, 0], scale: 0.509, position: [0, -0.05, 0] },
+  parts: [
+    { node: 'leg_l', colorKey: 'body' },
+    { node: 'leg_r', colorKey: 'body' },
+    { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' },
+    { node: 'side_pockets', colorKey: 'body', detail: 'sidePockets' },
+    { node: 'fly', colorKey: 'body' },
+    { node: 'back_pockets', colorKey: 'body', detail: 'backPockets' },
+  ],
+  limitations: ['pilot garment: source licence not confirmed', 'base size only', 'orthographic design panels from the 3D mesh, not factory sewing patterns', 'left/right leg orientation not yet confirmed in a browser'],
+};
+
 export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
   id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['male', 'unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
@@ -70,7 +97,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, PANTS_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>
@@ -81,7 +108,7 @@ export const pilotEnabled = (): boolean => (import.meta as any).env?.VITE_STUDIO
 
 export function uvBakedAssetFor(garment: string | null | undefined, sleeve: string | null | undefined, fit?: string | null, allowPending = pilotEnabled()): UvBakedAsset | null {
   if (!garment) return null;
-  const a = UV_BAKED_ASSETS.find(x => x.garment.test(garment) && x.sleeve === sleeve && (!fit || x.fits.includes(fit)));
+  const a = UV_BAKED_ASSETS.find(x => x.garment.test(garment) && x.sleeve === (sleeve ?? '') && (!fit || x.fits.includes(fit)));
   if (!a) return null;
   return a.rights === 'approved' || allowPending ? a : null;
 }

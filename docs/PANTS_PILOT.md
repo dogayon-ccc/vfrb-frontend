@@ -1,0 +1,36 @@
+# Pants pilot asset (pants-straight-pilot01)
+
+Status: `rights_pending`. Hidden from customers unless the build sets `VITE_STUDIO_PILOT=1`. No browser verification yet.
+
+## What it is
+- Source: `authored/pants-straight.glb` (sha256 `f737cde4…abe2`). The register lists it as VFRB-authored procedural geometry; the owner has not yet confirmed who made it, from what, or its licence.
+- Processed GLB: `public/studio-assets/pants-straight-pilot01/pants-straight-pilot01.glb` (uncompressed, 6 nodes: leg_l, leg_r, waistband, side_pockets, fly, back_pockets).
+- Panels are orthographic design panels taken from the mesh triangles, not factory sewing patterns. Each panel carries the exact xy→uv triangles in `mapping_manifest.json`.
+- Finding: the source `leg_l` was inside out (normals and winding reversed). The baker repairs it and records the source hash.
+
+## Regenerate / prove
+```
+node tools/bake/bake-asset.mjs pants-straight <path>/authored/pants-straight.glb          # writes the folder
+node tools/bake/bake-asset.mjs pants-straight <path>/authored/pants-straight.glb --check  # fails on drift
+PANTS_SOURCE_GLB=<path>/authored/pants-straight.glb node tools/pants-bake-checks.mjs
+```
+
+## Independent cross-check (Windows, Git Bash)
+```
+cd ~/Projects/VFRB/vfrb-integration-20261201
+CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe" node tools/flat-from-glb.mjs pants-straight <path>/authored/pants-straight.glb
+```
+Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
+
+## Evidence so far
+- TEST-VERIFIED: manifest invariants, hashes, UVs within 0..1, front/back triangle disjointness, outward faces (`tools/pants-bake-checks.mjs`).
+- Headless render of the processed GLB (`docs/evidence/pants-straight-pilot01/glb_*.png`) and of the SVG panels (`panel_*.png`) agree in outline, waistband, fly, side pockets and back pockets. A 2D↔3D parity check inside the real viewer is still BROWSER-pending.
+
+## Browser checks Dave must run (`VITE_STUDIO_PILOT=1`)
+1. Network tab: the pants `.glb` returns 200 with a GLB body (not an HTML fallback), served from `/studio-assets/pants-straight-pilot01/`.
+2. Open Pants: the flat-panel editor loads; front and back both show.
+3. Colour body and waistband: 2D and 3D match; side pockets, fly and back pockets follow body colour.
+4. Toggle Side pockets / Back pockets details: 2D and 3D agree.
+5. Place text/logo on each leg: it lands on the same spot in 3D.
+6. Check left/right: `leg_l` is the wearer's left or right? Report it; the labels follow the source node names.
+7. Remove `VITE_STUDIO_PILOT` and rebuild: Pants must fall back to the old approximate preview.

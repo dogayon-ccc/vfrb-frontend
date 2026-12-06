@@ -91,7 +91,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   const mode = modeProp ?? modeLocal;
   const setMode = useCallback((m: Mode) => { if (onModeProp) onModeProp(m); else setModeLocal(m); }, [onModeProp]);
   const [side, setSide] = useState<PanelSide>('front');
-  const [selPart, setSelPart] = useState('body');
+  const [selPart, setSelPart] = useState(asset.parts[0].node);
   // Eyedropper fallback for browsers without the screen EyeDropper API: arm it, then tap a part to copy its colour onto the target.
   const [armed, setArmed] = useState<'part' | 'text' | null>(null);
   const armObj = useRef<FabricObject | null>(null), takeRef = useRef<(node: string) => boolean>(() => false);
