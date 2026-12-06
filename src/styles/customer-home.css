@@ -11,7 +11,7 @@
 .ox-card ul{list-style:none;margin:0;padding:0}
 .ox-row{display:flex;align-items:center;gap:10px;padding-right:12px}
 .ox-row+.ox-row{border-top:1px dashed var(--cx-line-strong)}
-.ox-row-open{flex:1;min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr) 92px 170px auto;align-items:center;gap:6px 14px;padding:12px 12px 12px 14px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ox-row-open{flex:1;min-width:0;display:grid;grid-template-columns:72px minmax(0,1fr) 100px 170px 132px;align-items:center;gap:6px 14px;padding:12px 12px 12px 14px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .ox-row-open:hover{background:color-mix(in srgb,var(--rg-mint,#02c39a) 8%,transparent)}
 .ox-row-open:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 .ox-main{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -26,8 +26,14 @@
 @media(max-width:899px){
   .ox-row{flex-wrap:wrap;padding:0 12px 10px}
   /* Reorder drops under the order instead of squeezing the title beside it. */
-  .ox-row-open{flex:1 1 100%;grid-template-columns:52px minmax(0,1fr) auto;padding:12px 0}
+  .ox-row-open{flex:1 1 100%;grid-template-columns:72px minmax(0,1fr) auto;padding:12px 0}
   .ox-row>.ui-btn{margin-left:auto}
   .ox-due,.ox-prog{grid-column:2 / -1}
   .ox-row-open .status-chip{grid-column:3;grid-row:1}
 }
+/* Orders list: status chip sits flush right in its own fixed column so every row lines up */
+.ox-row-open .status-chip{justify-self:end}
+.ox-due{white-space:nowrap}
+@media(min-width:900px){.ox-row-open .status-chip{grid-column:5}}
+/* Constant action column: rows with and without Reorder keep identical column positions */
+@media(min-width:900px){.ox-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center}.ox-row>.ui-btn{grid-column:2;justify-self:end}}

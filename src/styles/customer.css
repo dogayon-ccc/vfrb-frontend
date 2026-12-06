@@ -560,7 +560,22 @@ html[data-wizard]{scroll-padding-bottom:160px}
 .od-ref-link{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .od-wrap{container-type:inline-size}
 .od-mat:empty{display:none}
-@container (min-width:860px){.od-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"main aside" "mat aside";gap:0 16px;align-items:start}.od-main{grid-area:main}.od-aside{grid-area:aside;position:sticky;top:76px}.od-mat{grid-area:mat}}
+@container (min-width:860px){
+  .od-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"sum bill" "main aside" "mat mat";gap:0 16px;align-items:start}
+  .od-sum-col{grid-area:sum}.od-bill{grid-area:bill}.od-main{grid-area:main}.od-aside{grid-area:aside}.od-mat{grid-area:mat}
+  /* No issued bill: its quiet lines run full width under the summary instead of leaving a thin empty column */
+  .od-grid:not(:has(.od-bill .ob:not([data-empty]))){grid-template-areas:"sum sum" "bill bill" "main aside" "mat mat"}
+  .od-grid:not(:has(.od-bill .ob:not([data-empty]))) .od-bill{flex-direction:row;flex-wrap:wrap;gap:0 14px}
+  .od-grid:not(:has(.od-bill .ob:not([data-empty]))) .od-bill>*{flex:1 1 320px;min-width:0}
+}
+.od-sum-col,.od-bill{min-width:0}
+.od-bill:empty{display:none}
+.od-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:8px;margin:0}
+.od-facts div{min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--cx-line);background:color-mix(in srgb,currentColor 6%,transparent)}
+.od-facts dt{margin:0 0 4px;font-size:12px;font-weight:700;opacity:.8}
+.od-facts dd{margin:0;font-size:clamp(18px,5cqi,22px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.od-billing .ob-item{padding:14px}
+.od-billing .ob-title{font-size:15px}
 .od-card,.od-wrap .alert-banner{margin-bottom:14px}
 .od-billing:not(:has(.ob)){display:none}
 /* Empty delivery or billing: one quiet line, not a full card */

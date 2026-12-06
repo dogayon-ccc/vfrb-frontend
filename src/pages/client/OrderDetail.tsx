@@ -37,7 +37,7 @@ import { Card, Button, Badge, PageHeader, Stepper, Skeleton, StatusChip, AlertBa
 import { setOrders, ROLE_LABEL } from './design-studio/uniformSet';
 import { pieceFits } from './design-studio/setScale';
 import { isCompleteOutfit, COMPLETE_OUTFIT } from './design-studio/garmentCatalog';
-import { studioPieces, reorderSnapshot, PIECE_LABEL, quantityText } from '../../utils/orderPieces';
+import { studioPieces, reorderSnapshot, PIECE_LABEL, quantityText, pieceCount } from '../../utils/orderPieces';
 import { reorderDesign } from '../../utils/designActions';
 
 
@@ -495,9 +495,9 @@ export default function CustomerOrderDetail() {
           subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && quantityText(order), order.color && !/^#/.test(order.color) && order.color].filter(Boolean).join(' · ')}
           actions={<StatusPill status={status}/>} className="od-head"/>
 
-        {/* Desktop: main | aside, materials full width below. DOM order (main, materials, aside) is the phone order. */}
+        {/* Wide: summary | billing, then design | aside, materials full width. DOM order (summary, billing, design, materials, aside) is the phone order. */}
         <div className="od-grid">
-        <div className="od-col od-main">
+        <div className="od-col od-sum-col">
           {status !== 'cancelled' && (
             <Card className="od-card cx-navy">
               <div className="od-sum">
@@ -511,6 +511,13 @@ export default function CustomerOrderDetail() {
                   </div>
                   <Button icon="chat" onClick={() => nav(`/messages?order=${orderId}`)}>Messages</Button>
                 </div>
+                {order.quantity_ordered ? (
+                  <dl className="od-facts" aria-label="Order quantity">
+                    <div><dt>{isSet ? 'Sets ordered' : 'Quantity'}</dt><dd>{Number(order.quantity_ordered)}</dd></div>
+                    {isSet && <div><dt>Physical pieces</dt><dd>{pieceCount(order)}</dd></div>}
+                    {isSet && <div><dt>Billed as</dt><dd>{Number(order.quantity_ordered)} sets</dd></div>}
+                  </dl>
+                ) : null}
                 <Stepper steps={LIFECYCLE} current={lifecycleIndex(status)} label="Order progress"/>
               </div>
             </Card>
@@ -542,6 +549,24 @@ export default function CustomerOrderDetail() {
             <div className="od-reasons" role="note">{reasons.map(m => <p key={m.message_id ?? m.body}>{m.body}</p>)}</div>
           )}
 
+        </div>
+
+        {/* Billing reads its own endpoint; an empty bill collapses to one quiet line (CSS). */}
+        <div className="od-col od-bill">
+          <Card className="od-card od-billing" title="Billing &amp; invoice">
+            <OrderBilling orderId={order.order_id ?? orderId} mode="customer" />
+          </Card>
+
+          {secState.delivery ? <SectionState id="delivery" state={secState.delivery} onRetry={() => retrySection('delivery')}/>
+            : delivery && (deliveryRows.length === 0
+              ? <QuietLine title="Delivery">{delivery.delivery_status ? `${dsLabel}. VFRB hasn't added the details yet.` : 'Not scheduled yet. VFRB adds details once your order ships.'}</QuietLine>
+              : (
+                <Card className="od-card" title="Delivery tracking" action={<StatusChip status={delivery.delivery_status ?? 'pending'} label={dsLabel}/>}>
+                  <dl className="od-kv">{deliveryRows.map(r => <div key={r.l}><dt>{r.l}</dt><dd>{r.v}</dd></div>)}</dl>
+                </Card>))}
+        </div>
+
+        <div className="od-col od-main">
           {(hasDesign || refUrl || order.client_design_notes) && (
             <Card className="od-card" title="Your design" subtitle={status === 'cancelled' ? orderTitle(order) : undefined}
               action={(order.design_preview_url || order.studio_config) && (
@@ -663,14 +688,6 @@ export default function CustomerOrderDetail() {
         </div>
 
         <div className="od-col od-aside">
-          {secState.delivery ? <SectionState id="delivery" state={secState.delivery} onRetry={() => retrySection('delivery')}/>
-            : delivery && (deliveryRows.length === 0
-              ? <QuietLine title="Delivery">{delivery.delivery_status ? `${dsLabel}. VFRB hasn't added the details yet.` : 'Not scheduled yet. VFRB adds details once your order ships.'}</QuietLine>
-              : (
-                <Card className="od-card" title="Delivery tracking" action={<StatusChip status={delivery.delivery_status ?? 'pending'} label={dsLabel}/>}>
-                  <dl className="od-kv">{deliveryRows.map(r => <div key={r.l}><dt>{r.l}</dt><dd>{r.v}</dd></div>)}</dl>
-                </Card>))}
-
           {secState.messages ? <SectionState id="messages" state={secState.messages} onRetry={() => retrySection('messages')}/> : messages.length > 0 && (
             <Card className="od-card" title="Messages" action={<Button size="sm" iconRight="chevronRight" onClick={() => nav(`/messages?order=${orderId}`)}>Open chat</Button>}>
               <div className="od-msgs">
@@ -701,11 +718,6 @@ export default function CustomerOrderDetail() {
               </dl>
             </Card>
           )}
-
-          {/* Billing reads its own endpoint; an empty bill collapses to one quiet line (CSS). */}
-          <Card className="od-card od-billing" title="Billing">
-            <OrderBilling orderId={order.order_id ?? orderId} mode="customer" />
-          </Card>
 
           {status === 'cancelled' && <Button icon="chat" onClick={() => nav(`/messages?order=${orderId}`)}>Message the VFRB team</Button>}
         </div>
