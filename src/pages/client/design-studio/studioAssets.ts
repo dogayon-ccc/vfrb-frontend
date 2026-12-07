@@ -132,6 +132,25 @@ export function bakedAssetForDesign(d: DesignSignals & { garment?: string | null
   return d.assetId === a.id || !usesClassicEditor(d, faces) ? a : null;
 }
 
+// Every fit and style of a garment that opens in the flat-panel editor in this build.
+export function bakedCombosFor(garment: string, allowPending = pilotEnabled()): { fit: string; sleeve: string | null }[] {
+  return UV_BAKED_ASSETS.filter(a => a.garment.test(garment) && (a.rights === 'approved' || allowPending)).flatMap(a => a.fits.map(fit => ({ fit, sleeve: a.sleeve || null })));
+}
+
+// Why a garment that has a flat-panel editor is open in the classic one, or where its flat-panel editor is. Null when nothing needs saying.
+export function flatPanelNote(d: DesignSignals & { garment?: string | null; sleeve?: string | null; fit?: string | null }, faces?: SilhouetteFaces, allowPending = pilotEnabled()): string | null {
+  if (!d.garment) return null;
+  if (uvBakedAssetFor(d.garment, d.sleeve, d.fit, allowPending)) {
+    if (bakedAssetForDesign(d, faces, allowPending)) return null;
+    const why = d.inspirationId ? 'it was started from a template or reference photo' : (faces?.front?.length || faces?.back?.length) ? 'it has logos, text or shapes on the classic canvas' : 'it uses a pattern';
+    return `This garment has a flat-panel editor, but this design is in the classic editor because ${why}. Start a new design to use flat panels.`;
+  }
+  const other = UV_BAKED_ASSETS.find(a => a.garment.test(d.garment!) && (a.rights === 'approved' || allowPending));
+  if (!other) return null;
+  const sleeve = other.sleeve ? `${other.sleeve} sleeve` : null, fits = other.fits.join(' or ');
+  return `The flat-panel editor for ${d.garment} is ${[fits && `${fits} fit`, sleeve].filter(Boolean).join(', ')}. This fit or style uses the classic editor.`;
+}
+
 export interface AssetRef { assetId: string; assetVersion: string; mappingHash: string }
 
 export const assetRefFor = (a: UvBakedAsset | null): AssetRef | null => (a ? { assetId: a.id, assetVersion: a.version, mappingHash: a.mappingSha256 } : null);

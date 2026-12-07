@@ -1,4 +1,5 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flatPanelNote } from './studioAssets';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Minus, Plus, Scan, Maximize2, Minimize2, Expand, Shrink, Lightbulb, RotateCw, FlipHorizontal2, Palette } from 'lucide-react';
@@ -449,7 +450,8 @@ export default function CanvasViewport({ panelArt = null,
     : { label: 'Sketch', title: 'A flat VFRB template drawing; no photo base exists for this garment, sleeve and fit' };
 
   // 3D honesty notes, said in the top lane (never over the model).
-  const notes3D = view3D ? [
+  const modeNote = flatPanelNote(cfg as any, overlays as any);
+  const notes3DOnly = view3D ? [
     !webglOk && { id: 'nogl', text: '3D preview is not available on this device. Showing the 2D design.' },
     show3D && setCompanion && { id: 'set3d', text: `3D shows ${cfg.garment} only, one piece at a time. Use Preview the set in 2D to see both pieces together.` },
     show3D && canExplode && picked && { id: 'zone', text: `Selected in the editor: ${ZONE_LABEL[picked] ?? picked}` },
@@ -468,6 +470,7 @@ export default function CanvasViewport({ panelArt = null,
         Object.keys(cfg.details ?? {}).length > 0 && { id: 'details', text: detailParts3D(cfg.garment, cfg.sleeve, cfg.fit) ? 'Button and closure colours are shown in 2D only' : 'Pocket, button and closure changes are shown in 2D only' }];
     })() : []),
   ].filter(Boolean) : lostNote ? [{ id: 'gllost', text: '3D stopped working on this device. Showing the 2D design.', warn: true }] : [];
+  const notes3D = modeNote ? [{ id: 'mode', text: modeNote }, ...notes3DOnly] : notes3DOnly;
 
   return (
     <div className="ds-cv" role="main" data-stage={dark && cfg.garment ? 'dark' : undefined} data-rulers={rulersOn ? '1' : undefined} data-first={!cfg.garment ? '1' : undefined}

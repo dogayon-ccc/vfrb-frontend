@@ -28,7 +28,7 @@ import Capability3D, { TIER_CAP } from './Capability3D';
 import './studioPicker.css';
 import './studioGallery.css';
 import './studioPickerRog.css';
-import { bakedSleevesFor } from './studioAssets';
+import { bakedSleevesFor, bakedCombosFor, pilotEnabled, UV_BAKED_ASSETS } from './studioAssets';
 
 const PHOTO_BADGE = { reference: Eye, 'editable-2d': Square, '2d-3d-approx': Box, '2d-3d': CheckCircle2 };
 const PHOTO_LABEL = Object.fromEntries(Object.entries(TIER_LABEL).map(([k, t]) => [k, t.label]));
@@ -389,6 +389,11 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
           <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(combos.find(c => c.fit === v)?.sleeve ?? null); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
           <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
           {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
+          {(() => {
+            const flat = bakedCombosFor(fam.id), here = flat.some(c => c.fit === chosen?.fit && c.sleeve === (chosen?.sleeve ?? null)), alt = flat.find(c => combos.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve));
+            return flat.length > 0 && !here && alt && <p className="ds-fam-editor" data-kind="elsewhere">The flat-panel editor for this garment is {FIT_LABEL[alt.fit] ?? alt.fit}{alt.sleeve ? `, ${alt.sleeve} sleeve` : ''}. <button type="button" className="ds-chip" onClick={() => { setFit(alt.fit); setSleeve(alt.sleeve); }}>Switch to it</button></p>;
+          })()}
+          {import.meta.env.DEV && <p className="ds-note" data-kind="pilot">{pilotEnabled() ? 'Pilot garments: on' : `Pilot garments: off. ${UV_BAKED_ASSETS.filter(a => a.rights !== 'approved').length} hidden; set VITE_STUDIO_PILOT=1 in .env.local and restart npm run dev.`}</p>}
           {bakedSleevesFor(fam.id).includes(chosen?.sleeve ?? '') && <p className="ds-fam-editor">This style opens in the flat-panel editor: colour each pattern piece and place artwork on the front and back.</p>}
         </div>
       </div>

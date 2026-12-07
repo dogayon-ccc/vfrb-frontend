@@ -1,4 +1,5 @@
 // Start from a 3D model: browse the real model files the Studio serves, read what each one supports, then open it in the shared editor.
+import { bakedCombosFor } from './studioAssets';
 import { useMemo, useState } from 'react';
 import { modelLibrary, zoneLabel, KIND_LABEL, type ModelCard } from './modelCatalog';
 import { hasWebGL } from './webglSupport';
@@ -44,6 +45,7 @@ export default function ModelLibrary({ onOpen }: { onOpen: (card: ModelCard, cat
           <img src={picked.thumb} alt={`Front view of the ${picked.name} model`} width={320} height={320}/>
           <h3>{picked.name}</h3>
           <p className="ds-lib-kind" data-kind={picked.kind}>{KIND_LABEL[picked.kind]}</p>
+          {bakedCombosFor(picked.family).length > 0 && <p className="ds-hub-note" data-kind="flat">This garment also opens in the flat-panel editor (pilot). Choose it under Build from scratch.</p>}
           <dl>
             <dt>Colour areas in 3D</dt><dd>{picked.zones.map(zoneLabel).join(', ')}</dd>
             <dt>Text and logos</dt><dd>{picked.artwork}</dd>
@@ -61,7 +63,7 @@ export default function ModelLibrary({ onOpen }: { onOpen: (card: ModelCard, cat
           </details>
           {!webgl && <p role="alert" className="ds-hub-note">This browser cannot show 3D. The model opens in the 2D editor.</p>}
           <button type="button" className="ds-btn ds-btn--primary" onClick={() => onOpen(picked, cat ?? picked.category, fit)}>
-            {webgl ? 'Open in 3D' : 'Open in 2D'}
+            {webgl ? `Open ${picked.name} in 3D` : `Open ${picked.name} in 2D`}
           </button>
         </aside>
       )}

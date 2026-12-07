@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { uvBakedAssetFor, bakedSleevesFor, UV_BAKED_ASSETS } from './studioAssets';
+import { uvBakedAssetFor, bakedSleevesFor, bakedCombosFor, flatPanelNote, UV_BAKED_ASSETS } from './studioAssets';
 import { uvBakedCapabilityFor } from './garmentCapabilities';
 
 describe('pants pilot asset', () => {
@@ -16,5 +16,19 @@ describe('pants pilot asset', () => {
   });
   it('derives colour zones from its parts', () => {
     expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['body', 'waistband']);
+  });
+
+  it('lists flat-panel combos only when pilot assets are allowed', () => {
+    expect(bakedCombosFor('Scrub Top', false)).toEqual([]);
+    expect(bakedCombosFor('Scrub Top', true).some(c => c.sleeve === 'Short' && c.fit === 'unisex')).toBe(true);
+    expect(bakedCombosFor('Jogger Scrub Pants', false)).toEqual([]);
+    expect(bakedCombosFor('Jogger Scrub Pants', true)).toEqual([{ fit: 'unisex', sleeve: null }]);
+  });
+  it('explains why a garment with flat panels is in the classic editor, and where the panels are', () => {
+    expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex' }, undefined, true)).toBeNull();
+    expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex', patterns: { body: 'checker' } } as any, undefined, true)).toMatch(/pattern/);
+    expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex', inspirationId: 'x' } as any, undefined, true)).toMatch(/template or reference/);
+    expect(flatPanelNote({ garment: 'Scrub Top', sleeve: '3/4', fit: 'male' }, undefined, true)).toMatch(/Short sleeve/);
+    expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex' }, undefined, false)).toBeNull();
   });
 });

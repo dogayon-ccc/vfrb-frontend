@@ -2,7 +2,7 @@
 // Save and PNG/PDF export live here too (phones fold Save and undo/redo into the "..." menu). A final design shows Reorder and Duplicate to edit.
 // The garment picker is reached from "Change garment" and the empty canvas; Showcase appears only while it has designs.
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Undo2, Redo2, Sparkles, Save, Check, ChevronRight, ChevronDown, Shirt } from 'lucide-react';
+import { ArrowLeft, Undo2, Redo2, Sparkles, Save, Check, ChevronRight, ChevronDown, Shirt, Layers } from 'lucide-react';
 import ActionMenu from '../../../components/ui/ActionMenu';
 import { has3DFor, NO_FAMILY_3D, standIn3D, no3DReason } from './garmentCapabilities';
 import { cap3D } from './garmentCatalog';
@@ -54,7 +54,7 @@ export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels 
           </button>
         ))}
       </div>
-      {cfg.garment && <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={panels ? PANEL_3D_NOTE : view3DTitle(cfg, no3D)}/>}
+      {cfg.garment && (panels ? <span className="ds-cap3d ds-view-chip" data-cap="verified" title={PANEL_3D_NOTE}><Layers size={13} strokeWidth={2.2} aria-hidden="true"/><span>Flat panels</span></span> : <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={view3DTitle(cfg, no3D)}/>)}
     </div>
   );
 }
