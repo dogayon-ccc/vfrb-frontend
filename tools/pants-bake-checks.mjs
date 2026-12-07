@@ -14,12 +14,16 @@ const M = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else { fail++; console.log('FAIL ' + n); } };
 
-const a = M.UV_BAKED_ASSETS.find(x => x.id === 'vfrb.pants-straight.pilot01');
+const NAME = { 'vfrb.pants-straight.pilot01': 'Pants', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
+const IDS = ['vfrb.pants-straight.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
+async function checkAsset(id) {
+const a = M.UV_BAKED_ASSETS.find(x => x.id === id);
+
 ok(!!a, 'registry: pants entry exists');
 ok(a.rights === 'rights_pending', 'rights: pants stays rights_pending until the owner documents source and licence');
-ok(M.uvBakedAssetFor('Pants', '', 'unisex', false) === null && M.uvBakedAssetFor('Pants', null, null, false) === null && M.bakedSleevesFor('Pants', false).length === 0, 'gate: hidden from customers without VITE_STUDIO_PILOT');
-ok(M.uvBakedAssetFor('Pants', null, null, true) === a && M.uvBakedAssetFor('Pants', '', 'unisex', true) === a, 'gate: pilot build finds pants for a null or empty sleeve');
-ok(M.uvBakedAssetFor('Pants', 'Short', null, true) === null, 'lookup: a sleeve value never matches pants');
+ok(M.uvBakedAssetFor(NAME[id], '', 'unisex', false) === null && M.uvBakedAssetFor(NAME[id], null, null, false) === null && M.bakedSleevesFor(NAME[id], false).length === 0, 'gate: hidden from customers without VITE_STUDIO_PILOT');
+ok(M.uvBakedAssetFor(NAME[id], null, null, true) === a && M.uvBakedAssetFor(NAME[id], '', 'unisex', true) === a, 'gate: pilot build finds pants for a null or empty sleeve');
+ok(M.uvBakedAssetFor(NAME[id], 'Short', null, true) === null, 'lookup: a sleeve value never matches pants');
 
 const man = JSON.parse(read('public' + a.manifest.replace(/^\//, '/')));
 ok(sha(read('public' + a.manifest)) === a.mappingSha256 && sha(read('public' + a.glb)) === a.glbSha256, 'sha: manifest and glb match the registry');
@@ -43,7 +47,7 @@ for (const node of Object.keys(man.parts)) {
   if (f && b) { const s = new Set(f.mesh.uv.map(key)); ok(!b.mesh.uv.some(t => s.has(key(t))), `${node}: front and back share no triangle`); }
 }
 // Tube parts must face outward after the repair (the source leg_l was inside out).
-for (const n of ['leg_l', 'leg_r']) {
+for (const n of Object.keys(man.parts).filter(k => man.panels.some(p => p.id === `${k}.front`) && man.panels.some(p => p.id === `${k}.back`) && !['waistband', 'cuffs'].includes(k))) { // bands are authored double-walled, so half their faces point inward by design
   const g = glb.parts.find(x => x.name === n); let out = 0, tot = 0, cx = 0, cz = 0; const P = g.position, I = g.index, c = [0, 0];
   for (let i = 0; i < P.length; i += 3) { cx += P[i]; cz += P[i + 2]; } cx /= P.length / 3; cz /= P.length / 3;
   for (let i = 0; i < I.length; i += 3) {
@@ -54,9 +58,16 @@ for (const n of ['leg_l', 'leg_r']) {
   }
   ok(out / tot > 0.6, `${n}: ${(100 * out / tot).toFixed(0)}% of faces point outward`);
 }
-// Drift guard: the committed files equal a fresh bake of the recorded source.
-const srcGlb = process.env.PANTS_SOURCE_GLB;
-if (srcGlb) { try { execFileSync('node', ['tools/bake/bake-asset.mjs', 'pants-straight', srcGlb, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, 'bake: --check'); } catch (e) { ok(false, 'bake --check: ' + e.stdout?.toString().slice(0, 200)); } }
-else console.log('(PANTS_SOURCE_GLB not set: bake drift check skipped)');
+}
+// Drift guard: the committed files equal a fresh bake of the recorded source. AUTHORED_DIR holds pants-straight.glb, pants-jogger.glb and skirt-pencil-lofted.glb.
+const SRC = { 'vfrb.pants-straight.pilot01': ['pants-straight', 'pants-straight.glb'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
+const dir = process.env.AUTHORED_DIR ?? (process.env.PANTS_SOURCE_GLB ? process.env.PANTS_SOURCE_GLB.replace(/[\\/][^\\/]+$/, '') : null);
+function drift(id) {
+  const [name, file] = SRC[id];
+  try { execFileSync('node', ['tools/bake/bake-asset.mjs', name, `${dir}/${file}`, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, `${id}: bake --check`); }
+  catch (e) { ok(false, `${id}: bake --check ${e.stdout?.toString().slice(0, 200)}`); }
+}
+for (const id of IDS) { await checkAsset(id); if (dir) drift(id); }
+if (!dir) console.log('(AUTHORED_DIR not set: bake drift check skipped)');
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

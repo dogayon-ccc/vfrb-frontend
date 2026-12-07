@@ -26,6 +26,17 @@ export const GARMENTS = {
       side_pockets: { kind: 'surface', views: ['front'] }, fly: { kind: 'surface', views: ['front'] }, back_pockets: { kind: 'surface', views: ['back'] },
     },
   },
+  'pants-jogger': {
+    id: 'vfrb.pants-jogger.pilot01', dir: 'pants-jogger-pilot01', glb: 'pants-jogger-pilot01.glb',
+    parts: {
+      leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] },
+      cuffs: { kind: 'tube', views: ['front', 'back'] }, side_pockets: { kind: 'surface', views: ['front'] }, drawstring: { kind: 'surface', views: ['front'] },
+    },
+  },
+  'skirt-pencil': {
+    id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
+    parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
 };
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
