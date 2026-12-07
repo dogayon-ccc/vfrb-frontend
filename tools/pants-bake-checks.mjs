@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { readGarmentGlb } from './bake/glbRead.mjs';
 
@@ -25,7 +26,7 @@ ok(sha(read('public' + a.manifest)) === a.mappingSha256 && sha(read('public' + a
 ok(man.processed_glb && man.source_sha256 && man.processed_sha256 === a.glbSha256, 'manifest: provenance hashes recorded');
 ok(man.conventions?.orientation_confirmed === false, 'manifest: orientation is honestly marked unconfirmed');
 
-const glb = await readGarmentGlb(new URL('public' + a.glb, root).pathname);
+const glb = await readGarmentGlb(fileURLToPath(new URL('public' + a.glb, root)));
 const names = glb.parts.map(p => p.name);
 ok(a.parts.every(p => names.includes(p.node)) && JSON.stringify(Object.keys(man.parts).sort()) === JSON.stringify(a.parts.map(p => p.node).sort()), 'nodes: registry, manifest and glb agree');
 
@@ -55,7 +56,7 @@ for (const n of ['leg_l', 'leg_r']) {
 }
 // Drift guard: the committed files equal a fresh bake of the recorded source.
 const srcGlb = process.env.PANTS_SOURCE_GLB;
-if (srcGlb) { try { execFileSync('node', ['tools/bake/bake-asset.mjs', 'pants-straight', srcGlb, '--check'], { cwd: root.pathname, stdio: 'pipe' }); ok(true, 'bake: --check'); } catch (e) { ok(false, 'bake --check: ' + e.stdout?.toString().slice(0, 200)); } }
+if (srcGlb) { try { execFileSync('node', ['tools/bake/bake-asset.mjs', 'pants-straight', srcGlb, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, 'bake: --check'); } catch (e) { ok(false, 'bake --check: ' + e.stdout?.toString().slice(0, 200)); } }
 else console.log('(PANTS_SOURCE_GLB not set: bake drift check skipped)');
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
