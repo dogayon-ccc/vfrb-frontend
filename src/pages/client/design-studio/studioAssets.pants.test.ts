@@ -15,7 +15,7 @@ describe('pants pilot asset', () => {
     expect(uvBakedAssetFor('Pants', 'Short', null, true)).toBeNull();
   });
   it('derives colour zones from its parts', () => {
-    expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['body', 'waistband']);
+    expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband', 'sidePockets', 'fly', 'backPockets']);
   });
 
   it('lists flat-panel combos only when pilot assets are allowed', () => {

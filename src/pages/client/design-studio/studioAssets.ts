@@ -53,15 +53,15 @@ const PANTS_PILOT = authored({
   id: 'vfrb.pants-straight.pilot01', dir: 'pants-straight-pilot01', garment: /^pants$/i, slug: 'pants',
   sha: { glb: '82c11c4e2b60f73beb0c6cec79214625f5a39da29fe89d8ec596d7ec824b90b8', manifest: 'a5e3f6222f3626225cfe7c11cbb16c6c9215a0a97b22f235528085ca6abcf48a', front: 'd9967a03522f329d37821f93e5e6f515807344b8198c056be8e9ad6fd0c256c0', back: 'b57d35df46c8210bfc366fa05a75ea45034d12deb8802b6b1b8ff2ad711a4ff3' },
   frames: { front: { x0: -0.44457, x1: 0.44461, y0: -0.95, y1: 0.94999 }, back: { x0: -0.44461, x1: 0.44457, y0: -0.95, y1: 0.94999 } }, scale: 0.509, y: -0.05,
-  parts: [{ node: 'leg_l', colorKey: 'body' }, { node: 'leg_r', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' },
-    { node: 'side_pockets', colorKey: 'body', detail: 'sidePockets' }, { node: 'fly', colorKey: 'body' }, { node: 'back_pockets', colorKey: 'body', detail: 'backPockets' }],
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' },
+    { node: 'side_pockets', colorKey: 'sidePockets', fallbackKey: 'body', detail: 'sidePockets' }, { node: 'fly', colorKey: 'fly', fallbackKey: 'body' }, { node: 'back_pockets', colorKey: 'backPockets', fallbackKey: 'body', detail: 'backPockets' }],
 });
 const JOGGER_PILOT = authored({
   id: 'vfrb.pants-jogger.pilot01', dir: 'pants-jogger-pilot01', garment: /^jogger scrub pants$/i, slug: 'jogger-scrub-pants',
   sha: { glb: '08de23c116f62fb01c014349e81a9147b78b5b976cb7c2148b6d1b2adb993405', manifest: '1f4ec832d704e98f7cafa8c9b4ac6999f8962870f48bbee7b1a40558a53e321c', front: '42d1c83266cc340977d4a2183ac621a12a19310ef1133f5c7e0f96dbaa52c17f', back: 'ba20a4ece2212dd8bb26e7499241b4ebe87f0e2108b2ee746f46c0783cb6f19d' },
   frames: { front: { x0: -0.44462, x1: 0.44462, y0: -0.88, y1: 0.94999 }, back: { x0: -0.44462, x1: 0.44462, y0: -0.88, y1: 0.94999 } }, scale: 0.528, y: -0.0685,
-  parts: [{ node: 'leg_l', colorKey: 'body' }, { node: 'leg_r', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }, { node: 'cuffs', colorKey: 'cuffs', fallbackKey: 'body' },
-    { node: 'side_pockets', colorKey: 'body', detail: 'sidePockets' }, { node: 'drawstring', colorKey: 'drawstring', fallbackKey: 'waistband' }],
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }, { node: 'cuffs', colorKey: 'cuffs', fallbackKey: 'body' },
+    { node: 'side_pockets', colorKey: 'sidePockets', fallbackKey: 'body', detail: 'sidePockets' }, { node: 'drawstring', colorKey: 'drawstring', fallbackKey: 'waistband' }],
 });
 const SKIRT_PILOT = authored({
   id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', garment: /^skirt$/i, slug: 'skirt',
