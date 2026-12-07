@@ -1,6 +1,7 @@
 // Studio top bar: back, name, save state, undo/redo, the 2D/3D toggle (phones: on the stage) and the one primary action (Review & order).
 // Save and PNG/PDF export live here too (phones fold Save and undo/redo into the "..." menu). A final design shows Reorder and Duplicate to edit.
 // The garment picker is reached from "Change garment" and the empty canvas; Showcase appears only while it has designs.
+import { pilotEnabled } from './studioAssets';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Undo2, Redo2, Sparkles, Save, Check, ChevronRight, ChevronDown, Shirt, Layers } from 'lucide-react';
 import ActionMenu from '../../../components/ui/ActionMenu';
@@ -54,6 +55,8 @@ export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels 
           </button>
         ))}
       </div>
+      {cfg.garment && !panels && <span className="ds-cap3d ds-view-chip" data-cap="classic" title="This design uses the classic editor. Flat-panel editing is for garments started with Build from scratch."><span>Classic editor</span></span>}
+      {import.meta.env.DEV && <span className="ds-cap3d ds-view-chip" data-cap="dev" title="VITE_STUDIO_PILOT in this dev server"><span>Pilot {pilotEnabled() ? 'on' : 'off'}</span></span>}
       {cfg.garment && (panels ? <span className="ds-cap3d ds-view-chip" data-cap="verified" title={PANEL_3D_NOTE}><Layers size={13} strokeWidth={2.2} aria-hidden="true"/><span>Flat panels</span></span> : <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={view3DTitle(cfg, no3D)}/>)}
     </div>
   );
