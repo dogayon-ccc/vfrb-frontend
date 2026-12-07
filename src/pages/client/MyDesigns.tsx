@@ -56,19 +56,21 @@ function DesignCard({ img, garment, colors, title, meta, badge, tone, primary, s
 
 // Both pieces of a uniform set side by side, each labelled with its role.
 function SetThumb({ pieces, name, what = 'Saved preview' }: any) {
-  const fits = pieces.every(p => !p.src) ? pieceFits(pieces) : null; // a saved preview has its own framing, so mixing scales would mislead
+  const [kinds, setKinds] = useState<Record<string, string>>({});
+  const fits = pieceFits(pieces); // scales colour silhouettes only; a saved render keeps its own framing
   return (
     <span className="mx-set">
       {pieces.map((p, i) => (
         <span key={p.role} className="mx-set-piece">
-          <DesignThumb compact src={p.src} garment={p.garment} colors={p.colors} name={`${ROLE_LABEL[p.role]} of ${name}`} what={what} scale={2} fit={fits?.[i] ?? 1} />
+          <DesignThumb compact src={p.src} garment={p.garment} colors={p.colors} name={`${ROLE_LABEL[p.role]} of ${name}`} what={what} scale={2} fit={fits?.[i] ?? 1}
+            onKind={(k: string) => setKinds(m => (m[p.role] === k ? m : { ...m, [p.role]: k }))} />
+          {kinds[p.role] === 'fallback' && <span className="mx-set-note" aria-hidden="true">{p.src ? 'Preview unavailable' : 'No saved preview'}</span>}
           <span className="mx-set-tag" aria-hidden="true">{ROLE_LABEL[p.role]}</span>
         </span>
       ))}
     </span>
   );
 }
-
 // A draft set's pieces, top first; the active piece carries the saved render, the other shows its colours. Null for a single garment.
 export function draftPieces(cfg, src) {
   const set = normalizeSet(cfg?.uniformSet);
@@ -185,6 +187,8 @@ export default function MyDesigns() {
   const cfg = draft?.studio_config ?? {};
   // Card title: the customer's design name when it has one (archived designs are labelled "<garment> — Order #n" by the backend).
   const titleOf = (c, label, fallback) => garmentLabel(savedDesignName(c) || label || fallback);
+  // A set is named for both garments, as the Orders list names it, unless the customer named the design.
+  const setTitle = (c, names) => (savedDesignName(c) ? titleOf(c, null, '') : names.map(n => garmentLabel(n)).join(' + '));
   const draftTitle = draft ? titleOf(cfg, draft.label, cfg.garment || 'Untitled design') : '';
   const showDraft = draft && (tab === 'all' || tab === 'draft') && hit(draftTitle, cfg.garment, cfg.category);
   const withEdited = (base, d) => [base, editedLine(d, reltime)].filter(Boolean).join(' · ');
@@ -211,7 +215,7 @@ export default function MyDesigns() {
             const st = x => STATUS[x.status]?.label ?? 'Pending';
             if (!d.members) { const sp = livePieces(d); return (
               <DesignCard key={d.id} i={i} img={sp ? undefined : d.img} pieces={sp ?? undefined} garment={d.config.garment} colors={d.config.colors} what="Submitted design"
-                title={titleOf(d.config, null, d.config.garment)} meta={`${sp ? 'Uniform set · ' : ''}Order #${d.order_id} · ${st(d)}`}
+                title={sp ? setTitle(d.config, sp.map(p => p.garment)) : titleOf(d.config, null, d.config.garment)} meta={`${sp ? 'Uniform set · ' : ''}Order #${d.order_id} · ${st(d)}`}
                 badge="In an order" tone={ORDERED}
                 primary={{ label: 'View order', onClick: () => nav(`/orders/${d.order_id}`) }}
                 secondary={{ label: sp ? 'Reorder the set' : 'Reorder', onClick: () => reorder(d) }} />
@@ -219,10 +223,10 @@ export default function MyDesigns() {
             const [top, bot] = d.members, sts = [...new Set(d.members.map(st))];
             return (
               <DesignCard key={d.id} i={i} pieces={d.pieces} what="Submitted design"
-                title={titleOf(d.config, null, d.config.garment)} meta={`Uniform set · orders #${top.order_id} + #${bot.order_id} · ${sts.join(' / ')}`}
+                title={setTitle(d.config, d.members.map(m => m.config.garment))} meta={`Uniform set · orders #${top.order_id} + #${bot.order_id} · ${sts.join(' / ')}`}
                 badge="In an order" tone={ORDERED}
-                primary={{ label: 'View order', onClick: () => nav(`/orders/${top.order_id}`) }}
-                secondary={{ label: `Bottom #${bot.order_id}`, ariaLabel: `Bottom #${bot.order_id}, view order`, onClick: () => nav(`/orders/${bot.order_id}`) }}
+                primary={{ label: 'View top order', ariaLabel: `View top order #${top.order_id}`, onClick: () => nav(`/orders/${top.order_id}`) }}
+                secondary={{ label: 'View bottom order', ariaLabel: `View bottom order #${bot.order_id}`, onClick: () => nav(`/orders/${bot.order_id}`) }}
                 tertiary={{ label: 'Reorder the set', onClick: () => reorder(top) }} />
             );
   };

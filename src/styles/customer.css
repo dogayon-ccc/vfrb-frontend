@@ -792,3 +792,11 @@ html[data-theme=dark] .cm-shell .ui-step[data-s=now] .ui-step-dot{color:var(--co
 /* Two-garment thumbnail for a Studio set order: each half is a fixed 50% cell so the garments sit side by side. */
 .cx-thumb-pair{display:grid;grid-template-columns:1fr 1fr;place-items:center;overflow:hidden}
 .cx-thumb-pair>span{display:grid;place-items:center;width:100%;height:100%;min-width:0}
+/* A half of a set card whose saved render is missing: say so, above the role tag */
+.mx-set-note{position:absolute;left:8px;right:8px;bottom:38px;text-align:center;font-size:12px;font-weight:600;line-height:1.2;color:var(--cx-ink-2);overflow-wrap:anywhere}
+@media(max-width:479px){.mx-set-note{bottom:30px;font-size:11px}}
+/* Empty billing is a quiet line like Delivery: no cut corner, same dashed box */
+.cm-shell .od-billing.ui-card:has(.ob[data-empty]){clip-path:none;background-image:none;box-shadow:none;border:1px dashed var(--cx-line);border-radius:10px}
+.cm-shell .od-billing:has(.ob[data-empty]) .ui-card-title{font-style:normal}
+/* Three short figures stay tile-sized instead of stretching across the whole summary band */
+.od-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),200px));justify-content:start}

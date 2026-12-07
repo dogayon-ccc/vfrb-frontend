@@ -14,7 +14,7 @@ import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { openDesign } from '../../utils/designActions';
 import { startBlankStudio } from '../../utils/designEntry';
-import { recentOwnDesigns, editedLine } from '../../utils/designList';
+import { recentOwnDesigns, inOrderRecents, editedLine } from '../../utils/designList';
 import { attentionItems } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
 import '../../styles/customer-entry.css';
@@ -83,6 +83,7 @@ export default function CustomerDashboard() {
   const openStudio = () => { try { if (draft?.studio_config) sessionStorage.setItem('studio_config', JSON.stringify(draft.studio_config)); else sessionStorage.removeItem('studio_config'); } catch { /* private mode */ } nav('/design-studio'); };
   const startNew = () => startBlankStudio(nav);
   const [designs, setDesigns] = useState<any[]>([]);
+  const [designRows, setDesignRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [confetti, setConfetti] = useState(false);
@@ -112,13 +113,14 @@ export default function CustomerDashboard() {
     if (o.status === 'fulfilled' && o.value) { const l = o.value; setOrders(l); cacheSet('orders_list', l, TTL.ORDERS); }
     else if (o.status === 'rejected' && !co) setError(true);
     if (d.status === 'fulfilled' && d.value.data?.draft?.studio_config?.garment) setDraft(d.value.data.draft);
-    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) setDesigns(recentOwnDesigns(g.value.data, 5));
+    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) { setDesigns(recentOwnDesigns(g.value.data, 5)); setDesignRows(g.value.data); }
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
   const sorted = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at ?? 0) - new Date(a.created_at ?? 0)), [orders]);
   const active = sorted.filter(o => !['completed', 'cancelled'].includes(o.status));
+  const ordered = useMemo(() => inOrderRecents(orders, designRows, 5), [orders, designRows]);
   const total = orders.length;
   // Same title as My Designs: the customer's design name, else the draft label, else the garment.
   const draftTitle = draft ? garmentLabel(savedDesignName(draft.studio_config) || draft.label || humanize(draft.studio_config.garment)) : '';
@@ -221,8 +223,14 @@ export default function CustomerDashboard() {
                 </button></li>
               );
             })}
+            {ordered.slice(0, Math.max(0, 5 - (draft ? 1 : 0) - designs.length)).map((o: any) => (
+              <li key={`o${o.order_id}`}><button type="button" className="dz-tile" onClick={() => nav(`/orders/${o.order_id}`)}>
+                <span className="dz-art" aria-hidden="true"><OrderThumb order={o} size={190} /></span>
+                <strong>{orderTitle(o)}</strong><small>In an order · #{o.order_id}</small>
+              </button></li>
+            ))}
           </ul>
-          {!draft && designs.length === 0 && <p className="mx-count">Designs you save in the Studio appear here, ready to continue or order.</p>}
+          {!draft && designs.length === 0 && ordered.length === 0 && <p className="mx-count">Designs you save in the Studio appear here, ready to continue or order.</p>}
         </section>
       )}
     </div>

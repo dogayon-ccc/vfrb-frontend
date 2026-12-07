@@ -14,6 +14,7 @@ import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { humanize } from '../../utils/humanize';
 import { parseServerTime } from '../../utils/serverTime';
 import { studioPieces } from '../../utils/orderPieces';
+import { probeBlank } from '../../utils/blankImage';
 
 // Derived set garments (e.g. Midi Pencil Skirt) have no silhouette of their own; use the base Skirt, not the Polo fallback.
 const thumbGarment = (g) => (BASE_PATHS[g] || !/skirt/i.test(g ?? '') ? g : 'Skirt');
@@ -152,16 +153,18 @@ export function OrderThumb({ order, size = 52, fit = 1 }: any) {
 // keeps as photo_path) and is shown as the design. Without one, or if it fails to load, the garment silhouette in the design's
 // colours stands in, framed and labelled so it never passes for the saved artwork. data-kind: preview | loading | fallback.
 // fit scales the silhouette only: saved previews are framed per export (one face or a front/back sheet).
-export function DesignThumb({ src, garment, colors, name, compact = false, scale = 1, fit = 1, style, what = 'Saved preview' }: any) {
+export function DesignThumb({ src, garment, colors, name, compact = false, scale = 1, fit = 1, style, what = 'Saved preview', onKind }: any) {
   const [loaded, setLoaded] = useState(null);
   const [failed, setFailed] = useState(null);
-  const usable = !!src && failed !== src;
+  const [blank, setBlank] = useState(null); // src whose pixels are empty: treated like a failed load
+  const usable = !!src && failed !== src && blank !== src;
   const kind = !usable ? 'fallback' : loaded === src ? 'preview' : 'loading';
   const why = src ? `${what} unavailable` : `No ${what.toLowerCase()}`;
+  useEffect(() => { onKind?.(kind, why); }, [kind, why]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = kind === 'fallback' ? `${why}: garment colours only${name ? ` for ${name}` : ''}` : `${what}${name ? ` of ${name}` : ''}`;
   return (
     <div className={`cx-dthumb${compact ? ' cx-dthumb--sm' : ''}`} data-kind={kind} role="img" aria-label={label} title={kind === 'fallback' ? `${why} — garment colours only` : undefined} style={style}>
-      {usable && <img key={src} src={src} alt="" loading="lazy" decoding="async" onLoad={() => setLoaded(src)} onError={() => setFailed(src)}/>}
+      {usable && <img key={src} src={src} alt="" loading="lazy" decoding="async" onLoad={() => { setLoaded(src); probeBlank(src).then(b => b && setBlank(src)); }} onError={() => setFailed(src)}/>}
       {kind === 'loading' && <span className="cx-dthumb-wait" aria-hidden="true"/>}
       {kind === 'fallback' && <>
         <span className="cx-dthumb-sil" style={{ transform: `scale(${scale * fit})` }} aria-hidden="true"><MiniPreview garment={thumbGarment(garment)} colors={colors ?? {}}/></span>

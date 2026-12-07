@@ -65,8 +65,8 @@ export function ProfileSection() {
               <Field label="Email address" value={form.email ?? ''} disabled />
               <Field label="Mobile number" value={form.contact_number ?? ''} onChange={e => set('contact_number', e.target.value)} placeholder="09XXXXXXXXX" inputMode="tel" autoComplete="tel"
                 error={phoneErr || undefined} aria-invalid={!!phoneErr} />
+              <Field label="Organization or school name" value={form.organization_name ?? ''} onChange={e => set('organization_name', e.target.value)} placeholder="e.g. Southville International School" />
             </div>
-            <Field label="Organization or school name" value={form.organization_name ?? ''} onChange={e => set('organization_name', e.target.value)} placeholder="e.g. Southville International School" />
             <Field label="Address" value={form.address ?? ''} onChange={e => set('address', e.target.value)} placeholder="City, Province" />
             <Button variant="primary" className="st-save" icon="save" loading={saving} onClick={save}>{saving ? 'Saving…' : 'Save changes'}</Button>
           </div>
