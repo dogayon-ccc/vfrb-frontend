@@ -31,4 +31,12 @@ describe('pants pilot asset', () => {
     expect(flatPanelNote({ garment: 'Scrub Top', sleeve: '3/4', fit: 'male' }, undefined, true)).toMatch(/Short sleeve/);
     expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex' }, undefined, false)).toBeNull();
   });
+
+  it('pairs the legs so Apply to both legs can reach the other colour key', async () => {
+    const { PART_PAIR } = await import('./pilotPanels');
+    const a = uvBakedAssetFor('Pants', null, null, true)!, key = (n: string) => a.parts.find(p => p.node === n)!.colorKey;
+    expect(PART_PAIR.leg_l[0]).toBe('leg_r');
+    expect(PART_PAIR.leg_r[0]).toBe('leg_l');
+    expect(key('leg_l')).not.toBe(key('leg_r'));
+  });
 });

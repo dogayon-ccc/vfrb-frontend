@@ -1,5 +1,5 @@
 // The inspector's building blocks: parts, add artwork, layers, part colour and the per-side export.
-import { PART_LABEL } from './pilotPanels';
+import { PART_LABEL, PART_PAIR } from './pilotPanels';
 import { Eye, EyeOff, Lock, Unlock, Type, Image as ImageIcon, Shapes, ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
 import { layerName, layerKey, layerKind } from './panelArtOps';
 import { isLocked } from './panelCommon';
@@ -75,6 +75,10 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
       </label>
       {sharedNote && <p className="ps-note">{sharedNote}</p>}
       {selPart === 'sleeve_r' && colors.sleeveR && <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setColors(({ sleeveR: _r, ...rest }) => rest)}>Match the left sleeve again</button>}
+      {PART_PAIR[selPart] && (() => {
+        const other = asset.parts.find(x => x.node === PART_PAIR[selPart][0]);
+        return other && <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setColors(c => ({ ...c, [part.colorKey]: partHex.toUpperCase(), [other.colorKey]: partHex.toUpperCase() }))}>Apply to {PART_PAIR[selPart][1]}</button>;
+      })()}
       {part.detail && (
         <label className="ps-check"><input type="checkbox" checked={!hidden(selPart)} onChange={e => setDetails(d => ({ ...d, [part.detail!]: { show: e.target.checked } }))} />Show the {(PART_LABEL[selPart] ?? '').toLowerCase()}</label>
       )}

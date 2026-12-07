@@ -45,3 +45,14 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 2. Front/back, per-part colours (legs, waistband), text and logo placement, Trims > Flap pocket / Zip, recolour, Save, reload, reopen from My Designs.
 3. Switch to 3D: trims appear as print; check left/right legs match 2D.
 4. Remove the flag: rights_pending garments disappear.
+
+## Colour keys and Apply to both legs
+- Left leg, right leg, side pockets, fly and back pockets each have their own colour key (`legL`, `legR`, `sidePockets`, `fly`, `backPockets`). An unset key follows `body`, so older designs still open the same.
+- "Apply to both legs" (colour panel, leg selected) writes the selected colour to both leg keys.
+
+## Scrub Top audit (authored GLBs, models-v2/authored)
+- Source: `scrub-top-vneck-short.glb` and `scrub-top-vneck-three-quarter.glb`. Rights: `rights_pending`; owner has not documented maker, source or licence.
+- Both have the same six nodes: body (9288 v, 18176 tris), sleeve_l, sleeve_r (1690 v, 3200 tris each), neck_band, chest_pocket, lower_pockets. Every part has UVs in 0..1.
+- Short sleeves span x 0.26..0.81, y 0.22..0.76 (about 45 degrees from vertical); 3/4 sleeves span x 0.26..1.09, y 0.03..0.76. Sleeve axes are diagonal, not vertical.
+- The baker in `tools/bake/bake-asset.mjs` builds tube parts around a vertical axis, so it cannot split these sleeves into front and back panels. The existing short pilot (`scrub-top-pilot01`) was baked by a different tool.
+- Result: 3/4 stays on the classic 2D editor with the "Switch to Unisex Short" pointer. No 3/4 GLB or panel was made. Supporting it needs a baker that cuts tubes along an arbitrary axis, with the same geometry checks as the pants.
