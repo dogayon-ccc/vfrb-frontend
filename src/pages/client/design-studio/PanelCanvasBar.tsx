@@ -1,7 +1,8 @@
 // The two floating bars over the cutting mat: the tool rail (pointer, pan, add artwork) and the zoom bar with the calibration status.
 import { useEffect, useRef, useState } from 'react';
-import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Minus, Plus, Grid3x3, Columns2, type LucideIcon } from 'lucide-react';
+import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Shirt, Minus, Plus, Grid3x3, Columns2, type LucideIcon } from 'lucide-react';
 import { SHAPES, type ShapeKind } from './panelArtOps';
+import { TRIMS, TRIM_NOTE, type TrimKind } from './panelTrims';
 
 export type PanelTool = 'select' | 'pan';
 export const ZOOM_MIN = 1, ZOOM_MAX = 4, ZOOM_STEP = 0.25;
@@ -9,18 +10,18 @@ export const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Ma
 
 export interface PanelCanvasBarProps {
   tool: PanelTool; setTool: (t: PanelTool) => void; zoom: number; setZoom: (z: number) => void; grid: boolean; setGrid: (g: boolean) => void;
-  onFit: () => void; canPair?: boolean; pair?: boolean; onPair?: (on: boolean) => void; disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void;
+  onFit: () => void; canPair?: boolean; pair?: boolean; onPair?: (on: boolean) => void; disabled: boolean; onImage: () => void; onText: () => void; onShape: (k: ShapeKind) => void; onTrim: (k: TrimKind) => void;
 }
 
 const face = (Icon: LucideIcon, label: string) => <><Icon size={20} strokeWidth={2} aria-hidden="true" /><span>{label}</span></>;
 
-export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, canPair, pair, onPair, disabled, onImage, onText, onShape }: PanelCanvasBarProps) {
-  const [open, setOpen] = useState(false);
+export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, canPair, pair, onPair, disabled, onImage, onText, onShape, onTrim }: PanelCanvasBarProps) {
+  const [open, setOpen] = useState<'' | 'shapes' | 'trims'>('');
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(''); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(''); };
     document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
@@ -32,10 +33,17 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
         <button type="button" onClick={onImage} disabled={disabled}>{face(ImageIcon, 'Image')}</button>
         <button type="button" onClick={onText} disabled={disabled}>{face(Type, 'Text')}</button>
         <div className="ps-bar-menu" ref={box}>
-          <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen(o => !o)} disabled={disabled}>{face(Shapes, 'Shapes')}</button>
-          {open && (
+          <button type="button" aria-expanded={open === 'shapes'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'shapes' ? '' : 'shapes'))} disabled={disabled}>{face(Shapes, 'Shapes')}</button>
+          {open === 'shapes' && (
             <div className="ps-bar-pop" role="group" aria-label="Shapes">
-              {SHAPES.map(([k, label]) => <button key={k} type="button" onClick={() => { onShape(k); setOpen(false); }}>{label}</button>)}
+              {SHAPES.map(([k, label]) => <button key={k} type="button" onClick={() => { onShape(k); setOpen(''); }}>{label}</button>)}
+            </div>
+          )}
+          <button type="button" aria-expanded={open === 'trims'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'trims' ? '' : 'trims'))} disabled={disabled}>{face(Shirt, 'Trims')}</button>
+          {open === 'trims' && (
+            <div className="ps-bar-pop" role="group" aria-label="Printed trims" title={TRIM_NOTE}>
+              {TRIMS.map(([k, label]) => <button key={k} type="button" onClick={() => { onTrim(k); setOpen(''); }}>{label}</button>)}
+              <small className="ps-bar-note">{TRIM_NOTE}</small>
             </div>
           )}
         </div>

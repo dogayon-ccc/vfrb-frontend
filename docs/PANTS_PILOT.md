@@ -34,3 +34,14 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 5. Place text/logo on each leg: it lands on the same spot in 3D.
 6. Check left/right: `leg_l` is the wearer's left or right? Report it; the labels follow the source node names.
 7. Remove `VITE_STUDIO_PILOT` and rebuild: Pants must fall back to the old approximate preview.
+
+## Printed trims (pockets, patches, zip)
+- Flat-panel toolbar > Trims: patch pocket, flap pocket, welt pocket, zip, sew-on patch. They are Fabric shapes tagged `trim`, saved with the panel art, recolourable, orderable and lockable like any layer.
+- They are printed artwork in the texture. The GLBs have no pocket, patch or zip geometry, so they are never presented as sewn parts. Layers read "<name> (print)".
+- Status: TEST-VERIFIED (vitest panelTrims, 102/102) and HEADLESS add/layer check only. Not BROWSER-VERIFIED.
+
+## Owner browser checklist (authenticated, VITE_STUDIO_PILOT=1, restart dev server)
+1. Picker shows "Pilot garments: on". Medical > Pants opens with a "Flat panels" chip; Scrub Top > Unisex > Short does too.
+2. Front/back, per-part colours (legs, waistband), text and logo placement, Trims > Flap pocket / Zip, recolour, Save, reload, reopen from My Designs.
+3. Switch to 3D: trims appear as print; check left/right legs match 2D.
+4. Remove the flag: rights_pending garments disappear.

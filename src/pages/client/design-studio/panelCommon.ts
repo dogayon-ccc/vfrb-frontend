@@ -14,7 +14,7 @@ export const TEX_W = 1024;
 // A locked piece stays visible and saves, but cannot be picked or dragged on the canvas; the layers list and the bar unlock it.
 export const isLocked = (o: unknown): boolean => (o as { locked?: boolean } | null)?.locked === true;
 export const lockProps = (locked: boolean) => ({ selectable: !locked, evented: !locked, hasControls: !locked });
-export const PANEL_PROPS = ['locked'];
+export const PANEL_PROPS = ['locked', 'trim'];
 
 export const styleControls = (o: FabricObject) => { o.set({ transparentCorners: false, cornerColor: '#016a77', cornerStrokeColor: '#ffffff', cornerStyle: 'rect', cornerSize: 22, touchCornerSize: 44, borderColor: '#016a77', borderDashArray: [6, 4], padding: 4 }); o.set(lockProps(isLocked(o))); };
 

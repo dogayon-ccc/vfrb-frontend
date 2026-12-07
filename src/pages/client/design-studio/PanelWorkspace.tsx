@@ -224,7 +224,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   const active = fcs.current[side];
   const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W) : []), [svg, side, frames]);
   const art = usePanelArtActions({ fcs, side, readOnly, tool: setTool, spots, setProblem, setArtTick, syncSelection, setConfirmClear });
-  const { addShape, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
+  const { addShape, addTrim, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
   const applyPicked = (target: 'part' | 'text', hex: string) => {
     const h = hex.toUpperCase();
     if (target === 'part') { setColor(selPart, h); return; }
@@ -365,7 +365,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
         <input ref={fileInput} type="file" accept={UPLOAD_TYPES.join(',')} hidden onChange={e => { void addLogo(e.target.files?.[0]); e.target.value = ''; }} />
         {showPanel && (
           <PanelCanvasBar tool={tool} setTool={setTool} zoom={zoom} setZoom={setZoom} grid={grid} setGrid={setGrid} onFit={() => { setZoom(1); pan.reset(); }} canPair={sbs.canPair && mode === 'pattern'} pair={pair} onPair={sbs.setPair} disabled={svg.state !== 'ready' || readOnly}
-            onImage={stay(() => fileInput.current?.click())} onText={stay(() => void addText())} onShape={stay(addShape)} />
+            onImage={stay(() => fileInput.current?.click())} onText={stay(() => void addText())} onShape={stay(addShape)} onTrim={stay(addTrim)} />
         )}
         {embedded && <div className="ps-stagebar">{headerExtra}{showPanel && sideSwitch}{saveNote}</div>}
         {SIDES.map(s => (

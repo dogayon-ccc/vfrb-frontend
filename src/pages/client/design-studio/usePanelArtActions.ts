@@ -6,6 +6,7 @@ import { spotScale, type PanelSpot } from './panelSpots';
 import { BASE_FONTS, makeShape, type ShapeKind } from './panelArtOps';
 import type { AlignEdge } from './PanelArtInspector';
 import { MAX_UPLOAD, UPLOAD_TYPES, styleControls, downscaleToDataUrl, isLocked, lockProps, PANEL_PROPS } from './panelCommon';
+import { makeTrim, type TrimKind } from './panelTrims';
 import { toBox, shiftForCentre } from './panelGeometry';
 
 export type Arrange = 'forward' | 'backward' | 'front' | 'back';
@@ -18,6 +19,8 @@ export function usePanelArtActions({ fcs, side, readOnly, tool, setProblem, setA
     if (c.getObjects().length >= PANEL_ART_MAX_OBJECTS) return full();
     styleControls(o); c.add(o); c.setActiveObject(o); c.requestRenderAll(); tool('select'); };
   const addShape = (kind: ShapeKind) => { const c = canvas(); if (!c) return; setProblem(null); add(makeShape(kind, c.getWidth() / 2, c.getHeight() * 0.42)); };
+
+  const addTrim = (kind: TrimKind) => { const c = canvas(); if (!c) return; setProblem(null); add(makeTrim(kind, c.getWidth() / 2, c.getHeight() * 0.45)); };
 
   const addText = async () => {
     setProblem(null);
@@ -124,5 +127,5 @@ export function usePanelArtActions({ fcs, side, readOnly, tool, setProblem, setA
     const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (d[e.key]) { e.preventDefault(); o.set({ left: (o.left ?? 0) + d[e.key][0], top: (o.top ?? 0) + d[e.key][1] }); o.setCoords(); touched(); }
   };
-  return { addShape, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked, selectAll };
+  return { addShape, addTrim, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked, selectAll };
 }

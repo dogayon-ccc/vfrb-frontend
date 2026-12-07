@@ -306,3 +306,4 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
 .ps-xy { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .ps-xy .ps-field input { width: 100%; }
 @media (max-width: 900px) { .ps-selbar { padding: 3px; } }
+.ps-bar-note { grid-column: 1 / -1; padding: 0.25rem 0.4rem; font-size: 0.75rem; line-height: 1.3; color: var(--ps-ink); opacity: 0.75; }
