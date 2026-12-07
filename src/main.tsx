@@ -17,6 +17,7 @@ import './styles/vfrb-tokens.css'; // VFRB brand tokens (--vf-*), single source 
 import './styles/rog-app.css';     // ROG tokens and cut-corner skin for customer and admin
 import './styles/customer-canvas.css'; // customer space, picker list view and purposeful motion (loads last)
 import './styles/vfrb-shell.css';  // signed-in chrome on the VFRB teal frame
+import './styles/customer-elevate.css'; // customer elevation: cutting-mat canvas, stitch title rule, cut-corner actions (loads last)
 import App from './App';
 import { isChunkLoadError } from './components/PageErrorBoundary';
 import BrandedStatus from './components/BrandedStatus';

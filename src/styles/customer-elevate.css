@@ -1,0 +1,58 @@
+/* Customer elevation. The product is made-to-order uniforms, so the surface borrows from the pattern room: a cutting-mat canvas,
+   a running-stitch rule with a tape-measure tick under each page title, cut-corner primary actions and a seam line on the two
+   feature surfaces. Tokens only (--rg-*, --cx-*); loads last, scoped to .cm-shell. */
+
+/* Canvas: 28px cutting-mat grid with a heavier line every 5 squares */
+.cm-shell .cm-main {
+  background-image:
+    linear-gradient(to right, rgb(2 128 144 / .05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(2 128 144 / .05) 1px, transparent 1px),
+    linear-gradient(to right, rgb(2 128 144 / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(2 128 144 / .07) 1px, transparent 1px);
+  background-size: 28px 28px, 28px 28px, 140px 140px, 140px 140px;
+}
+
+/* Page title rule: running stitch with a tape-measure segment where the title starts */
+.cm-shell .ui-head { position: relative; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px dashed var(--cx-line-strong); }
+.cm-shell .ui-head::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; width: 168px; height: 10px; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, var(--rg-mint) 0 2px, transparent 2px 42px) left bottom / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--rg-mint) 0 1px, transparent 1px 7px) left bottom / 100% 5px no-repeat;
+}
+
+/* Controls: sharper chips, a mint underline for the chosen one, cut-corner primary actions */
+.cm-shell .cx-chip { border-radius: 8px; }
+.cm-shell .cx-chip[aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--rg-mint); }
+.cm-shell .status-chip { border-radius: 6px; }
+.cm-shell .ui-btn[data-v="primary"] {
+  border-radius: 0; --btn-cut: 9px;
+  clip-path: polygon(0 0, calc(100% - var(--btn-cut)) 0, 100% var(--btn-cut), 100% 100%, var(--btn-cut) 100%, 0 calc(100% - var(--btn-cut)));
+}
+.cm-shell .ui-btn[data-v="primary"]:hover:not(:disabled) { box-shadow: inset 0 -3px 0 var(--rg-mint); }
+.cm-shell .ui-btn[data-v="primary"]:focus-visible { outline: 2px solid var(--cx-on-thread, #fff); outline-offset: -5px; } /* clip-path hides an outer ring */
+:where(.cm-shell) :focus-visible { outline: 2px solid var(--rg-mint); outline-offset: 2px; }
+
+/* Seam allowance: a dashed line just inside the dashboard hero */
+.cm-shell .dx-hero { position: relative; }
+.cm-shell .dx-hero::after {
+  content: ""; position: absolute; inset: 9px; border: 1px dashed rgb(255 255 255 / .17); pointer-events: none;
+}
+
+/* New-design tile: hatched ground and a cut line, so it reads as an empty pattern piece */
+.cm-shell .cx-newtile {
+  background-image: repeating-linear-gradient(135deg, rgb(2 128 144 / .06) 0 1px, transparent 1px 10px);
+  outline: 1.5px dashed var(--cx-line-strong); outline-offset: -10px;
+}
+
+/* Inputs and list rows follow the same sharper geometry */
+.cm-shell :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea) { border-radius: 8px; }
+.cm-shell .ox-row { border-radius: 6px; }
+
+/* Figures line up in columns */
+.cm-shell :is(.od-facts dd, .ox-due, .dx-order dd, .cx-kpi b, .ox-txt small) { font-variant-numeric: tabular-nums; }
+
+@media print { .cm-shell .cm-main { background-image: none; } .cm-shell .ui-head::after { display: none; } }
+
+/* A short stepper (New order has three steps) keeps tile-sized spacing instead of spanning the whole page */
+.cm-shell .ui-steps { max-width: calc(var(--n, 5) * 200px); margin-inline: auto; }
