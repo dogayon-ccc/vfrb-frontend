@@ -53,14 +53,14 @@ function authored(a: Authored): UvBakedAsset {
 const MESHY_LIMITS = ['generated mesh: parts are plane cuts, so colour edges are approximate', 'no pocket, fly or seam geometry: use printed Trims'];
 const PANTS_PILOT = authored({
   id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', garment: /^pants$/i, slug: 'pants', limitations: MESHY_LIMITS,
-  sha: { glb: '3713ac1a098edfc91b724cae8f7d5c0891b1ce7efc309835db84fc571236149e', manifest: 'f2e288cfa94a274726da7426746c8bed9c9d4e013ec272f3ee1467cab3256c29', front: '3228192d70d0168d92e4fcfcd66346cd9cf34ac2a5af0f02612a23eb73498a81', back: '265f5c3ff5d0c983698ac566c336534415ef39b9f28928015e43a8dbab56bfa8' },
+  sha: { glb: '6a3e5d7f6c873d2e6ccb21ddac5f963cebf50d57f493171bd5d45609e15b780f', manifest: '338f8018d18fa692963afdd2f19d04cdffa8db7eef9649cc66f313d7f06d28d0', front: '3228192d70d0168d92e4fcfcd66346cd9cf34ac2a5af0f02612a23eb73498a81', back: '265f5c3ff5d0c983698ac566c336534415ef39b9f28928015e43a8dbab56bfa8' },
   frames: { front: { x0: -0.43069, x1: 0.43503, y0: -0.94898, y1: 0.94713 }, back: { x0: -0.4356, x1: 0.43069, y0: -0.95026, y1: 0.94713 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const SHORTS_PILOT = authored({
   id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', garment: /^shorts$/i, slug: 'shorts', limitations: MESHY_LIMITS,
-  sha: { glb: 'c01cc14fff5fc41df607d6cdbf1646eb5290b8050e52baf7665092d231ea8658', manifest: '08e33f862c83da17f906e92d50ddd94ffdb04ebf5bddb9171955ac83ef4a7058', front: 'ebaf75800d57c2ba768e1147cdb81b786b8637acf75a5be8371b638a80845883', back: '16f2f60a31ffe72dc8a196a39584fd36c794f02ff0a7b6deb227b37b0ffd9d6e' },
-  frames: { front: { x0: -0.85592, x1: 0.86388, y0: -0.93584, y1: 0.93661 }, back: { x0: -0.86308, x1: 0.84894, y0: -0.93801, y1: 0.93661 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '72e8f8909ee0d89c2a6b05d6744443e6c2536b7007e95cba56d0d2a93de1ff36', manifest: 'e3cbc1df0e4baf78053981c5d0f7d3c7ca385ec86885275d1b8e4ea652e48708', front: 'ebaf75800d57c2ba768e1147cdb81b786b8637acf75a5be8371b638a80845883', back: 'c577767311e1c92849600214ece456b13d787fdbfe8192da36d2b0090c764889' },
+  frames: { front: { x0: -0.85592, x1: 0.86388, y0: -0.93584, y1: 0.93661 }, back: { x0: -0.86285, x1: 0.84894, y0: -0.93801, y1: 0.93661 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const JOGGER_PILOT = authored({

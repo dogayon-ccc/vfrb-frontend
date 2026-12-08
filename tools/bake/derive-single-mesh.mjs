@@ -61,7 +61,14 @@ export async function deriveParts(file, spec) {
       const cy = (tri[0].p[1] + tri[1].p[1] + tri[2].p[1]) / 3, cz = (tri[0].p[2] + tri[1].p[2] + tri[2].p[2]) / 3, front = cz > axis(cy)[1];
       for (const v of tri) { P.push(...v.p); N.push(...v.n); UV.push(front ? 0.5 * (hi[0] - v.p[0]) / w : 0.5 + 0.5 * (v.p[0] - lo[0]) / w, (v.p[1] - lo[1]) / h); }
     }
-    parts.push({ name: r.name, material: r.name, position: Float32Array.from(P), normal: Float32Array.from(N), uv: Float32Array.from(UV), index: Uint32Array.from({ length: P.length / 3 }, (_, i) => i), matrix: s.matrix });
+    // Share identical vertices (same position, normal and UV) so the GLB is about a quarter of the size; triangle order is unchanged.
+    const seen = new Map(), vp = [], vn = [], vu = [], index = new Uint32Array(P.length / 3);
+    for (let i = 0; i < index.length; i++) {
+      const k = `${P[i * 3]},${P[i * 3 + 1]},${P[i * 3 + 2]},${N[i * 3]},${N[i * 3 + 1]},${N[i * 3 + 2]},${UV[i * 2]},${UV[i * 2 + 1]}`;
+      if (!seen.has(k)) { seen.set(k, vp.length / 3); vp.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); vn.push(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); vu.push(UV[i * 2], UV[i * 2 + 1]); }
+      index[i] = seen.get(k);
+    }
+    parts.push({ name: r.name, material: r.name, position: Float32Array.from(vp), normal: Float32Array.from(vn), uv: Float32Array.from(vu), index, matrix: s.matrix });
   }
   return { json: { materials: parts.map(p => ({ name: p.name, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.85 } })) }, parts, derived: { sourceTris, flipped, heightRange: [y0, y1], bandTop: spec.band?.top ?? null } };
 }

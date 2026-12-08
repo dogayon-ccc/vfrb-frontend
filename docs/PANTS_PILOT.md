@@ -75,3 +75,4 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 - A solid Meshy export has an outer and an inner wall, so about half its faces point inward; only the outer wall (outward normal on the viewer's side) becomes a panel.
 - Left/right and front/back orientation are assumed from +Z, not confirmed in a browser. Left/right sides of the mesh are not mirror images (generated), so panel triangle counts differ per side.
 - Drift check: `MESHY_DIR=<dir with pants.glb, shorts.glb> AUTHORED_DIR=<authored dir> node tools/pants-bake-checks.mjs`.
+- File size: vertices with identical position, normal and UV are shared, so each GLB is about 1.3 MB (the first commit, 03acf61, carried 5.5 MB unshared copies; history is not rewritten).
