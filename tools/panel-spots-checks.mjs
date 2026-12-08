@@ -7,7 +7,7 @@ const out = await build({ entryPoints: [new URL('src/pages/client/design-studio/
 const S = await import('data:text/javascript;base64,' + Buffer.from(out.outputFiles[0].text).toString('base64'));
 const P = await import('data:text/javascript;base64,' + Buffer.from((await build({ entryPoints: [new URL('src/pages/client/design-studio/pilotPanels.ts', root).pathname.replace(/^\/([A-Z]:)/, '$1')], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' })).outputFiles[0].text).toString('base64'));
 
-const asset = fs.readFileSync(new URL('src/pages/client/design-studio/studioAssets.ts', root), 'utf8');
+const all = fs.readFileSync(new URL('src/pages/client/design-studio/studioAssets.ts', root), 'utf8'), asset = all.slice(all.indexOf("id: 'vfrb.scrub-top.pilot01'")); // frames of the scrub top, not the first asset in the file
 const num = (side, k) => Number(new RegExp(`${side}: \\{ x0: ([-\\d.]+), x1: ([-\\d.]+), y0: ([-\\d.]+), y1: ([-\\d.]+) \\}`).exec(asset).slice(1)[k]);
 const frames = Object.fromEntries(['front', 'back'].map(s => [s, { x0: num(s, 0), x1: num(s, 1), y0: num(s, 2), y1: num(s, 3) }]));
 const dir = new URL('public/studio-assets/scrub-top-pilot01/', root);
@@ -33,4 +33,16 @@ ok(by(front, 'chest').cy < by(front, 'lower-front').cy && by(back, 'upper-back')
 ok(S.panelSpots(panels.filter(p => p.part !== 'sleeve_l'), 'front', frames.front, W).every(s => s.id !== 'sleeve-wearer-left'), 'a spot is offered only when its panel is drawn');
 ok(S.panelSpots([], 'front', frames.front, W).length === 0, 'no body panel means no spots');
 ok(S.spotScale(100, 50, { maxW: 200, maxH: 200 }) === 1 && S.spotScale(400, 50, { maxW: 200, maxH: 200 }) === 0.5, 'artwork is shrunk to fit, never enlarged');
+
+// Bottoms: spots come from the leg and waistband panels of the real Meshy-derived assets.
+for (const [id, dirName] of [['vfrb.pants-meshy.pilot01', 'pants-meshy-pilot01'], ['vfrb.shorts-meshy.pilot01', 'shorts-meshy-pilot01']]) {
+  const seg = all.slice(all.indexOf(`id: '${id}'`)), fr = side => { const m = new RegExp(`${side}: \\{ x0: ([-\\d.]+), x1: ([-\\d.]+), y0: ([-\\d.]+), y1: ([-\\d.]+) \\}`).exec(seg).slice(1).map(Number); return { x0: m[0], x1: m[1], y0: m[2], y1: m[3] }; };
+  const d = new URL(`public/studio-assets/${dirName}/`, root), ps = [...P.parsePanelSvg(fs.readFileSync(new URL('panels_front.svg', d), 'utf8')), ...P.parsePanelSvg(fs.readFileSync(new URL('panels_back.svg', d), 'utf8'))];
+  for (const side of ['front', 'back']) {
+    const list = S.panelSpots(ps, side, fr(side), W), h = P.canvasSize(fr(side), W).height;
+    ok(['waistband', 'leg-l', 'leg-r'].every(k => by(list, k)), `${id} ${side}: waistband and both legs get spots`);
+    ok(list.every(s => s.cx - s.maxW / 2 >= -1 && s.cx + s.maxW / 2 <= W + 1 && s.cy - s.maxH / 2 >= -1 && s.cy + s.maxH / 2 <= h + 1 && s.maxW > 0 && s.maxH > 0), `${id} ${side}: spot boxes stay on the canvas`);
+    ok(by(list, 'waistband').cy < by(list, 'leg-l').cy && by(list, 'waistband').cy < by(list, 'leg-r').cy, `${id} ${side}: waistband is above the legs`);
+  }
+}
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

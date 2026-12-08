@@ -2,7 +2,7 @@
 // A spot exists only when the panels it needs are drawn on that side. Canvas px, origin top-left, x mirrored like the bake canvas.
 import { bboxOf, frameSize, type Frame, type PanelSide, type SvgPanel } from './pilotPanels.ts';
 
-export type PanelSpotId = 'chest' | 'chest-wearer-left' | 'chest-wearer-right' | 'lower-front' | 'upper-back' | 'back-centre' | 'lower-back' | 'sleeve-wearer-left' | 'sleeve-wearer-right';
+export type PanelSpotId = 'chest' | 'chest-wearer-left' | 'chest-wearer-right' | 'lower-front' | 'upper-back' | 'back-centre' | 'lower-back' | 'sleeve-wearer-left' | 'sleeve-wearer-right' | 'waistband' | 'leg-l' | 'leg-r';
 export interface PanelSpot { id: PanelSpotId; label: string; cx: number; cy: number; maxW: number; maxH: number }
 
 interface Box { x0: number; x1: number; y0: number; y1: number }
@@ -15,6 +15,17 @@ function toCanvas(b: Frame, f: Frame, canvasW: number): Box {
 
 const mid = (a: number, b: number) => (a + b) / 2;
 
+// Trousers and shorts have no body panel: spots sit on the waistband and on each leg panel, named as the colour parts are.
+function bottomSpots(on: Map<string, Box>): PanelSpot[] {
+  const out: PanelSpot[] = [], wb = on.get('waistband');
+  if (wb) out.push({ id: 'waistband', label: 'Waistband', cx: mid(wb.x0, wb.x1), cy: mid(wb.y0, wb.y1), maxW: (wb.x1 - wb.x0) * 0.5, maxH: (wb.y1 - wb.y0) * 0.6 });
+  for (const [part, id, label] of [['leg_l', 'leg-l', 'Left leg'], ['leg_r', 'leg-r', 'Right leg']] as const) {
+    const l = on.get(part);
+    if (l) out.push({ id, label, cx: mid(l.x0, l.x1), cy: l.y0 + (l.y1 - l.y0) * 0.28, maxW: (l.x1 - l.x0) * 0.5, maxH: (l.y1 - l.y0) * 0.2 });
+  }
+  return out;
+}
+
 // Spots for one side. Wearer-left shows on the viewer's right of the front panel and on the viewer's left of the back panel.
 export function panelSpots(panels: readonly SvgPanel[], side: PanelSide, frame: Frame, canvasW: number): PanelSpot[] {
   const on = new Map<string, Box>();
@@ -24,7 +35,7 @@ export function panelSpots(panels: readonly SvgPanel[], side: PanelSide, frame: 
     if (b) { const c = toCanvas(b, frame, canvasW), prev = on.get(p.part); on.set(p.part, prev ? { x0: Math.min(prev.x0, c.x0), x1: Math.max(prev.x1, c.x1), y0: Math.min(prev.y0, c.y0), y1: Math.max(prev.y1, c.y1) } : c); }
   }
   const body = on.get('body');
-  if (!body) return [];
+  if (!body) return bottomSpots(on);
   const bw = body.x1 - body.x0, bh = body.y1 - body.y0, cx = mid(body.x0, body.x1), at = (fy: number) => body.y0 + bh * fy;
   const out: PanelSpot[] = [];
   if (side === 'front') {
