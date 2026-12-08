@@ -1,6 +1,6 @@
 // The two floating bars over the cutting mat: the tool rail (pointer, pan, add artwork) and the zoom bar with the calibration status.
 import { useEffect, useRef, useState } from 'react';
-import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Shirt, Minus, Plus, Grid3x3, Columns2, type LucideIcon } from 'lucide-react';
+import { MousePointer2, Hand, Image as ImageIcon, Type, Shapes, Shirt, Minus, Plus, Grid3x3, Columns2, Sun, Moon, type LucideIcon } from 'lucide-react';
 import { SHAPES, type ShapeKind } from './panelArtOps';
 import { TRIMS, TRIM_NOTE, type TrimKind } from './panelTrims';
 
@@ -18,6 +18,11 @@ const face = (Icon: LucideIcon, label: string) => <><Icon size={20} strokeWidth=
 export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, setGrid, onFit, canPair, pair, onPair, disabled, onImage, onText, onShape, onTrim }: PanelCanvasBarProps) {
   const [open, setOpen] = useState<'' | 'shapes' | 'trims'>('');
   const box = useRef<HTMLDivElement>(null);
+  const [mat, setMat] = useState<'light' | 'dark'>(() => { try { return localStorage.getItem('vfrb.ps.mat') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } });
+  useEffect(() => {
+    box.current?.closest('.ps-stage')?.setAttribute('data-mat', mat);
+    try { localStorage.setItem('vfrb.ps.mat', mat); } catch { /* storage blocked: the choice lasts for this visit only */ }
+  }, [mat]);
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(''); };
@@ -39,7 +44,7 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
               {SHAPES.map(([k, label]) => <button key={k} type="button" onClick={() => { onShape(k); setOpen(''); }}>{label}</button>)}
             </div>
           )}
-          <button type="button" aria-expanded={open === 'trims'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'trims' ? '' : 'trims'))} disabled={disabled}>{face(Shirt, 'Trims')}</button>
+          <button type="button" aria-expanded={open === 'trims'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'trims' ? '' : 'trims'))} disabled={disabled} className="ps-trims" title={TRIM_NOTE}>{face(Shirt, 'Trims')}</button>
           {open === 'trims' && (
             <div className="ps-bar-pop" role="group" aria-label="Printed trims" title={TRIM_NOTE}>
               {TRIMS.map(([k, label]) => <button key={k} type="button" onClick={() => { onTrim(k); setOpen(''); }}>{label}</button>)}
@@ -53,6 +58,7 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
         <output aria-label="Zoom level">{Math.round(zoom * 100)}%</output>
         <button type="button" aria-label="Zoom in" onClick={() => setZoom(clampZoom(zoom + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}><Plus size={18} aria-hidden="true" /></button>
         <button type="button" onClick={onFit}>Fit</button>
+        <button type="button" aria-label={`Mat: ${mat}. Switch to ${mat === 'light' ? 'dark' : 'light'}`} aria-pressed={mat === 'dark'} onClick={() => setMat(m => (m === 'light' ? 'dark' : 'light'))} title="Colour of the cutting mat behind the panels. The garment colours do not change.">{mat === 'light' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}</button>
         <button type="button" aria-label="Grid" aria-pressed={grid} onClick={() => setGrid(!grid)} title="Each square is a tenth of the panel width. It is not a real-world unit."><Grid3x3 size={18} aria-hidden="true" /></button>
         {canPair && <button type="button" aria-label="Show front and back side by side" aria-pressed={!!pair} onClick={() => onPair?.(!pair)} title="Front and back side by side. Turn it off for one larger sheet."><Columns2 size={18} aria-hidden="true" /></button>}
         <span className="ps-bar-flag" title="No measured calibration for this garment, so no centimetres, DPI or print files are claimed.">Not calibrated</span>

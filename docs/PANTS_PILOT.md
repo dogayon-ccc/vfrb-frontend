@@ -56,3 +56,11 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 - Short sleeves span x 0.26..0.81, y 0.22..0.76 (about 45 degrees from vertical); 3/4 sleeves span x 0.26..1.09, y 0.03..0.76. Sleeve axes are diagonal, not vertical.
 - The baker in `tools/bake/bake-asset.mjs` builds tube parts around a vertical axis, so it cannot split these sleeves into front and back panels. The existing short pilot (`scrub-top-pilot01`) was baked by a different tool.
 - Result: 3/4 stays on the classic 2D editor with the "Switch to Unisex Short" pointer. No 3/4 GLB or panel was made. Supporting it needs a baker that cuts tubes along an arbitrary axis, with the same geometry checks as the pants.
+
+## Cutting mat and Trims tag
+- Zoom bar: sun/moon button switches the 2D cutting mat between light and dark (remembered per browser). Garment colours do not change. The 3D backdrop is still chosen under Scene and export.
+- The Trims button carries a "PRINT" tag. A zip made with a chosen colour keeps that colour (it used to ignore it).
+- Round-trip of every trim kind through saved JSON is covered by `panelTrims.test.ts`.
+
+## Known limits (honest)
+- The authored Pants, Jogger and Skirt GLBs are procedurally lofted, simple shapes (no crotch seam detail, short calf, thin pocket lines). They are the only separable garment meshes available. Better looking garments need better source meshes with separate parts, not more code here.
