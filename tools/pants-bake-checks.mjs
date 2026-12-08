@@ -1,4 +1,4 @@
-// Checks the pants-straight pilot asset. Run: node tools/pants-bake-checks.mjs
+// Checks the baked pilot assets (Meshy pants and shorts, authored jogger and skirt). Run: node tools/pants-bake-checks.mjs
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -14,8 +14,8 @@ const M = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else { fail++; console.log('FAIL ' + n); } };
 
-const NAME = { 'vfrb.pants-straight.pilot01': 'Pants', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
-const IDS = ['vfrb.pants-straight.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
+const NAME = { 'vfrb.pants-meshy.pilot01': 'Pants', 'vfrb.shorts-meshy.pilot01': 'Shorts', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
+const IDS = ['vfrb.pants-meshy.pilot01', 'vfrb.shorts-meshy.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
 async function checkAsset(id) {
 const a = M.UV_BAKED_ASSETS.find(x => x.id === id);
 
@@ -48,7 +48,10 @@ for (const node of Object.keys(man.parts)) {
 }
 // Tube parts must face outward after the repair (the source leg_l was inside out).
 for (const n of Object.keys(man.parts).filter(k => man.panels.some(p => p.id === `${k}.front`) && man.panels.some(p => p.id === `${k}.back`) && !['waistband', 'cuffs'].includes(k))) { // bands are authored double-walled, so half their faces point inward by design
-  const g = glb.parts.find(x => x.name === n); let out = 0, tot = 0, cx = 0, cz = 0; const P = g.position, I = g.index, c = [0, 0];
+  const g = glb.parts.find(x => x.name === n);
+  // A solid Meshy export has an outer and an inner wall, so ~half its faces point inward by nature: the panels must still hold a real outer wall.
+  if (man.derived) { const used = man.panels.filter(p => p.part === n).reduce((t, p) => t + p.tri_count, 0); ok(used / (g.index.length / 3) > 0.3, `${n}: ${(100 * used / (g.index.length / 3)).toFixed(0)}% of triangles form the outer-wall panels`); continue; }
+  let out = 0, tot = 0, cx = 0, cz = 0; const P = g.position, I = g.index, c = [0, 0];
   for (let i = 0; i < P.length; i += 3) { cx += P[i]; cz += P[i + 2]; } cx /= P.length / 3; cz /= P.length / 3;
   for (let i = 0; i < I.length; i += 3) {
     const [x0, y0, z0, x1, y1, z1, x2, y2, z2] = [0, 1, 2].flatMap(k => [P[I[i + k] * 3], P[I[i + k] * 3 + 1], P[I[i + k] * 3 + 2]]);
@@ -60,14 +63,16 @@ for (const n of Object.keys(man.parts).filter(k => man.panels.some(p => p.id ===
 }
 }
 // Drift guard: the committed files equal a fresh bake of the recorded source. AUTHORED_DIR holds pants-straight.glb, pants-jogger.glb and skirt-pencil-lofted.glb.
-const SRC = { 'vfrb.pants-straight.pilot01': ['pants-straight', 'pants-straight.glb'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
+// MESHY_DIR holds the staged Meshy exports (pants.glb, shorts.glb).
+const SRC = { 'vfrb.pants-meshy.pilot01': ['pants-meshy', 'pants.glb', 'meshy'], 'vfrb.shorts-meshy.pilot01': ['shorts-meshy', 'shorts.glb', 'meshy'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
 const dir = process.env.AUTHORED_DIR ?? (process.env.PANTS_SOURCE_GLB ? process.env.PANTS_SOURCE_GLB.replace(/[\\/][^\\/]+$/, '') : null);
 function drift(id) {
-  const [name, file] = SRC[id];
-  try { execFileSync('node', ['tools/bake/bake-asset.mjs', name, `${dir}/${file}`, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, `${id}: bake --check`); }
+  const [name, file, kind] = SRC[id], base = kind === 'meshy' ? process.env.MESHY_DIR : dir;
+  if (!base) { console.log(`(${id}: ${kind === 'meshy' ? 'MESHY_DIR' : 'AUTHORED_DIR'} not set, drift check skipped)`); return; }
+  try { execFileSync('node', ['tools/bake/bake-asset.mjs', name, `${base}/${file}`, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, `${id}: bake --check`); }
   catch (e) { ok(false, `${id}: bake --check ${e.stdout?.toString().slice(0, 200)}`); }
 }
-for (const id of IDS) { await checkAsset(id); if (dir) drift(id); }
+for (const id of IDS) { await checkAsset(id); drift(id); }
 if (!dir) console.log('(AUTHORED_DIR not set: bake drift check skipped)');
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

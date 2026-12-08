@@ -49,12 +49,19 @@ function authored(a: Authored): UvBakedAsset {
     limitations: ['pilot garment: source licence not confirmed', 'base size only', 'orthographic design panels from the 3D mesh, not factory sewing patterns', 'left/right orientation not yet confirmed in a browser', ...(a.limitations ?? [])],
   };
 }
+// Meshy-exported single meshes, split by plane into approximate parts (tools/bake/derive-single-mesh.mjs). No pocket, fly or seam geometry.
+const MESHY_LIMITS = ['generated mesh: parts are plane cuts, so colour edges are approximate', 'no pocket, fly or seam geometry: use printed Trims'];
 const PANTS_PILOT = authored({
-  id: 'vfrb.pants-straight.pilot01', dir: 'pants-straight-pilot01', garment: /^pants$/i, slug: 'pants',
-  sha: { glb: '82c11c4e2b60f73beb0c6cec79214625f5a39da29fe89d8ec596d7ec824b90b8', manifest: 'a5e3f6222f3626225cfe7c11cbb16c6c9215a0a97b22f235528085ca6abcf48a', front: 'd9967a03522f329d37821f93e5e6f515807344b8198c056be8e9ad6fd0c256c0', back: 'b57d35df46c8210bfc366fa05a75ea45034d12deb8802b6b1b8ff2ad711a4ff3' },
-  frames: { front: { x0: -0.44457, x1: 0.44461, y0: -0.95, y1: 0.94999 }, back: { x0: -0.44461, x1: 0.44457, y0: -0.95, y1: 0.94999 } }, scale: 0.509, y: -0.05,
-  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' },
-    { node: 'side_pockets', colorKey: 'sidePockets', fallbackKey: 'body', detail: 'sidePockets' }, { node: 'fly', colorKey: 'fly', fallbackKey: 'body' }, { node: 'back_pockets', colorKey: 'backPockets', fallbackKey: 'body', detail: 'backPockets' }],
+  id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', garment: /^pants$/i, slug: 'pants', limitations: MESHY_LIMITS,
+  sha: { glb: '3713ac1a098edfc91b724cae8f7d5c0891b1ce7efc309835db84fc571236149e', manifest: 'f2e288cfa94a274726da7426746c8bed9c9d4e013ec272f3ee1467cab3256c29', front: '3228192d70d0168d92e4fcfcd66346cd9cf34ac2a5af0f02612a23eb73498a81', back: '265f5c3ff5d0c983698ac566c336534415ef39b9f28928015e43a8dbab56bfa8' },
+  frames: { front: { x0: -0.43069, x1: 0.43503, y0: -0.94898, y1: 0.94713 }, back: { x0: -0.4356, x1: 0.43069, y0: -0.95026, y1: 0.94713 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
+});
+const SHORTS_PILOT = authored({
+  id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', garment: /^shorts$/i, slug: 'shorts', limitations: MESHY_LIMITS,
+  sha: { glb: 'c01cc14fff5fc41df607d6cdbf1646eb5290b8050e52baf7665092d231ea8658', manifest: '08e33f862c83da17f906e92d50ddd94ffdb04ebf5bddb9171955ac83ef4a7058', front: 'ebaf75800d57c2ba768e1147cdb81b786b8637acf75a5be8371b638a80845883', back: '16f2f60a31ffe72dc8a196a39584fd36c794f02ff0a7b6deb227b37b0ffd9d6e' },
+  frames: { front: { x0: -0.85592, x1: 0.86388, y0: -0.93584, y1: 0.93661 }, back: { x0: -0.86308, x1: 0.84894, y0: -0.93801, y1: 0.93661 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const JOGGER_PILOT = authored({
   id: 'vfrb.pants-jogger.pilot01', dir: 'pants-jogger-pilot01', garment: /^jogger scrub pants$/i, slug: 'jogger-scrub-pants',
@@ -104,7 +111,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, PANTS_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, PANTS_PILOT, SHORTS_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

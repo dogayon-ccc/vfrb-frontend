@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { readGarmentGlb } from './glbRead.mjs';
+import { readGarmentGlb, axisTable } from './glbRead.mjs';
+import { deriveParts } from './derive-single-mesh.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
@@ -33,6 +34,17 @@ export const GARMENTS = {
       cuffs: { kind: 'tube', views: ['front', 'back'] }, side_pockets: { kind: 'surface', views: ['front'] }, drawstring: { kind: 'surface', views: ['front'] },
     },
   },
+  // Single-mesh source (Meshy export): split by plane into approximate parts first, see derive-single-mesh.mjs.
+  'pants-meshy': {
+    id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', glb: 'pants-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
+  'shorts-meshy': {
+    id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', glb: 'shorts-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
@@ -44,14 +56,6 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const len = v => Math.hypot(v[0], v[1], v[2]);
 const vtx = (p, i) => [p.position[i * 3], p.position[i * 3 + 1], p.position[i * 3 + 2]];
 
-// Mean (x, z) of the part's vertices at each height: the centre line of a hollow ring.
-function axisTable(p, bins = 96) {
-  let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i < p.position.length / 3; i++) { lo = Math.min(lo, p.position[i * 3 + 1]); hi = Math.max(hi, p.position[i * 3 + 1]); }
-  const sx = new Float64Array(bins), sz = new Float64Array(bins), n = new Float64Array(bins), at = y => Math.min(bins - 1, Math.max(0, Math.floor(((y - lo) / (hi - lo || 1)) * bins)));
-  for (let i = 0; i < p.position.length / 3; i++) { const b = at(p.position[i * 3 + 1]); sx[b] += p.position[i * 3]; sz[b] += p.position[i * 3 + 2]; n[b]++; }
-  return y => { const b = at(y); return [sx[b] / (n[b] || 1), sz[b] / (n[b] || 1)]; };
-}
 
 // Fraction of a part's triangles whose normal points away from the part's own centre line: ~1 right way out, ~0 inside out, ~0.5 double wall.
 function outwardShare(p) {
@@ -180,7 +184,7 @@ export function writeGlb(parts, srcJson) {
 
 export async function bake(name, glbFile) {
   const g = GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
-  const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts } = await readGarmentGlb(glbFile);
+  const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts, derived } = g.derive ? await deriveParts(glbFile, g.derive) : await readGarmentGlb(glbFile);
   const { parts, fixed } = repairInsideOut(srcParts, g), bytes = writeGlb(parts, srcJson), glbSha = sha(bytes);
   const panels = [], svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside
   for (const [node, spec] of Object.entries(g.parts)) {
@@ -205,7 +209,7 @@ export async function bake(name, glbFile) {
     frames[view] = { x0, x1, y0, y1 };
   }
   const manifest = {
-    mapping_version: '1.0.0', master_id: g.id, source_sha256: srcSha, processed_glb: g.glb, processed_sha256: glbSha,
+    mapping_version: '1.0.0', master_id: g.id, ...(derived ? { derived: { method: 'plane cuts of one source mesh (tools/bake/derive-single-mesh.mjs)', region_accuracy: 'approximate', ...derived } } : {}), source_sha256: srcSha, processed_glb: g.glb, processed_sha256: glbSha,
     conventions: { coordinates: 'glTF (Y up, +Z front)', unit: 'model_units_uncalibrated', uv_origin: 'glTF top-left', front_xy: 'x mirrored (xy.x = -x): the garment seen from outside', back_xy: 'xy.x = +x',
       part_names: 'node names are those of the authored GLB; leg_l is the viewer\'s left (-x) in the front view, as in tools/glb-extract/build_authored_garments.py', orientation_confirmed: false },
     notes: ['2D panels are orthographic print/design panels derived from the 3D mesh, NOT factory sewing patterns.',

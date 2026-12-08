@@ -59,3 +59,12 @@ export async function readGarmentGlb(file) {
   }
   return { json, parts };
 }
+
+// Mean (x, z) of the part's vertices at each height: the centre line of a hollow ring.
+export function axisTable(p, bins = 96) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < p.position.length / 3; i++) { lo = Math.min(lo, p.position[i * 3 + 1]); hi = Math.max(hi, p.position[i * 3 + 1]); }
+  const sx = new Float64Array(bins), sz = new Float64Array(bins), n = new Float64Array(bins), at = y => Math.min(bins - 1, Math.max(0, Math.floor(((y - lo) / (hi - lo || 1)) * bins)));
+  for (let i = 0; i < p.position.length / 3; i++) { const b = at(p.position[i * 3 + 1]); sx[b] += p.position[i * 3]; sz[b] += p.position[i * 3 + 2]; n[b]++; }
+  return y => { const b = at(y); return [sx[b] / (n[b] || 1), sz[b] / (n[b] || 1)]; };
+}

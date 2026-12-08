@@ -3,7 +3,7 @@ import { uvBakedAssetFor, bakedSleevesFor, bakedCombosFor, flatPanelNote, UV_BAK
 import { uvBakedCapabilityFor } from './garmentCapabilities';
 
 describe('pants pilot asset', () => {
-  const pants = UV_BAKED_ASSETS.find(a => a.id === 'vfrb.pants-straight.pilot01')!;
+  const pants = UV_BAKED_ASSETS.find(a => a.id === 'vfrb.pants-meshy.pilot01')!;
   it('stays rights_pending and hidden from customers', () => {
     expect(pants.rights).toBe('rights_pending');
     expect(uvBakedAssetFor('Pants', '', 'unisex', false)).toBeNull();
@@ -15,7 +15,12 @@ describe('pants pilot asset', () => {
     expect(uvBakedAssetFor('Pants', 'Short', null, true)).toBeNull();
   });
   it('derives colour zones from its parts', () => {
-    expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband', 'sidePockets', 'fly', 'backPockets']);
+    expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband']);
+  });
+  it('opens Shorts in flat panels in the pilot build only', () => {
+    expect(uvBakedAssetFor('Shorts', '', 'unisex', false)).toBeNull();
+    expect(uvBakedAssetFor('Shorts', null, null, true)?.id).toBe('vfrb.shorts-meshy.pilot01');
+    expect(uvBakedCapabilityFor('Shorts', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband']);
   });
 
   it('lists flat-panel combos only when pilot assets are allowed', () => {

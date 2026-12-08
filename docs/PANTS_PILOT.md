@@ -64,3 +64,14 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 
 ## Known limits (honest)
 - The authored Pants, Jogger and Skirt GLBs are procedurally lofted, simple shapes (no crotch seam detail, short calf, thin pocket lines). They are the only separable garment meshes available. Better looking garments need better source meshes with separate parts, not more code here.
+
+## Meshy-derived Pants and Shorts
+
+`Pants` and `Shorts` now open flat panels from real Meshy exports (`vfrb-models-v2.zip`, `vfrb-staged/pants.glb`, `shorts.glb`) instead of the lofted authored pants. The authored Jogger and Skirt are unchanged.
+
+- Source: single mesh, ~25k vertices / 50,000 triangles, no UVs, no normals, garment only. `source_sha256` is in each manifest. Maker, source and licence are still unknown, so both stay `rights_pending`.
+- `tools/bake/derive-single-mesh.mjs` cuts the mesh with straight planes (top 7% / 10% = waistband; below it, x<0 = `leg_l`, x>0 = `leg_r`), clips straddling triangles, computes normals and a planar front/back UV layout. Regions are approximate and the manifest says so (`derived`).
+- No pocket, fly or seam geometry exists in these meshes. Pockets and zips are printed Trims only. The old per-part pocket and fly colours of the authored pants are gone.
+- A solid Meshy export has an outer and an inner wall, so about half its faces point inward; only the outer wall (outward normal on the viewer's side) becomes a panel.
+- Left/right and front/back orientation are assumed from +Z, not confirmed in a browser. Left/right sides of the mesh are not mirror images (generated), so panel triangle counts differ per side.
+- Drift check: `MESHY_DIR=<dir with pants.glb, shorts.glb> AUTHORED_DIR=<authored dir> node tools/pants-bake-checks.mjs`.
