@@ -51,17 +51,17 @@ export const GARMENTS = {
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'polo-meshy': {
-    id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', glb: 'polo-meshy-pilot01.glb',
-    // collar = neck area above the shoulder line (|x| < 0.3, y > 0.756); body = everything else inside |x| <= 0.43; sleeves beyond it above y = -0.05
-    derive: { rest: [
-      { name: 'collar', cut: [[0, -0.3, 1], [0, 0.3, -1], [1, 0.756, 1]] },
-      { name: 'body', union: [
-        [[0, -0.43, 1], [0, 0.43, -1], [1, 0.756, -1]],
-        [[0, -0.43, 1], [0, -0.3, -1], [1, 0.756, 1]], [[0, 0.3, 1], [0, 0.43, -1], [1, 0.756, 1]],
-        [[0, -0.43, -1], [1, -0.05, -1]], [[0, 0.43, 1], [1, -0.05, -1]],
-      ] },
-      { name: 'sleeve_l', cut: [[0, -0.43, -1], [1, -0.05, 1]] }, { name: 'sleeve_r', cut: [[0, 0.43, 1], [1, -0.05, 1]] },
-    ] },
+    id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', glb: 'polo-meshy-pilot01.glb', dropSpecks: true,
+    // collar = neck area (|x| < 0.3, y > 0.756). Armhole = slanted line from the armpit (|x| 0.43, y 0.04) to the shoulder tip (|x| 0.56, y 0.72): x -/+ 0.19 y = 0.4224.
+    // Sleeves are beyond that line above the armpit; the body is everything else, so it keeps its shoulder slope and the whole torso wall.
+    derive: { rest: (() => {
+      const R = [1, -0.19], L = [-1, -0.19], AT = 0.4224, inB = [[R, AT, -1], [L, AT, -1]];
+      return [
+        { name: 'collar', cut: [[0, -0.3, 1], [0, 0.3, -1], [1, 0.756, 1]] },
+        { name: 'body', union: [[[1, 0.04, -1]], [[1, 0.04, 1], [1, 0.756, -1], ...inB], [[1, 0.756, 1], [0, -0.3, -1], ...inB], [[1, 0.756, 1], [0, 0.3, 1], ...inB]] },
+        { name: 'sleeve_l', cut: [[L, AT, 1], [1, 0.04, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, 0.04, 1]] },
+      ];
+    })() },
     layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, collar: { up: 0.24 } },
     parts: { collar: { kind: 'tube', views: ['front', 'back'] }, body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
   },
@@ -217,6 +217,8 @@ export async function bake(name, glbFile) {
       if (!tris.length) throw new Error(`${node}.${view} selects no triangles`);
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
       const outlineTris = spec.kind === 'tube' ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
+      // dropSpecks: a plane cut can leave tiny stray loops; keep only loops of at least 2% of the largest (opt-in, so older assets keep their hashes)
+      if (g.dropSpecks) { const big = Math.max(...loops.map(l => Math.abs(ringArea(l)))); loops.splice(0, loops.length, ...loops.filter(l => Math.abs(ringArea(l)) >= 0.02 * big)); }
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       for (const t of xy) for (const [x, y] of t) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
       panels.push({ id: `${node}.${view}`, part: node, view, material: p.material ?? node, tri_count: tris.length, outline: (loops.sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))[0] ?? []).map(([x, y]) => [r5(x), r5(-y)]),

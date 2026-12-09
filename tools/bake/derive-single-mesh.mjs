@@ -23,18 +23,19 @@ function smoothNormals(pos, index) {
 const volume = (pos, index) => { let v = 0; for (let t = 0; t < index.length; t += 3) { const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3; v += (pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1]) - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c]) + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c])) / 6; } return v; };
 
 // Clips a polygon (vertices {p, n}) to the side of an axis plane: keeps coord[axis] >= at when keep > 0, else <= at.
+// axis is 0 (x), 1 (y) or [wx, wy] for a slanted plane wx*x + wy*y = at.
 function clip(poly, axis, at, keep) {
-  const out = [], inside = v => (v.p[axis] - at) * keep >= 0;
+  const val = v => (Array.isArray(axis) ? axis[0] * v.p[0] + axis[1] * v.p[1] : v.p[axis]), out = [], inside = v => (val(v) - at) * keep >= 0;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length], ia = inside(a), ib = inside(b);
     if (ia) out.push(a);
-    if (ia !== ib) { const t = (at - a.p[axis]) / (b.p[axis] - a.p[axis]), l = (u, v) => u.map((x, k) => x + (v[k] - x) * t); out.push({ p: l(a.p, b.p), n: l(a.n, b.n) }); }
+    if (ia !== ib) { const t = (at - val(a)) / (val(b) - val(a)), l = (u, v) => u.map((x, k) => x + (v[k] - x) * t); out.push({ p: l(a.p, b.p), n: l(a.n, b.n) }); }
   }
   return out;
 }
 
 // spec: { band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
-// A cut is [axis, at, keep] (axis 0 = x, 1 = y; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
+// A cut is [axis, at, keep] (axis 0 = x, 1 = y, or [wx, wy] for a slanted plane; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
 export async function deriveParts(file, spec) {
   const { json, parts: src } = await readGarmentGlb(file);
   if (src.length !== 1) throw new Error(`derive: expected one mesh, found ${src.length}`);
