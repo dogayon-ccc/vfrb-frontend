@@ -56,7 +56,7 @@ export const panelTransform = (f: Frame) => `translate(${f.x1} ${f.y1}) scale(-1
 // Parts that come as a left/right pair, with the label for the match button.
 export const PART_PAIR: Record<string, [string, string]> = { leg_l: ['leg_r', 'both legs'], leg_r: ['leg_l', 'both legs'] };
 export const PART_LABEL: Record<string, string> = {
-  body: 'Body', sleeve_l: 'Left sleeve', sleeve_r: 'Right sleeve', neck_band: 'Neck band', chest_pocket: 'Chest pocket', lower_pockets: 'Lower pockets',
+  body: 'Body', collar: 'Collar', sleeve_l: 'Left sleeve', sleeve_r: 'Right sleeve', neck_band: 'Neck band', chest_pocket: 'Chest pocket', lower_pockets: 'Lower pockets',
   leg_l: 'Left leg', leg_r: 'Right leg', waistband: 'Waistband', side_pockets: 'Side pockets', fly: 'Fly', back_pockets: 'Back pockets', cuffs: 'Cuffs', drawstring: 'Drawstring', skirt_body: 'Skirt',
 };
 

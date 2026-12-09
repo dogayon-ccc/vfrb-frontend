@@ -83,3 +83,6 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 - Registered `rights_pending` (pilot build only), garment `Polo Shirt`, sleeve `Short`, fits male/unisex. Collar is a neck-area cut only; no fold, placket, pocket or button geometry: use printed Trims.
 - Limits: shoulder seam is approximate (vertical cut, not a real armhole); small notch at each armpit; orientation (front = +Z) not yet confirmed in a browser.
 - Not done: `scrub-top-women-three-quarter` and `lab-coat-long` — their sleeves hang along the body (|x| overlaps the torso down to y of about -0.7), so a vertical plane cannot separate them. Needs a slanted-axis sleeve cut; not faked.
+
+- Flat layout: `layout` in the baker spec moves the sleeves 0.2 outward and the collar 0.24 above the body in the flat view only (per-triangle xy-to-uv, so the GLB is unchanged: same sha). Frames of laid-out garments include the outline.
+- Known artefact: a thin sliver on each sleeve's inner edge below the armpit (plane-cut remnant).

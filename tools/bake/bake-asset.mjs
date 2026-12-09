@@ -62,6 +62,7 @@ export const GARMENTS = {
       ] },
       { name: 'sleeve_l', cut: [[0, -0.43, -1], [1, -0.05, 1]] }, { name: 'sleeve_r', cut: [[0, 0.43, 1], [1, -0.05, 1]] },
     ] },
+    layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, collar: { up: 0.24 } },
     parts: { collar: { kind: 'tube', views: ['front', 'back'] }, body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
   },
   'skirt-pencil': {
@@ -210,7 +211,9 @@ export async function bake(name, glbFile) {
     const p = parts.find(x => x.name === node); if (!p) throw new Error(`${node} is not in the GLB`);
     if (!p.uv || !p.normal) throw new Error(`${node} needs UVs and normals`);
     for (const view of spec.views) {
-      const { tris, projectedAreaRatio, grazingPct } = selectTriangles(p, spec, view), m = mapXY(view);
+      const { tris, projectedAreaRatio, grazingPct } = selectTriangles(p, spec, view), L = g.layout?.[node], base = mapXY(view);
+      // layout moves a piece apart in the flat view only (out = away from the centre line, up = above the body); each triangle keeps its own xy-to-uv map, so 3D is unchanged
+      const cx = p.position.filter((_, i) => i % 3 === 0).reduce((t, v) => t + v, 0) / (p.position.length / 3), m = P => base([P[0] + Math.sign(cx) * (L?.out ?? 0), P[1] + (L?.up ?? 0), P[2]]);
       if (!tris.length) throw new Error(`${node}.${view} selects no triangles`);
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
       const outlineTris = spec.kind === 'tube' ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
@@ -225,11 +228,13 @@ export async function bake(name, glbFile) {
   for (const view of ['front', 'back']) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of panels) if (p.view === view) for (const t of p.mesh.xy) for (const [x, y] of t) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    // A laid-out garment also frames its outline, which is wider than the viewer-side triangles; older assets keep their recorded frames.
+    if (g.layout) for (const p of panels) if (p.view === view) for (const [x, oy] of p.outline) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, -oy); y1 = Math.max(y1, -oy); }
     frames[view] = { x0, x1, y0, y1 };
   }
   const manifest = {
     mapping_version: '1.0.0', master_id: g.id, ...(derived ? { derived: { method: 'plane cuts of one source mesh (tools/bake/derive-single-mesh.mjs)', region_accuracy: 'approximate', ...derived } } : {}), source_sha256: srcSha, processed_glb: g.glb, processed_sha256: glbSha,
-    conventions: { coordinates: 'glTF (Y up, +Z front)', unit: 'model_units_uncalibrated', uv_origin: 'glTF top-left', front_xy: 'x mirrored (xy.x = -x): the garment seen from outside', back_xy: 'xy.x = +x',
+    ...(g.layout ? { layout: g.layout } : {}), conventions: { coordinates: 'glTF (Y up, +Z front)', unit: 'model_units_uncalibrated', uv_origin: 'glTF top-left', front_xy: 'x mirrored (xy.x = -x): the garment seen from outside', back_xy: 'xy.x = +x',
       part_names: 'node names are those of the authored GLB; leg_l is the viewer\'s left (-x) in the front view, as in tools/glb-extract/build_authored_garments.py', orientation_confirmed: false },
     notes: ['2D panels are orthographic print/design panels derived from the 3D mesh, NOT factory sewing patterns.',
       'Every panel triangle is a triangle of the GLB. Tubes (legs, waistband): outer wall only, on the viewer side of the per-height centre line, normal facing the viewer. Surface parts (pockets, fly): triangles whose normal faces the viewer.',

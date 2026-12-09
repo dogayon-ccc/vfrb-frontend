@@ -39,6 +39,8 @@ for (const a of M.UV_BAKED_ASSETS) {
     ok(sha(read('public' + a.panelSvg[v].url).filter(b => b !== 13)) === a.panelSvg[v].sha256, `${a.id}: ${v} panel SVG sha256 matches the registry`);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const p of m.panels) if (p.view === v) for (const t of p.mesh.xy) for (const [x, y] of t) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    // A laid-out garment (manifest.layout) also frames its outline, which can be wider than the viewer-side triangles.
+    if (m.layout) for (const p of m.panels) if (p.view === v) for (const [x, oy] of p.outline) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, -oy); y1 = Math.max(y1, -oy); }
     const f = a.frames[v];
     ok(Math.abs(f.x0 - x0) < 1e-5 && Math.abs(f.x1 - x1) < 1e-5 && Math.abs(f.y0 - y0) < 1e-5 && Math.abs(f.y1 - y1) < 1e-5, `${a.id}: ${v} frame equals the manifest extents`);
   }

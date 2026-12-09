@@ -59,9 +59,9 @@ const PANTS_PILOT = authored({
 });
 const POLO_PILOT = authored({
   id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'unisex'],
-  limitations: [...MESHY_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry, use printed Trims', 'sleeves are cut at a vertical plane, so the shoulder seam is approximate'],
-  sha: { glb: 'bf4df862dfd41af92ab135a63d784c519167729e611cedaeaebcd29c4e09ab1b', manifest: '38747282118cc4cc458c1e67bd4b6a54b0acdbf4d767530e13b9094a3c20f11d', front: 'fd53d2642ee580bf4aee83d049abfb92b5449ce5fdc75c69dc660ad5f212e2c5', back: '8766a9adab8f80e9b2e99220d4030c48c1b60f48ff66ef71577486f5135e338b' },
-  frames: { front: { x0: -0.76396, x1: 0.76759, y0: -0.9444, y1: 0.94621 }, back: { x0: -0.75172, x1: 0.75006, y0: -0.95053, y1: 0.94644 } }, scale: 0.509, y: -0.05,
+  limitations: [...MESHY_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry, use printed Trims', 'sleeves are cut at a vertical plane, so the shoulder seam is approximate', 'pieces are laid apart in the flat view only; 3D keeps the garment shape'],
+  sha: { glb: 'bf4df862dfd41af92ab135a63d784c519167729e611cedaeaebcd29c4e09ab1b', manifest: 'e0a332486e6aed1d5b7d2c1a4d5f0754780a37e6df92865af8cc1cede68645ac', front: '77aa4b6215b1581127f661dbaee3503754bedc273710b536ea2af907f48b5762', back: 'ca55b96e2663e325ffeeabd257c7b956ddce35792c571e51e8a4e4d6bf9589f6' },
+  frames: { front: { x0: -0.96396, x1: 0.96759, y0: -0.95025, y1: 1.18644 }, back: { x0: -0.96759, x1: 0.964, y0: -0.95053, y1: 1.18644 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }],
 });
 const SHORTS_PILOT = authored({
