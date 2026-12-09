@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readGarmentGlb, axisTable } from './glbRead.mjs';
 import { deriveParts } from './derive-single-mesh.mjs';
+import { shadePng } from './shade.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
@@ -29,7 +30,7 @@ function meshyTop(name, { ax, ay, k, collar }) {
   const rest = [...(collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body },
     { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }];
   return {
-    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, derive: { rest },
+    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest },
     layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, ...(collar ? { collar: { up: 0.24 } } : {}) },
     parts: Object.fromEntries(rest.map(r => [r.name, P])),
   };
@@ -51,17 +52,17 @@ const GARMENTS = {
   },
   // Single-mesh source (Meshy export): split by plane into approximate parts first, see derive-single-mesh.mjs.
   'pants-meshy': {
-    id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', glb: 'pants-meshy-pilot01.glb',
+    shade: true, id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', glb: 'pants-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'shorts-meshy': {
-    id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', glb: 'shorts-meshy-pilot01.glb',
+    shade: true, id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', glb: 'shorts-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'skirt-school-meshy': {
-    id: 'vfrb.skirt-school-meshy.pilot01', dir: 'skirt-school-meshy-pilot01', glb: 'skirt-school-meshy-pilot01.glb',
+    shade: true, id: 'vfrb.skirt-school-meshy.pilot01', dir: 'skirt-school-meshy-pilot01', glb: 'skirt-school-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
@@ -209,7 +210,7 @@ export async function bake(name, glbFile) {
   const g = GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
   const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts, derived } = g.derive ? await deriveParts(glbFile, g.derive) : await readGarmentGlb(glbFile);
   const { parts, fixed } = repairInsideOut(srcParts, g), bytes = writeGlb(parts, srcJson), glbSha = sha(bytes);
-  const panels = [], svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside
+  const panels = [], shadeTris = { front: [], back: [] }, svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside
   for (const [node, spec] of Object.entries(g.parts)) {
     const p = parts.find(x => x.name === node); if (!p) throw new Error(`${node} is not in the GLB`);
     if (!p.uv || !p.normal) throw new Error(`${node} needs UVs and normals`);
@@ -218,6 +219,8 @@ export async function bake(name, glbFile) {
       // layout moves a piece apart in the flat view only (out = away from the centre line, up = above the body); each triangle keeps its own xy-to-uv map, so 3D is unchanged
       const cx = p.position.filter((_, i) => i % 3 === 0).reduce((t, v) => t + v, 0) / (p.position.length / 3), m = P => base([P[0] + Math.sign(cx) * (L?.out ?? 0), P[1] + (L?.up ?? 0), P[2]]);
       if (!tris.length) throw new Error(`${node}.${view} selects no triangles`);
+      if (g.shade) shadeTris[view].push(...tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (view === 'front' ? q[2] : -q[2])),
+        n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) })));
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
       const outlineTris = spec.kind === 'tube' ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
       // dropSpecks: a plane cut can leave tiny stray loops; keep only loops of at least 2% of the largest (opt-in, so older assets keep their hashes)
@@ -254,8 +257,9 @@ export async function bake(name, glbFile) {
     const f = frames[view], vb = [f.x0, -f.y1, f.x1 - f.x0, f.y1 - f.y0].map(v => v.toFixed(5)).join(' ');
     svg[view] = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">\n${svgPaths[view].map(p => `<path id="clip-${p.node}-${view}" data-panel="${p.id}" d="${p.d}" fill="#3d5a80" fill-opacity=".35" stroke="#0b3c42" stroke-width=".002"/>`).join('\n')}\n</svg>\n`);
   }
-  return { files: { [g.glb]: bytes, 'mapping_manifest.json': manifestBytes, 'panels_front.svg': svg.front, 'panels_back.svg': svg.back },
-    registry: { sourceSha256: srcSha, glbSha256: glbSha, fixed, mappingSha256: sha(manifestBytes), panelSvg: { front: sha(svg.front), back: sha(svg.back) }, frames: Object.fromEntries(Object.entries(frames).map(([k, f]) => [k, Object.fromEntries(Object.entries(f).map(([a, b]) => [a, r5(b)]))])) },
+  const shade = g.shade ? { 'shade_front.png': shadePng(shadeTris.front, frames.front), 'shade_back.png': shadePng(shadeTris.back, frames.back) } : {};
+  return { files: { [g.glb]: bytes, 'mapping_manifest.json': manifestBytes, 'panels_front.svg': svg.front, 'panels_back.svg': svg.back, ...shade },
+    registry: { ...(g.shade ? { shadeSha256: { front: sha(shade['shade_front.png']), back: sha(shade['shade_back.png']) } } : {}), sourceSha256: srcSha, glbSha256: glbSha, fixed, mappingSha256: sha(manifestBytes), panelSvg: { front: sha(svg.front), back: sha(svg.back) }, frames: Object.fromEntries(Object.entries(frames).map(([k, f]) => [k, Object.fromEntries(Object.entries(f).map(([a, b]) => [a, r5(b)]))])) },
     summary: panels.map(p => `${p.id.padEnd(18)} tris ${String(p.tri_count).padStart(6)}  loops ${String(p.loops ?? '').padStart(2)}  areaRatio ${p.projected_area_ratio}  grazing ${p.grazing_pct}%`), dir: g.dir };
 }
 

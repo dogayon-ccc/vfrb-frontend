@@ -373,7 +373,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
             onPointerDownCapture={() => changeSide(s)}>
             <div className="ps-host" ref={el => { hosts.current[s] = el; }}>
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
-                {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} />}
+                {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} shade={asset.shade?.[s]} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
                 {s === side && <TraceLayer trace={trace} w={sheets[s].w} h={sheets[s].h} over />}
                 {s === side && sel?.box && !busy && tool === 'select' && !readOnly && (

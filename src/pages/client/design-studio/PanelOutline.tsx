@@ -4,7 +4,8 @@ import { edgeFor, DETAIL_PARTS, POCKET_PARTS, seamPanels, SEAM_FILL } from './pa
 import type { UvBakedAsset } from './studioAssets';
 import { TEX_W } from './panelCommon';
 
-export default function PanelOutline({ asset, side, panels, selPart, partColor, hidden, sheetW }: { asset: UvBakedAsset; side: PanelSide; panels: SvgPanel[]; selPart: string; partColor: (n: string) => string; hidden: (n: string) => boolean; sheetW: number }) {
+export default function PanelOutline({ asset, side, panels, selPart, partColor, hidden, sheetW, shade }: { asset: UvBakedAsset; side: PanelSide; panels: SvgPanel[]; selPart: string; partColor: (n: string) => string; hidden: (n: string) => boolean; sheetW: number; shade?: string }) {
+  const shown = panels.filter(p => !hidden(p.part)), { w, h } = frameSize(asset.frames[side]);
   return (
     <svg className="ps-outline" viewBox={`0 0 ${frameSize(asset.frames[side]).w} ${frameSize(asset.frames[side]).h}`} preserveAspectRatio="none" aria-hidden="true">
       <g transform={panelTransform(asset.frames[side])}>
@@ -21,6 +22,13 @@ export default function PanelOutline({ asset, side, panels, selPart, partColor, 
           <path key={`sel-${p.id}`} d={p.d} className="is-selected" fill="none" vectorEffect="non-scaling-stroke" pointerEvents="none" />
         ))}
       </g>
+      {/* Relief from the 3D mesh's own normals, multiplied over the colours and clipped to the pieces. Skipped when the asset has none. */}
+      {shade && (
+        <>
+          <clipPath id={`ps-shade-${side}`}>{shown.map(p => <path key={p.id} d={p.d} transform={panelTransform(asset.frames[side])} />)}</clipPath>
+          <image href={shade} x={0} y={0} width={w} height={h} preserveAspectRatio="none" clipPath={`url(#ps-shade-${side})`} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />
+        </>
+      )}
     </svg>
   );
 }

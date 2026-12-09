@@ -93,3 +93,6 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 - `blouse-meshy` (`blazer-blouse-blue.glb`, armpit |x| 0.45 at y 0.05, slope 0.2) and `collarless-blazer-meshy` (`collarless-blazer-short.glb`, armpit |x| 0.47, slope 0.2): body + two sleeves, `rights_pending`, fit female (catalog source), sleeve Short. No collar piece: the mesh gives no clean neck cut, so none is invented.
 - Polo now opens flat panels for every fit (male, female, unisex): its mesh is a unisex model.
 - Limits as for the polo: straight armhole, no pocket or placket geometry, a small tail on each sleeve's inner edge near the armpit.
+
+## Relief shade (2D)
+`tools/bake/shade.mjs` rasterises the mesh's own vertex normals (lit from the front-top-left, z-buffered to the viewer-side wall) into `shade_front.png` / `shade_back.png` on each Meshy asset's panel frame. `PanelOutline` multiplies it over the piece colours, clipped to the visible pieces (`asset.shade`, optional). Folds, plackets, buttons and cuffs appear only where the mesh has them. Manifest, GLB and panel SVG bytes are unchanged. Artwork, thumbnails and PNG export are not shaded yet.
