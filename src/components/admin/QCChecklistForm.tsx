@@ -34,7 +34,7 @@ export function parsePieceList(text: string, max: number) {
 const emptyFail = () => ({ piece_no: '', defect_code: '', notes: '', component: '', size_label: '' });
 const errText = (e: any, fallback: string) => {
   const d = e.response?.data;
-  if (e.response?.status === 403) return 'Only QC staff or a manager can record QC. This account is not assigned to the QC station.';
+  if (e.response?.status === 403) return d?.message ?? 'Only QC staff or a manager can record QC. This account is not assigned to the QC station.';
   const first = d?.errors && Object.values(d.errors as Record<string, string[]>)[0]?.[0];
   return first ?? d?.message ?? fallback;
 };

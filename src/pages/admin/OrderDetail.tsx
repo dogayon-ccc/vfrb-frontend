@@ -264,13 +264,13 @@ function StaffCheck({ rec, setToast, onSaved }: any) {
     } finally { setBusy(false); }
   };
   const v = rec.staff_feedback;
-  if (!getIsManager()) return <span style={{ color:'var(--text-subtle)' }}>{v === 'accept' ? 'Suits' : v === 'reject' ? 'Wrong pick' : '—'}</span>;
+  if (!getIsManager()) return <span style={{ color:'var(--text-subtle)' }}>{v === 'accept' ? 'Suits' : v === 'reject' ? "Doesn't suit" : '—'}</span>;
   return (
     <div className="adm-verdict" role="group" aria-label={`Staff check for ${rec.material_name ?? 'material'}`}>
       <button type="button" className={`adm-btn${v === 'accept' ? ' on ok' : ''}`} disabled={busy} aria-pressed={v === 'accept'}
         onClick={() => send(v === 'accept' ? 'clear' : 'accept')}>Suits</button>
       <button type="button" className={`adm-btn${v === 'reject' ? ' on no' : ''}`} disabled={busy} aria-pressed={v === 'reject'}
-        onClick={() => send(v === 'reject' ? 'clear' : 'reject')}>Wrong pick</button>
+        onClick={() => send(v === 'reject' ? 'clear' : 'reject')}>Doesn't suit</button>
     </div>
   );
 }
