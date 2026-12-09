@@ -57,12 +57,29 @@ const PANTS_PILOT = authored({
   frames: { front: { x0: -0.43069, x1: 0.43503, y0: -0.94898, y1: 0.94713 }, back: { x0: -0.4356, x1: 0.43069, y0: -0.95026, y1: 0.94713 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
+// Short-sleeve Meshy tops: armhole is a straight slanted cut, and the pieces are laid apart in the flat view only (3D keeps the garment shape).
+const TOP_LIMITS = ['armhole is a straight slanted cut, so the sleeve cap and shoulder seam are approximate', 'pieces are laid apart in the flat view only'];
+const SLEEVES: UvBakedPart[] = [{ node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }];
 const POLO_PILOT = authored({
-  id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'unisex'],
-  limitations: [...MESHY_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry, use printed Trims', 'armhole is a straight slanted cut, so the sleeve cap and shoulder seam are approximate', 'pieces are laid apart in the flat view only; 3D keeps the garment shape'],
+  id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'female', 'unisex'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
   sha: { glb: '9df98877f52f81444fb8f7ec9791c7370b748ebe0d72bc4ac04fef1c9616abfd', manifest: '1d6d6b990ec89a446923d61639692e8fdbe930b33e40ed6b1136007e6e711486', front: '53a96dea7e937815fd43177b2b76f1245776221099402b584d2b835b83310d84', back: 'c076cf5838cd5cfa5bdf7e94d8274289b69e55129513b1034bc7b4579c3b5162' },
   frames: { front: { x0: -0.96396, x1: 0.96759, y0: -0.95025, y1: 1.18644 }, back: { x0: -0.96759, x1: 0.964, y0: -0.95053, y1: 1.18644 } }, scale: 0.509, y: -0.05,
-  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }],
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const BLOUSE_PILOT = authored({
+  id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
+  sha: { glb: '2dcbe938cafed0bfd4fea9e1a37fde7bdcda6efe05b73b15ecf9af1d37fd0f58', manifest: '7fc1e2dd79467c5fc8cd15edd4b4b07208a770853be2cf7956a888d0a13725c1', front: '9872bb9e21b3dddfffad7c57f7ff1327cf299cea3b00d5615d12ccbd265e02c3', back: '815040c95b4c0953bc7025d74b66a6064453d8fd748b3150c29f45b78fddc885' },
+  frames: { front: { x0: -1.02637, x1: 1.03067, y0: -0.95056, y1: 0.94677 }, back: { x0: -1.03063, x1: 1.02667, y0: -0.95056, y1: 0.94677 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+const COLLARLESS_PILOT = authored({
+  id: 'vfrb.collarless-blazer-meshy.pilot01', dir: 'collarless-blazer-meshy-pilot01', garment: /^collarless blazer$/i, slug: 'collarless-blazer', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
+  sha: { glb: 'b695cfc3f05ea02593712ac49d133fe184d371650d1260494752ac4cb024a8c4', manifest: 'a5f67ad9f8ced6301e46ede5c2b2fb016b0d140932cbbad332016d0c99268052', front: '33e421a43492d7affd9e4814f36d36570890267eca8e98f13547037516813126', back: 'b13c15ed5824762fc2ebc8e8a82ef152cc31b8ff2b2d6e45e8c19436b3d4ddd2' },
+  frames: { front: { x0: -1.10622, x1: 1.11133, y0: -0.94878, y1: 0.94604 }, back: { x0: -1.1111, x1: 1.10622, y0: -0.9489, y1: 0.94604 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const SHORTS_PILOT = authored({
   id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', garment: /^shorts$/i, slug: 'shorts', limitations: MESHY_LIMITS,
@@ -124,7 +141,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

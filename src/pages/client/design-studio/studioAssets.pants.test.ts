@@ -24,6 +24,19 @@ describe('pants pilot asset', () => {
     expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', true)?.parts.map(p => p.node)).toEqual(['body', 'collar', 'sleeve_l', 'sleeve_r']);
   });
 
+  it('opens Blouse and Collarless Blazer (short sleeve, female) in flat panels in the pilot build only', () => {
+    for (const [g, id, nodes] of [['Blouse', 'vfrb.blouse-meshy.pilot01', ['body', 'sleeve_l', 'sleeve_r']], ['Collarless Blazer', 'vfrb.collarless-blazer-meshy.pilot01', ['body', 'sleeve_l', 'sleeve_r']]] as const) {
+      expect(uvBakedAssetFor(g, 'Short', 'female', false)).toBeNull();
+      expect(uvBakedAssetFor(g, 'Short', 'female', true)?.id).toBe(id);
+      expect(uvBakedAssetFor(g, 'Short', 'female', true)?.parts.map(p => p.node)).toEqual(nodes);
+      expect(uvBakedAssetFor(g, 'Short', 'male', true)).toBeNull();
+    }
+  });
+
+  it('opens Polo Shirt for every fit', () => {
+    for (const fit of ['male', 'female', 'unisex']) expect(uvBakedAssetFor('Polo Shirt', 'Short', fit, true)?.id).toBe('vfrb.polo-meshy.pilot01');
+  });
+
   it('opens Shorts in flat panels in the pilot build only', () => {
     expect(uvBakedAssetFor('Shorts', '', 'unisex', false)).toBeNull();
     expect(uvBakedAssetFor('Shorts', null, null, true)?.id).toBe('vfrb.shorts-meshy.pilot01');

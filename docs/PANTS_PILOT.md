@@ -86,3 +86,10 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 
 - Flat layout: `layout` in the baker spec moves the sleeves 0.2 outward and the collar 0.24 above the body in the flat view only (per-triangle xy-to-uv, so the GLB is unchanged: same sha). Frames of laid-out garments include the outline.
 - `dropSpecks` removes tiny stray loops left by plane cuts (polo only, so other assets keep their hashes).
+
+## Meshy-derived Blouse and Collarless Blazer (short sleeve)
+
+- `meshyTop()` in `tools/bake/bake-asset.mjs` builds the derive spec for a short-sleeve top from the armpit point, armhole slope and an optional collar; polo, blouse and collarless blazer use it (polo bytes unchanged: `--check` passes).
+- `blouse-meshy` (`blazer-blouse-blue.glb`, armpit |x| 0.45 at y 0.05, slope 0.2) and `collarless-blazer-meshy` (`collarless-blazer-short.glb`, armpit |x| 0.47, slope 0.2): body + two sleeves, `rights_pending`, fit female (catalog source), sleeve Short. No collar piece: the mesh gives no clean neck cut, so none is invented.
+- Polo now opens flat panels for every fit (male, female, unisex): its mesh is a unisex model.
+- Limits as for the polo: straight armhole, no pocket or placket geometry, a small tail on each sleeve's inner edge near the armpit.

@@ -19,7 +19,22 @@ const r5 = x => Number(x.toFixed(5)), r6 = x => Number(x.toFixed(6));
 
 // tube: hollow ring around a vertical axis, only the outer wall on the viewer's side belongs to a panel.
 // surface: a patch lying on the garment, belongs to the view its normal faces.
-export const GARMENTS = {
+export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line from the armpit (ax, ay) with slope k (x per y); the body keeps the shoulder slope.
+// collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
+function meshyTop(name, { ax, ay, k, collar }) {
+  const R = [1, -k], L = [-1, -k], AT = +(ax - k * ay).toFixed(4), inB = [[R, AT, -1], [L, AT, -1]], P = { kind: 'tube', views: ['front', 'back'] };
+  const body = collar
+    ? [[[1, ay, -1]], [[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
+    : [[[1, ay, -1]], [[1, ay, 1], ...inB]];
+  const rest = [...(collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body },
+    { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }];
+  return {
+    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, derive: { rest },
+    layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, ...(collar ? { collar: { up: 0.24 } } : {}) },
+    parts: Object.fromEntries(rest.map(r => [r.name, P])),
+  };
+}
+const GARMENTS = {
   'pants-straight': {
     id: 'vfrb.pants-straight.pilot01', dir: 'pants-straight-pilot01', glb: 'pants-straight-pilot01.glb',
     parts: {
@@ -50,21 +65,9 @@ export const GARMENTS = {
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
-  'polo-meshy': {
-    id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', glb: 'polo-meshy-pilot01.glb', dropSpecks: true,
-    // collar = neck area (|x| < 0.3, y > 0.756). Armhole = slanted line from the armpit (|x| 0.43, y 0.04) to the shoulder tip (|x| 0.56, y 0.72): x -/+ 0.19 y = 0.4224.
-    // Sleeves are beyond that line above the armpit; the body is everything else, so it keeps its shoulder slope and the whole torso wall.
-    derive: { rest: (() => {
-      const R = [1, -0.19], L = [-1, -0.19], AT = 0.4224, inB = [[R, AT, -1], [L, AT, -1]];
-      return [
-        { name: 'collar', cut: [[0, -0.3, 1], [0, 0.3, -1], [1, 0.756, 1]] },
-        { name: 'body', union: [[[1, 0.04, -1]], [[1, 0.04, 1], [1, 0.756, -1], ...inB], [[1, 0.756, 1], [0, -0.3, -1], ...inB], [[1, 0.756, 1], [0, 0.3, 1], ...inB]] },
-        { name: 'sleeve_l', cut: [[L, AT, 1], [1, 0.04, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, 0.04, 1]] },
-      ];
-    })() },
-    layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, collar: { up: 0.24 } },
-    parts: { collar: { kind: 'tube', views: ['front', 'back'] }, body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
-  },
+  'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 } }),
+  'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),
+  'collarless-blazer-meshy': meshyTop('collarless-blazer', { ax: 0.47, ay: 0.05, k: 0.2 }),
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
