@@ -59,10 +59,10 @@ const PANTS_PILOT = authored({
 });
 const POLO_PILOT = authored({
   id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'unisex'],
-  limitations: [...MESHY_LIMITS, 'no collar, placket or button geometry: use printed Trims', 'sleeves are cut at a vertical plane, so the shoulder seam is approximate'],
-  sha: { glb: 'e993fc39527ed4e67eec2920659d77cfe6b8bde8e328aa00ea4b5037a9b64acd', manifest: 'ca680adc678c836c2cece046c55ddfeec0f657e01e98d161f85b1bbe3edacfbc', front: 'b6892ca4621a1cef19b34c6bb8dec1e2a39d359f8a1e9f597667e6a7cd4bd54e', back: '6499180980fbd1e5f2a90da17a812f5fedb3c15de63c9d4f83bce465f900aad4' },
-  frames: { front: { x0: -0.76396, x1: 0.76759, y0: -0.94347, y1: 0.94494 }, back: { x0: -0.75172, x1: 0.75006, y0: -0.95053, y1: 0.94644 } }, scale: 0.509, y: -0.05,
-  parts: [{ node: 'body', colorKey: 'body' }, { node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }],
+  limitations: [...MESHY_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry, use printed Trims', 'sleeves are cut at a vertical plane, so the shoulder seam is approximate'],
+  sha: { glb: 'bf4df862dfd41af92ab135a63d784c519167729e611cedaeaebcd29c4e09ab1b', manifest: '38747282118cc4cc458c1e67bd4b6a54b0acdbf4d767530e13b9094a3c20f11d', front: 'fd53d2642ee580bf4aee83d049abfb92b5449ce5fdc75c69dc660ad5f212e2c5', back: '8766a9adab8f80e9b2e99220d4030c48c1b60f48ff66ef71577486f5135e338b' },
+  frames: { front: { x0: -0.76396, x1: 0.76759, y0: -0.9444, y1: 0.94621 }, back: { x0: -0.75172, x1: 0.75006, y0: -0.95053, y1: 0.94644 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }],
 });
 const SHORTS_PILOT = authored({
   id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', garment: /^shorts$/i, slug: 'shorts', limitations: MESHY_LIMITS,

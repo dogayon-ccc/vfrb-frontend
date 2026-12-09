@@ -52,11 +52,17 @@ export const GARMENTS = {
   },
   'polo-meshy': {
     id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', glb: 'polo-meshy-pilot01.glb',
+    // collar = neck area above the shoulder line (|x| < 0.3, y > 0.756); body = everything else inside |x| <= 0.43; sleeves beyond it above y = -0.05
     derive: { rest: [
-      { name: 'body', union: [[[0, -0.43, 1], [0, 0.43, -1]], [[1, -0.05, -1]]] },
+      { name: 'collar', cut: [[0, -0.3, 1], [0, 0.3, -1], [1, 0.756, 1]] },
+      { name: 'body', union: [
+        [[0, -0.43, 1], [0, 0.43, -1], [1, 0.756, -1]],
+        [[0, -0.43, 1], [0, -0.3, -1], [1, 0.756, 1]], [[0, 0.3, 1], [0, 0.43, -1], [1, 0.756, 1]],
+        [[0, -0.43, -1], [1, -0.05, -1]], [[0, 0.43, 1], [1, -0.05, -1]],
+      ] },
       { name: 'sleeve_l', cut: [[0, -0.43, -1], [1, -0.05, 1]] }, { name: 'sleeve_r', cut: [[0, 0.43, 1], [1, -0.05, 1]] },
     ] },
-    parts: { body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
+    parts: { collar: { kind: 'tube', views: ['front', 'back'] }, body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
   },
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',

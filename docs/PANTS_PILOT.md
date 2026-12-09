@@ -79,7 +79,7 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 
 ## Meshy-derived Polo Shirt (short sleeve)
 
-- `polo-meshy` in `tools/bake/bake-asset.mjs`: body, `sleeve_l`, `sleeve_r` from `polo-shirt-unisex-short.glb`, cut at vertical planes |x| = 0.43 above y = -0.05 (derive spec `cut`/`union`).
-- Registered `rights_pending` (pilot build only), garment `Polo Shirt`, sleeve `Short`, fits male/unisex. No collar, placket or button geometry: use printed Trims.
+- `polo-meshy` in `tools/bake/bake-asset.mjs`: `collar` (|x| < 0.3, y > 0.756), `body`, `sleeve_l`, `sleeve_r` from `polo-shirt-unisex-short.glb`; sleeves cut at |x| = 0.43 above y = -0.05 (derive spec `cut`/`union`).
+- Registered `rights_pending` (pilot build only), garment `Polo Shirt`, sleeve `Short`, fits male/unisex. Collar is a neck-area cut only; no fold, placket, pocket or button geometry: use printed Trims.
 - Limits: shoulder seam is approximate (vertical cut, not a real armhole); small notch at each armpit; orientation (front = +Z) not yet confirmed in a browser.
 - Not done: `scrub-top-women-three-quarter` and `lab-coat-long` — their sleeves hang along the body (|x| overlaps the torso down to y of about -0.7), so a vertical plane cannot separate them. Needs a slanted-axis sleeve cut; not faked.
