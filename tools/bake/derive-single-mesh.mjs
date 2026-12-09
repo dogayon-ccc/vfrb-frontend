@@ -33,7 +33,8 @@ function clip(poly, axis, at, keep) {
   return out;
 }
 
-// spec: { band?: { name, top }, rest: [{ name, xSign? }] }. band = the top fraction of the height; rest = what is below it, optionally cut at x = 0 into two halves.
+// spec: { band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
+// A cut is [axis, at, keep] (axis 0 = x, 1 = y; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
 export async function deriveParts(file, spec) {
   const { json, parts: src } = await readGarmentGlb(file);
   if (src.length !== 1) throw new Error(`derive: expected one mesh, found ${src.length}`);
@@ -46,11 +47,14 @@ export async function deriveParts(file, spec) {
   const cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, soup = [];
   for (let t = 0; t < index.length; t += 3) soup.push([0, 1, 2].map(k => ({ p: [...pos.subarray(index[t + k] * 3, index[t + k] * 3 + 3)], n: [...nrm.subarray(index[t + k] * 3, index[t + k] * 3 + 3)] })));
   const regions = [];
-  if (spec.band) regions.push({ name: spec.band.name, cut: [[1, cutY, 1]] });
-  for (const r of spec.rest) regions.push({ name: r.name, cut: [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, 0, r.xSign]] : [])] });
+  if (spec.band) regions.push({ name: spec.band.name, any: [[[1, cutY, 1]]] });
+  for (const r of spec.rest) {
+    const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, 0, r.xSign]] : []), ...(r.cut ?? [])];
+    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]) });
+  }
   const parts = [], sourceTris = index.length / 3;
   for (const r of regions) {
-    const polys = soup.map(tri => r.cut.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3);
+    const polys = r.any.flatMap(conj => soup.map(tri => conj.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3));
     if (!polys.length) throw new Error(`derive: ${r.name} has no triangles`);
     const tris = polys.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
     // Indexed copy only to find the per-height centre line that decides front/back.

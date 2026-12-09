@@ -60,7 +60,7 @@ ok(M.bakedAssetForDesign(tee, { front: [{ text: 'old logo' }], back: [] }, false
 ok(M.bakedAssetForDesign({ ...tee, patterns: { body: 'stripes' } }, null, false) === null && M.bakedAssetForDesign({ ...tee, patterns: { body: 'solid' } }, null, false) === mens, 'gate: patterns keep the classic editor, solid does not');
 ok(M.bakedAssetForDesign({ ...tee, inspirationId: 'x' }, null, false) === null, 'gate: a design opened from a photo stays classic');
 ok(M.bakedAssetForDesign({ ...tee, assetId: mens.id, patterns: { body: 'stripes' } }, { front: [{}] }, false) === mens, 'gate: a design saved on this asset stays on it');
-ok(M.uvBakedAssetFor('Polo Shirt', 'Short', 'male', true) === null && M.uvBakedAssetFor(null, 'Short', 'male', true) === null, 'other garments and blank designs have none');
+ok(M.uvBakedAssetFor('Blazer', 'Short', 'male', true) === null && M.uvBakedAssetFor(null, 'Short', 'male', true) === null, 'other garments and blank designs have none');
 ok(M.pilotEnabled() === false, 'pilot flag is off when the build env is unset');
 
 const ref = M.assetRefFor(pilot);

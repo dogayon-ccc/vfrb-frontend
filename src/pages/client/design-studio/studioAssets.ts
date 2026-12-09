@@ -37,11 +37,11 @@ function tee(cut: 'mens' | 'womens' | 'long', fits: string[], sha: { glb: string
 }
 
 // VFRB's authored bottoms: panels derived from each GLB's own triangles (node tools/bake/bake-asset.mjs <name> <glb> --check proves the files match).
-interface Authored { id: string; dir: string; garment: RegExp; slug: string; sha: { glb: string; manifest: string; front: string; back: string }; frames: UvBakedAsset['frames']; scale: number; y: number; parts: UvBakedPart[]; limitations?: string[] }
+interface Authored { id: string; dir: string; garment: RegExp; slug: string; sha: { glb: string; manifest: string; front: string; back: string }; frames: UvBakedAsset['frames']; scale: number; y: number; parts: UvBakedPart[]; limitations?: string[]; sleeve?: string; fits?: string[] }
 function authored(a: Authored): UvBakedAsset {
   const base = `/studio-assets/${a.dir}`, file = (n: string) => `${base}/${n}`;
   return {
-    id: a.id, version: '1.0.0', garment: a.garment, sleeve: '', fits: ['unisex'], slug: a.slug,
+    id: a.id, version: '1.0.0', garment: a.garment, sleeve: a.sleeve ?? '', fits: a.fits ?? ['unisex'], slug: a.slug,
     glb: file(`${a.dir}.glb`), glbSha256: a.sha.glb, manifest: file('mapping_manifest.json'), mappingSha256: a.sha.manifest, mappingVersion: '1.0.0',
     rights: 'rights_pending', xMirror: true, exactOutline: true,
     panelSvg: { front: { url: file('panels_front.svg'), sha256: a.sha.front }, back: { url: file('panels_back.svg'), sha256: a.sha.back } },
@@ -56,6 +56,13 @@ const PANTS_PILOT = authored({
   sha: { glb: '6a3e5d7f6c873d2e6ccb21ddac5f963cebf50d57f493171bd5d45609e15b780f', manifest: '338f8018d18fa692963afdd2f19d04cdffa8db7eef9649cc66f313d7f06d28d0', front: '3228192d70d0168d92e4fcfcd66346cd9cf34ac2a5af0f02612a23eb73498a81', back: '265f5c3ff5d0c983698ac566c336534415ef39b9f28928015e43a8dbab56bfa8' },
   frames: { front: { x0: -0.43069, x1: 0.43503, y0: -0.94898, y1: 0.94713 }, back: { x0: -0.4356, x1: 0.43069, y0: -0.95026, y1: 0.94713 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
+});
+const POLO_PILOT = authored({
+  id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'unisex'],
+  limitations: [...MESHY_LIMITS, 'no collar, placket or button geometry: use printed Trims', 'sleeves are cut at a vertical plane, so the shoulder seam is approximate'],
+  sha: { glb: 'e993fc39527ed4e67eec2920659d77cfe6b8bde8e328aa00ea4b5037a9b64acd', manifest: 'ca680adc678c836c2cece046c55ddfeec0f657e01e98d161f85b1bbe3edacfbc', front: 'b6892ca4621a1cef19b34c6bb8dec1e2a39d359f8a1e9f597667e6a7cd4bd54e', back: '6499180980fbd1e5f2a90da17a812f5fedb3c15de63c9d4f83bce465f900aad4' },
+  frames: { front: { x0: -0.76396, x1: 0.76759, y0: -0.94347, y1: 0.94494 }, back: { x0: -0.75172, x1: 0.75006, y0: -0.95053, y1: 0.94644 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }],
 });
 const SHORTS_PILOT = authored({
   id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', garment: /^shorts$/i, slug: 'shorts', limitations: MESHY_LIMITS,
@@ -117,7 +124,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [{
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

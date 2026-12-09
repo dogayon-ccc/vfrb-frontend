@@ -14,16 +14,16 @@ const M = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else { fail++; console.log('FAIL ' + n); } };
 
-const NAME = { 'vfrb.pants-meshy.pilot01': 'Pants', 'vfrb.shorts-meshy.pilot01': 'Shorts', 'vfrb.skirt-school-meshy.pilot01': 'Pleated Skirt', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
-const IDS = ['vfrb.pants-meshy.pilot01', 'vfrb.shorts-meshy.pilot01', 'vfrb.skirt-school-meshy.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
+const NAME = { 'vfrb.polo-meshy.pilot01': 'Polo Shirt', 'vfrb.pants-meshy.pilot01': 'Pants', 'vfrb.shorts-meshy.pilot01': 'Shorts', 'vfrb.skirt-school-meshy.pilot01': 'Pleated Skirt', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
+const IDS = ['vfrb.polo-meshy.pilot01', 'vfrb.pants-meshy.pilot01', 'vfrb.shorts-meshy.pilot01', 'vfrb.skirt-school-meshy.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
 async function checkAsset(id) {
-const a = M.UV_BAKED_ASSETS.find(x => x.id === id);
+const a = M.UV_BAKED_ASSETS.find(x => x.id === id), SL = a.sleeve, fit = a.fits[0];
 
 ok(!!a, 'registry: pants entry exists');
 ok(a.rights === 'rights_pending', 'rights: pants stays rights_pending until the owner documents source and licence');
-ok(M.uvBakedAssetFor(NAME[id], '', 'unisex', false) === null && M.uvBakedAssetFor(NAME[id], null, null, false) === null && M.bakedSleevesFor(NAME[id], false).length === 0, 'gate: hidden from customers without VITE_STUDIO_PILOT');
-ok(M.uvBakedAssetFor(NAME[id], null, null, true) === a && M.uvBakedAssetFor(NAME[id], '', 'unisex', true) === a, 'gate: pilot build finds pants for a null or empty sleeve');
-ok(M.uvBakedAssetFor(NAME[id], 'Short', null, true) === null, 'lookup: a sleeve value never matches pants');
+ok(M.uvBakedAssetFor(NAME[id], SL, fit, false) === null && M.bakedSleevesFor(NAME[id], false).length === 0, 'gate: hidden from customers without VITE_STUDIO_PILOT');
+ok(M.uvBakedAssetFor(NAME[id], SL || null, fit, true) === a && M.uvBakedAssetFor(NAME[id], SL, 'unisex', true) === a, 'gate: pilot build finds the asset for its own sleeve');
+ok(M.uvBakedAssetFor(NAME[id], SL ? 'Long' : 'Short', null, true) === null, 'lookup: a different sleeve never matches');
 
 const man = JSON.parse(read('public' + a.manifest.replace(/^\//, '/')));
 ok(sha(read('public' + a.manifest)) === a.mappingSha256 && sha(read('public' + a.glb)) === a.glbSha256, 'sha: manifest and glb match the registry');
@@ -64,7 +64,7 @@ for (const n of Object.keys(man.parts).filter(k => man.panels.some(p => p.id ===
 }
 // Drift guard: the committed files equal a fresh bake of the recorded source. AUTHORED_DIR holds pants-straight.glb, pants-jogger.glb and skirt-pencil-lofted.glb.
 // MESHY_DIR holds the staged Meshy exports (pants.glb, shorts.glb, school-skirt.glb).
-const SRC = { 'vfrb.pants-meshy.pilot01': ['pants-meshy', 'pants.glb', 'meshy'], 'vfrb.shorts-meshy.pilot01': ['shorts-meshy', 'shorts.glb', 'meshy'], 'vfrb.skirt-school-meshy.pilot01': ['skirt-school-meshy', 'school-skirt.glb', 'meshy'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
+const SRC = { 'vfrb.polo-meshy.pilot01': ['polo-meshy', 'polo-shirt-unisex-short.glb', 'meshy'], 'vfrb.pants-meshy.pilot01': ['pants-meshy', 'pants.glb', 'meshy'], 'vfrb.shorts-meshy.pilot01': ['shorts-meshy', 'shorts.glb', 'meshy'], 'vfrb.skirt-school-meshy.pilot01': ['skirt-school-meshy', 'school-skirt.glb', 'meshy'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
 const dir = process.env.AUTHORED_DIR ?? (process.env.PANTS_SOURCE_GLB ? process.env.PANTS_SOURCE_GLB.replace(/[\\/][^\\/]+$/, '') : null);
 function drift(id) {
   const [name, file, kind] = SRC[id], base = kind === 'meshy' ? process.env.MESHY_DIR : dir;

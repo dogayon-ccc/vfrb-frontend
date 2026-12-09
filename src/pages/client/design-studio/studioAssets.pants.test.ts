@@ -17,6 +17,13 @@ describe('pants pilot asset', () => {
   it('derives colour zones from its parts', () => {
     expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband']);
   });
+  it('opens Polo Shirt (short sleeve) in flat panels in the pilot build only', () => {
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', false)).toBeNull();
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', true)?.id).toBe('vfrb.polo-meshy.pilot01');
+    expect(uvBakedAssetFor('Polo Shirt', 'Long', 'male', true)).toBeNull();
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', true)?.parts.map(p => p.node)).toEqual(['body', 'sleeve_l', 'sleeve_r']);
+  });
+
   it('opens Shorts in flat panels in the pilot build only', () => {
     expect(uvBakedAssetFor('Shorts', '', 'unisex', false)).toBeNull();
     expect(uvBakedAssetFor('Shorts', null, null, true)?.id).toBe('vfrb.shorts-meshy.pilot01');

@@ -50,6 +50,14 @@ export const GARMENTS = {
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
+  'polo-meshy': {
+    id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', glb: 'polo-meshy-pilot01.glb',
+    derive: { rest: [
+      { name: 'body', union: [[[0, -0.43, 1], [0, 0.43, -1]], [[1, -0.05, -1]]] },
+      { name: 'sleeve_l', cut: [[0, -0.43, -1], [1, -0.05, 1]] }, { name: 'sleeve_r', cut: [[0, 0.43, 1], [1, -0.05, 1]] },
+    ] },
+    parts: { body: { kind: 'tube', views: ['front', 'back'] }, sleeve_l: { kind: 'tube', views: ['front', 'back'] }, sleeve_r: { kind: 'tube', views: ['front', 'back'] } },
+  },
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },

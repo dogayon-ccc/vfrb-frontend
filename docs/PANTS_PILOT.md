@@ -76,3 +76,10 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 - Left/right and front/back orientation are assumed from +Z, not confirmed in a browser. Left/right sides of the mesh are not mirror images (generated), so panel triangle counts differ per side.
 - Drift check: `MESHY_DIR=<dir with pants.glb, shorts.glb> AUTHORED_DIR=<authored dir> node tools/pants-bake-checks.mjs`.
 - File size: vertices with identical position, normal and UV are shared, so each GLB is about 1.3 MB (the first commit, 03acf61, carried 5.5 MB unshared copies; history is not rewritten).
+
+## Meshy-derived Polo Shirt (short sleeve)
+
+- `polo-meshy` in `tools/bake/bake-asset.mjs`: body, `sleeve_l`, `sleeve_r` from `polo-shirt-unisex-short.glb`, cut at vertical planes |x| = 0.43 above y = -0.05 (derive spec `cut`/`union`).
+- Registered `rights_pending` (pilot build only), garment `Polo Shirt`, sleeve `Short`, fits male/unisex. No collar, placket or button geometry: use printed Trims.
+- Limits: shoulder seam is approximate (vertical cut, not a real armhole); small notch at each armpit; orientation (front = +Z) not yet confirmed in a browser.
+- Not done: `scrub-top-women-three-quarter` and `lab-coat-long` — their sleeves hang along the body (|x| overlaps the torso down to y of about -0.7), so a vertical plane cannot separate them. Needs a slanted-axis sleeve cut; not faked.
