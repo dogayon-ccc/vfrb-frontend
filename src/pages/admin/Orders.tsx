@@ -11,7 +11,7 @@ import useListKeys                                            from '../../hooks/
 import { PageHeader, PillTabs, ErrorBlock, useLivePoll, LiveStamp, StatusPill, SearchBox, Banner, Toast, useToast, useIsMobile, FilterSheet, FilterButton } from '../../components/admin/AdminUI';
 
 const LABEL = {
-  pending:'Pending', confirmed:'Confirmed', pattern:'Pattern', segregation:'Segregation', cutting:'Cutting', sewing:'Sewing',
+  pending:'Pending', confirmed:'Confirmed', pattern:'Pattern', cutting:'Cutting', segregation:'Segregation', sewing:'Sewing',
   qc:'QC', pressing:'Pressing', packing:'Packing', completed:'Completed', cancelled:'Cancelled',
 };
 const ALL_TABS = ['all', ...Object.keys(LABEL)];

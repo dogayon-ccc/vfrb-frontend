@@ -4,6 +4,9 @@ import axios from 'axios';
 import { NavIcon } from '../ui/icons';
 import { Meter, RecordedBy } from './AdminUI';
 import HowTo, { QC_STEPS, QC_FOOTER } from './HowTo';
+import { MAX_ROWS, parsePieceList, checkQcEntry, qcErrorText } from '../../utils/qcEntry';
+
+export { parsePieceList };
 
 export const CHECKS = [
   { key: 'stitching_ok', label: 'Stitching', icon: 'qcStitching', desc: 'Uniform, secure, no loose threads' },
@@ -15,30 +18,7 @@ export const CHECKS = [
 ];
 const DEVS = [['chest_dev_in', 'Chest'], ['length_dev_in', 'Length'], ['sleeve_dev_in', 'Sleeve'], ['waist_dev_in', 'Waist'], ['shoulder_dev_in', 'Shoulder']];
 const DEFECT_LABEL = { stitching: 'Stitching', color: 'Color', size: 'Size', label: 'Label', finish: 'Finish', button: 'Button / zip', other: 'Other' };
-const MAX_ROWS = 500;
-
-// "1-20, 25, 30-32" -> sorted unique piece numbers, or an error message.
-export function parsePieceList(text: string, max: number) {
-  const out = new Set<number>();
-  for (const part of text.split(/[,\s]+/).filter(Boolean)) {
-    const m = /^(\d+)(?:-(\d+))?$/.exec(part);
-    if (!m) return { error: `"${part}" is not a piece number or range like 1-20.`, list: [] as number[] };
-    const a = Number(m[1]); const b = m[2] ? Number(m[2]) : a;
-    if (a < 1 || b < a) return { error: `"${part}" is not a valid range.`, list: [] };
-    if (max && b > max) return { error: `Piece ${b} is above the ${max} pieces on this order.`, list: [] };
-    for (let n = a; n <= b; n += 1) { out.add(n); if (out.size > MAX_ROWS) return { error: `Inspect at most ${MAX_ROWS} pieces per entry.`, list: [] }; }
-  }
-  return { error: '', list: [...out].sort((x, y) => x - y) };
-}
-
 const emptyFail = () => ({ piece_no: '', defect_code: '', notes: '', component: '', size_label: '' });
-const errText = (e: any, fallback: string) => {
-  const d = e.response?.data;
-  if (e.response?.status === 403) return d?.message ?? 'Only QC staff or a manager can record QC. This account is not assigned to the QC station.';
-  const first = d?.errors && Object.values(d.errors as Record<string, string[]>)[0]?.[0];
-  return first ?? d?.message ?? fallback;
-};
-
 function CheckRow({ item, value, onChange }: any) {
   const tone = value === true ? 'pass' : value === false ? 'fail' : '';
   return (
@@ -59,14 +39,14 @@ function CheckRow({ item, value, onChange }: any) {
   );
 }
 
-function CompSize({ breakdown, component, size, onChange, disabled, label }: any) {
+function CompSize({ breakdown, component, size, onChange, disabled, label, noneLabel = 'None' }: any) {
   const comps = Object.keys(breakdown);
   const sizes = component ? Object.keys(breakdown[component] ?? {}) : [];
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       <label style={{ flex: '1 1 110px' }}><span className="adm-field" style={{ fontSize: 10, marginBottom: 3 }}>{label ?? 'Component'}</span>
         <select className="adm-input" disabled={disabled} value={component} onChange={(e) => onChange(e.target.value, '')} aria-label="Component">
-          <option value="">None</option>{comps.map((c) => <option key={c} value={c}>{c}</option>)}
+          <option value="">{noneLabel}</option>{comps.map((c) => <option key={c} value={c}>{c}</option>)}
         </select></label>
       <label style={{ flex: '1 1 90px' }}><span className="adm-field" style={{ fontSize: 10, marginBottom: 3 }}>Size</span>
         <select className="adm-input" disabled={disabled || !component} value={size} onChange={(e) => onChange(component, e.target.value)} aria-label="Size">
@@ -114,47 +94,17 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
   const defectCodes: string[] = info?.defect_codes ?? Object.keys(DEFECT_LABEL);
   const tolerance = Number(info?.tolerance_in ?? 1);
   const byNo = useMemo(() => new Map(pieces.map((p) => [p.piece_no, p])), [pieces]);
-  const lockedPass = (n: number) => byNo.get(n)?.current_result === 'pass';
 
-  const parsed = useMemo(() => parsePieceList(passedText, required), [passedText, required]);
-  const failRows = fails.filter((f) => f.piece_no !== '' || f.defect_code || f.notes);
-  const failNos = failRows.map((f) => Number(f.piece_no));
-
-  const attrsFor = (n: number, comp: string, size: string) => {
-    const known = byNo.get(n);
-    if (known?.component) return { component: known.component, size_label: known.size_label };
-    return comp && size ? { component: comp, size_label: size } : {};
-  };
-  // A failed row without its own tag takes the passed pieces' tag, so one choice can cover the entry.
-  const failAttrs = (f: { piece_no: string; component: string; size_label: string }) => attrsFor(Number(f.piece_no), f.component || grp.component, f.component ? f.size_label : grp.size_label);
-
-  const problems: string[] = [];
-  if (parsed.error) problems.push(parsed.error);
-  const passed = parsed.list;
-  passed.filter(lockedPass).forEach((n) => problems.push(`Piece ${n} already passed and is final.`));
-  failRows.forEach((f) => {
-    const n = Number(f.piece_no);
-    if (!Number.isInteger(n) || n < 1 || (required && n > required)) problems.push(`Failed piece "${f.piece_no}" needs a number from 1 to ${required || '…'}.`);
-    else if (lockedPass(n)) problems.push(`Piece ${n} already passed and is final.`);
-    if (!f.defect_code) problems.push(`Choose a defect for failed piece ${f.piece_no || '?'}.`);
-    if (f.component && !f.size_label) problems.push(`Failed piece ${f.piece_no || '?'}: choose a size for ${f.component}.`);
-  });
-  if (new Set(failNos).size !== failNos.length) problems.push('A piece is listed twice as failed.');
-  if (failNos.some((n) => passed.includes(n))) problems.push('A piece cannot be both passed and failed in one entry.');
-  if ((grp.component && !grp.size_label) || (!grp.component && grp.size_label)) problems.push('Choose both component and size for the passed pieces, or neither.');
-
-  // The server wants the whole entry tagged or none of it, so a half-tagged entry is stopped here.
-  const tagged = [...passed.map((n) => attrsFor(n, grp.component, grp.size_label)), ...failRows.map(failAttrs)].map((a) => !!(a as any).component);
-  if (hasBreakdown && tagged.some(Boolean) && !tagged.every(Boolean)) problems.push('Component and size must be set on every piece in this entry, or on none. Set the passed pieces\' choice above and each failed piece\'s own.');
-
-  const rows = passed.length + failRows.length;
   const requiredChecks = CHECKS.filter((c) => !c.optional);
   const allAnswered = requiredChecks.every((c) => checks[c.key] === true || checks[c.key] === false);
   const anyFailedCheck = CHECKS.some((c) => checks[c.key] === false);
   const overTol = DEVS.filter(([k]) => devs[k] !== undefined && devs[k] !== '' && Math.abs(Number(devs[k])) > tolerance).map(([, l]) => l);
-  const needsFailedPiece = (anyFailedCheck || overTol.length > 0) && failRows.length === 0;
-  if (needsFailedPiece) problems.push('A failed check or a measurement over tolerance needs at least one failed piece.');
+  const entry = useMemo(() => checkQcEntry({ passedText, required, fails, grp, byNo, checksFailed: anyFailedCheck || overTol.length > 0 }),
+    [passedText, required, fails, grp, byNo, anyFailedCheck, overTol.length]);
+  const { problems, passed, failRows, failNos, rows } = entry;
+  const parsed = useMemo(() => parsePieceList(passedText, required), [passedText, required]);
   const canSubmit = allAnswered && rows > 0 && rows <= MAX_ROWS && problems.length === 0 && !saving;
+  const grpDefault = grp.component && grp.size_label ? `Same as passed (${grp.component} · ${grp.size_label})` : 'None';
 
   const setPiece = (n: number, result: 'pass' | 'fail' | 'clear') => {
     const cur = parsePieceList(passedText, 0).list.filter((x) => x !== n);
@@ -177,12 +127,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
       const body: any = {
         ...checks,
         notes: notes.trim() || null,
-        pieces: [
-          ...passed.map((n) => ({ piece_no: n, result: 'pass', ...attrsFor(n, grp.component, grp.size_label) })),
-          ...failRows.map((f) => {
-            return { piece_no: Number(f.piece_no), result: 'fail', defect_code: f.defect_code, notes: f.notes.trim() || null, ...failAttrs(f) };
-          }),
-        ],
+        pieces: entry.pieces,
       };
       DEVS.forEach(([k]) => { if (devs[k] !== undefined && devs[k] !== '') body[k] = Number(devs[k]); });
       const res = await axios.post(`/api/admin/orders/${orderId}/qc`, body);
@@ -190,7 +135,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
       setChecks({}); setDevs({}); setNotes(''); setPassedText(''); setFails([emptyFail()]); setGrp({ component: '', size_label: '' });
       onComplete?.(res.data);
       setReload((n) => n + 1);
-    } catch (e) { setErr(errText(e, 'Failed to submit QC result.')); }
+    } catch (e) { setErr(qcErrorText(e, 'Failed to submit QC result.')); }
     finally { setSaving(false); }
   };
 
@@ -296,7 +241,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
                   <label style={{ flex: '2 1 160px' }}><span className="adm-field" style={{ fontSize: 10, marginBottom: 3 }}>Note{f.defect_code === 'other' ? ' (say what it is)' : ''}</span>
                     <input className="adm-input" maxLength={255} value={f.notes} onChange={(e) => patchFail(i, { notes: e.target.value })} placeholder="e.g. loose hem" /></label>
                 </div>
-                {hasBreakdown && <CompSize breakdown={breakdown} disabled={!!known?.component} component={known?.component ?? f.component} size={known?.size_label ?? f.size_label}
+                {hasBreakdown && <CompSize breakdown={breakdown} noneLabel={grpDefault} disabled={!!known?.component} component={known?.component ?? f.component} size={known?.size_label ?? f.size_label}
                   onChange={(component: string, size_label: string) => patchFail(i, { component, size_label })} />}
                 <div><button type="button" className="adm-btn" onClick={() => setFails((fs) => (fs.length > 1 ? fs.filter((_, j) => j !== i) : [emptyFail()]))}>Remove row</button></div>
               </div>
@@ -348,7 +293,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
         </section>
       )}
 
-      {problems.length > 0 && rows > 0 && (
+      {problems.length > 0 && (
         <div className="adm-callout warn" role="status" style={{ marginBottom: 0 }}><NavIcon name="warning" size={16} color="currentColor" /><div>{problems.map((t) => <div key={t}>{t}</div>)}</div></div>
       )}
       {err && <div className="adm-callout danger" role="alert" style={{ marginBottom: 0 }}><NavIcon name="warning" size={16} color="currentColor" /><div>{err}</div></div>}

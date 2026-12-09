@@ -41,9 +41,16 @@ export const OUTPUT_LOG_STEPS: HowToStep[] = [
 
 export const QC_STEPS: HowToStep[] = [
   { title: 'Answer the batch checks', body: 'Mark stitching, color, size, labels and finish as Pass or Fail. Buttons and zip are optional.' },
-  { title: 'List the pieces that passed', body: 'Type piece numbers or ranges, like 1-20, 25. A piece that passed is final and cannot be inspected again.' },
+  { title: 'List the pieces that passed', body: 'Every physical piece is inspected; there is no sampling. Type piece numbers or ranges, like 1-20, 25. A piece that passed is final and cannot be inspected again.' },
   { title: 'Add each piece that failed', body: 'Give its number, pick the defect, and add a note if it is Other. Failed pieces go to the rework queue.' },
   { title: 'Measure if needed', body: 'Enter how many inches a measurement is over (+) or under (−) the spec. More than 1 inch fails the size check and needs a failed piece.' },
   { title: 'Save, then rework and re-test', body: 'After rework, inspect the same piece number again from the rework queue. Each re-test adds a new line to the piece history; nothing is edited or deleted.' },
 ];
-export const QC_FOOTER = 'If your order has a component and size breakdown, you can tag pieces with it. Tag every piece in an entry or none of them.';
+export const QC_FOOTER = 'If your order has a component and size breakdown, you can tag pieces with it. Tag every piece in an entry or none of them: a failed piece takes the passed pieces\' tag unless you change it. Only QC staff or a manager can save QC; any other account sees the server\'s message and nothing is saved.';
+
+export const PAYMENT_STEPS: HowToStep[] = [
+  { title: 'Wait for the bank transfer', body: 'The customer pays the full price once, by bank transfer to BDO or Metrobank, after delivery. There is no down payment, partial payment, cash, GCash or e-wallet.' },
+  { title: 'Check the bank receipt', body: 'Record the payment only after you have seen the transfer arrive in the bank. Tick the receipt box to confirm it.' },
+  { title: 'Record the full balance', body: 'The amount is fixed at the exact balance from the agreed total and cannot be edited. Choose the bank and add the bank reference number if you have it.' },
+  { title: 'Check the result', body: 'After saving, the balance shows zero and the order moves from For delivery to Completed. If the server refuses, the payment was not recorded and the message says why.' },
+];

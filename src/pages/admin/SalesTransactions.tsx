@@ -4,6 +4,7 @@ import { cacheGet, cacheSet, cacheClear } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
 import { isAdmin } from '../../utils/jobAccess';
 import BottomSheet from '../../components/ui/BottomSheet';
+import HowTo, { PAYMENT_STEPS } from '../../components/admin/HowTo';
 import { PageHeader, StatGrid, Panel, SearchBox, Banner, ErrorBlock, SkeletonRows, OrderLink, useIsMobile, RecordedBy } from '../../components/admin/AdminUI';
 
 const fmt = (v) => `₱${Number(v || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
@@ -39,6 +40,7 @@ function RecordModal({ onClose, onDone, isMobile }: any) {
   const [orderInfo, setOrderInfo] = useState(null);
   const [form, setForm] = useState({ order_id: '', amount_paid: '', bank: '', reference_no: '', or_number: '', notes: '' });
   const [busy, setBusy] = useState(false);
+  const [receiptOk, setReceiptOk] = useState(false);
   const [err,  setErr]  = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -48,7 +50,7 @@ function RecordModal({ onClose, onDone, isMobile }: any) {
       .catch(() => { setOrders([]); setErr('Orders could not be loaded. Close and try again.'); });
   }, []);
   useEffect(() => {
-    setOrderInfo(null); setForm((f) => ({ ...f, amount_paid: '' }));
+    setOrderInfo(null); setReceiptOk(false); setForm((f) => ({ ...f, amount_paid: '' }));
     if (!form.order_id) return;
     axios.get(`/api/admin/orders/${form.order_id}`).then((r) => setOrderInfo(r.data?.order ?? r.data)).catch(() => setErr('That order could not be loaded.'));
   }, [form.order_id]);
@@ -66,17 +68,18 @@ function RecordModal({ onClose, onDone, isMobile }: any) {
     if (orderInfo && !noTotal && balance > 0) setForm((f) => ({ ...f, amount_paid: balance.toFixed(2) }));
   }, [orderInfo]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const canSubmit = !!form.order_id && !noTotal && !settled && !!form.bank && paid > 0;
+  const canSubmit = !!form.order_id && !noTotal && !settled && !!form.bank && balance > 0 && receiptOk;
 
   const submit = async () => {
     if (!form.order_id) { setErr('Select an order.'); return; }
     if (noTotal) { setErr('The total is set by the proposal. Send the proposal first.'); return; }
     if (!form.bank) { setErr('Choose BDO or Metrobank.'); return; }
-    if (!paid || paid <= 0) { setErr('Enter the amount paid.'); return; }
+    if (!(balance > 0)) { setErr('There is no balance to record for this order.'); return; }
+    if (!receiptOk) { setErr('Confirm that you checked the bank receipt.'); return; }
     setBusy(true); setErr('');
     try {
       await axios.post('/api/admin/transactions', {
-        order_id: Number(form.order_id), amount_paid: paid, payment_method: 'bank_transfer', bank: form.bank,
+        order_id: Number(form.order_id), amount_paid: balance, payment_method: 'bank_transfer', bank: form.bank,
         payment_terms: 'full_payment', reference_no: form.reference_no || null, or_number: form.or_number || null, notes: form.notes || null,
       });
       onDone();
@@ -123,8 +126,8 @@ function RecordModal({ onClose, onDone, isMobile }: any) {
 
         <div className="adm-form-grid">
           <label><span className="adm-field">Amount received (₱) *</span>
-            <input className="adm-input" type="number" inputMode="decimal" min={0.01} step={0.01} value={form.amount_paid} onChange={(e) => set('amount_paid', e.target.value)} placeholder="0.00" />
-            <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>Must equal the full balance.</span>
+            <input className="adm-input" readOnly aria-readonly="true" value={balance > 0 ? balance.toFixed(2) : ''} placeholder={orderInfo ? '—' : 'Select an order'} style={{ background: 'var(--bg)', fontVariantNumeric: 'tabular-nums' }} />
+            <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>Fixed at the full balance. It cannot be changed.</span>
           </label>
           <label><span className="adm-field">Bank reference #</span>
             <input className="adm-input" maxLength={50} value={form.reference_no} onChange={(e) => set('reference_no', e.target.value)} placeholder="Optional" />
@@ -139,6 +142,11 @@ function RecordModal({ onClose, onDone, isMobile }: any) {
             <input className="adm-input" value={form.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Optional" />
           </label>
         </div>
+
+        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, minHeight: 44 }}>
+          <input type="checkbox" checked={receiptOk} onChange={(e) => setReceiptOk(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, flexShrink: 0 }} />
+          <span>I checked the bank receipt. The full balance arrived in {form.bank || 'the chosen bank'}.</span>
+        </label>
 
         {err && <ErrorBlock msg={err} />}
         <div className="adm-sheet-foot">
@@ -201,6 +209,7 @@ export default function AdminSalesTransactions() {
         <button className="adm-btn" onClick={() => load(true)}><NavIcon name="refresh" size={14} color="currentColor" /> Refresh</button>
         {isManager && <button className="adm-btn primary" onClick={() => setModal(true)}><NavIcon name="add" size={14} color="currentColor" /> Record payment</button>}
       </PageHeader>
+      <HowTo id="payment" title="How payment works" steps={PAYMENT_STEPS} />
       {loadErr && <div style={{ marginBottom: 14 }}><ErrorBlock msg="Could not load payments." onRetry={() => load(true)} /></div>}
       {!loading && total > txns.length && <Banner tone="warn" icon="warning">Showing the latest {txns.length} of {total} payments — the totals below cover only these.</Banner>}
 

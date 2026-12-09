@@ -1,0 +1,186 @@
+// Run: node --experimental-strip-types tools/admin-checks.mjs
+// Admin QC entry rules, idempotency key handling, exact-balance payment rules, stage order (pure logic + source guards).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parsePieceList, checkQcEntry, qcErrorText, tagFor } from '../src/utils/qcEntry.ts';
+import { keepKeyAfterError, isDuplicateSave } from '../src/utils/submitKey.ts';
+import { outstandingBalance, canRecordPayment, PAYMENT_BANKS } from '../src/utils/paymentBalance.ts';
+import { STAGES } from '../src/utils/jobAccess.ts';
+
+let n = 0;
+const t = (name, fn) => { fn(); n++; console.log('ok', name); };
+const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+const NO_GRP = { component: '', size_label: '' };
+const fail = (no, extra = {}) => ({ piece_no: String(no), defect_code: 'stitching', notes: '', component: '', size_label: '', ...extra });
+const run = (o = {}) => checkQcEntry({ passedText: '', required: 100, fails: [], grp: NO_GRP, byNo: new Map(), checksFailed: false, ...o });
+const has = (r, re) => r.problems.some((p) => re.test(p));
+
+// ---- QC tagging rule: all-or-none per submission
+t('no tags on any piece is valid and sends no tags', () => {
+  const r = run({ passedText: '1-3', fails: [fail(4)] });
+  assert.deepEqual(r.problems, []); assert.equal(r.rows, 4);
+  assert.ok(r.pieces.every((p) => !('component' in p) && !('size_label' in p)));
+});
+t('component + size on every piece is valid', () => {
+  const r = run({ passedText: '1-2', fails: [fail(3, { component: 'Top', size_label: 'M' })], grp: { component: 'Top', size_label: 'M' } });
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.pieces.every((p) => p.component === 'Top' && p.size_label === 'M'));
+});
+t('a failed piece with component but no size is blocked', () => {
+  const r = run({ passedText: '1', fails: [fail(2, { component: 'Top' })], grp: { component: 'Top', size_label: 'M' } });
+  assert.ok(has(r, /choose a size for Top/));
+});
+t('a failed piece with size but no component is blocked', () => {
+  const r = run({ fails: [fail(2, { size_label: 'M' })] });
+  assert.ok(has(r, /choose a component for size M/));
+});
+t('a rework piece tagged in history plus an untagged new piece: blocked, never stripped', () => {
+  const byNo = new Map([[2, { piece_no: 2, component: 'Top', size_label: 'M', current_result: 'fail' }]]);
+  const r = run({ passedText: '1', fails: [fail(2)], byNo, grp: NO_GRP });
+  assert.equal(r.halfTagged, true); assert.ok(has(r, /every piece in this entry, or on none/));
+  assert.equal(r.pieces.find((p) => p.piece_no === 2).component, 'Top');
+});
+t('some pieces tagged, others untagged: blocked', () => {
+  const byNo = new Map([[5, { piece_no: 5, component: 'Pants', size_label: 'L', current_result: 'fail' }]]);
+  const r = run({ passedText: '5, 6', byNo });
+  assert.equal(r.halfTagged, true);
+});
+t('passed pieces with only a component chosen: blocked', () => {
+  assert.ok(has(run({ passedText: '1', grp: { component: 'Top', size_label: '' } }), /both component and size for the passed pieces/));
+  assert.ok(has(run({ passedText: '1', grp: { component: '', size_label: 'M' } }), /both component and size for the passed pieces/));
+});
+t('failed pieces inherit the passed pieces tag by default', () => {
+  const r = run({ passedText: '1-2', fails: [fail(3)], grp: { component: 'Top', size_label: 'M' } });
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.pieces.find((p) => p.piece_no === 3), { piece_no: 3, result: 'fail', defect_code: 'stitching', notes: null, component: 'Top', size_label: 'M' });
+});
+t('a failed piece own tag overrides the default when complete', () => {
+  const r = run({ passedText: '1', fails: [fail(2, { component: 'Pants', size_label: 'L' })], grp: { component: 'Top', size_label: 'M' } });
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.pieces.find((p) => p.piece_no === 2).component, 'Pants');
+});
+t('history tag on a rework piece is kept and cannot be changed', () => {
+  const byNo = new Map([[2, { piece_no: 2, component: 'Top', size_label: 'S', current_result: 'fail' }]]);
+  assert.deepEqual(tagFor(byNo.get(2), 'Pants', 'L'), { component: 'Top', size_label: 'S' });
+  const r = run({ passedText: '2', byNo, grp: { component: 'Top', size_label: 'S' } });
+  assert.deepEqual(r.problems, []); assert.equal(r.pieces[0].size_label, 'S');
+});
+t('a piece that already passed is locked', () => {
+  const byNo = new Map([[7, { piece_no: 7, current_result: 'pass' }]]);
+  assert.ok(has(run({ passedText: '7', byNo }), /Piece 7 already passed and is final/));
+  assert.ok(has(run({ fails: [fail(7)], byNo }), /Piece 7 already passed and is final/));
+});
+t('a failed batch check needs a failed piece', () => assert.ok(has(run({ passedText: '1-5', checksFailed: true }), /needs at least one failed piece/)));
+t('a piece cannot be both passed and failed; duplicate failed rows are caught', () => {
+  assert.ok(has(run({ passedText: '3', fails: [fail(3)] }), /both passed and failed/));
+  assert.ok(has(run({ fails: [fail(3), fail(3)] }), /listed twice/));
+});
+t('a bad piece list is reported even when no rows are valid yet', () => {
+  const r = run({ passedText: '1-abc' });
+  assert.equal(r.rows, 0); assert.ok(has(r, /not a piece number/));
+});
+t('realistic size: 500 pieces in one entry; 501 is refused', () => {
+  const big = run({ passedText: '1-500', required: 500 });
+  assert.equal(big.rows, 500); assert.deepEqual(big.problems, []);
+  assert.match(parsePieceList('1-501', 0).error, /at most 500/);
+  assert.match(parsePieceList('1-101', 100).error, /above the 100 pieces/);
+});
+t('every submitted piece is a physical piece row (no sampling)', () => {
+  const r = run({ passedText: '1-95', fails: [1, 2, 3, 4, 5].map((i) => fail(95 + i)), required: 100 });
+  assert.equal(r.pieces.length, 100);
+});
+
+// ---- 403 / 422 text
+t('403 shows the server message; fallback names the QC station', () => {
+  assert.equal(qcErrorText({ response: { status: 403, data: { message: 'Sewing staff cannot post QC.' } } }, 'x'), 'Sewing staff cannot post QC.');
+  assert.match(qcErrorText({ response: { status: 403, data: {} } }, 'x'), /QC station/);
+});
+t('422 shows the server field messages, not a generic line', () => {
+  const e = { response: { status: 422, data: { message: 'The given data was invalid.', errors: { 'pieces.0.size_label': ['Size is required when component is set.'], 'pieces.1.component': ['Component is required when size is set.'] } } } };
+  const s = qcErrorText(e, 'Failed to submit QC result.');
+  assert.match(s, /Size is required/); assert.match(s, /Component is required/);
+  assert.equal(qcErrorText({ response: { status: 500, data: {} } }, 'Failed to submit QC result.'), 'Failed to submit QC result.');
+});
+
+// ---- Daily Output Log idempotency
+t('the key is kept when the server may have saved the entry', () => {
+  for (const status of [500, 502, 503, 504, 408, 429]) assert.equal(keepKeyAfterError({ response: { status } }), true, String(status));
+  assert.equal(keepKeyAfterError({ message: 'Network Error' }), true);
+});
+t('the key is dropped on a definite refusal', () => {
+  for (const status of [400, 401, 403, 404, 409, 422]) assert.equal(keepKeyAfterError({ response: { status } }), false, String(status));
+});
+t('only 409 with duplicate:true is "Already saved"', () => {
+  assert.equal(isDuplicateSave({ response: { status: 409, data: { duplicate: true } } }), true);
+  assert.equal(isDuplicateSave({ response: { status: 409, data: { message: 'Locked' } } }), false);
+  assert.equal(isDuplicateSave({ response: { status: 422, data: { duplicate: true } } }), false);
+  assert.equal(isDuplicateSave({}), false);
+});
+t('Output Log source reuses one key per logical attempt', () => {
+  const s = src('src/pages/admin/DailyOutputLog.tsx');
+  assert.match(s, /attemptKey\.current \?\?= newKey\(\)/);
+  assert.match(s, /if \(!keepKeyAfterError\(e\)\) attemptKey\.current = null/);
+  assert.match(s, /if \(isDuplicateSave\(e\)\)/);
+  assert.doesNotMatch(s, /if \(e\.response\) attemptKey\.current = null/);
+});
+
+// ---- Payment: exact full balance, BDO / Metrobank only, receipt checked
+t('banks are exactly BDO and Metrobank', () => assert.deepEqual([...PAYMENT_BANKS], ['BDO', 'Metrobank']));
+t('balance states: loading, no total, due, settled', () => {
+  assert.equal(outstandingBalance(null).state, 'loading');
+  assert.equal(outstandingBalance({ agreed_total: null, transactions: [] }).state, 'no_total');
+  assert.equal(outstandingBalance({ agreed_total: 0 }).state, 'no_total');
+  const due = outstandingBalance({ agreed_total: 50000, transactions: [] });
+  assert.deepEqual([due.state, due.balance, due.amount], ['due', 50000, '50000.00']);
+  const done = outstandingBalance({ agreed_total: 50000, transactions: [{ amount_total: 50000, amount_paid: 50000 }] });
+  assert.deepEqual([done.state, done.balance, done.amount], ['settled', 0, '']);
+});
+t('balance uses the transaction total and survives float noise', () => {
+  assert.equal(outstandingBalance({ agreed_total: 999, transactions: [{ amount_total: 1000.3, amount_paid: 0.1 }] }).balance, 1000.2);
+  assert.equal(outstandingBalance({ agreed_total: 0.3, transactions: [{ amount_total: 0.3, amount_paid: 0.1 }] }).balance, 0.2);
+});
+t('payment needs a due balance, an approved bank, and a checked receipt', () => {
+  const due = outstandingBalance({ agreed_total: 100 });
+  assert.equal(canRecordPayment(due, 'BDO', true), true);
+  assert.equal(canRecordPayment(due, 'Metrobank', true), true);
+  assert.equal(canRecordPayment(due, 'BDO', false), false);
+  for (const b of ['', 'GCash', 'Cash', 'Maya', 'bdo']) assert.equal(canRecordPayment(due, b, true), false, b);
+  assert.equal(canRecordPayment(outstandingBalance({ agreed_total: 100, transactions: [{ amount_total: 100, amount_paid: 100 }] }), 'BDO', true), false);
+  assert.equal(canRecordPayment(outstandingBalance(null), 'BDO', true), false);
+});
+t('delivery sheet and sales modal never take a typed amount or offer other methods', () => {
+  const d = src('src/pages/admin/DeliveryTracking.tsx'); const sale = src('src/pages/admin/SalesTransactions.tsx');
+  assert.doesNotMatch(d, /amountPaid|setAmountPaid/);
+  assert.match(d, /amount_paid: bal\.balance/); assert.match(d, /payment_method: 'bank_transfer'/);
+  assert.match(sale, /amount_paid: balance, payment_method: 'bank_transfer'/); assert.match(sale, /readOnly aria-readonly/);
+  for (const s of [d, sale]) { assert.doesNotMatch(s, /<option[^>]*>\s*(Cash|GCash)/i); assert.match(s, /bank receipt/); }
+});
+
+t('tutorials state 100% inspection, bank-only full payment, receipt check, role limit', () => {
+  const h = src('src/components/admin/HowTo.tsx');
+  assert.match(h, /no sampling/); assert.match(h, /Only QC staff or a manager can save QC/);
+  assert.match(h, /BDO or Metrobank/); assert.match(h, /no down payment, partial payment, cash, GCash or e-wallet/);
+  assert.match(h, /bank receipt/);
+  assert.match(src('src/pages/admin/SalesTransactions.tsx'), /<HowTo id="payment"/);
+});
+t('confirming a pending order is blocked until a promised date exists', () => {
+  const o = src('src/pages/admin/OrderDetail.tsx');
+  assert.match(o, /const noDate = !order\.promised_date/); assert.match(o, /disabled=\{busy \|\| noDate\}/);
+});
+
+// ---- Stage order
+t('stage order is Pattern, Cutting, Segregation, Sewing, QC, Pressing, Packing', () => {
+  const want = ['pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];
+  assert.deepEqual(STAGES, want);
+  const listIn = (file, re) => [...src(file).match(re)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  assert.deepEqual(listIn('src/pages/admin/OrderDetail.tsx', /const STAGES = \[([^\]]*)\]/), want);
+  assert.deepEqual(listIn('src/pages/admin/ProductionList.tsx', /const ALL_STAGES = \[([^\]]*)\]/), want);
+  assert.deepEqual(listIn('src/components/customer/kit.tsx', /IN_PRODUCTION = \['in_production', ([^\]]*)\]/), want);
+  const tabs = src('src/pages/admin/Orders.tsx');
+  assert.ok(tabs.indexOf("cutting:'Cutting'") < tabs.indexOf("segregation:'Segregation'"));
+  const site = src('src/components/site/content.ts');
+  assert.ok(site.indexOf("['Cutting'") < site.indexOf("['Segregation'"));
+});
+
+console.log(`\n${n} admin checks passed`);

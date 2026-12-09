@@ -38,6 +38,8 @@ function ReviewPanel({ order, onUpdated }: any) {
   const [notes,          setNotes]          = useState('');
   const [busy,           setBusy]           = useState(false);
   const [err,            setErr]            = useState('');
+  // The server refuses a manual confirm without a valid promised date, which the proposal sets.
+  const noDate = !order.promised_date;
 
   const submit = async (status) => {
     if (status === 'cancelled' && !notes.trim()) {
@@ -79,10 +81,12 @@ function ReviewPanel({ order, onUpdated }: any) {
       </div>
 
       {err && <AlertBanner tone="error" title={err} style={{ marginBottom:12 }} />}
+      {noDate && <p role="status" style={{ fontSize:13, margin:'0 0 12px', color:'var(--warning-text)', fontFamily:'var(--font)' }}>Confirm is unavailable until the order has a promised date. Send the VFRB proposal below: it sets the date and total, and the customer accepting it confirms the order.</p>}
+      {!noDate && order.proposal_status === 'pending' && <p role="status" style={{ fontSize:13, margin:'0 0 12px', color:'var(--warning-text)', fontFamily:'var(--font)' }}>A proposal is waiting for the customer. Confirming here skips their acceptance.</p>}
 
       <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-        <button onClick={() => submit('confirmed')} disabled={busy}
-          style={{ display:'flex', alignItems:'center', gap:6, padding:'10px 20px', borderRadius:'var(--r-md)', border:'none', cursor: busy ? 'wait' : 'pointer',
+        <button onClick={() => submit('confirmed')} disabled={busy || noDate} aria-disabled={busy || noDate}
+          style={{ display:'flex', alignItems:'center', gap:6, padding:'10px 20px', borderRadius:'var(--r-md)', border:'none', cursor: busy ? 'wait' : noDate ? 'not-allowed' : 'pointer', opacity: noDate ? 0.5 : 1,
             background:'var(--success-text)', color:'#fff', fontSize:13, fontWeight:700, fontFamily:'var(--font)' }}>
           {busy ? 'Working…' : <><NavIcon name="success" size={14} color="#fff" /> Confirm Order</>}
         </button>

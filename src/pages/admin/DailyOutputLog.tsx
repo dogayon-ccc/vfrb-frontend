@@ -4,6 +4,7 @@ import axios from 'axios';
 import { NavIcon, DataTable } from '../../components/ui';
 import { PageHeader, PillTabs, TabPanel, Panel, StatusPill, ErrorBlock, EmptyBlock, OrderLink, RecordedBy } from '../../components/admin/AdminUI';
 import QCChecklistForm from '../../components/admin/QCChecklistForm';
+import { keepKeyAfterError, isDuplicateSave, newKey } from '../../utils/submitKey';
 import HowTo, { OUTPUT_LOG_STEPS } from '../../components/admin/HowTo';
 import ProductionProgress from '../../components/admin/ProductionProgress';
 import { STAGES, stationStage } from '../../utils/jobAccess';
@@ -164,7 +165,7 @@ export default function AdminDailyOutputLog() {
     if (totalInForm === 0 && !(patternDone && materialActuals().length)) { setErr('Enter at least 1 piece completed.'); return; }
     setSaving(true); setErr(''); setSuccess('');
     try {
-      attemptKey.current ??= (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`).slice(0, 64);
+      attemptKey.current ??= newKey();
       const r = await axios.post('/api/admin/output-logs', { ...form, stage, material_actuals: materialActuals(), idempotency_key: attemptKey.current });
       attemptKey.current = null;
       const id = form.order_id;
@@ -190,12 +191,14 @@ export default function AdminDailyOutputLog() {
       setForm(emptyForm(r.data.advanced && !r.data.qc_blocked ? '' : id));
       setRev((n) => n + 1); load();
     } catch (e) {
-      if (e.response) attemptKey.current = null;
-      if (e.response?.status === 409 && e.response.data?.duplicate) {
+      // Keep the key when the server may already have saved this entry (no reply, 5xx, 408/429), so a retry cannot log it twice.
+      if (!keepKeyAfterError(e)) attemptKey.current = null;
+      if (isDuplicateSave(e)) {
         attemptKey.current = null;
         setSuccess(`Already saved. Order #${form.order_id}: this entry went through a moment ago, so it was not logged twice.`);
         setForm(emptyForm(form.order_id)); setRev((n) => n + 1); load();
       } else if (!e.response) setErr('No reply from the server. Press Log output again to retry; it will not be counted twice.');
+      else if (keepKeyAfterError(e)) setErr(`${e.response.data?.message ?? 'The server had a problem.'} The entry may have been saved. Press Log output again to retry; it will not be counted twice.`);
       else setErr(e.response.data?.message ?? 'Failed to log output.');
     }
     finally { setSaving(false); }

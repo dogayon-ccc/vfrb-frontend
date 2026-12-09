@@ -3,6 +3,7 @@ import axios from 'axios';
 import { cacheGet, cacheSet } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
 import BottomSheet from '../../components/ui/BottomSheet';
+import { PAYMENT_BANKS as BANKS, outstandingBalance, canRecordPayment, peso } from '../../utils/paymentBalance';
 import { PageHeader, StatGrid, PillTabs, Panel, StatusPill, SearchBox, ErrorBlock, SkeletonRows, FilterSheet, FilterButton, useIsMobile, OrderLink } from '../../components/admin/AdminUI';
 
 // Prepared once packing is done; staff move it to In transit, then Delivered. Full payment delivers an order already in transit.
@@ -17,7 +18,6 @@ const DEL_CFG = {
 const autoStatus = (d) => (['delivered', 'returned'].includes(d.delivery_status) ? d.delivery_status : Number(d.delivered_qty) > 0 ? 'partial' : d.delivery_status === 'in_transit' ? 'in_transit' : 'ready');
 const AutoPill = ({ d }: any) => { const k = autoStatus(d); return <StatusPill status={DEL_CFG[k].tone} label={k === 'partial' ? `${DEL_CFG[k].l} · ${d.delivered_qty}/${d.quantity_ordered ?? '—'}` : DEL_CFG[k].l} />; };
 
-const BANKS = ['BDO','Metrobank'];
 
 // Auto-created deliveries fall back to "Address pending"; the server refuses Delivered until a real address is on file.
 const lacksAddress = (d) => d.delivery_method !== 'pickup' && (!d.delivery_address?.trim() || /^address pending$/i.test(d.delivery_address.trim()));
@@ -54,9 +54,22 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
   const isPartial = ordered > 0 && already + qtyNum < ordered;
 
   const [recordPayment, setRecordPayment] = useState(true);
-  const [amountPaid,    setAmountPaid]    = useState('');
   const [bank,          setBank]          = useState('');
   const [orNumber,      setOrNumber]      = useState('');
+  const [receiptOk,     setReceiptOk]     = useState(false);
+  // The amount is never typed: it is the server's exact outstanding balance.
+  const [orderInfo, setOrderInfo] = useState<any>(null);
+  const [balErr, setBalErr] = useState(false);
+  useEffect(() => {
+    let off = false;
+    axios.get(`/api/admin/orders/${delivery.order_id}`)
+      .then((r) => { if (!off) setOrderInfo(r.data?.order ?? r.data); })
+      .catch(() => { if (!off) setBalErr(true); });
+    return () => { off = true; };
+  }, [delivery.order_id]);
+  const bal = outstandingBalance(orderInfo);
+  const payNow = step === 'delivered' && recordPayment && bal.state === 'due';
+  const payReady = canRecordPayment(bal, bank, receiptOk);
 
   const submit = async () => {
     setBusy(true); setErr(''); setWarn('');
@@ -72,7 +85,7 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
       } catch (e) { setErr(e.response?.data?.message ?? 'Failed to mark in transit.'); setBusy(false); }
       return;
     }
-    if (recordPayment && Number(amountPaid) > 0 && !bank) { setErr('Choose BDO or Metrobank for the payment, or clear the amount to record it later.'); setBusy(false); return; }
+    if (payNow && !payReady) { setErr('Choose BDO or Metrobank and confirm the bank receipt, or switch off "Record the payment now" to record it later.'); setBusy(false); return; }
     try {
       await axios.patch(`/api/admin/delivery/${delivery.tracking_id}/delivered`, { notes, ...(ready !== false && qty ? { delivered_qty: qtyNum } : {}), ...(needsAddress ? { delivery_address: address.trim() } : {}) });
     } catch (e) {
@@ -80,14 +93,13 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
       setBusy(false);
       return;
     }
-    const paid = Number(amountPaid);
-    if (recordPayment && paid > 0) {
+    if (payNow) {
       try {
-        await axios.post('/api/admin/transactions', { order_id: delivery.order_id, amount_paid: paid, payment_method: 'bank_transfer', bank, payment_terms: 'full_payment', reference_no: orNumber || null, notes: notes || null });
+        await axios.post('/api/admin/transactions', { order_id: delivery.order_id, amount_paid: bal.balance, payment_method: 'bank_transfer', bank, payment_terms: 'full_payment', reference_no: orNumber || null, notes: notes || null });
       } catch (e) {
         // The delivery is already marked: never offer to submit it twice, only to close.
         setMarked(true);
-        setWarn(`${e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Payment could not be recorded.'} The delivery was marked delivered — record the payment from Sales & Pay.`);
+        setWarn(`${e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Payment could not be recorded.'} The payment was not recorded. The delivery is already marked delivered, so record the payment from Sales & Pay.`);
         setBusy(false);
         return;
       }
@@ -134,16 +146,23 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
         </label>
 
         {step === 'delivered' && <label className="adm-mrow" style={{ cursor:'pointer', fontSize:13, fontWeight:700, minHeight:44 }}>
-          <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><NavIcon name="salesPay" size={14} color="currentColor" /> Record a payment with this delivery</span>
+          <span style={{ display:'inline-flex', alignItems:'center', gap:6 }}><NavIcon name="salesPay" size={14} color="currentColor" /> Record the payment now</span>
           <input type="checkbox" checked={recordPayment} onChange={e=>setRecordPayment(e.target.checked)} disabled={marked} style={{ width:20, height:20 }} />
         </label>}
 
         {step === 'delivered' && recordPayment && !marked && (
           <div style={{ display:'flex', flexDirection:'column', gap:12, padding:14, borderRadius:12, background:'var(--bg)', border:'1px solid var(--border)' }}>
-            <label><span className="adm-field">Amount received (₱)</span>
-              <input className="adm-input" type="number" inputMode="decimal" min={0} step={0.01} value={amountPaid} onChange={e=>setAmountPaid(e.target.value)} placeholder="Full balance, or blank to skip" />
-              <span style={{ fontSize:11, color:'var(--text-subtle)' }}>One full bank transfer. Only the exact remaining balance is accepted, once the order is for delivery or completed.</span>
-            </label>
+            <div role="status" aria-live="polite">
+              <span className="adm-field">Full balance to record</span>
+              {bal.state === 'loading' && <div style={{ fontSize:13, color:'var(--text-subtle)' }}>{balErr ? 'The balance could not be loaded. Switch off "Record the payment now" and record it from Sales & Pay.' : 'Loading the balance…'}</div>}
+              {bal.state === 'no_total' && <div className="adm-callout warn" style={{ marginBottom:0 }}><NavIcon name="warning" size={16} color="currentColor" /><div>This order has no agreed total yet. The total comes from the accepted proposal, so no payment can be recorded.</div></div>}
+              {bal.state === 'settled' && <div className="adm-callout ok" style={{ marginBottom:0 }}><NavIcon name="success" size={16} color="currentColor" /><div>Balance is {peso(0)}. This order is fully paid.</div></div>}
+              {bal.state === 'due' && <>
+                <div style={{ fontSize:22, fontWeight:800, fontVariantNumeric:'tabular-nums' }} aria-label={`Exact balance ${peso(bal.balance)}`}>{peso(bal.balance)}</div>
+                <span style={{ fontSize:11, color:'var(--text-subtle)' }}>Agreed total {peso(bal.total)}{bal.paid > 0 ? ` · already recorded ${peso(bal.paid)}` : ''}. One full bank transfer; the amount cannot be changed.</span>
+              </>}
+            </div>
+            {bal.state === 'due' && <>
             <div>
               <span className="adm-field">Bank</span>
               <div className="adm-chip-row" role="radiogroup" aria-label="Bank">
@@ -155,16 +174,22 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
             <label><span className="adm-field">Bank reference number</span>
               <input className="adm-input" maxLength={50} value={orNumber} onChange={e=>setOrNumber(e.target.value)} placeholder="Optional" />
             </label>
+            <label style={{ display:'flex', gap:10, alignItems:'flex-start', fontSize:13, minHeight:44 }}>
+              <input type="checkbox" checked={receiptOk} onChange={e=>setReceiptOk(e.target.checked)} style={{ width:20, height:20, marginTop:1, flexShrink:0 }} />
+              <span>I checked the bank receipt. The full {bal.state === 'due' ? peso(bal.balance) : 'balance'} arrived in {bank || 'the chosen bank'}.</span>
+            </label>
+            </>}
           </div>
         )}
 
+        {payNow && !payReady && !marked && <div style={{ fontSize:12, color:'var(--text-subtle)' }} role="status">To record the payment, choose a bank and confirm the bank receipt. Or switch off "Record the payment now" to record it later.</div>}
         {err && <ErrorBlock msg={err} />}
         {warn && <div className="adm-callout warn" role="alert" style={{ marginBottom:0 }}><NavIcon name="warning" size={16} color="currentColor" /><div>{warn}</div></div>}
         <div className="adm-sheet-foot">
           {marked ? <button className="adm-btn primary" onClick={onDone}>Close</button> : (
             <>
               <button className="adm-btn" onClick={onClose}>Cancel</button>
-              <button className="adm-btn success" onClick={submit} disabled={busy || (isReturn && !notes.trim()) || (step === 'delivered' && (ready === null || qtyBad)) || (needsAddress && !address.trim())}><NavIcon name="success" size={14} color="currentColor" /> {busy ? 'Saving…' : isReturn ? 'Record return' : step === 'in_transit' ? 'Mark in transit' : isPartial && ready !== false ? `Deliver ${qtyNum} piece${qtyNum === 1 ? '' : 's'}` : 'Confirm delivery'}</button>
+              <button className="adm-btn success" onClick={submit} disabled={busy || (isReturn && !notes.trim()) || (step === 'delivered' && (ready === null || qtyBad)) || (needsAddress && !address.trim()) || (payNow && !payReady)}><NavIcon name="success" size={14} color="currentColor" /> {busy ? 'Saving…' : isReturn ? 'Record return' : step === 'in_transit' ? 'Mark in transit' : isPartial && ready !== false ? `Deliver ${qtyNum} piece${qtyNum === 1 ? '' : 's'}` : 'Confirm delivery'}</button>
             </>
           )}
         </div>

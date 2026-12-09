@@ -40,8 +40,8 @@ export const EMBROIDERY = {
 export const PHASES = [
   { id: 'prepare', title: 'Prepare', photos: [[P.sewing1, 'center', 'Team preparing garments at a work table']],
     stages: [['Pattern', 'Every order starts from a pattern made for each size.'],
-             ['Segregation', 'Pieces are sorted by size before they move on.'],
-             ['Cutting', 'Fabric is cut in layers on the cutting tables.']] },
+             ['Cutting', 'Fabric is cut in layers on the cutting tables.'],
+             ['Segregation', 'Cut pieces are sorted by size before they go to sewing.']] },
   { id: 'sew', title: 'Sew', photos: [[P.sewing4, 'center', 'The sewing line']],
     stages: [['Sewing', 'Garments are sewn operation by operation along the line, each worker on one step.']] },
   { id: 'finish', title: 'Check and finish', photos: [[P.packed, 'center', 'Uniforms packed and labeled for delivery']],
