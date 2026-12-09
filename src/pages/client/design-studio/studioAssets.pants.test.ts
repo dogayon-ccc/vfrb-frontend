@@ -44,4 +44,9 @@ describe('pants pilot asset', () => {
     expect(PART_PAIR.leg_r[0]).toBe('leg_l');
     expect(key('leg_l')).not.toBe(key('leg_r'));
   });
+  it('opens Pleated Skirt in flat panels in the pilot build only', () => {
+    expect(uvBakedAssetFor('Pleated Skirt', '', 'unisex', false)).toBeNull();
+    expect(uvBakedAssetFor('Pleated Skirt', null, null, true)?.id).toBe('vfrb.skirt-school-meshy.pilot01');
+    expect(uvBakedCapabilityFor('Pleated Skirt', null, null, true)?.zones).toEqual(['body', 'waistband']);
+  });
 });

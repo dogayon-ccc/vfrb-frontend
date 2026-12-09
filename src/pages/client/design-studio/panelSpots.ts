@@ -2,7 +2,7 @@
 // A spot exists only when the panels it needs are drawn on that side. Canvas px, origin top-left, x mirrored like the bake canvas.
 import { bboxOf, frameSize, type Frame, type PanelSide, type SvgPanel } from './pilotPanels.ts';
 
-export type PanelSpotId = 'chest' | 'chest-wearer-left' | 'chest-wearer-right' | 'lower-front' | 'upper-back' | 'back-centre' | 'lower-back' | 'sleeve-wearer-left' | 'sleeve-wearer-right' | 'waistband' | 'leg-l' | 'leg-r';
+export type PanelSpotId = 'chest' | 'chest-wearer-left' | 'chest-wearer-right' | 'lower-front' | 'upper-back' | 'back-centre' | 'lower-back' | 'sleeve-wearer-left' | 'sleeve-wearer-right' | 'waistband' | 'leg-l' | 'leg-r' | 'skirt';
 export interface PanelSpot { id: PanelSpotId; label: string; cx: number; cy: number; maxW: number; maxH: number }
 
 interface Box { x0: number; x1: number; y0: number; y1: number }
@@ -15,10 +15,12 @@ function toCanvas(b: Frame, f: Frame, canvasW: number): Box {
 
 const mid = (a: number, b: number) => (a + b) / 2;
 
-// Trousers and shorts have no body panel: spots sit on the waistband and on each leg panel, named as the colour parts are.
+// Bottoms have no body panel: spots sit on the waistband, the skirt body or each leg panel, named as the colour parts are.
 function bottomSpots(on: Map<string, Box>): PanelSpot[] {
   const out: PanelSpot[] = [], wb = on.get('waistband');
   if (wb) out.push({ id: 'waistband', label: 'Waistband', cx: mid(wb.x0, wb.x1), cy: mid(wb.y0, wb.y1), maxW: (wb.x1 - wb.x0) * 0.5, maxH: (wb.y1 - wb.y0) * 0.6 });
+  const sk = on.get('skirt_body');
+  if (sk) out.push({ id: 'skirt', label: 'Skirt', cx: mid(sk.x0, sk.x1), cy: sk.y0 + (sk.y1 - sk.y0) * 0.4, maxW: (sk.x1 - sk.x0) * 0.4, maxH: (sk.y1 - sk.y0) * 0.3 });
   for (const [part, id, label] of [['leg_l', 'leg-l', 'Left leg'], ['leg_r', 'leg-r', 'Right leg']] as const) {
     const l = on.get(part);
     if (l) out.push({ id, label, cx: mid(l.x0, l.x1), cy: l.y0 + (l.y1 - l.y0) * 0.28, maxW: (l.x1 - l.x0) * 0.5, maxH: (l.y1 - l.y0) * 0.2 });

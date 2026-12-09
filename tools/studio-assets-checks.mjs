@@ -32,7 +32,8 @@ for (const a of M.UV_BAKED_ASSETS) {
   if (a.slug === 'scrub-top') {
     ok(Math.abs(h - 1.018) < 0.01, `${a.id}: framed height ${h.toFixed(3)} matches the authored scrub top (1.018)`);
     ok(Math.abs(centre - AUTHORED_CENTRE_Y) < 0.01, `${a.id}: vertical centre matches the authored scrub top`);
-  } else ok(h > 0.9 && h < 1.15 && Math.abs(centre - AUTHORED_CENTRE_Y) < 0.08, `${a.id}: framed like the other tops (height ${h.toFixed(3)}, centre ${centre.toFixed(3)})`);
+  // a skirt is shorter than trousers and tops
+  } else ok(h > (a.slug === 'pleated-skirt' ? 0.6 : 0.9) && h < 1.15 && Math.abs(centre - AUTHORED_CENTRE_Y) < 0.08, `${a.id}: framed like the other tops (height ${h.toFixed(3)}, centre ${centre.toFixed(3)})`);
   ok(['rights_pending', 'approved'].includes(a.rights), `${a.id}: rights is a known value`);
   for (const v of ['front', 'back']) {
     ok(sha(read('public' + a.panelSvg[v].url).filter(b => b !== 13)) === a.panelSvg[v].sha256, `${a.id}: ${v} panel SVG sha256 matches the registry`);

@@ -67,7 +67,7 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 
 ## Meshy-derived Pants and Shorts
 
-`Pants` and `Shorts` now open flat panels from real Meshy exports (`vfrb-models-v2.zip`, `vfrb-staged/pants.glb`, `shorts.glb`) instead of the lofted authored pants. The authored Jogger and Skirt are unchanged.
+`Pants`, `Shorts` and `Pleated Skirt` now open flat panels from real Meshy exports (`vfrb-models-v2.zip`, `vfrb-staged/pants.glb`, `shorts.glb`, `school-skirt.glb`) instead of the lofted authored pants. The authored Jogger and Skirt are unchanged.
 
 - Source: single mesh, ~25k vertices / 50,000 triangles, no UVs, no normals, garment only. `source_sha256` is in each manifest. Maker, source and licence are still unknown, so both stay `rights_pending`.
 - `tools/bake/derive-single-mesh.mjs` cuts the mesh with straight planes (top 7% / 10% = waistband; below it, x<0 = `leg_l`, x>0 = `leg_r`), clips straddling triangles, computes normals and a planar front/back UV layout. Regions are approximate and the manifest says so (`derived`).
