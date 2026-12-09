@@ -12,8 +12,9 @@ import { NavIcon } from './ui';
 const peso = (n) => (n == null || n === '' ? '—'
   : `₱${Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
-const METHODS = [['cash', 'Cash'], ['gcash', 'GCash'], ['ewallet', 'E-wallet'], ['bank_transfer', 'Bank transfer']];
-const METHOD_LABEL = Object.fromEntries(METHODS);
+const BANKS = ['BDO', 'Metrobank'];
+// Old receipts can still carry cash, GCash or e-wallet.
+const METHOD_LABEL = { cash: 'Cash', gcash: 'GCash', ewallet: 'E-wallet', bank_transfer: 'Bank transfer' };
 const STATUS = { issued: ['Unpaid', 'ob-pill-warn'], paid: ['Paid', 'ob-pill-ok'], void: ['Void', 'ob-pill-muted'] };
 const errMsg = (e, fallback) => e?.response?.data?.message || fallback;
 
@@ -64,7 +65,7 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
   const [form, setForm] = useState(null);         // 'issue' | 'paid' | 'void' | null
   const [msg, setMsg] = useState(null);           // { type: 'ok'|'err', text }
   const [issue, setIssue] = useState({ billing_profile_id: '', due_date: '', notes: '' });
-  const [pay, setPay] = useState({ payment_method: 'bank_transfer', reference_no: '', notes: '' });
+  const [pay, setPay] = useState({ bank: '', reference_no: '', notes: '' });
 
   const load = useCallback(async (signal) => {
     setState('loading');
@@ -127,7 +128,7 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
   const submitPaid = (e) => {
     e.preventDefault();
     act('paid', () => axios.patch(`/api/admin/invoices/${data.invoice.invoice_id}/mark-paid`,
-      { payment_method: pay.payment_method, reference_no: pay.reference_no || null, notes: pay.notes || null }),
+      { payment_method: 'bank_transfer', bank: pay.bank, reference_no: pay.reference_no || null, notes: pay.notes || null }),
     'Payment recorded and receipt issued.');
   };
   const submitVoid = () => act('void', () => axios.patch(`/api/admin/invoices/${data.invoice.invoice_id}/void`), 'Invoice voided.');
@@ -219,7 +220,7 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
         )}
 
         {canManage && data.awaiting_delivery && (
-          <p className="ob-note">The invoice can be issued once the order reaches Delivery. Down payments before then get a receipt only.</p>
+          <p className="ob-note">The invoice can be issued once the order reaches Delivery. Payment is one full bank transfer on delivery.</p>
         )}
         {canManage && !form && (data.can_issue || invoice?.status === 'issued') && (
           <div className="ob-actions">
@@ -262,13 +263,14 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
 
         {canManage && form === 'paid' && invoice && (
           <form className="ob-form" onSubmit={submitPaid}>
-            <p className="ob-note">Records payment of the remaining balance ({peso(balance)}) and issues a receipt.</p>
-            <label>Payment method
-              <select className="ob-in" value={pay.payment_method} onChange={(e) => setPay((s) => ({ ...s, payment_method: e.target.value }))}>
-                {METHODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <p className="ob-note">Records the full balance ({peso(balance)}) as one bank transfer and issues a receipt. Available once the order is for delivery or completed.</p>
+            <label>Bank
+              <select className="ob-in" required value={pay.bank} onChange={(e) => setPay((s) => ({ ...s, bank: e.target.value }))}>
+                <option value="">Choose a bank…</option>
+                {BANKS.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </label>
-            <label>Reference no. (e.g. BDO / Metrobank ref, optional)
+            <label>Bank reference no. (optional)
               <input className="ob-in" maxLength={50} value={pay.reference_no}
                 onChange={(e) => setPay((s) => ({ ...s, reference_no: e.target.value }))} />
             </label>
@@ -278,7 +280,7 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
             </label>
             <div className="ob-actions">
               <button type="button" className="ob-btn" onClick={() => setForm(null)} disabled={busy === 'paid'}>Cancel</button>
-              <button type="submit" className="ob-btn ob-btn-p" disabled={busy === 'paid'}>{busy === 'paid' ? 'Saving…' : 'Record payment'}</button>
+              <button type="submit" className="ob-btn ob-btn-p" disabled={busy === 'paid' || !pay.bank}>{busy === 'paid' ? 'Saving…' : 'Record payment'}</button>
             </div>
           </form>
         )}

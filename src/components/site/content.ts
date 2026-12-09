@@ -50,12 +50,12 @@ export const PHASES = [
              ['Packing', 'Pieces are counted per size and color, then packed and labeled by division for delivery.']] },
 ];
 
-// Ordering facts as the backend enforces them (OrderController: min 100 pieces; direct orders 80% down). Home and FAQ share these.
+// Ordering facts as the backend enforces them (OrderController: min 100 pieces; full payment on delivery). Home and FAQ share these.
 export const ORDER_FAQS = [
   { q: 'What is the minimum order?',
     a: `VFRB takes bulk orders only: at least ${MIN_ORDER_QTY} pieces per order. The Order Wizard won't submit an order below ${MIN_ORDER_QTY}.` },
   { q: 'How does payment work?',
-    a: 'VFRB sends you the price for your order. Once you accept it, an 80% downpayment is due, and production starts after it is received. The remaining 20% is paid on delivery. Your invoice and receipts appear in your customer account.' },
+    a: 'VFRB sends you the price for your order. Once you accept it, production starts. You pay the full amount by bank transfer (BDO or Metrobank) when your order is delivered. Your invoice and receipts appear in your customer account.' },
   { q: 'How long does an order take?',
     a: 'You set the date you need your uniforms by in the Order Wizard. VFRB reviews your order and that date, then accepts or declines it.' },
   { q: 'Which sizes can I order?',

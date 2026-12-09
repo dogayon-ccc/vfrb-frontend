@@ -10,14 +10,14 @@ import ProductionProgress, { useProductionSummary, progressStages } from '../../
 
 const STAGES = [
   { key: 'pattern', label: 'Pattern', icon: 'pattern', desc: 'Pattern preparation and layout' },
-  { key: 'segregation', label: 'Segregation', icon: 'segregation', desc: 'Size segregation of cut pieces' },
   { key: 'cutting', label: 'Cutting', icon: 'cutting', desc: 'Fabric cutting by pattern' },
-  { key: 'sewing', label: 'Sewing', icon: 'garmentType', desc: 'Assembly and inline QC (80% standard)' },
+  { key: 'segregation', label: 'Segregation', icon: 'segregation', desc: 'Size segregation of cut pieces' },
+  { key: 'sewing', label: 'Sewing', icon: 'garmentType', desc: 'Garment assembly' },
   { key: 'qc', label: 'QC check', icon: 'qc', desc: 'Final quality control inspection' },
   { key: 'pressing', label: 'Pressing', icon: 'pressing', desc: 'Garment pressing and finishing' },
   { key: 'packing', label: 'Packing', icon: 'package', desc: 'Pack and prepare for delivery' },
 ];
-const STATUS_SEQ = ['pending', 'confirmed', 'pattern', 'segregation', 'cutting', 'sewing', 'qc', 'pressing', 'packing', 'completed'];
+const STATUS_SEQ = ['pending', 'confirmed', 'pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing', 'completed'];
 const SIZE_LABEL = { XXL: '2XL', XXXL: '3XL', CUSTOM: 'Custom' };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : 'In progress');
 
@@ -177,7 +177,7 @@ export default function ProductionTracking() {
 
             {qcHold && (
               <Callout tone="danger" icon="lock" title="QC hold — cannot advance to Pressing">
-                Complete the QC checklist (80/20 inspection) and submit a PASS result to release this hold.{' '}
+                Inspect every piece in QC. The hold lifts when all pieces have passed.{' '}
                 <button className="adm-link-btn" onClick={() => navigate('/admin/qc')}>Open QC checklist</button>
               </Callout>
             )}

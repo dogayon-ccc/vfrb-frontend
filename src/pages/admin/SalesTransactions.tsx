@@ -7,12 +7,14 @@ import BottomSheet from '../../components/ui/BottomSheet';
 import { PageHeader, StatGrid, Panel, SearchBox, Banner, ErrorBlock, SkeletonRows, OrderLink, useIsMobile, RecordedBy } from '../../components/admin/AdminUI';
 
 const fmt = (v) => `₱${Number(v || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
-const METHODS = ['cash', 'gcash', 'ewallet', 'bank_transfer'];
-const TERMS   = ['full_payment', 'down_payment', 'net_30'];
+const BANKS = ['BDO', 'Metrobank'];
+// Full payment on delivery: orders that can take a payment.
+const PAYABLE = ['for_delivery', 'completed'];
 const METHOD_CFG = {
-  cash:          { label: 'Cash',          icon: 'salesPay', bg: 'var(--success-bg)', fg: 'var(--success-text)' },
-  gcash:         { label: 'GCash',         icon: 'phone',    bg: 'var(--purple-50)',  fg: 'var(--purple)' },
-  ewallet:       { label: 'E-wallet',      icon: 'ewallet',  bg: 'var(--info-bg)',    fg: 'var(--info-text)' },
+  // Old records can still carry these; new payments are bank transfer only.
+  cash:          { label: 'Cash (old)',    icon: 'salesPay', bg: 'var(--success-bg)', fg: 'var(--success-text)' },
+  gcash:         { label: 'GCash (old)',   icon: 'phone',    bg: 'var(--purple-50)',  fg: 'var(--purple)' },
+  ewallet:       { label: 'E-wallet (old)', icon: 'ewallet', bg: 'var(--info-bg)',    fg: 'var(--info-text)' },
   bank_transfer: { label: 'Bank Transfer', icon: 'bank',     bg: 'var(--warning-bg)', fg: 'var(--warning-text)' },
   not_yet_paid:  { label: 'Not yet paid',  icon: 'pending',  bg: 'var(--danger-bg)',  fg: 'var(--danger-text)' },
 };
@@ -32,120 +34,106 @@ const Balance = ({ t }: any) => (Number(t.balance_due) > 0
   ? <span style={{ fontWeight: 700, color: 'var(--warning-text)' }}>{fmt(t.balance_due)}</span>
   : <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 700, color: 'var(--success-text)' }}><NavIcon name="success" size={12} color="currentColor" />Paid</span>);
 
-function RecordModal({ onClose, onDone, isMobile, isManager }: any) {
+function RecordModal({ onClose, onDone, isMobile }: any) {
   const [orders,    setOrders]    = useState(null);
   const [orderInfo, setOrderInfo] = useState(null);
-  const [form, setForm] = useState({ order_id: '', amount_paid: '', amount_total: '', payment_method: 'bank_transfer', payment_terms: 'down_payment', or_number: '', notes: '' });
+  const [form, setForm] = useState({ order_id: '', amount_paid: '', bank: '', reference_no: '', or_number: '', notes: '' });
   const [busy, setBusy] = useState(false);
   const [err,  setErr]  = useState('');
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   useEffect(() => {
     axios.get('/api/admin/orders', { params: { per_page: 100 } })
-      .then((r) => setOrders((r.data?.data ?? r.data ?? []).filter((o) => o.status !== 'cancelled')))
+      .then((r) => setOrders((r.data?.data ?? r.data ?? []).filter((o) => PAYABLE.includes(o.status))))
       .catch(() => { setOrders([]); setErr('Orders could not be loaded. Close and try again.'); });
   }, []);
   useEffect(() => {
-    setOrderInfo(null);
+    setOrderInfo(null); setForm((f) => ({ ...f, amount_paid: '' }));
     if (!form.order_id) return;
     axios.get(`/api/admin/orders/${form.order_id}`).then((r) => setOrderInfo(r.data?.order ?? r.data)).catch(() => setErr('That order could not be loaded.'));
   }, [form.order_id]);
 
   const existingTxn = orderInfo?.transactions?.[0] ?? null;
-  const isFirstPayment = !existingTxn;
   const alreadyPaid = existingTxn ? Number(existingTxn.amount_paid ?? 0) : 0;
-  const agreedTotal = !isFirstPayment ? Number(existingTxn.amount_total ?? orderInfo?.agreed_total ?? 0)
-    : isManager ? Number(form.amount_total || 0) : Number(orderInfo?.agreed_total ?? 0);
-  const staffBlocked = !isManager && !!orderInfo && orderInfo.agreed_total == null;
-  const paid = Number(form.amount_paid ?? 0);
-  const balance = Math.max(0, agreedTotal - alreadyPaid - paid);
+  const agreedTotal = Number(existingTxn?.amount_total ?? orderInfo?.agreed_total ?? 0);
+  const noTotal = !!orderInfo && orderInfo.agreed_total == null && !existingTxn;
+  const balance = Math.max(0, agreedTotal - alreadyPaid);
+  const settled = !!orderInfo && !noTotal && balance <= 0;
+  const paid = Number(form.amount_paid || 0);
+
+  // The server accepts only the exact remaining balance, so fill it in once the order is known.
+  useEffect(() => {
+    if (orderInfo && !noTotal && balance > 0) setForm((f) => ({ ...f, amount_paid: balance.toFixed(2) }));
+  }, [orderInfo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const canSubmit = !!form.order_id && !noTotal && !settled && !!form.bank && paid > 0;
 
   const submit = async () => {
     if (!form.order_id) { setErr('Select an order.'); return; }
-    if (staffBlocked) { setErr('A manager must set the order total first.'); return; }
-    if (!paid || paid <= 0) { setErr('Enter a valid amount paid.'); return; }
-    if (isManager && isFirstPayment && (!form.amount_total || Number(form.amount_total) <= 0)) { setErr("Enter the order total — required for this order's first payment."); return; }
+    if (noTotal) { setErr('The total is set by the proposal. Send the proposal first.'); return; }
+    if (!form.bank) { setErr('Choose BDO or Metrobank.'); return; }
+    if (!paid || paid <= 0) { setErr('Enter the amount paid.'); return; }
     setBusy(true); setErr('');
     try {
-      const payload = { order_id: Number(form.order_id), amount_paid: paid, payment_method: form.payment_method, payment_terms: form.payment_terms, or_number: form.or_number || null, notes: form.notes || null };
-      if (isManager && isFirstPayment) payload.amount_total = Number(form.amount_total);
-      await axios.post('/api/admin/transactions', payload);
+      await axios.post('/api/admin/transactions', {
+        order_id: Number(form.order_id), amount_paid: paid, payment_method: 'bank_transfer', bank: form.bank,
+        payment_terms: 'full_payment', reference_no: form.reference_no || null, or_number: form.or_number || null, notes: form.notes || null,
+      });
       onDone();
-    } catch (e) { setErr(e.response?.data?.message ?? 'Failed to record payment.'); }
+    } catch (e) { setErr(e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Failed to record payment.'); }
     finally { setBusy(false); }
   };
 
-  const refLabel = form.payment_method === 'gcash' ? 'GCash ref #' : form.payment_method === 'bank_transfer' ? 'Bank ref # (BDO / Metrobank)' : 'OR number';
   return (
     <BottomSheet title="Record payment" onClose={onClose} isMobile={isMobile} maxWidth={520}>
-      <p style={{ fontSize: 12, color: 'var(--text-subtle)', margin: '-8px 0 14px' }}>No payment gateway — record what the customer paid.</p>
+      <p style={{ fontSize: 12, color: 'var(--text-subtle)', margin: '-8px 0 14px' }}>One full bank transfer per order, recorded after you confirm it arrived. Only packed or delivered orders are listed.</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label><span className="adm-field">Order *</span>
           <select className="adm-input" value={form.order_id} onChange={(e) => set('order_id', e.target.value)} disabled={!orders}>
-            <option value="">{orders ? 'Select order…' : 'Loading orders…'}</option>
-            {(orders ?? []).map((o) => <option key={o.order_id} value={o.order_id}>#{o.order_id} — {clientOf(o)} ({o.status}) · {o.garment_type ?? ''}</option>)}
+            <option value="">{orders ? (orders.length ? 'Select order…' : 'No orders are ready for payment') : 'Loading orders…'}</option>
+            {(orders ?? []).map((o) => <option key={o.order_id} value={o.order_id}>#{o.order_id} — {clientOf(o)} ({o.status.replace('_', ' ')}) · {o.garment_type ?? ''}</option>)}
           </select>
         </label>
 
-        {orderInfo && (
-          <div className="adm-callout info" style={{ marginBottom: 0 }}>
-            <NavIcon name="orders" size={16} color="currentColor" />
+        {orderInfo && !noTotal && (
+          <div className={`adm-callout ${settled ? 'ok' : 'info'}`} style={{ marginBottom: 0 }}>
+            <NavIcon name={settled ? 'success' : 'orders'} size={16} color="currentColor" />
             <div>
               <b>{orderInfo.garment_type ?? 'Order'} · {orderInfo.quantity_ordered ?? '—'} pcs</b>
-              {isManager
-                ? (isFirstPayment ? 'First payment for this order — enter the agreed total.' : <>Total {fmt(agreedTotal)} · paid {fmt(alreadyPaid)} · remaining {fmt(Math.max(0, agreedTotal - alreadyPaid))}</>)
-                : (!staffBlocked && <>Paid {fmt(alreadyPaid)} · remaining {fmt(Math.max(0, agreedTotal - alreadyPaid))}</>)}
+              {settled ? 'Already paid in full.' : <>Total {fmt(agreedTotal)} · paid {fmt(alreadyPaid)} · balance to record {fmt(balance)}</>}
             </div>
           </div>
         )}
 
-        {staffBlocked && (
+        {noTotal && (
           <div className="adm-callout warn" style={{ marginBottom: 0 }} role="alert">
             <NavIcon name="warning" size={16} color="currentColor" />
-            <div><b>A manager must set the order total first</b>Payments for this order can be recorded once the total is set.</div>
+            <div><b>No agreed total on this order</b>The total comes from the VFRB proposal. A manager sends it from the order page.</div>
           </div>
         )}
-
-        <div className="adm-form-grid">
-          {isManager && (
-            <label><span className="adm-field">Order total (₱){isFirstPayment ? ' *' : ''}</span>
-              {isFirstPayment
-                ? <input className="adm-input" type="number" inputMode="decimal" min={0.01} step={0.01} value={form.amount_total} onChange={(e) => set('amount_total', e.target.value)} placeholder="0.00" />
-                : <input className="adm-input" value={fmt(agreedTotal)} readOnly disabled />}
-            </label>
-          )}
-          <label><span className="adm-field">Amount paid (₱) *</span>
-            <input className="adm-input" type="number" inputMode="decimal" min={0.01} step={0.01} value={form.amount_paid} onChange={(e) => set('amount_paid', e.target.value)} placeholder="0.00" />
-          </label>
-        </div>
-
-        {paid > 0 && orderInfo && !staffBlocked && (isFirstPayment ? agreedTotal > 0 : true) && (
-          <div className={`adm-callout ${balance > 0 ? 'warn' : 'ok'}`} style={{ marginBottom: 0 }} role="status">
-            <NavIcon name={balance > 0 ? 'pending' : 'success'} size={16} color="currentColor" />
-            <div><b>{balance > 0 ? fmt(balance) : 'Fully paid'}</b>Balance after this payment</div>
-          </div>
-        )}
-
-        <label><span className="adm-field">Payment terms</span>
-          <select className="adm-input" value={form.payment_terms} onChange={(e) => set('payment_terms', e.target.value)}>
-            {TERMS.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
-          </select>
-        </label>
 
         <div>
-          <span className="adm-field">Payment method</span>
-          <div className="adm-chip-row" role="radiogroup" aria-label="Payment method">
-            {METHODS.map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={form.payment_method === m} className={`adm-fchip${form.payment_method === m ? ' on' : ''}`} onClick={() => set('payment_method', m)}>
-                {METHOD_CFG[m].label}
-              </button>
+          <span className="adm-field">Bank *</span>
+          <div className="adm-chip-row" role="radiogroup" aria-label="Bank">
+            {BANKS.map((b) => (
+              <button key={b} type="button" role="radio" aria-checked={form.bank === b} className={`adm-fchip${form.bank === b ? ' on' : ''}`} onClick={() => set('bank', b)}>{b}</button>
             ))}
           </div>
         </div>
 
         <div className="adm-form-grid">
-          <label><span className="adm-field">{refLabel}</span>
-            <input className="adm-input" value={form.or_number} onChange={(e) => set('or_number', e.target.value)} placeholder={form.payment_method === 'cash' ? 'OR number' : 'Reference number'} />
+          <label><span className="adm-field">Amount received (₱) *</span>
+            <input className="adm-input" type="number" inputMode="decimal" min={0.01} step={0.01} value={form.amount_paid} onChange={(e) => set('amount_paid', e.target.value)} placeholder="0.00" />
+            <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>Must equal the full balance.</span>
+          </label>
+          <label><span className="adm-field">Bank reference #</span>
+            <input className="adm-input" maxLength={50} value={form.reference_no} onChange={(e) => set('reference_no', e.target.value)} placeholder="Optional" />
+          </label>
+        </div>
+
+        <div className="adm-form-grid">
+          <label><span className="adm-field">OR number</span>
+            <input className="adm-input" value={form.or_number} onChange={(e) => set('or_number', e.target.value)} placeholder="Optional" />
           </label>
           <label><span className="adm-field">Notes</span>
             <input className="adm-input" value={form.notes} onChange={(e) => set('notes', e.target.value)} placeholder="Optional" />
@@ -155,7 +143,7 @@ function RecordModal({ onClose, onDone, isMobile, isManager }: any) {
         {err && <ErrorBlock msg={err} />}
         <div className="adm-sheet-foot">
           <button className="adm-btn" onClick={onClose}>Cancel</button>
-          <button className="adm-btn primary" onClick={submit} disabled={busy || staffBlocked}>{busy ? 'Recording…' : 'Record payment'}</button>
+          <button className="adm-btn primary" onClick={submit} disabled={busy || !canSubmit}>{busy ? 'Recording…' : 'Record payment'}</button>
         </div>
       </div>
     </BottomSheet>
@@ -209,7 +197,7 @@ export default function AdminSalesTransactions() {
     <>
       {modal && <RecordModal isMobile={isMobile} isManager={isManager} onClose={() => setModal(false)} onDone={() => { setModal(false); cacheClear('sales_transactions_v2'); load(true); }} />}
 
-      <PageHeader title="Sales & Payments" sub="Manual recording · Cash, GCash, e-wallet or bank transfer · no payment gateway">
+      <PageHeader title="Sales & Payments" sub="Full payment on delivery · bank transfer (BDO or Metrobank) · recorded by staff">
         <button className="adm-btn" onClick={() => load(true)}><NavIcon name="refresh" size={14} color="currentColor" /> Refresh</button>
         {isManager && <button className="adm-btn primary" onClick={() => setModal(true)}><NavIcon name="add" size={14} color="currentColor" /> Record payment</button>}
       </PageHeader>

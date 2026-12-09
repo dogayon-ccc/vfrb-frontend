@@ -10,7 +10,7 @@ import { PageHeader, AttentionStrip, Card, DataTable, EmptyState, Meter, StatusC
 import { StatGrid, ErrorBlock, useLivePoll, LiveStamp } from '../../components/admin/AdminUI';
 
 const ALL_STAGES = [
-  ['pattern', 'Pattern', 'pattern'], ['segregation', 'Segregation', 'segregation'], ['cutting', 'Cutting', 'cutting'],
+  ['pattern', 'Pattern', 'pattern'], ['cutting', 'Cutting', 'cutting'], ['segregation', 'Segregation', 'segregation'],
   ['sewing', 'Sewing', 'garmentType'], ['qc', 'QC', 'qc'], ['pressing', 'Pressing', 'pressing'], ['packing', 'Packing', 'package'],
 ];
 const STAGE_LABEL = Object.fromEntries(ALL_STAGES.map(([k, l]) => [k, l]));

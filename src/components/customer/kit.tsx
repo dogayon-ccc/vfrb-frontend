@@ -32,7 +32,7 @@ export const STATUS = {
   completed:   { label: 'Completed',   icon: 'success' },
   cancelled:   { label: 'Cancelled',   icon: 'error' },
 };
-export const IN_PRODUCTION = ['in_production', 'pattern', 'segregation', 'cutting', 'sewing', 'qc', 'pressing', 'packing'];
+export const IN_PRODUCTION = ['in_production', 'pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];
 
 // Filter groups shown as chips (each maps onto real statuses only).
 export const GROUPS = [
@@ -60,7 +60,7 @@ export function nextStep(order) {
   if (s === 'cancelled') return { title: 'This order was cancelled', body: 'Open the order to see the reason, or message VFRB if you have questions.' };
   if (s === 'completed') return { title: 'Your order is complete', body: 'Delivery details are on the order page. You can reorder the same design from My Designs.' };
   if (IN_PRODUCTION.includes(s)) return { title: 'Your uniforms are being made', body: 'Nothing is needed from you right now. This page updates when the order is complete.' };
-  if (s === 'confirmed') return { title: 'Your order is confirmed', body: 'Production begins once VFRB receives the down payment. This page shows Completed when your uniforms are done.' };
+  if (s === 'confirmed') return { title: 'Your order is confirmed', body: 'Production begins now, starting at Pattern. This page shows Completed when your uniforms are done.' };
   if (order.proposal_status === 'pending') return { title: 'VFRB is waiting for your reply', body: 'Open the order to review the proposed delivery date, then accept or send a message.' };
   return { title: 'VFRB is reviewing your order', body: 'The VFRB team checks your design, sizes and quantity, then proposes a delivery date for you to accept.' };
 }

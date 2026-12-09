@@ -19,7 +19,7 @@ const STEPS = [
   { title: 'Track progress anytime',
     desc: 'Open My Orders to see whether your order is Pending, Confirmed or Completed, with no need to call or visit to ask. Use Messages in your portal to reach the VFRB team about a specific order.' },
   { title: 'Payment and delivery',
-    desc: 'VFRB sends you the price for your order. Once you accept it, an 80% downpayment is due, and production starts after it is received. The remaining 20% is paid on delivery. Your invoice and receipts appear in your customer account.' },
+    desc: 'VFRB sends you the price for your order. Once you accept it, production starts. You pay the full amount by bank transfer (BDO or Metrobank) when your order is delivered. Your invoice and receipts appear in your customer account.' },
 ];
 
 export default function Guide() {

@@ -336,9 +336,7 @@ export default function AdminInvoice() {
                 ))}
                 <div style={{ padding:'10px 16px', background:'var(--teal-50)' }}>
                   <p style={{ color:'var(--text-muted)', fontSize:11 }}>
-                    {order.order_type === 'direct'
-                      ? '80% downpayment upon confirmation · 20% balance upon delivery'
-                      : 'Full payment upon delivery (Wednesday close → Friday BDO/Metrobank transfer)'}
+                    Full payment upon delivery by bank transfer (BDO or Metrobank)
                   </p>
                 </div>
               </div>

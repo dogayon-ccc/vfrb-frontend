@@ -11,7 +11,7 @@ import {
   PageHeader, Panel, StatusPill, SearchBox, Banner, ErrorBlock, useLivePoll, LiveStamp, FilterSheet, FilterButton, useIsMobile,
 } from '../../components/admin/AdminUI';
 
-const ALL_STAGES = ['pattern', 'segregation', 'cutting', 'sewing', 'qc', 'pressing', 'packing'];
+const ALL_STAGES = ['pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];
 const LABEL = { pattern: 'Pattern', segregation: 'Segregation', cutting: 'Cutting', sewing: 'Sewing', qc: 'QC', pressing: 'Pressing', packing: 'Packing' };
 const ICON = { pattern: 'pattern', segregation: 'segregation', cutting: 'cutting', sewing: 'garmentType', qc: 'qc', pressing: 'pressing', packing: 'package' };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');

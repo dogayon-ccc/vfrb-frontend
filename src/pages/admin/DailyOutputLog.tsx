@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { NavIcon, DataTable } from '../../components/ui';
@@ -59,6 +59,8 @@ export default function AdminDailyOutputLog() {
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState(false);
   const [saving,  setSaving]  = useState(false);
+  // One key per submit attempt; kept only when no reply came back, so a retry of the same attempt cannot double-log.
+  const attemptKey = useRef<string | null>(null);
   const [err,     setErr]     = useState('');
   const [success, setSuccess] = useState('');
   const [tab,     setTab]     = useState('log');
@@ -139,7 +141,7 @@ export default function AdminDailyOutputLog() {
 
   // The advance to Pressing is held server-side until the latest QC checklist passed (QC-required orders only).
   const atQc = stage === 'qc' && !!form.order_id;
-  const qcHeld = atQc && !!qc && !qc.error && qc.qc_required && !qc.checklist?.passed;
+  const qcHeld = atQc && !!qc && !qc.error && qc.qc_required && (qc.complete === undefined ? !qc.checklist?.passed : !qc.complete);
   const onQcDone = (d) => {
     setErr(''); setSuccess(d.message ?? '');
     if (d.advanced) { setForm(emptyForm()); load(); }
@@ -151,6 +153,9 @@ export default function AdminDailyOutputLog() {
     .filter(([, v]) => v !== '' && v != null)
     .map(([material_id, qty_used]) => ({ material_id: Number(material_id), qty_used: Number(qty_used) }));
 
+  // A changed entry is a new attempt and needs its own key.
+  useEffect(() => { attemptKey.current = null; }, [form, materialQty]);
+
   const submit = async () => {
     if (!form.order_id) { setErr('Select an order.'); return; }
     if (!stage) { setErr(own ? `This order is not at your stage (${cap(own)}).` : 'This order is not at a production stage.'); return; }
@@ -158,7 +163,9 @@ export default function AdminDailyOutputLog() {
     if (totalInForm === 0 && !(patternDone && materialActuals().length)) { setErr('Enter at least 1 piece completed.'); return; }
     setSaving(true); setErr(''); setSuccess('');
     try {
-      const r = await axios.post('/api/admin/output-logs', { ...form, stage, material_actuals: materialActuals() });
+      attemptKey.current ??= (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`).slice(0, 64);
+      const r = await axios.post('/api/admin/output-logs', { ...form, stage, material_actuals: materialActuals(), idempotency_key: attemptKey.current });
+      attemptKey.current = null;
       const id = form.order_id;
       // A resubmit on a finished stage logs nothing; the server says why the stage is still held.
       if (r.data.already_complete && !r.data.advanced) {
@@ -181,7 +188,15 @@ export default function AdminDailyOutputLog() {
       // The order stays selected so the next size or stage is right there.
       setForm(emptyForm(r.data.advanced && !r.data.qc_blocked ? '' : id));
       setRev((n) => n + 1); load();
-    } catch (e) { setErr(e.response?.data?.message ?? 'Failed to log output.'); }
+    } catch (e) {
+      if (e.response) attemptKey.current = null;
+      if (e.response?.status === 409 && e.response.data?.duplicate) {
+        attemptKey.current = null;
+        setSuccess(`Already saved. Order #${form.order_id}: this entry went through a moment ago, so it was not logged twice.`);
+        setForm(emptyForm(form.order_id)); setRev((n) => n + 1); load();
+      } else if (!e.response) setErr('No reply from the server. Press Log output again to retry; it will not be counted twice.');
+      else setErr(e.response.data?.message ?? 'Failed to log output.');
+    }
     finally { setSaving(false); }
   };
 

@@ -14,8 +14,8 @@ export const ownerCanOpen = (path) => OWNER_PAGES.includes(pageKey(path));
 export const isAdmin = (user = readAdminUser()) => user?.role === 'manager';
 
 // Administrator (Station): DB role "staff" bound to one production stage. Mirrors the backend staff allow-list.
-export const STAGES = ['pattern', 'segregation', 'cutting', 'sewing', 'qc', 'pressing', 'packing'];
-export const STAGE_LABEL = { pattern: 'Pattern', segregation: 'Segregation', cutting: 'Cutting', sewing: 'Sewing', qc: 'QC', pressing: 'Pressing', packing: 'Packing' };
+export const STAGES = ['pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];
+export const STAGE_LABEL = { pattern: 'Pattern', cutting: 'Cutting', segregation: 'Segregation', sewing: 'Sewing', qc: 'QC', pressing: 'Pressing', packing: 'Packing' };
 export const STATION_PAGES = ['dashboard', 'orders', 'production', 'output-log', 'qc', 'inventory', 'messages', 'settings'];
 // Station sees only the Password section of Settings.
 export const STATION_SETTINGS = ['password'];

@@ -19,8 +19,8 @@ function getIsManager() {
   } catch { return false; }
 }
 
-const STAGES = ['pattern','segregation','cutting','sewing','qc','pressing','packing'];
-const STAGE_LABEL = { pattern:'Pattern', segregation:'Segregation', cutting:'Cutting', sewing:'Sewing', qc:'QC', pressing:'Pressing', packing:'Packing' };
+const STAGES = ['pattern','cutting','segregation','sewing','qc','pressing','packing'];
+const STAGE_LABEL = { pattern:'Pattern', cutting:'Cutting', segregation:'Segregation', sewing:'Sewing', qc:'QC', pressing:'Pressing', packing:'Packing' };
 const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { month:'short', day:'numeric', year:'numeric' }) : null);
 
 function Field({ label, value }: any) {
@@ -106,7 +106,7 @@ const apiError = (e, fallback) => {
   return (fe && Object.values(fe)[0]?.[0]) ?? e.response?.data?.message ?? fallback;
 };
 
-// Manager: VFRB proposal (promised date, total, note), down payment, and the order's message thread beside them.
+// Manager: VFRB proposal (promised date, total, note) and the order's message thread beside it.
 function ProposalPanel({ order, onUpdated }: any) {
   const id = order.order_id;
   const customerDate = order.target_delivery_date ? String(order.target_delivery_date).slice(0, 10) : '';
@@ -114,13 +114,10 @@ function ProposalPanel({ order, onUpdated }: any) {
   const [total, setTotal] = useState(order.agreed_total ?? '');
   const [note,  setNote]  = useState(order.proposal_note ?? '');
   const [suggested, setSuggested] = useState(null);
-  const [dp,    setDp]    = useState('');
   const [busy,  setBusy]  = useState(null);
   const [msg,   setMsg]   = useState(null); // { ok, text }
   const [thread, setThread] = useState(null);
   const [reply,  setReply]  = useState('');
-  // Subcontract: no down payment, paid after delivery. Direct/bulk: 80% down, 20% on delivery.
-  const fullPay = order.order_type === 'subcontract';
 
   useEffect(() => {
     let live = true;
@@ -138,11 +135,6 @@ function ProposalPanel({ order, onUpdated }: any) {
     .catch(() => setThread(false));
   useEffect(() => { loadThread(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (order.agreed_total != null && !order.down_payment_received_at)
-      setDp((Math.round(Number(order.agreed_total) * 80) / 100).toFixed(2));
-  }, [order.agreed_total, order.order_type]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const run = async (key, fn, okText) => {
     setBusy(key); setMsg(null);
     try {
@@ -157,14 +149,23 @@ function ProposalPanel({ order, onUpdated }: any) {
   };
 
   const canPropose = order.status === 'pending' && order.proposal_status !== 'accepted';
-  const setSource = (order_type) => run('source', () => axios.patch(`/api/admin/orders/${id}`, { order_type }).then(r => ({ data: { order: r.data } })), 'Order source updated.');
-  const dpDone = !!order.down_payment_received_at;
-  const dpBlocked = ['completed', 'cancelled'].includes(order.status);
+  // Same limits as POST /propose: total 0.01 to 99,999,999.99, note 10-5000 characters, date at least 7 days out.
+  const totalNum = Number(total);
+  const totalOk = total !== '' && Number.isFinite(totalNum) && totalNum > 0 && totalNum <= 99999999.99;
+  const noteLen = note.trim().length;
+  const noteOk = noteLen >= 10 && noteLen <= 5000;
+  const minDate = new Date(Date.now() + 7 * 864e5).toLocaleDateString('en-CA');
+  const dateOk = !date || date >= minDate;
+  const problems = [
+    !totalOk && (total === '' ? 'Enter the total.' : 'Total must be above 0 and at most 99,999,999.99.'),
+    !noteOk && (noteLen < 10 ? `Note needs ${10 - noteLen} more character${10 - noteLen === 1 ? '' : 's'} (10 minimum).` : 'Note is over 5000 characters.'),
+    !dateOk && `Promised date must be on or after ${fmtDay(minDate)} (at least 7 days out).`,
+  ].filter(Boolean) as string[];
+  const canSend = problems.length === 0;
 
-  const sendProposal = () => run('propose', () => axios.post(`/api/admin/orders/${id}/propose`, {
+  const sendProposal = () => canSend && run('propose', () => axios.post(`/api/admin/orders/${id}/propose`, {
     promised_date: date || undefined, total, proposal_note: note.trim(),
   }), 'Proposal sent.').then(ok => ok && loadThread());
-  const markDp = () => run('dp', () => axios.post(`/api/admin/orders/${id}/down-payment`, { down_payment_amount: dp }), 'Down payment recorded.');
   const sendReply = async () => {
     const ok = await run('reply', () => axios.post('/api/admin/messages', { order_id: id, body: reply.trim() }), 'Message sent.');
     if (ok) { setReply(''); loadThread(); }
@@ -184,7 +185,7 @@ function ProposalPanel({ order, onUpdated }: any) {
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))', gap:14, marginBottom:14 }}>
               <div>
                 <label style={lblStyle} htmlFor="adm-prop-date">Promised date</label>
-                <input id="adm-prop-date" type="date" value={date} onChange={e => setDate(e.target.value)} style={inpStyle}/>
+                <input id="adm-prop-date" type="date" min={minDate} value={date} onChange={e => setDate(e.target.value)} aria-invalid={!dateOk} style={inpStyle}/>
                 <p className="adm-prop-hint">
                   {customerDate ? `Customer asked for ${fmtDay(customerDate)}. ` : ''}
                   {suggested ? `Suggested: ${fmtDay(suggested)} (from quantity).` : 'Leave blank to use the suggested date.'}
@@ -192,13 +193,19 @@ function ProposalPanel({ order, onUpdated }: any) {
               </div>
               <div>
                 <label style={lblStyle} htmlFor="adm-prop-total">Total (₱)</label>
-                <input id="adm-prop-total" type="number" min="0" step="0.01" value={total} onChange={e => setTotal(e.target.value)} style={inpStyle}/>
+                <input id="adm-prop-total" type="number" inputMode="decimal" min="0.01" max="99999999.99" step="0.01" value={total} onChange={e => setTotal(e.target.value)} aria-invalid={total !== '' && !totalOk} style={inpStyle}/>
               </div>
             </div>
             <label style={lblStyle} htmlFor="adm-prop-note">Note to the customer</label>
-            <textarea id="adm-prop-note" rows={3} value={note} onChange={e => setNote(e.target.value)} style={{ ...inpStyle, resize:'vertical' }}
+            <textarea id="adm-prop-note" rows={3} maxLength={5000} value={note} onChange={e => setNote(e.target.value)} aria-invalid={note !== '' && !noteOk} aria-describedby="adm-prop-note-count" style={{ ...inpStyle, resize:'vertical' }}
               placeholder="Fabric availability, any cheaper or better option, and why this date and total"/>
-            <button className="adm-btn primary" style={{ marginTop:12 }} disabled={!!busy || total === '' || note.trim().length < 10} onClick={sendProposal}>
+            <p id="adm-prop-note-count" className="adm-prop-hint" style={{ textAlign:'right' }}>{noteLen}/5000 (10 minimum)</p>
+            {problems.length > 0 && (
+              <ul className="adm-prop-hint" role="status" aria-live="polite" style={{ margin:'8px 0 0', paddingLeft:18, color:'var(--warning-text)' }}>
+                {problems.map(t => <li key={t}>{t}</li>)}
+              </ul>
+            )}
+            <button className="adm-btn primary" style={{ marginTop:12 }} disabled={!!busy || !canSend} onClick={sendProposal}>
               {busy === 'propose' ? 'Sending…' : order.proposal_status ? 'Send new proposal' : 'Send proposal'}
             </button>
           </>
@@ -211,35 +218,11 @@ function ProposalPanel({ order, onUpdated }: any) {
         )}
 
         <div className="adm-prop-dp">
-          <label style={lblStyle} htmlFor="adm-src">Order source</label>
-          <select id="adm-src" value={fullPay ? 'subcontract' : 'direct'} disabled={!!busy || dpDone || dpBlocked}
-            onChange={e => setSource(e.target.value)} style={{ ...inpStyle, marginBottom:6 }}>
-            <option value="direct">Direct customer: 80% down, 20% on delivery</option>
-            <option value="subcontract">Subcontract: no down payment, paid after delivery</option>
-          </select>
-          <p className="adm-prop-hint" style={{ marginBottom:12 }}>
-            {order.agreed_total == null ? 'Send a proposal with the total first.'
-              : fullPay ? 'No down payment. Invoice per delivery; payment after delivery.'
-              : `At least ${peso(Math.round(Number(order.agreed_total) * 80) / 100)} now, the rest on delivery.`}
+          <p style={{ ...lblStyle, marginBottom:8 }}>Payment</p>
+          <p className="adm-prop-hint">
+            One full payment by bank transfer (BDO or Metrobank) once the order is packed and delivered. No down payment is needed to start production.
+            Record it in Sales Transactions when the order is for delivery or completed.
           </p>
-          <p style={{ ...lblStyle, marginBottom:8 }}>{fullPay ? 'Payment' : 'Down payment'}</p>
-          {fullPay ? (
-            <p className="adm-prop-hint">Production can start without a down payment. Record the payment against the invoice after delivery.</p>
-          ) : dpDone ? (
-            <p className="adm-prop-hint" style={{ color:'var(--success-text)', fontWeight:700 }}>
-              Received {peso(order.down_payment_amount)} on {fmtDay(order.down_payment_received_at)}.
-            </p>
-          ) : dpBlocked ? (
-            <p className="adm-prop-hint">Not recorded. This order is {order.status}.</p>
-          ) : (
-            <div style={{ display:'flex', gap:10, flexWrap:'wrap', alignItems:'center' }}>
-              <input type="number" min="0.01" step="0.01" value={dp} onChange={e => setDp(e.target.value)}
-                aria-label="Down payment amount" placeholder="Amount (₱)" style={{ ...inpStyle, width:'auto', flex:'1 1 140px' }}/>
-              <button className="adm-btn primary" disabled={!!busy || !(Number(dp) > 0)} onClick={markDp}>
-                {busy === 'dp' ? 'Saving…' : fullPay ? 'Mark full payment received' : 'Mark down payment received'}
-              </button>
-            </div>
-          )}
         </div>
 
         {msg && <AlertBanner tone={msg.ok ? 'success' : 'error'} title={msg.text} style={{ margin:'12px 0 0' }} />}
@@ -292,40 +275,37 @@ function StaffCheck({ rec, setToast, onSaved }: any) {
   );
 }
 
-const NEXT_STEPS = ['Send proposal', 'Customer decides', 'Down payment', 'Production'];
+const NEXT_STEPS = ['Send proposal', 'Customer decides', 'Production', 'Delivery and payment'];
 const jump = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-// Where the manager stands: 0 proposal, 1 customer reply, 2 down payment, 3 production.
+// Where the manager stands: 0 proposal, 1 customer reply, 2 production, 3 delivery and full payment.
 function orderStep(order) {
   const ps = order.proposal_status;
-  const dpDone = !!order.down_payment_received_at || order.order_type === 'subcontract';
-  const confirmedOnly = order.status === 'confirmed';
   const finished = order.status === 'completed';
-  let active = 3;
+  let active = 2;
   if (order.status === 'pending') active = ps === 'pending' ? 1 : 0;
-  else if (confirmedOnly && !dpDone) active = 2;
+  else if (['for_delivery', 'completed'].includes(order.status)) active = 3;
   const copy = [
     ps === 'declined' ? 'The customer declined. Revise the date, total or note and send the proposal again.'
       : 'Set the promised date (at least 7 days out) and the total, add a note, then send your proposal.',
     'Waiting for the customer to accept or decline. You can message them from here.',
-    'The customer accepted. Record the down payment so production can start.',
-    finished ? 'Order complete.'
-      : confirmedOnly ? 'Down payment is in. Begin the Pattern stage in Production so staff can log output.'
+    order.status === 'confirmed' ? 'The customer accepted. Production starts at Pattern; staff log output in the Output Log.'
       : 'Production is open. Staff log output in the Output Log.',
+    finished ? 'Order complete.' : 'Packed. Record the full balance by bank transfer (BDO or Metrobank) in Sales Transactions.',
   ][active];
-  return { active, finished, copy, title: finished ? 'All done' : NEXT_STEPS[active], needsStart: active === 3 && confirmedOnly };
+  return { active, finished, copy, title: finished ? 'All done' : NEXT_STEPS[active], needsStart: false };
 }
 
 function useStepAction(order, step) {
   const navigate = useNavigate();
   if (!step) return null;
   if (step.active === 0) return { label: 'Open proposal form', run: () => jump('#adm-prop-date') };
-  if (step.active === 2) return { label: 'Record down payment', run: () => jump('.adm-prop-dp') };
-  if (step.needsStart) return { label: 'Open Production', run: () => navigate(`/admin/production/${order.order_id}`) };
+  if (step.active === 2) return { label: 'Open Production', run: () => navigate(`/admin/production/${order.order_id}`) };
+  if (step.active === 3 && !step.finished) return { label: 'Record payment', run: () => navigate('/admin/transactions') };
   return null;
 }
 
-// One clear "what do I do now" card for the manager: proposal, customer reply, down payment, production.
+// One clear "what do I do now" card for the manager: proposal, customer reply, production, delivery payment.
 function NextAction({ step, action }: any) {
   const { active, finished, copy, title } = step;
   return (

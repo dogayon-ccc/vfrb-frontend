@@ -7,9 +7,8 @@ import Badge from '../../components/ui/Badge';
 import { PageHeader, Panel, Banner, PillTabs, SearchBox, SkeletonRows, EmptyBlock, OrderLink, RecordedBy } from '../../components/admin/AdminUI';
 import { CHECKS } from '../../components/admin/QCChecklistForm';
 
-const RESULTS = [{ key: '', label: 'All' }, { key: 'passed', label: 'Passed' }, { key: 'failed', label: 'Not passed' }];
+const RESULTS = [{ key: '', label: 'All' }, { key: 'passed', label: 'No failures' }, { key: 'failed', label: 'Had failures' }];
 const failedOf = (c) => CHECKS.filter((k) => c[k.key] === 0 || c[k.key] === false).map((k) => k.label);
-const rate = (c) => (c.items_checked > 0 ? Math.round((c.items_passed / c.items_checked) * 100) : 0);
 
 export default function AdminQCChecklist() {
   const [rows, setRows] = useState([]);
@@ -36,7 +35,7 @@ export default function AdminQCChecklist() {
       </PageHeader>
 
       <Banner tone="info" icon="info" action={<Link className="adm-btn" to="/admin/output-log">Open Output Log</Link>}>
-        New QC checks are recorded in Daily Output Log: pick an order at the QC stage and the checklist opens there. The order moves to Pressing only after a passing check.
+        New QC checks are recorded in Daily Output Log: pick an order at the QC stage and the checklist opens there. Every piece is inspected. The order moves to Pressing only when every piece has passed.
       </Banner>
       {loadErr && <Banner tone="warn" icon="warning" action={<button className="adm-btn" onClick={() => load(1)}>Retry</button>}>QC history could not be loaded.</Banner>}
 
@@ -51,15 +50,16 @@ export default function AdminQCChecklist() {
         ) : (
           <div className="adm-tbl-scroll">
             <table className="adm-table" style={{ minWidth: 720 }}>
-              <thead><tr><th>Order</th><th>Result</th><th>Sample</th><th>Failed checks</th><th className="adm-hide-t">Notes</th><th>Recorded</th></tr></thead>
+              <thead><tr><th>Order</th><th>Result</th><th>Pieces</th><th>Record</th><th>Failed checks</th><th className="adm-hide-t">Notes</th><th>Recorded</th></tr></thead>
               <tbody>
                 {rows.map((c) => {
                   const failed = failedOf(c);
                   return (
                     <tr key={c.check_id}>
                       <td><OrderLink id={c.order_id} /><div style={{ fontSize: 11, color: 'var(--text-subtle)' }}>{c.garment_type ?? '—'}</div></td>
-                      <td><Badge tone={c.passed ? 'success' : 'danger'}>{c.passed ? 'Passed' : 'Not passed'}</Badge></td>
-                      <td style={{ whiteSpace: 'nowrap' }}><b>{c.items_passed}/{c.items_checked}</b> <span style={{ color: 'var(--text-subtle)' }}>({rate(c)}%)</span></td>
+                      <td><Badge tone={c.passed ? 'success' : 'danger'}>{c.passed ? 'No failures' : 'Had failures'}</Badge></td>
+                      <td style={{ whiteSpace: 'nowrap' }}><b>{c.items_passed}/{c.items_checked}</b> <span style={{ color: 'var(--text-subtle)' }}>passed</span></td>
+                      <td>{c.tracking === 'aggregate' ? <Badge tone="neutral">Older batch record</Badge> : <Badge tone="info">Piece by piece</Badge>}</td>
                       <td style={{ color: failed.length ? 'var(--danger-text)' : 'var(--text-subtle)' }}>{failed.length ? failed.join(', ') : '—'}</td>
                       <td className="adm-hide-t" style={{ color: 'var(--text-muted)', maxWidth: 240 }}>{c.notes || '—'}</td>
                       <td><RecordedBy name={c.checked_by_name} at={c.checked_at} label="" /></td>

@@ -17,9 +17,7 @@ const DEL_CFG = {
 const autoStatus = (d) => (['delivered', 'returned'].includes(d.delivery_status) ? d.delivery_status : Number(d.delivered_qty) > 0 ? 'partial' : d.delivery_status === 'in_transit' ? 'in_transit' : 'ready');
 const AutoPill = ({ d }: any) => { const k = autoStatus(d); return <StatusPill status={DEL_CFG[k].tone} label={k === 'partial' ? `${DEL_CFG[k].l} · ${d.delivered_qty}/${d.quantity_ordered ?? '—'}` : DEL_CFG[k].l} />; };
 
-const METHODS = ['cash','gcash','ewallet','bank_transfer'];
-const TERMS   = ['full_payment','down_payment','net_30'];
-const METHOD_LABEL = { cash:'Cash', gcash:'GCash', ewallet:'E-Wallet', bank_transfer:'Bank Transfer' };
+const BANKS = ['BDO','Metrobank'];
 
 // Auto-created deliveries fall back to "Address pending"; the server refuses Delivered until a real address is on file.
 const lacksAddress = (d) => d.delivery_method !== 'pickup' && (!d.delivery_address?.trim() || /^address pending$/i.test(d.delivery_address.trim()));
@@ -57,8 +55,7 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
 
   const [recordPayment, setRecordPayment] = useState(true);
   const [amountPaid,    setAmountPaid]    = useState('');
-  const [method,        setMethod]        = useState('bank_transfer');
-  const [terms,         setTerms]         = useState('full_payment');
+  const [bank,          setBank]          = useState('');
   const [orNumber,      setOrNumber]      = useState('');
 
   const submit = async () => {
@@ -84,12 +81,13 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
     }
     const paid = Number(amountPaid);
     if (recordPayment && paid > 0) {
+      if (!bank) { setMarked(true); setWarn('Delivery marked delivered. Payment not recorded: choose BDO or Metrobank. Record it from Sales & Pay.'); setBusy(false); return; }
       try {
-        await axios.post('/api/admin/transactions', { order_id: delivery.order_id, amount_paid: paid, payment_method: method, payment_terms: terms, or_number: orNumber || null, notes: notes || null });
+        await axios.post('/api/admin/transactions', { order_id: delivery.order_id, amount_paid: paid, payment_method: 'bank_transfer', bank, payment_terms: 'full_payment', reference_no: orNumber || null, notes: notes || null });
       } catch (e) {
         // The delivery is already marked: never offer to submit it twice, only to close.
         setMarked(true);
-        setWarn(`${e.response?.data?.message ?? 'Payment could not be recorded.'} The delivery was marked delivered — record the payment from Sales & Pay.`);
+        setWarn(`${e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Payment could not be recorded.'} The delivery was marked delivered — record the payment from Sales & Pay.`);
         setBusy(false);
         return;
       }
@@ -142,27 +140,21 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
 
         {step === 'delivered' && recordPayment && !marked && (
           <div style={{ display:'flex', flexDirection:'column', gap:12, padding:14, borderRadius:12, background:'var(--bg)', border:'1px solid var(--border)' }}>
-            <label><span className="adm-field">Amount paid (₱)</span>
-              <input className="adm-input" type="number" inputMode="decimal" min={0} step={0.01} value={amountPaid} onChange={e=>setAmountPaid(e.target.value)} placeholder="Leave blank to skip for now" />
+            <label><span className="adm-field">Amount received (₱)</span>
+              <input className="adm-input" type="number" inputMode="decimal" min={0} step={0.01} value={amountPaid} onChange={e=>setAmountPaid(e.target.value)} placeholder="Full balance, or blank to skip" />
+              <span style={{ fontSize:11, color:'var(--text-subtle)' }}>One full bank transfer. Only the exact remaining balance is accepted, once the order is for delivery or completed.</span>
             </label>
-            <div className="adm-form-grid">
-              <label><span className="adm-field">Payment terms</span>
-                <select className="adm-input" value={terms} onChange={e=>setTerms(e.target.value)}>
-                  {TERMS.map(t => <option key={t} value={t}>{t.replace(/_/g,' ')}</option>)}
-                </select>
-              </label>
-              <label><span className="adm-field">{method === 'cash' ? 'OR number' : 'Reference number'}</span>
-                <input className="adm-input" value={orNumber} onChange={e=>setOrNumber(e.target.value)} placeholder="Optional" />
-              </label>
-            </div>
             <div>
-              <span className="adm-field">Payment method</span>
-              <div className="adm-chip-row" role="radiogroup" aria-label="Payment method">
-                {METHODS.map(m => (
-                  <button key={m} type="button" role="radio" aria-checked={method === m} className={`adm-fchip${method === m ? ' on' : ''}`} onClick={()=>setMethod(m)}>{METHOD_LABEL[m]}</button>
+              <span className="adm-field">Bank</span>
+              <div className="adm-chip-row" role="radiogroup" aria-label="Bank">
+                {BANKS.map(b => (
+                  <button key={b} type="button" role="radio" aria-checked={bank === b} className={`adm-fchip${bank === b ? ' on' : ''}`} onClick={()=>setBank(b)}>{b}</button>
                 ))}
               </div>
             </div>
+            <label><span className="adm-field">Bank reference number</span>
+              <input className="adm-input" maxLength={50} value={orNumber} onChange={e=>setOrNumber(e.target.value)} placeholder="Optional" />
+            </label>
           </div>
         )}
 
