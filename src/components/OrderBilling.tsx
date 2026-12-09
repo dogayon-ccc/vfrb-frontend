@@ -198,7 +198,7 @@ export default function OrderBilling({ orderId, mode = 'customer', isManager = f
                   <div>
                     <p className="ob-title" style={{ fontSize: 13 }}>{r.receipt_number}{admin && ` · ${peso(r.amount)}`}</p>
                     <p className="ob-sub">
-                      {day(r.paid_at)} · {METHOD_LABEL[r.payment_method] ?? r.payment_method}
+                      {day(r.paid_at)} · {METHOD_LABEL[r.payment_method] ?? r.payment_method}{r.bank ? ` · ${r.bank}` : ""}
                       {r.reference_no ? ` · Ref ${r.reference_no}` : ''}{admin && ` · Balance after ${peso(r.balance_after)}`}
                     </p>
                   </div>

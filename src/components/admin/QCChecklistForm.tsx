@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { NavIcon } from '../ui/icons';
 import { Meter, RecordedBy } from './AdminUI';
+import HowTo, { QC_STEPS, QC_FOOTER } from './HowTo';
 
 export const CHECKS = [
   { key: 'stitching_ok', label: 'Stitching', icon: 'qcStitching', desc: 'Uniform, secure, no loose threads' },
@@ -124,6 +125,8 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
     if (known?.component) return { component: known.component, size_label: known.size_label };
     return comp && size ? { component: comp, size_label: size } : {};
   };
+  // A failed row without its own tag takes the passed pieces' tag, so one choice can cover the entry.
+  const failAttrs = (f: { piece_no: string; component: string; size_label: string }) => attrsFor(Number(f.piece_no), f.component || grp.component, f.component ? f.size_label : grp.size_label);
 
   const problems: string[] = [];
   if (parsed.error) problems.push(parsed.error);
@@ -134,11 +137,15 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
     if (!Number.isInteger(n) || n < 1 || (required && n > required)) problems.push(`Failed piece "${f.piece_no}" needs a number from 1 to ${required || '…'}.`);
     else if (lockedPass(n)) problems.push(`Piece ${n} already passed and is final.`);
     if (!f.defect_code) problems.push(`Choose a defect for failed piece ${f.piece_no || '?'}.`);
-    if ((f.component && !f.size_label) || (!f.component && f.size_label)) problems.push(`Failed piece ${f.piece_no || '?'}: choose both component and size, or neither.`);
+    if (f.component && !f.size_label) problems.push(`Failed piece ${f.piece_no || '?'}: choose a size for ${f.component}.`);
   });
   if (new Set(failNos).size !== failNos.length) problems.push('A piece is listed twice as failed.');
   if (failNos.some((n) => passed.includes(n))) problems.push('A piece cannot be both passed and failed in one entry.');
   if ((grp.component && !grp.size_label) || (!grp.component && grp.size_label)) problems.push('Choose both component and size for the passed pieces, or neither.');
+
+  // The server wants the whole entry tagged or none of it, so a half-tagged entry is stopped here.
+  const tagged = [...passed.map((n) => attrsFor(n, grp.component, grp.size_label)), ...failRows.map(failAttrs)].map((a) => !!(a as any).component);
+  if (hasBreakdown && tagged.some(Boolean) && !tagged.every(Boolean)) problems.push('Component and size must be set on every piece in this entry, or on none. Set the passed pieces\' choice above and each failed piece\'s own.');
 
   const rows = passed.length + failRows.length;
   const requiredChecks = CHECKS.filter((c) => !c.optional);
@@ -173,8 +180,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
         pieces: [
           ...passed.map((n) => ({ piece_no: n, result: 'pass', ...attrsFor(n, grp.component, grp.size_label) })),
           ...failRows.map((f) => {
-            const n = Number(f.piece_no);
-            return { piece_no: n, result: 'fail', defect_code: f.defect_code, notes: f.notes.trim() || null, ...attrsFor(n, f.component, f.size_label) };
+            return { piece_no: Number(f.piece_no), result: 'fail', defect_code: f.defect_code, notes: f.notes.trim() || null, ...failAttrs(f) };
           }),
         ],
       };
@@ -202,6 +208,8 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
         </div>
         <span className="adm-chip">Every piece</span>
       </div>
+
+      <HowTo id="qc" title="How QC inspection works" steps={QC_STEPS} footer={QC_FOOTER} />
 
       {progress && (
         <div className={`adm-callout ${complete ? 'ok' : 'info'}`} style={{ marginBottom: 0, display: 'block' }} role="status" aria-live="polite">
@@ -264,7 +272,7 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
         <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: 4 }}>{passed.length} piece{passed.length === 1 ? '' : 's'} listed. A piece that passed is final, so list it only once.</div>
         {hasBreakdown && (
           <div style={{ marginTop: 10 }}>
-            <CompSize breakdown={breakdown} component={grp.component} size={grp.size_label} label="Component (optional, for these passed pieces)"
+            <CompSize breakdown={breakdown} component={grp.component} size={grp.size_label} label="Component (optional; every piece in an entry is tagged or none)"
               onChange={(component: string, size_label: string) => setGrp({ component, size_label })} />
           </div>
         )}

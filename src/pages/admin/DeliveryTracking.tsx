@@ -72,6 +72,7 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
       } catch (e) { setErr(e.response?.data?.message ?? 'Failed to mark in transit.'); setBusy(false); }
       return;
     }
+    if (recordPayment && Number(amountPaid) > 0 && !bank) { setErr('Choose BDO or Metrobank for the payment, or clear the amount to record it later.'); setBusy(false); return; }
     try {
       await axios.patch(`/api/admin/delivery/${delivery.tracking_id}/delivered`, { notes, ...(ready !== false && qty ? { delivered_qty: qtyNum } : {}), ...(needsAddress ? { delivery_address: address.trim() } : {}) });
     } catch (e) {
@@ -81,7 +82,6 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
     }
     const paid = Number(amountPaid);
     if (recordPayment && paid > 0) {
-      if (!bank) { setMarked(true); setWarn('Delivery marked delivered. Payment not recorded: choose BDO or Metrobank. Record it from Sales & Pay.'); setBusy(false); return; }
       try {
         await axios.post('/api/admin/transactions', { order_id: delivery.order_id, amount_paid: paid, payment_method: 'bank_transfer', bank, payment_terms: 'full_payment', reference_no: orNumber || null, notes: notes || null });
       } catch (e) {
