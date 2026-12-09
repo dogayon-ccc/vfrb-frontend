@@ -64,7 +64,7 @@ function SetThumb({ pieces, name, what = 'Saved preview' }: any) {
         <span key={p.role} className="mx-set-piece">
           <DesignThumb compact src={p.src} garment={p.garment} colors={p.colors} name={`${ROLE_LABEL[p.role]} of ${name}`} what={what} scale={2} fit={fits?.[i] ?? 1}
             onKind={(k: string) => setKinds(m => (m[p.role] === k ? m : { ...m, [p.role]: k }))} />
-          {kinds[p.role] === 'fallback' && <span className="mx-set-note" aria-hidden="true">{p.src ? 'Preview unavailable' : 'No saved preview'}</span>}
+          {kinds[p.role] === 'fallback' && <span className="mx-set-note" aria-hidden="true"><span className="l">{p.src ? 'Preview unavailable' : 'No saved preview'}</span><span className="s">No preview</span></span>}
           <span className="mx-set-tag" aria-hidden="true">{ROLE_LABEL[p.role]}</span>
         </span>
       ))}

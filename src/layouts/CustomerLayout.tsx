@@ -17,7 +17,7 @@ import NavBadge from '../components/ui/NavBadge';
 import useDialogFocus from '../hooks/useDialogFocus';
 import { Button } from '../components/ui';
 import '../styles/customer-shell.css';
-import { LayoutDashboard, ClipboardList, MessageSquare, Settings, Palette, LogOut, Shirt, MoreHorizontal, Bell, Megaphone, FilePlus2 } from 'lucide-react';
+import { LayoutDashboard, ClipboardList, MessageSquare, Settings, Palette, LogOut, Shirt, MoreHorizontal, Bell, Megaphone, FilePlus2, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 const NAV = [
   { to:'/dashboard',  icon:LayoutDashboard, label:'Dashboard',  short:'Home',    end:true  },
@@ -40,6 +40,9 @@ export default function CustomerLayout() {
   const [name, setName] = useState('Customer');
   const [unread, setUnread] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Desktop rail: full labels or icons only; remembered on this device (a display preference, not account data).
+  const [slim, setSlim] = useState(() => { try { return localStorage.getItem('vfrb_rail') === 'slim'; } catch { return false; } });
+  const toggleRail = () => setSlim(v => { const n = !v; try { localStorage.setItem('vfrb_rail', n ? 'slim' : 'full'); } catch { /* private mode */ } return n; });
   const moreRef = useRef(null);
   useDialogFocus(moreRef, { active: moreOpen, onClose: () => setMoreOpen(false) });
   const [bellOpen, setBellOpen] = useState(false);
@@ -124,7 +127,7 @@ export default function CustomerLayout() {
   };
 
   return (
-    <div className="cm-shell" onPointerDown={onTap}>
+    <div className="cm-shell" data-rail={slim ? 'slim' : undefined} onPointerDown={onTap}>
       <a href="#cm-main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('cm-main')?.focus(); }}>Skip to content</a>
       <header className="cx-bar" data-hidden={barHidden}>
         <Link to="/dashboard" className="cx-brand" title="Back to dashboard">
@@ -176,6 +179,10 @@ export default function CustomerLayout() {
       {/* Full rail on desktop; tablet shows icons only (labels stay for screen readers, title gives a tooltip). */}
       <aside className="cx-rail" aria-label="Main navigation">
         <nav>
+          <button type="button" className="cx-rail-link cx-rail-toggle" onClick={toggleRail} aria-pressed={slim} title={slim ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {slim ? <PanelLeftOpen size={18} strokeWidth={1.9} aria-hidden="true" /> : <PanelLeftClose size={18} strokeWidth={1.9} aria-hidden="true" />}
+            <span className="cx-rail-label">{slim ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+          </button>
           {NAV.map(item => (
             <NavLink key={item.to} to={item.to} end={item.end} className="cx-rail-link" title={item.label}>
               <span className="nav-ico-wrap">
