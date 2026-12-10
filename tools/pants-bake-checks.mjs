@@ -14,8 +14,8 @@ const M = await import('data:text/javascript;base64,' + Buffer.from(ts.transpile
 let pass = 0, fail = 0;
 const ok = (c, n) => { if (c) pass++; else { fail++; console.log('FAIL ' + n); } };
 
-const NAME = { 'vfrb.blouse-meshy.pilot01': 'Blouse', 'vfrb.collarless-blazer-meshy.pilot01': 'Collarless Blazer', 'vfrb.polo-meshy.pilot01': 'Polo Shirt', 'vfrb.pants-meshy.pilot01': 'Pants', 'vfrb.shorts-meshy.pilot01': 'Shorts', 'vfrb.skirt-school-meshy.pilot01': 'Pleated Skirt', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
-const IDS = ['vfrb.blouse-meshy.pilot01', 'vfrb.collarless-blazer-meshy.pilot01', 'vfrb.polo-meshy.pilot01', 'vfrb.pants-meshy.pilot01', 'vfrb.shorts-meshy.pilot01', 'vfrb.skirt-school-meshy.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
+const NAME = { 'vfrb.scrub-top-women-meshy.pilot01': 'Scrub Top', 'vfrb.scrub-top-men-meshy.pilot01': 'Scrub Top', 'vfrb.blouse-meshy.pilot01': 'Blouse', 'vfrb.collarless-blazer-meshy.pilot01': 'Collarless Blazer', 'vfrb.polo-meshy.pilot01': 'Polo Shirt', 'vfrb.pants-meshy.pilot01': 'Pants', 'vfrb.shorts-meshy.pilot01': 'Shorts', 'vfrb.skirt-school-meshy.pilot01': 'Pleated Skirt', 'vfrb.pants-jogger.pilot01': 'Jogger Scrub Pants', 'vfrb.skirt-pencil.pilot01': 'Skirt' };
+const IDS = ['vfrb.scrub-top-women-meshy.pilot01', 'vfrb.scrub-top-men-meshy.pilot01', 'vfrb.blouse-meshy.pilot01', 'vfrb.collarless-blazer-meshy.pilot01', 'vfrb.polo-meshy.pilot01', 'vfrb.pants-meshy.pilot01', 'vfrb.shorts-meshy.pilot01', 'vfrb.skirt-school-meshy.pilot01', 'vfrb.pants-jogger.pilot01', 'vfrb.skirt-pencil.pilot01'];
 async function checkAsset(id) {
 const a = M.UV_BAKED_ASSETS.find(x => x.id === id), SL = a.sleeve, fit = a.fits[0];
 
@@ -64,7 +64,7 @@ for (const n of Object.keys(man.parts).filter(k => man.panels.some(p => p.id ===
 }
 // Drift guard: the committed files equal a fresh bake of the recorded source. AUTHORED_DIR holds pants-straight.glb, pants-jogger.glb and skirt-pencil-lofted.glb.
 // MESHY_DIR holds the staged Meshy exports (pants.glb, shorts.glb, school-skirt.glb).
-const SRC = { 'vfrb.blouse-meshy.pilot01': ['blouse-meshy', 'blazer-blouse-blue.glb', 'meshy'], 'vfrb.collarless-blazer-meshy.pilot01': ['collarless-blazer-meshy', 'collarless-blazer-short.glb', 'meshy'], 'vfrb.polo-meshy.pilot01': ['polo-meshy', 'polo-shirt-unisex-short.glb', 'meshy'], 'vfrb.pants-meshy.pilot01': ['pants-meshy', 'pants.glb', 'meshy'], 'vfrb.shorts-meshy.pilot01': ['shorts-meshy', 'shorts.glb', 'meshy'], 'vfrb.skirt-school-meshy.pilot01': ['skirt-school-meshy', 'school-skirt.glb', 'meshy'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
+const SRC = { 'vfrb.scrub-top-women-meshy.pilot01': ['scrub-top-women-meshy', 'scrub-top-women-short.glb', 'meshy'], 'vfrb.scrub-top-men-meshy.pilot01': ['scrub-top-men-meshy', 'scrub-top-men-short.glb', 'meshy'], 'vfrb.blouse-meshy.pilot01': ['blouse-meshy', 'blazer-blouse-blue.glb', 'meshy'], 'vfrb.collarless-blazer-meshy.pilot01': ['collarless-blazer-meshy', 'collarless-blazer-short.glb', 'meshy'], 'vfrb.polo-meshy.pilot01': ['polo-meshy', 'polo-shirt-unisex-short.glb', 'meshy'], 'vfrb.pants-meshy.pilot01': ['pants-meshy', 'pants.glb', 'meshy'], 'vfrb.shorts-meshy.pilot01': ['shorts-meshy', 'shorts.glb', 'meshy'], 'vfrb.skirt-school-meshy.pilot01': ['skirt-school-meshy', 'school-skirt.glb', 'meshy'], 'vfrb.pants-jogger.pilot01': ['pants-jogger', 'pants-jogger.glb'], 'vfrb.skirt-pencil.pilot01': ['skirt-pencil', 'skirt-pencil-lofted.glb'] };
 const dir = process.env.AUTHORED_DIR ?? (process.env.PANTS_SOURCE_GLB ? process.env.PANTS_SOURCE_GLB.replace(/[\\/][^\\/]+$/, '') : null);
 function drift(id) {
   const [name, file, kind] = SRC[id], base = kind === 'meshy' ? process.env.MESHY_DIR : dir;

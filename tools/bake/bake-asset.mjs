@@ -52,20 +52,25 @@ const GARMENTS = {
   },
   // Single-mesh source (Meshy export): split by plane into approximate parts first, see derive-single-mesh.mjs.
   'pants-meshy': {
+    layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.pants-meshy.pilot01', dir: 'pants-meshy-pilot01', glb: 'pants-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'shorts-meshy': {
+    layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.shorts-meshy.pilot01', dir: 'shorts-meshy-pilot01', glb: 'shorts-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'skirt-school-meshy': {
+    layout: { waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.skirt-school-meshy.pilot01', dir: 'skirt-school-meshy-pilot01', glb: 'skirt-school-meshy-pilot01.glb',
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
+  'scrub-top-women-meshy': meshyTop('scrub-top-women', { ax: 0.34, ay: 0.06, k: 0.15 }),
+  'scrub-top-men-meshy': meshyTop('scrub-top-men', { ax: 0.39, ay: 0.05, k: 0.15 }),
   'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 } }),
   'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),
   'collarless-blazer-meshy': meshyTop('collarless-blazer', { ax: 0.47, ay: 0.05, k: 0.2 }),

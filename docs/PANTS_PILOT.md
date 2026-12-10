@@ -96,3 +96,7 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 
 ## Relief shade (2D)
 `tools/bake/shade.mjs` rasterises the mesh's own vertex normals (lit from the front-top-left, z-buffered to the viewer-side wall) into `shade_front.png` / `shade_back.png` on each Meshy asset's panel frame. `PanelOutline` multiplies it over the piece colours, clipped to the visible pieces (`asset.shade`, optional). Folds, plackets, buttons and cuffs appear only where the mesh has them. Manifest, GLB and panel SVG bytes are unchanged. Artwork, thumbnails and PNG export are not shaded yet.
+
+## Scrub tops, laid-apart bottoms
+- `scrub-top-women-meshy` (female) and `scrub-top-men-meshy` (male, unisex) are Short-sleeve Meshy tops cut with `meshyTop` (body + two sleeves, slanted armhole, no collar piece). They replace the hand-cut Blender scrub top in the picker; that asset stays in the registry only so designs saved on it still resolve. Its edges were ragged in the mesh itself, which no shading can hide.
+- Pants, Shorts and Pleated Skirt now lay their pieces apart in the flat view (legs out, waistband above). 3D is unchanged.
