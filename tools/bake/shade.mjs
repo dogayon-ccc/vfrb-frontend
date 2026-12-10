@@ -2,9 +2,9 @@
 // The app multiplies it over the piece colours, so folds, plackets and pockets that exist in the mesh show in 2D. Nothing is drawn that the mesh lacks.
 import zlib from 'node:zlib';
 
-const LIGHT = (() => { const l = [-0.3, 0.55, 0.78], n = Math.hypot(...l); return l.map(v => v / n); })();
+const LIGHT = (() => { const l = [-0.2, 0.5, 0.84], n = Math.hypot(...l); return l.map(v => v / n); })();
 const FLAT = LIGHT[2]; // brightness of a surface facing the viewer
-const GAIN = 1.7, FLOOR = 0.42; // how fast creases darken, and the darkest multiplier
+const GAIN = 1.5, FLOOR = 0.48, EDGE = [0.2, 0.6], GROW = 24; // EDGE: facing range over which shade fades to neutral, so side-on triangles at the silhouette leave no dark teeth // how fast creases darken, and the darkest multiplier
 
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = buf => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -39,8 +39,21 @@ export function shadePng(tris, frame, width = 1024) {
       if (zz <= depth[i]) continue;
       const nv = [0, 1, 2].map(j => a * n[0][j] + b * n[1][j] + c * n[2][j]), nl = Math.hypot(...nv) || 1;
       const lit = (nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]) / nl;
-      depth[i] = zz; val[i] = Math.min(1, Math.max(FLOOR, 1 - GAIN * (FLAT - lit)));
+      const face = Math.min(1, Math.max(0, (nv[2] / nl - EDGE[0]) / (EDGE[1] - EDGE[0]))), w = face * face * (3 - 2 * face);
+      depth[i] = zz; val[i] = 1 - w * (1 - Math.min(1, Math.max(FLOOR, 1 - GAIN * (FLAT - lit))));
     }
+  }
+  // Gaps the viewer-side cut skipped (sawtooth edges) are grown over from their neighbours, up to GROW px; the app clips the image to the pieces, so overshoot never shows.
+  for (let pass = 0; pass < GROW; pass++) {
+    const fill = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x; if (depth[i] !== -Infinity) continue;
+      let s = 0, c = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = i + dy * W + dx; if (depth[j] !== -Infinity) { s += val[j]; c++; } }
+      if (c >= 3) fill.push([i, s / c]);
+    }
+    if (!fill.length) break;
+    for (const [i, v] of fill) { depth[i] = 0; val[i] = v; }
   }
   // One 3x3 pass over covered pixels keeps triangle edges from showing as noise.
   const ga = Buffer.alloc(W * H * 2);
