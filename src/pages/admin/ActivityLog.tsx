@@ -54,7 +54,7 @@ export default function ActivityLog() {
 
   useEffect(() => {
     axios.get('/api/admin/activity-log/action-types')
-      .then(r => setActionTypes(r.data))
+      .then(r => setActionTypes(Array.isArray(r.data) ? r.data : (r.data?.data ?? [])))
       .catch(() => {});
   }, []);
 

@@ -151,10 +151,8 @@ export default function QCChecklistForm({ orderId, orderData, onComplete, onClos
           <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>{orderData?.garment_type ?? 'Garment'} — Order #{orderId}</h3>
           {orderData && <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: 2 }}>{orderData.quantity_ordered ?? 0} pcs · {orderData.color ?? '—'}{orderData.customer_name ? ` · ${orderData.customer_name}` : ''}</div>}
         </div>
-        <span className="adm-chip">Every piece</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span className="adm-chip">Every piece</span><HowTo id="qc" title="How QC inspection works" steps={QC_STEPS} footer={QC_FOOTER} /></span>
       </div>
-
-      <HowTo id="qc" title="How QC inspection works" steps={QC_STEPS} footer={QC_FOOTER} />
 
       {progress && (
         <div className={`adm-callout ${complete ? 'ok' : 'info'}`} style={{ marginBottom: 0, display: 'block' }} role="status" aria-live="polite">

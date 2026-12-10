@@ -22,6 +22,8 @@ import logo from '../assets/company-logo.jpg';
 import { LogOut, Bell, Search, PanelLeftClose, PanelLeftOpen, Menu, X, Plus, ChevronRight } from 'lucide-react';
 import { NAV, QUICK_ADD, navFor, navMatch, searchNav } from './adminNav';
 import { useLivePoll } from '../components/admin/AdminUI';
+import HowTo from '../components/admin/HowTo';
+import { guideFor } from '../components/admin/guides';
 
 // Hover, focus or touch on a link starts loading that page's chunk and data.
 const intent = (to) => ({ onPointerEnter: () => prefetchPath(to), onFocus: () => prefetchPath(to), onTouchStart: () => prefetchPath(to) });
@@ -610,6 +612,8 @@ export default function AdminLayout() {
             </nav>
 
             <div className="adm-desk-only" style={{ display:'contents' }}><NavSearch id="adm-bar-search" items={nav.items} onGo={navigate}/></div>
+
+            {(() => { const gd = guideFor(path); return gd ? <HowTo key={path.split('/').slice(0, 3).join('/')} title={gd.title} steps={gd.steps} footer={gd.footer} /> : null; })()}
 
             {quick.length > 0 && (
               <div ref={quickRef} style={{ position:'relative' }}>

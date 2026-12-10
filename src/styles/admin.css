@@ -618,3 +618,14 @@ button.adm-row:focus-visible,.adm-order-card:focus-visible{outline:2px solid var
 
 /* WCAG 1.4.3: small teal link text uses the darker teal */
 .adm-link-btn,.adm-order-link,.adm-tab.on{color:var(--teal-dark)}
+
+/* "?" help popover (HowTo) */
+.adm-help{position:relative;display:inline-flex}
+.adm-help-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--teal)}
+.adm-help-btn span{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1}
+.adm-help-btn:hover span,.adm-help-btn[aria-expanded="true"] span{background:var(--teal);color:#fff}
+.adm-help-btn:focus-visible{outline:2px solid var(--teal);outline-offset:-4px;border-radius:50%}
+.adm-help-panel{position:absolute;z-index:40;top:100%;right:0;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13px;text-align:left;font-weight:400}
+.adm-help-panel ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;list-style:decimal}
+.adm-help-panel p{margin:10px 0 0;font-size:12px;color:var(--text-subtle)}
+@media (max-width:640px){.adm-help-panel{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto;max-height:60vh;z-index:80}}

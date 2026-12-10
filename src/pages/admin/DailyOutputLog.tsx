@@ -5,7 +5,6 @@ import { NavIcon, DataTable } from '../../components/ui';
 import { PageHeader, PillTabs, TabPanel, Panel, StatusPill, ErrorBlock, EmptyBlock, OrderLink, RecordedBy } from '../../components/admin/AdminUI';
 import QCChecklistForm from '../../components/admin/QCChecklistForm';
 import { keepKeyAfterError, isDuplicateSave, newKey } from '../../utils/submitKey';
-import HowTo, { OUTPUT_LOG_STEPS } from '../../components/admin/HowTo';
 import ProductionProgress from '../../components/admin/ProductionProgress';
 import { STAGES, stationStage } from '../../utils/jobAccess';
 
@@ -237,7 +236,6 @@ export default function AdminDailyOutputLog() {
         <button className="adm-btn" onClick={load}><NavIcon name="refresh" size={14} color="currentColor" /> Refresh</button>
       </PageHeader>
 
-      <HowTo id="output-log" title="How the Output Log works" steps={OUTPUT_LOG_STEPS} />
       <PillTabs value={tab} onChange={setTab} tabs={[{ key: 'log', label: 'Log output' }, { key: 'history', label: "Today's history", count: loading ? null : logs.length }]} />
 
       <TabPanel k={tab}>

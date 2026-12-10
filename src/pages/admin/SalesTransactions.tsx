@@ -4,7 +4,6 @@ import { cacheGet, cacheSet, cacheClear } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
 import { isAdmin } from '../../utils/jobAccess';
 import BottomSheet from '../../components/ui/BottomSheet';
-import HowTo, { PAYMENT_STEPS } from '../../components/admin/HowTo';
 import { PageHeader, StatGrid, Panel, SearchBox, Banner, ErrorBlock, SkeletonRows, OrderLink, useIsMobile, RecordedBy } from '../../components/admin/AdminUI';
 
 const fmt = (v) => `₱${Number(v || 0).toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
@@ -209,7 +208,6 @@ export default function AdminSalesTransactions() {
         <button className="adm-btn" onClick={() => load(true)}><NavIcon name="refresh" size={14} color="currentColor" /> Refresh</button>
         {isManager && <button className="adm-btn primary" onClick={() => setModal(true)}><NavIcon name="add" size={14} color="currentColor" /> Record payment</button>}
       </PageHeader>
-      <HowTo id="payment" title="How payment works" steps={PAYMENT_STEPS} />
       {loadErr && <div style={{ marginBottom: 14 }}><ErrorBlock msg="Could not load payments." onRetry={() => load(true)} /></div>}
       {!loading && total > txns.length && <Banner tone="warn" icon="warning">Showing the latest {txns.length} of {total} payments — the totals below cover only these.</Banner>}
 

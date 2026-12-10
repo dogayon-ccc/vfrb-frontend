@@ -6,6 +6,7 @@ import { parsePieceList, checkQcEntry, qcErrorText, tagFor } from '../src/utils/
 import { keepKeyAfterError, isDuplicateSave } from '../src/utils/submitKey.ts';
 import { outstandingBalance, canRecordPayment, PAYMENT_BANKS } from '../src/utils/paymentBalance.ts';
 import { STAGES } from '../src/utils/jobAccess.ts';
+import { GUIDES, guideFor, guideKey } from '../src/components/admin/guides.ts';
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -158,11 +159,26 @@ t('delivery sheet and sales modal never take a typed amount or offer other metho
 });
 
 t('tutorials state 100% inspection, bank-only full payment, receipt check, role limit', () => {
-  const h = src('src/components/admin/HowTo.tsx');
+  const h = src('src/components/admin/guides.ts');
   assert.match(h, /no sampling/); assert.match(h, /Only QC staff or a manager can save QC/);
   assert.match(h, /BDO or Metrobank/); assert.match(h, /no down payment, partial payment, cash, GCash or e-wallet/);
   assert.match(h, /bank receipt/);
-  assert.match(src('src/pages/admin/SalesTransactions.tsx'), /<HowTo id="payment"/);
+});
+t('help is a "?" button, closed by default, and not a page banner', () => {
+  const how = src('src/components/admin/HowTo.tsx');
+  assert.match(how, /useState\(false\)/); assert.match(how, /aria-expanded=\{open\}/); assert.match(how, /Escape/);
+  assert.doesNotMatch(how, /localStorage/);
+  for (const f of ['src/pages/admin/DailyOutputLog.tsx', 'src/pages/admin/SalesTransactions.tsx']) assert.doesNotMatch(src(f), /<HowTo/);
+  assert.match(src('src/layouts/AdminLayout.tsx'), /guideFor\(path\)/);
+});
+t('every admin route in the sidebar and quick-add has a guide', () => {
+  const nav = src('src/layouts/adminNav.ts');
+  const routes = [...nav.matchAll(/to:\s*'(\/admin[^']*)'/g)].map((m) => m[1]);
+  assert.ok(routes.length >= 20, `found ${routes.length} routes`);
+  for (const r of routes) assert.ok(guideFor(r), `no guide for ${r}`);
+  assert.equal(guideKey('/admin/orders/1573'), 'order-detail'); assert.equal(guideKey('/admin/production/9'), 'production-detail');
+  assert.equal(guideKey('/admin/designs/showcase-queue'), 'showcase'); assert.equal(guideKey('/admin'), 'dashboard');
+  for (const k of Object.keys(GUIDES)) assert.ok(GUIDES[k].steps.length >= 2 && GUIDES[k].title, k);
 });
 t('confirming a pending order is blocked until a promised date exists', () => {
   const o = src('src/pages/admin/OrderDetail.tsx');
