@@ -879,9 +879,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('artwork goes through the existing lazy background removal with a review: before/after, "Remove background" on by default (a toggle back to the original), AI on request',
     /processLogo\(prep\.file, \{ mode: method/.test(up) && /removeBg: removed/.test(up) && /phase: 'review'/.test(up) && /const tryAi = /.test(up) && /s\.removeBg && s\.cut/.test(up)
     && /import\('\.\/bgRemove'\)/.test(src('../src/lib/logoBackground.ts')) && /Remove background/.test(src('../src/pages/client/design-studio/LogoAssets.tsx')));
-  t('"Use as: artwork | reference photo": both accepted; a reference rides the order\'s existing design_ref_file field (no new field), within the server\'s JPG/PNG 5 MB rule',
-    /useAs === 'reference'/.test(up) && /attachReference\(ref\)/.test(up) && /setDesignRef\(file\)/.test(up) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', b\.reference\)/.test(wiz)
-    && /checkUpload\(f, rules\)/.test(wiz) && /prep\.kind === 'jpg' \|\| prep\.kind === 'png'\) return prep\.original/.test(ug) && /\['Reference', form\.design_ref_file\?\.name\]/.test(wiz)
+  t('The wizard\'s customer-submitted reference rides the order\'s existing design_ref_file field within the server\'s JPG/PNG 5 MB rule; the Studio attaches no reference of its own',
+    !/useAs === 'reference'|attachReference|setDesignRef|referenceFile/.test(up + ug) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', b\.reference\)/.test(wiz)
+    && /checkUpload\(f, rules\)/.test(wiz) && /\['Reference', form\.design_ref_file\?\.name\]/.test(wiz)
     && /'studio_design_ref'/.test(src('../src/utils/studioHandoff.ts')));
   t('first-run "Upload my design" is no longer cancelled by its own effect (the file is cleared only when its timer fires)',
     /setTimeout\(\(\) => \{ (artSetRef\.current\(\); )?setPendingArt\(null\); onLogoFileRef\.current\(pendingArt\); \}, 450\)/.test(src('../src/pages/client/DesignStudio.tsx')));
@@ -899,9 +899,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('reference types come from the server rule (App\\Support\\UploadRules, served at /api/customer/upload-rules); the fallback mirrors it; jpeg folds into jpg',
     JSON.stringify(refR.kinds) === '["jpg","png","pdf"]' && refR.maxBytes === 5120 * 1024 && refR.label === 'JPG, PNG or PDF, up to 5 MB'
     && (php === null || (/REFERENCE_MIMES = \['jpg', 'jpeg', 'png', 'pdf'\]/.test(php) && /REFERENCE_MAX_KB = 5120/.test(php)))
-    && /\/api\/customer\/upload-rules/.test(src('../src/utils/uploadRules.ts')) && /accept=\{rules\.accept\}/.test(wiz) && /refRules\.accept/.test(la));
-  t('Studio reference: its own kind, preview (image) or file tile (PDF), Remove and Replace; never placed on the garment',
-    /id: 'reference'/.test(la) && /function ReferenceCard/.test(la) && /onRemove=\{logo\.removeReference\}/.test(la) && /if \(kind === 'reference'\)[\s\S]*?attachReference\(file\);[\s\S]*?return;/.test(up));
+    && /\/api\/customer\/upload-rules/.test(src('../src/utils/uploadRules.ts')) && /accept=\{rules\.accept\}/.test(wiz) && !/refRules/.test(la));
+  t('Studio reference is gone: no reference tile or card in the logo panel, no reference kind or remove in the upload hook, nothing placed from it',
+    !/id: 'reference'|ReferenceCard|Reference for VFRB|removeReference/.test(la) && !/kind === 'reference'|removeReference|uploadReference|attachPhoto|attachRefused/.test(up));
   t('logo upload: background removal fetched only when used; placed images capped in size so a save fits; a placed logo can be moved to a zone',
     !/^import .*logoBackground/m.test(up) && /import\('\.\.\/\.\.\/\.\.\/lib\/logoBackground'\)/.test(up) && /fitForCanvas\(file, art \? 'artwork' : 'logo'\)/.test(up)
     && UG.fitScale(4000, 2000, 1024) === 0.256 && UG.fitScale(500, 300, 1024) === 1 && /Move to zone/.test(rip) && /presetPos\(z\.id\)/.test(rip));

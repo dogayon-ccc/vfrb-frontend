@@ -49,7 +49,7 @@ describe('pants pilot asset', () => {
     expect(bakedCombosFor('Jogger Scrub Pants', false)).toEqual([]);
     expect(bakedCombosFor('Jogger Scrub Pants', true)).toEqual([{ fit: 'unisex', sleeve: null }]);
   });
-  it('explains why a garment with flat panels is in the classic editor, and where the panels are', () => {
+  it('explains why a garment with a panel editor is in the standard editor, and where the panels are', () => {
     expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex' }, undefined, true)).toBeNull();
     expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex', patterns: { body: 'checker' } } as any, undefined, true)).toMatch(/pattern/);
     expect(flatPanelNote({ garment: 'Pants', sleeve: null, fit: 'unisex', inspirationId: 'x' } as any, undefined, true)).toMatch(/template or reference/);

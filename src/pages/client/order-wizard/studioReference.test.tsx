@@ -28,7 +28,18 @@ describe('Studio order reference file', () => {
   it('the Studio upload and picker screens make no sending promise', () => {
     for (const f of ['design-studio/LogoAssets.tsx', 'design-studio/GarmentPicker.tsx']) {
       expect(read(f)).not.toMatch(/goes with your order|Sent with your next order/);
-      expect(read(f)).toContain('REFERENCE_NOT_STORED');
     }
+  });
+  it('the Studio no longer offers a reference attach that the server would drop', () => {
+    for (const f of ['design-studio/LogoAssets.tsx', 'design-studio/GarmentPicker.tsx', 'design-studio/useLogoUpload.ts', 'DesignStudio.tsx']) {
+      expect(read(f)).not.toMatch(/Reference for VFRB|Attach a reference|REFERENCE_NOT_STORED|setDesignRef|attachReference|uploadReference|attachRefused|attachPhoto/);
+    }
+  });
+  it('the Order Wizard keeps its own customer-submitted garment reference, validation and approval gate', () => {
+    expect(read('order-wizard/studioSetOrder.ts')).toMatch(/design_ref_file/);
+    expect(read('order-wizard/WizardSteps.tsx')).toMatch(/design_ref_file/);
+    expect(read('OrderWizard.tsx')).toMatch(/peekDesignRef/);
+    expect(read('order-wizard/setOrder.ts')).toMatch(/reference_validation_id/); // the uploaded-reference path with its approved-pair check
+    expect(read('../../utils/studioHandoff.ts')).toMatch(/peekDesignRef/);
   });
 });

@@ -241,10 +241,21 @@ export default function CanvasViewport({ panelArt = null,
   useEffect(() => {
     const pane = paneRef.current;
     if (!pane) return undefined;
-    const ro = new ResizeObserver(() => measure());
+    // At the fitted zoom the garment is meant to sit centred, so a stale pan offset (the pane changed size, a tool panel opened) is dropped.
+    // Above the fitted zoom the customer's own zoom and position are kept; zoom itself is never touched here.
+    const ro = new ResizeObserver(() => {
+      if (zoomNow.current <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+      measure();
+    });
     ro.observe(pane);
     return () => ro.disconnect();
-  }, [measure]);
+  }, [measure, applyPan]);
+  // Zooming back out to the fitted size recentres, so the garment is never left shifted at the zoom that is meant to show all of it.
+  const prevZoom = useRef(zoom);
+  useEffect(() => {
+    if (prevZoom.current > 1 && zoom <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+    prevZoom.current = zoom;
+  }, [zoom, applyPan]);
   const canPan = !!view?.canPan && show2D;
   // The Navigator renders here (it needs the stage's pan and zoom) but shows in the Pieces column's slot (desktop only).
   const [toolSlot, setToolSlot] = useState(null);

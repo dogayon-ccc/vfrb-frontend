@@ -180,12 +180,12 @@ export function flatPanelNote(d: DesignSignals & { garment?: string | null; slee
   if (uvBakedAssetFor(d.garment, d.sleeve, d.fit, allowPending)) {
     if (bakedAssetForDesign(d, faces, allowPending)) return null;
     const why = d.inspirationId ? 'it was started from a template or reference photo' : (faces?.front?.length || faces?.back?.length) ? 'it has logos, text or shapes on the classic canvas' : 'it uses a pattern';
-    return `This garment has a flat-panel editor, but this design is in the classic editor because ${why}. Start a new design to use flat panels.`;
+    return `This garment has a panel editor, but this design is in the standard editor because ${why}. Start a new design to use the panel editor.`;
   }
   const other = UV_BAKED_ASSETS.find(a => a.garment.test(d.garment!) && (a.rights === 'approved' || allowPending));
   if (!other) return null;
   const sleeve = other.sleeve ? `${other.sleeve} sleeve` : null, fits = other.fits.join(' or ');
-  return `The flat-panel editor for ${d.garment} is ${[fits && `${fits} fit`, sleeve].filter(Boolean).join(', ')}. This fit or style uses the classic editor.`;
+  return `The panel editor for ${d.garment} is ${[fits && `${fits} fit`, sleeve].filter(Boolean).join(', ')}. This fit or style uses the standard editor.`;
 }
 
 export interface AssetRef { assetId: string; assetVersion: string; mappingHash: string }
