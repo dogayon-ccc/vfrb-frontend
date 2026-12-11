@@ -5,10 +5,13 @@ import { layerName, layerKey, layerKind } from './panelArtOps';
 import { isLocked } from './panelCommon';
 import { HEX, PALETTE } from './panelCommon';
 
+// Wearer-labelled assets list the left part before the right one.
+const shownParts = (a: { lrSwap?: boolean; parts: { node: string }[] }) => (a.lrSwap ? a.parts.map((p, i) => [p, i + (/_l$/.test(p.node) ? 0.6 : /_r$/.test(p.node) ? -0.6 : 0)] as const).sort((x, y) => x[1] - y[1]).map(x => x[0]) : a.parts);
+
 export function panelBlocks({ asset, colors, details: _details, setColors, setDetails, selPart, setSelPart, takeRef, partColor, hidden, partHex, part, onThisSide, sharedNote, side, svgReady, readOnly, problem, addText, fileInput, layerObjs, picked, pickLayer, toggleLayer, lockLayer, moveLayer, copyLayer, dropLayer, setColor, eyedrop }: any) {
   const partsBlock = (
     <ul>
-      {asset.parts.map(p => (
+      {shownParts(asset).map(p => (
         <li key={p.node}>
           <button type="button" className="ps-part" aria-pressed={selPart === p.node} onClick={() => { if (!takeRef.current(p.node)) setSelPart(p.node); }}>
             <span className="ps-swatch" style={{ background: partColor(p.node) }} aria-hidden="true" />

@@ -111,3 +111,9 @@ Blazer Long, Blazer 3/4, Collarless Blazer Long, Lab Coat Long and Scrub Top 3/4
 - Picker thumbnails (`PanelThumb.tsx`): for any style with a flat-panel asset, the card and the preview render the real baked front pieces in the current colours, with the shade, once to an image. Styles without an asset keep the vector sketch. Cards open the first style that has a flat-panel editor.
 - Left/right labels: the Meshy parts named `*_l` sit at model -x, which is the wearer's right. `lrSwap` (set on exactly the `-meshy.` assets) swaps the displayed label, the "Place at" spot ids and the print-file names. Colour keys (`sleeve`, `sleeveR`, `legL`, `legR`) never change, so saved designs are untouched. The 3D side buttons already follow the wearer.
 - Picker hint "The flat-panel editor for this garment is ..." now prefers the same fit as the one chosen (Men no longer points at Unisex).
+
+## Left/right on every uniform (2026-12-12)
+- Wearer's side is the one convention: a part named `_l` (or colour key `sleeve`/`sleeveL`, `legL`) sits on the viewer's left of the front view, which is the wearer's right.
+- `lrSwap` is set on every `authored()` asset; the legacy scrub top and the tees already had `sleeve_l` on the wearer's left and stay unswapped. `studio-assets-checks` reads each `panels_front.svg` and fails when `lrSwap` disagrees with the canvas side.
+- Classic 2D, approximate 3D, Place at and zone labels now read `sleeve`/`sleeveL` as Right sleeve and `sleeveR` as Left sleeve. Colour keys and spot ids are unchanged, so saved designs stay valid.
+- Parts list shows the left part before the right; the panel picker thumbnail has a light backdrop.

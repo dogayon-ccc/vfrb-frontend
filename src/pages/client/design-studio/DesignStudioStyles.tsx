@@ -417,7 +417,7 @@ export default function DesignStudioStyles() {
       .ds-pick-card:focus-within{outline:2px solid var(--cx-thread-ink);outline-offset:2px;}
       .ds-pick-img{display:grid;place-items:center;aspect-ratio:3/4;border-radius:var(--cx-r-md);background:var(--cx-paper);overflow:hidden;color:var(--cx-thread-ink);}
       .ds-pick-img img{width:100%;height:100%;object-fit:contain;}
-      .ds-pick-img:has(.ds-panel-img){position:relative;}
+      .ds-pick-img:has(.ds-panel-img){position:relative;background:var(--cx-paper);}
       .ds-pick-img .ds-panel-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;}
       .ds-pick-card strong{font-size:13px;font-weight:700;line-height:1.3;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
       .ds-pick-card .ds-pick-meta{margin-top:auto;min-height:26px;display:flex;align-items:center;}

@@ -12,7 +12,7 @@ export interface UvBakedAsset {
   transform: { rotation: [number, number, number]; scale: number; position: [number, number, number] };
   parts: readonly UvBakedPart[]; limitations: readonly string[];
   shade?: Record<'front' | 'back', string>; // grey relief from the mesh normals, multiplied over the flat pieces
-  lrSwap?: boolean; // the part named left sits on the wearer's right, so labels are swapped for display only (colour keys never change)
+  lrSwap?: boolean; // the _l part sits on the wearer's right, so labels are swapped for display only (colour keys never change)
   slug: string; exactOutline?: boolean; cloth?: boolean; // exactOutline: panel SVG needs no tidy-up; cloth: GLB carries fold, wrinkle and stitch data
 }
 
@@ -45,7 +45,7 @@ function authored(a: Authored): UvBakedAsset {
   return {
     id: a.id, version: '1.0.0', garment: a.garment, sleeve: a.sleeve ?? '', fits: a.fits ?? ['unisex'], slug: a.slug,
     glb: file(`${a.dir}.glb`), glbSha256: a.sha.glb, manifest: file('mapping_manifest.json'), mappingSha256: a.sha.manifest, mappingVersion: '1.0.0',
-    rights: 'rights_pending', xMirror: true, exactOutline: true, lrSwap: /-meshy\./.test(a.id), ...(a.shade ? { shade: { front: file('shade_front.png'), back: file('shade_back.png') } } : {}),
+    rights: 'rights_pending', xMirror: true, exactOutline: true, lrSwap: true, ...(a.shade ? { shade: { front: file('shade_front.png'), back: file('shade_back.png') } } : {}),
     panelSvg: { front: { url: file('panels_front.svg'), sha256: a.sha.front }, back: { url: file('panels_back.svg'), sha256: a.sha.back } },
     frames: a.frames, transform: { rotation: [0, 0, 0], scale: a.scale, position: [0, a.y, 0] }, parts: a.parts,
     limitations: ['pilot garment: source licence not confirmed', 'base size only', 'orthographic design panels from the 3D mesh, not factory sewing patterns', 'left/right orientation not yet confirmed in a browser', ...(a.limitations ?? [])],

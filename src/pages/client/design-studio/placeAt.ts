@@ -13,8 +13,8 @@ const DEFS: Array<{ id: SpotId; label: string; face: 'front' | 'back'; zone: str
   { id: 'front-bottom', label: 'Front bottom', face: 'front', zone: 'body', fx: 0.5, fy: 0.78, capW: 0.42, capH: 0.2 },
   { id: 'back', label: 'Back', face: 'back', zone: 'body', fx: 0.5, fy: 0.38, capW: 0.6, capH: 0.45 },
   { id: 'back-neck', label: 'Back neck', face: 'back', zone: 'body', fx: 0.5, fy: 0.09, capW: 0.24, capH: 0.1 },
-  { id: 'right-sleeve', label: 'Right sleeve', face: 'front', zone: 'sleeveR', fx: 0.5, fy: 0.5, capW: 0.7, capH: 0.4 },
-  { id: 'left-sleeve', label: 'Left sleeve', face: 'front', zone: 'sleeveL', fx: 0.5, fy: 0.5, capW: 0.7, capH: 0.4 },
+  { id: 'right-sleeve', label: 'Left sleeve', face: 'front', zone: 'sleeveR', fx: 0.5, fy: 0.5, capW: 0.7, capH: 0.4 },
+  { id: 'left-sleeve', label: 'Right sleeve', face: 'front', zone: 'sleeveL', fx: 0.5, fy: 0.5, capW: 0.7, capH: 0.4 },
 ];
 
 // Spots for one face of one garment. Sleeves exist on both faces when the template draws them; the rest follow their own face.

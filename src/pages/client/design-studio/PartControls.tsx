@@ -16,7 +16,7 @@ const photoOf = cfg => (cfg.garment ? assetFor(cfg.garment, cfg.sleeve, 'front',
 
 // On a photo base with a trim mask the collar zone recolours the whole trim (band, cuffs, welts), so it is called Trim.
 export { shownColour };
-export const partLabel = (cfg, z) => (photoOf(cfg)?.trim && z === 'collar' ? 'Trim' : z === 'sleeve' && cfg.garment && splitSleeves(cfg.garment, cfg.sleeve, cfg.fit) ? 'Left sleeve' : ZONE_LABEL[z] ?? z);
+export const partLabel = (cfg, z) => (photoOf(cfg)?.trim && z === 'collar' ? 'Trim' : z === 'sleeve' && cfg.garment && splitSleeves(cfg.garment, cfg.sleeve, cfg.fit) ? 'Right sleeve' : ZONE_LABEL[z] ?? z);
 
 // The right sleeve shows the left sleeve's colour until it is set on its own.
 const shownColour = (cfg, z) => cfg.colors?.[z] ?? (z === 'sleeveR' ? cfg.colors?.sleeve : z === 'waistband' ? cfg.colors?.body : undefined);

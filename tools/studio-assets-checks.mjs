@@ -103,7 +103,9 @@ for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of [
   ok(base.length >= 1 && base.every(([r], i) => base.every(([o], j) => i === j || !shrink(r).some(p => inside(p, o)))), `${a.id}: ${v} base flat pieces do not overlap`);
 }
 
-ok(M.UV_BAKED_ASSETS.every(a => !!a.lrSwap === /-meshy\./.test(a.id)), 'lrSwap is set on exactly the Meshy-derived assets');
+// The _l part sits on the canvas left (the viewer's left = the wearer's right) exactly when lrSwap is set; xMirror flips the SVG x axis.
+const lrSide = a => { const svg = read('public' + a.panelSvg.front.url).toString('utf8'), xs = {}; for (const m of svg.matchAll(/data-panel="([a-z]+)_([lr])\.front"[^>]* d="M([^"]+)Z"/g)) { const v = m[3].split(' L').map(p => +p.split(',')[0]); (xs[m[2]] ??= []).push(v.reduce((t, x) => t + x, 0) / v.length); } return xs.l && xs.r ? (a.xMirror ? xs.l[0] > xs.r[0] : xs.l[0] < xs.r[0]) : null; };
+for (const a of M.UV_BAKED_ASSETS) { const left = lrSide(a); if (left !== null) ok(!!a.lrSwap === left, `${a.id}: lrSwap=${!!a.lrSwap} matches the canvas side of its _l part`); }
 ok(M.UV_BAKED_ASSETS.every(a => { const r = M.cleanAssetRef(JSON.parse(JSON.stringify(M.assetRefFor(a)))); return r && M.isAssetCurrent(r) && r.assetId === a.id; }), 'every asset ref survives save and restore and is current');
 ok(M.UV_BAKED_ASSETS.every(a => !a.shade || (a.shade.front.endsWith('shade_front.png') && fs.existsSync(new URL('public' + a.shade.front, root)) && fs.existsSync(new URL('public' + a.shade.back, root)))), 'every shade file the registry names exists');
 console.log(`${pass}/${pass + fail} passed`);

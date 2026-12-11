@@ -42,7 +42,7 @@ export const secLabel = {
 // actually be imported without this. `parametric`/`defaultParams` are new
 // fields on hstripes/vstripes/diagonal specifically for that feature —
 // every other pattern is unaffected structurally, just relocated.
-export const ZONE_LABEL = { body:'Body', collar:'Collar', sleeve:'Sleeve', sleeveR:'Right sleeve', waistband:'Waistband', pocket:'Pocket/Trim', tipping:'Tipping' };
+export const ZONE_LABEL = { body:'Body', collar:'Collar', sleeve:'Sleeve', sleeveR:'Left sleeve', waistband:'Waistband', pocket:'Pocket/Trim', tipping:'Tipping' };
 
 // One loose shape for every pattern family (flat, parametric SVG, woven, textile) so callers can test any flag.
 export interface PatternDef { id: string; label: string; icon?: string; svg?: any; parametric?: boolean; woven?: boolean; textile?: boolean; cat?: string; defaultParams?: any; [k: string]: any }

@@ -15,7 +15,7 @@ export const KIND_LABEL: Record<ModelKind, string> = {
   parts: 'Separate parts, preview shape',
   scan: '3D preview, approximate',
 };
-const ZONE_LABEL: Record<string, string> = { body: 'Body', sleeve: 'Sleeves', sleeveR: 'Right sleeve', collar: 'Collar', pocket: 'Pocket', waistband: 'Waistband' };
+const ZONE_LABEL: Record<string, string> = { body: 'Body', sleeve: 'Sleeves', sleeveR: 'Left sleeve', collar: 'Collar', pocket: 'Pocket', waistband: 'Waistband' };
 export const zoneLabel = (z: string) => ZONE_LABEL[z] ?? z;
 
 export const thumbFor = (url: string) => `/studio-assets/model-thumbs/${decodeURI(url).replace(/^\/(studio-assets|models)\//, '').replace(/\.glb$/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.webp`;

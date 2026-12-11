@@ -14,7 +14,7 @@ export type Resolve = (key: string, face: string) => ZoneSet | null;
 
 // Hit priority: small zones first, because the body's box covers the collar, pocket and most of the sleeves.
 export const ZONE_KEYS = ['pocket', 'collar', 'sleeveL', 'sleeveR', 'body'] as const;
-export const ZONE_LABEL: Record<string, string> = { body: 'Body', collar: 'Collar', sleeveL: 'Left sleeve', sleeveR: 'Right sleeve', pocket: 'Pocket' };
+export const ZONE_LABEL: Record<string, string> = { body: 'Body', collar: 'Collar', sleeveL: 'Right sleeve', sleeveR: 'Left sleeve', pocket: 'Pocket' };
 
 const NUM = /-?\d*\.?\d+(?:e[-+]?\d+)?/gi;
 // Flatten an SVG path (M L H V Q C Z, absolute or relative) to a polygon; curves are sampled, other commands contribute their end point.
