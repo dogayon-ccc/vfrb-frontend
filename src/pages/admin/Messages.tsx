@@ -40,6 +40,7 @@ export default function AdminMessages() {
   const [sending, setSending] = useState(false);
   const [search, setSearch] = useState('');
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [showCancelled, setShowCancelled] = useState(false);
   const feedRef = useRef(null);
   const meId = JSON.parse(localStorage.getItem('vfrb_user') || '{}')?.user_id;
   useKeyboardInset();
@@ -108,10 +109,12 @@ export default function AdminMessages() {
   const unreadTotal = allThreads.reduce((s, t) => s + (Number(t.unread_count) || 0), 0);
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
-    return allThreads.filter((t) => (!unreadOnly || Number(t.unread_count) > 0)
+    return allThreads.filter((t) => (showCancelled || t.status !== 'cancelled' || (t.order_id ?? t.id) === selId)
+      && (!unreadOnly || Number(t.unread_count) > 0)
       && (!q || String(t.order_id).includes(q) || t.customer_name?.toLowerCase().includes(q)
         || t.organization_name?.toLowerCase().includes(q) || t.last_body?.toLowerCase().includes(q)));
-  }, [allThreads, search, unreadOnly]);
+  }, [allThreads, search, unreadOnly, showCancelled, selId]);
+  const cancelledCount = allThreads.filter((t) => t.status === 'cancelled').length;
   const sel = allThreads.find((t) => (t.order_id ?? t.id) === selId);
 
   const pick = (tid) => { setSelId(tid); setMobileView('thread'); setThreads((p) => p.map((t) => ((t.order_id ?? t.id) === tid ? { ...t, unread_count: 0 } : t))); };
@@ -138,6 +141,7 @@ export default function AdminMessages() {
             <div className="msg-chips">
               <button aria-pressed={!unreadOnly} onClick={() => setUnreadOnly(false)}>All</button>
               <button aria-pressed={unreadOnly} onClick={() => setUnreadOnly(true)}>Unread{unreadTotal ? ` (${unreadTotal})` : ''}</button>
+              {cancelledCount > 0 && <button aria-pressed={showCancelled} onClick={() => setShowCancelled((v) => !v)}>Cancelled ({cancelledCount})</button>}
             </div>
           </div>
           <div className="msg-scroll">

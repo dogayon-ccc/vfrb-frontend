@@ -7,6 +7,7 @@ import { keepKeyAfterError, isDuplicateSave } from '../src/utils/submitKey.ts';
 import { outstandingBalance, canRecordPayment, PAYMENT_BANKS } from '../src/utils/paymentBalance.ts';
 import { STAGES } from '../src/utils/jobAccess.ts';
 import { GUIDES, guideFor, guideKey } from '../src/components/admin/guides.ts';
+import { buildReceipt, sizeLines, receiptNo } from '../src/utils/deliveryReceipt.ts';
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -188,6 +189,50 @@ t('confirming a pending order is blocked until a promised date exists', () => {
 t('Orders and Delivery can be searched by the client PO reference', () => {
   assert.match(src('src/pages/admin/Orders.tsx'), /o\.po_reference\?\.toLowerCase\(\)\.includes\(q\)/);
   assert.match(src('src/pages/admin/DeliveryTracking.tsx'), /d\.po_reference\?\.toLowerCase\(\)\.includes\(q\)/);
+});
+
+// ---- Delivery receipt, order picker, messages
+const DELIV = { tracking_id: 52, order_id: 7, quantity_ordered: 100, delivered_qty: 0, garment_type: 'Scrub Set', color: 'Royal Blue', po_reference: 'WHA0153', customer_name: 'Test School', delivery_address: ' Bayanan, Muntinlupa ', actual_delivery_date: '2026-12-10' };
+t('receipt number is the zero-padded tracking id; date prefers the actual delivery date', () => {
+  assert.equal(receiptNo(52), '00052');
+  const r = buildReceipt(DELIV);
+  assert.equal(r.no, '00052'); assert.equal(r.po, 'WHA0153'); assert.equal(r.address, 'Bayanan, Muntinlupa');
+  assert.equal(r.date.toISOString().slice(0, 10), '2026-12-10');
+  assert.equal(buildReceipt({ ...DELIV, actual_delivery_date: null, expected_delivery_date: '2026-12-20' }).date.toISOString().slice(0, 10), '2026-12-20');
+  const today = new Date('2026-12-11T00:00:00Z');
+  assert.equal(buildReceipt({ ...DELIV, actual_delivery_date: null }, null, today).date, today);
+});
+t('quantity is what was delivered, else what is ordered; partial is flagged', () => {
+  assert.equal(buildReceipt(DELIV).qty, 100); assert.equal(buildReceipt(DELIV).partial, null);
+  const p = buildReceipt({ ...DELIV, delivered_qty: 40 });
+  assert.equal(p.qty, 40); assert.deepEqual(p.partial, { delivered: 40, ordered: 100 });
+  assert.equal(buildReceipt({ ...DELIV, delivered_qty: 100 }).partial, null);
+});
+t('size lines appear only when the saved breakdown adds up to this delivery', () => {
+  const bd = { Top: { M: 20, XS: 10, S: 20 }, Pants: { XS: 10, S: 20, M: 20 } };
+  const lines = sizeLines(bd, 100);
+  assert.deepEqual(lines[0].cells.map((c) => c.size), ['XS', 'S', 'M']);
+  assert.equal(sizeLines(bd, 40), null); assert.equal(sizeLines(null, 100), null); assert.equal(sizeLines({}, 0), null);
+  assert.equal(buildReceipt({ ...DELIV, delivered_qty: 40 }, bd).sizes, null);
+  assert.ok(buildReceipt(DELIV, bd).sizes);
+});
+t('receipt sheet carries no prices and prints two labelled copies', () => {
+  const s = src('src/components/admin/DeliveryReceipt.tsx');
+  assert.doesNotMatch(s, /amount|price|total|balance/i);
+  assert.match(s, /'Customer copy', 'VFRB copy'/); assert.match(s, /window\.print\(\)/);
+  assert.match(src('src/styles/admin.css'), /body\.dr-printing>\*:not\(\.dr-portal\)\{display:none!important\}/);
+  assert.match(src('src/styles/admin.css'), /\.dr-portal,\.dr-portal \*\{visibility:visible!important\}/);
+  assert.match(src('src/styles/admin.css'), /html,body\{height:auto!important;overflow:visible!important\}/);
+  assert.match(src('src/pages/admin/DeliveryTracking.tsx'), /type: 'receipt'/);
+});
+t('invoice uses the order picker; messages hide cancelled orders until asked', () => {
+  const inv = src('src/pages/admin/Invoice.tsx');
+  assert.match(inv, /<OrderPicker/); assert.doesNotMatch(inv, /type="number"/);
+  const pick = src('src/components/admin/OrderPicker.tsx');
+  assert.match(pick, /role="combobox"/); assert.match(pick, /role="listbox"/); assert.match(pick, /status !== 'cancelled'/);
+  const m = src('src/pages/admin/Messages.tsx');
+  assert.match(m, /useState\(false\);\n  const \[showCancelled|const \[showCancelled, setShowCancelled\] = useState\(false\)/);
+  assert.match(m, /showCancelled \|\| t\.status !== 'cancelled'/);
 });
 
 // ---- Stage order

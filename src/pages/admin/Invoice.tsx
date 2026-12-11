@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import axios from 'axios';
 import { getStorageUrl } from '../../utils/fileUrl';
 import { escapeHtml } from '../../utils/escapeHtml';
+import { COMPANY } from '../../utils/company';
+import OrderPicker from '../../components/admin/OrderPicker';
 import { NavIcon } from '../../components/ui';
 import { Toast, useToast } from '../../components/admin/AdminUI';
 
@@ -21,17 +23,18 @@ export default function AdminInvoice() {
   const [error,    setError]    = useState('');
   const printRef = useRef(null);
 
-  const fetchOrder = async () => {
-    if (!orderId.trim()) { setError('Enter an order ID'); return; }
+  const fetchOrder = async (idArg?: string) => {
+    const id = String(idArg ?? orderId).trim();
+    if (!id) { setError('Pick an order from the list or type its number'); return; }
     // The API takes a whole number only; anything else would come back as a server error.
-    if (!/^\d+$/.test(orderId.trim())) { setError('Order IDs are whole numbers, e.g. 42'); return; }
+    if (!/^\d+$/.test(id)) { setError('Pick an order from the list, or type its number, e.g. 42'); return; }
     setLoading(true); setError(''); setOrder(null);
     try {
-      const r = await axios.get(`/api/admin/orders/${orderId.trim()}`);
+      const r = await axios.get(`/api/admin/orders/${id}`);
       setOrder(r.data?.order ?? r.data);
     } catch (e) {
       setError(e.response?.status === 404
-        ? `Order #${orderId} not found`
+        ? `Order #${id} not found`
         : 'Failed to load order. Check the order ID.');
     } finally { setLoading(false); }
   };
@@ -125,19 +128,16 @@ export default function AdminInvoice() {
           <NavIcon name="invoice" size={20} color="var(--ink)" /> Invoice Generator
         </h1>
         <p style={{ color:'var(--text-subtle)', fontSize:13 }}>
-          Search an order to generate a printable invoice.
+          Pick an order to generate a printable invoice.
         </p>
       </div>
 
       <div style={{ background:'var(--bg-card)', borderRadius:'var(--r-lg)', border:'1px solid var(--border)',
         padding:'20px', marginBottom:24, boxShadow:'var(--shadow-xs)' }}>
-        <label htmlFor="inv-order-id" className="adm-field" style={{ display:'block', marginBottom:10 }}>Order ID</label>
+        <label htmlFor="inv-order-id" className="adm-field" style={{ display:'block', marginBottom:10 }}>Order</label>
         <div style={{ display:'flex', flexWrap:'wrap', gap:10 }}>
-          <input id="inv-order-id" className="adm-input" type="number" inputMode="numeric" value={orderId} onChange={e => setOrderId(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchOrder()}
-            placeholder="Enter order ID (e.g. 42)"
-            style={{ flex:'1 1 160px', minWidth:0, width:'auto' }}/>
-          <button className="adm-btn primary" onClick={fetchOrder} disabled={loading}
+          <OrderPicker inputId="inv-order-id" value={orderId} onChange={setOrderId} onPick={(id) => fetchOrder(id)} onEnter={() => fetchOrder()} />
+          <button className="adm-btn primary" onClick={() => fetchOrder()} disabled={loading}
             style={{ flex:'1 0 auto', justifyContent:'center' }}>
             <NavIcon name={loading ? 'loading' : 'search'} size={14} color="currentColor" style={loading ? { animation:'inv-spin .8s linear infinite' } : undefined} />
             {loading ? 'Loading…' : 'Load Order'}
@@ -184,10 +184,8 @@ export default function AdminInvoice() {
                 <h1 style={{ fontSize:26, fontWeight:800, color:'var(--ink)', marginBottom:4 }}>
                   INVOICE
                 </h1>
-                <p style={{ color:'var(--text-subtle)', fontSize:13 }}>VFRB Enterprise</p>
-                <p style={{ color:'var(--text-subtle)', fontSize:12 }}>
-                  #31 San Guillermo St., Bayanan, Muntinlupa City 1772
-                </p>
+                <p style={{ color:'var(--text-subtle)', fontSize:13 }}>{COMPANY.name}</p>
+                <p style={{ color:'var(--text-subtle)', fontSize:12 }}>{COMPANY.address}</p>
               </div>
               <div style={{ textAlign:'right' }}>
                 <p style={{ fontSize:20, fontWeight:800, color:'var(--teal)' }}>

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { cacheGet, cacheSet } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
 import BottomSheet from '../../components/ui/BottomSheet';
+import DeliveryReceipt from '../../components/admin/DeliveryReceipt';
 import { PAYMENT_BANKS as BANKS, outstandingBalance, canRecordPayment, peso } from '../../utils/paymentBalance';
 import { PageHeader, StatGrid, PillTabs, Panel, StatusPill, SearchBox, ErrorBlock, SkeletonRows, FilterSheet, FilterButton, useIsMobile, OrderLink } from '../../components/admin/AdminUI';
 
@@ -204,9 +205,10 @@ const schedOf = (d) => d.estimated_delivery_date ?? d.expected_delivery_date;
 function DeliveryActions({ d, onModal, stop }: any) {
   const click = (fn) => (e) => { if (stop) e.stopPropagation(); fn(); };
   const open = click(() => onModal({ type: 'delivered', delivery: d }));
-  if (d.delivery_status === 'delivered') return <button className="adm-btn" onClick={open}><NavIcon name="warning" size={13} color="currentColor" /> Record return</button>;
+  const receipt = <button className="adm-btn" onClick={click(() => onModal({ type: 'receipt', delivery: d }))}><NavIcon name="print" size={13} color="currentColor" /> Receipt</button>;
+  if (d.delivery_status === 'delivered') return <>{receipt}<button className="adm-btn" onClick={open}><NavIcon name="warning" size={13} color="currentColor" /> Record return</button></>;
   const update = ['preparing', 'returned'].includes(d.delivery_status);
-  return <button className="adm-btn success" onClick={open}><NavIcon name={update ? 'delivery' : 'success'} size={13} color="currentColor" /> {update ? 'Update delivery' : 'Mark delivered'}</button>;
+  return <>{receipt}<button className="adm-btn success" onClick={open}><NavIcon name={update ? 'delivery' : 'success'} size={13} color="currentColor" /> {update ? 'Update delivery' : 'Mark delivered'}</button></>;
 }
 
 export default function AdminDeliveryTracking() {
@@ -247,6 +249,7 @@ export default function AdminDeliveryTracking() {
 
   return (
     <>
+      {modal?.type === 'receipt' && <DeliveryReceipt delivery={modal.delivery} onClose={() => setModal(null)} />}
       {modal?.type === 'delivered' && <MarkDeliveredModal isMobile={isMobile} delivery={modal.delivery} onClose={() => setModal(null)} onDone={() => { setModal(null); load(true); }} />}
       {sheet && <FilterSheet title="Filter by status" options={tabs} value={filter} onChange={setFilter} onClose={() => setSheet(false)} isMobile={isMobile} />}
 

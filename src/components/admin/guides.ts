@@ -62,10 +62,12 @@ export const GUIDES: Record<string, Guide> = {
   delivery: g('How Delivery works', [
     ['Prepared deliveries', 'Packed orders show as Prepared. Choose Mark delivered, set the pieces delivered and add notes.'],
     ['Payment with delivery', 'You can record the full bank payment in the same step, or later from Sales & Pay.'],
+    ['Print the receipt', 'Receipt opens a delivery receipt with the PO, quantity and size lines. Print makes a Customer copy and a VFRB copy, each with signature lines.'],
     ['Returns', 'A delivered order has Record return, which needs a note.'],
   ]),
   messages: g('How Messages works', [
     ['Pick a conversation', 'Each thread belongs to one order. Search by order, customer or text, or filter Unread.'],
+    ['Cancelled orders', 'Threads for cancelled orders are hidden. Choose the Cancelled chip to show them.'],
     ['Reply', 'Type in the box and press Enter to send. Shift+Enter starts a new line.'],
   ]),
   inventory: g('How Inventory works', [
@@ -92,7 +94,7 @@ export const GUIDES: Record<string, Guide> = {
   ]),
   transactions: g('How payment works', PAYMENT_STEPS.map((s): [string, string] => [s.title, s.body])),
   invoice: g('How Invoice works', [
-    ['Load an order', 'Enter the order ID and choose Load Order.'],
+    ['Pick an order', 'Search by order number, customer or PO and choose a match. Cancelled orders are not listed. Typing a number and pressing Enter also works.'],
     ['Print', 'Check the total, amount paid and balance due, then print the invoice.'],
   ]),
   reports: g('How Reports works', [
