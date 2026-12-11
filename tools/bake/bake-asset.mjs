@@ -22,7 +22,7 @@ const r5 = x => Number(x.toFixed(5)), r6 = x => Number(x.toFixed(6));
 // surface: a patch lying on the garment, belongs to the view its normal faces.
 export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line from the armpit (ax, ay) with slope k (x per y); the body keeps the shoulder slope.
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
-function meshyTop(name, { ax, ay, k, collar }) {
+function meshyTop(name, { ax, ay, k, collar, out = 0.2 }) {
   const R = [1, -k], L = [-1, -k], AT = +(ax - k * ay).toFixed(4), inB = [[R, AT, -1], [L, AT, -1]], P = { kind: 'tube', views: ['front', 'back'] };
   const body = collar
     ? [[[1, ay, -1]], [[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
@@ -31,7 +31,7 @@ function meshyTop(name, { ax, ay, k, collar }) {
     { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }];
   return {
     id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest },
-    layout: { sleeve_l: { out: 0.2 }, sleeve_r: { out: 0.2 }, ...(collar ? { collar: { up: 0.24 } } : {}) },
+    layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar ? { collar: { up: 0.24 } } : {}) },
     parts: Object.fromEntries(rest.map(r => [r.name, P])),
   };
 }
@@ -70,6 +70,11 @@ const GARMENTS = {
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'scrub-top-women-meshy': meshyTop('scrub-top-women', { ax: 0.34, ay: 0.06, k: 0.15 }),
+  'scrub-top-women-3q-meshy': meshyTop('scrub-top-women-3q', { ax: 0.545, ay: -0.78, k: -0.08, out: 0.15 }),
+  'blazer-long-meshy': meshyTop('blazer-long', { ax: 0.724, ay: -0.95, k: -0.225, out: 0.15 }),
+  'blazer-3q-meshy': meshyTop('blazer-3q', { ax: 0.655, ay: -0.95, k: -0.1, out: 0.15 }),
+  'collarless-blazer-long-meshy': meshyTop('collarless-blazer-long', { ax: 0.73, ay: -0.95, k: -0.2, out: 0.15 }),
+  'lab-coat-long-meshy': meshyTop('lab-coat-long', { ax: 0.3765, ay: -0.45, k: -0.03, out: 0.15 }),
   'scrub-top-men-meshy': meshyTop('scrub-top-men', { ax: 0.39, ay: 0.05, k: 0.15 }),
   'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 } }),
   'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),

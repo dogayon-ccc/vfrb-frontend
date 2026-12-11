@@ -100,3 +100,7 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 ## Scrub tops, laid-apart bottoms
 - `scrub-top-women-meshy` (female) and `scrub-top-men-meshy` (male, unisex) are Short-sleeve Meshy tops cut with `meshyTop` (body + two sleeves, slanted armhole, no collar piece). They replace the hand-cut Blender scrub top in the picker; that asset stays in the registry only so designs saved on it still resolve. Its edges were ragged in the mesh itself, which no shading can hide.
 - Pants, Shorts and Pleated Skirt now lay their pieces apart in the flat view (legs out, waistband above). 3D is unchanged.
+
+## Long and 3/4 sleeves (Meshy)
+Blazer Long, Blazer 3/4, Collarless Blazer Long, Lab Coat Long and Scrub Top 3/4 (women) are cut with `meshyTop` using a slanted armhole line through the gap between torso and arm (negative `k`, low `ay`). Mandarin Long (male) and Button-Down Long stay on the classic editor: their arms lie flush against the torso, so there is no clean cut line.
+`panelSpots.toCanvas` now maps Y as `frame.y1 + svgY`, the same as `panelTransform`; the old `y - frame.y0` form only held for frames symmetric about y = 0, which laid-apart garments are not.

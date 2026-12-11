@@ -10,7 +10,8 @@ interface Box { x0: number; x1: number; y0: number; y1: number }
 // SVG (manifest units) to panel canvas px: x is mirrored, y runs down from the frame's top.
 function toCanvas(b: Frame, f: Frame, canvasW: number): Box {
   const k = canvasW / frameSize(f).w;
-  return { x0: (f.x1 - b.x1) * k, x1: (f.x1 - b.x0) * k, y0: (b.y0 - f.y0) * k, y1: (b.y1 - f.y0) * k };
+  // Same mapping as panelTransform: Y = f.y1 + svgY. (The old f.y0 form only held for frames symmetric about y = 0, which laid-apart garments are not.)
+  return { x0: (f.x1 - b.x1) * k, x1: (f.x1 - b.x0) * k, y0: (f.y1 + b.y0) * k, y1: (f.y1 + b.y1) * k };
 }
 
 const mid = (a: number, b: number) => (a + b) / 2;

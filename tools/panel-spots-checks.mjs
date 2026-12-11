@@ -35,6 +35,20 @@ ok(S.panelSpots([], 'front', frames.front, W).length === 0, 'no body panel means
 ok(S.spotScale(100, 50, { maxW: 200, maxH: 200 }) === 1 && S.spotScale(400, 50, { maxW: 200, maxH: 200 }) === 0.5, 'artwork is shrunk to fit, never enlarged');
 
 // Bottoms: spots come from the leg and waistband panels of the real Meshy-derived assets.
+
+// Laid-apart tops (asymmetric frames): every spot lands on the canvas and inside the piece it names.
+const TOPS = ['polo', 'blouse', 'collarless-blazer', 'scrub-top-women', 'scrub-top-men', 'scrub-top-women-3q', 'blazer-long', 'blazer-3q', 'collarless-blazer-long', 'lab-coat-long'];
+for (const n of TOPS) {
+  const id = `vfrb.${n}-meshy.pilot01`, seg = all.slice(all.indexOf(`id: '${id}'`)), fr = side => { const m = new RegExp(`${side}: \\{ x0: ([-\\d.]+), x1: ([-\\d.]+), y0: ([-\\d.]+), y1: ([-\\d.]+) \\}`).exec(seg).slice(1).map(Number); return { x0: m[0], x1: m[1], y0: m[2], y1: m[3] }; };
+  const d = new URL(`public/studio-assets/${n}-meshy-pilot01/`, root);
+  for (const side of ['front', 'back']) {
+    const ps = P.parsePanelSvg(fs.readFileSync(new URL(`panels_${side}.svg`, d), 'utf8')), list = S.panelSpots(ps, side, fr(side), W), h = P.canvasSize(fr(side), W).height;
+    ok(list.length > 0 && list.every(s => s.cx - s.maxW / 2 >= -1 && s.cx + s.maxW / 2 <= W + 1 && s.cy - s.maxH / 2 >= -1 && s.cy + s.maxH / 2 <= h + 1), `${id} ${side}: spots stay on the canvas`);
+    const body = ps.filter(p => p.part === 'body'), b = body.length ? P.bboxOf(body.map(p => p.d).join(' ')) : null, f = fr(side), k = W / (f.x1 - f.x0);
+    if (b) for (const s of list.filter(s => ['chest', 'lower-front', 'upper-back', 'back-centre', 'lower-back'].includes(s.id)))
+      ok(s.cy >= (f.y1 + b.y0) * k - 1 && s.cy <= (f.y1 + b.y1) * k + 1, `${id} ${side}: ${s.id} sits within the body piece's height`);
+  }
+}
 for (const [id, dirName] of [['vfrb.pants-meshy.pilot01', 'pants-meshy-pilot01'], ['vfrb.shorts-meshy.pilot01', 'shorts-meshy-pilot01']]) {
   const seg = all.slice(all.indexOf(`id: '${id}'`)), fr = side => { const m = new RegExp(`${side}: \\{ x0: ([-\\d.]+), x1: ([-\\d.]+), y0: ([-\\d.]+), y1: ([-\\d.]+) \\}`).exec(seg).slice(1).map(Number); return { x0: m[0], x1: m[1], y0: m[2], y1: m[3] }; };
   const d = new URL(`public/studio-assets/${dirName}/`, root), ps = [...P.parsePanelSvg(fs.readFileSync(new URL('panels_front.svg', d), 'utf8')), ...P.parsePanelSvg(fs.readFileSync(new URL('panels_back.svg', d), 'utf8'))];
