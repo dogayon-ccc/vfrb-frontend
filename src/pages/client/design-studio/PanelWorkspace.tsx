@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { ActiveSelection, Canvas as FabricCanvas, type FabricObject } from 'fabric';
 import { type UvBakedAsset, type PanelArt } from './studioAssets';
 import {
-  canvasSize, frameSize,
+  canvasSize, frameSize, partLabel,
   type PanelSide, type SvgPanel,
 } from './pilotPanels';
 import { panelSpots } from './panelSpots';
@@ -222,7 +222,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   useEffect(() => embedded ? undefined : bindUndoKeys(history.undo, history.redo), [embedded, history.undo, history.redo]);
 
   const active = fcs.current[side];
-  const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W) : []), [svg, side, frames]);
+  const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W, !!asset.lrSwap) : []), [svg, side, frames, asset.lrSwap]);
   const art = usePanelArtActions({ fcs, side, readOnly, tool: setTool, spots, setProblem, setArtTick, syncSelection, setConfirmClear });
   const { addShape, addTrim, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
   const applyPicked = (target: 'part' | 'text', hex: string) => {
@@ -280,7 +280,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   const part = asset.parts.find(p => p.node === selPart)!;
   const partHex = partColor(selPart);
   const onThisSide = svg.state !== 'ready' || svg.panels[side].some(p => p.part === selPart);
-  const sharedNote = selPart === 'lower_pockets' ? 'The lower pockets share the body colour.' : selPart === 'sleeve_r' && !colors.sleeveR ? 'The right sleeve follows the left sleeve until you set it.' : null;
+  const sharedNote = selPart === 'lower_pockets' ? 'The lower pockets share the body colour.' : selPart === 'sleeve_r' && !colors.sleeveR ? `The ${partLabel(asset, 'sleeve_r').toLowerCase()} follows the ${partLabel(asset, 'sleeve_l').toLowerCase()} until you set it.` : null;
   const pickFrom3D = useCallback((_k: string, node: string) => setSelPart(node), []);
   const show3d = view !== 'pattern', showPanel = view !== '3d';
 

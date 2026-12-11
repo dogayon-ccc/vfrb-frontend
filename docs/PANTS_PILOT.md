@@ -104,3 +104,10 @@ Compare its silhouette with `panels_front.svg` / `panels_back.svg`.
 ## Long and 3/4 sleeves (Meshy)
 Blazer Long, Blazer 3/4, Collarless Blazer Long, Lab Coat Long and Scrub Top 3/4 (women) are cut with `meshyTop` using a slanted armhole line through the gap between torso and arm (negative `k`, low `ay`). Mandarin Long (male) and Button-Down Long stay on the classic editor: their arms lie flush against the torso, so there is no clean cut line.
 `panelSpots.toCanvas` now maps Y as `frame.y1 + svgY`, the same as `panelTransform`; the old `y - frame.y0` form only held for frames symmetric about y = 0, which laid-apart garments are not.
+
+## Softer shade, cleaner scrub cuts, panel thumbnails, wearer-side labels (2026-12-11)
+- Relief shade (`tools/bake/shade.mjs`): gain 1.0, floor 0.62 and a 4 px box blur, so Meshy's crinkles read as cloth folds on light colours instead of foil. All 13 Meshy assets re-baked; hashes and frames re-synced in `studioAssets.ts`.
+- Scrub Top short (women, men): vertical armhole cut (`ax` 0.345 / 0.385, `k` 0) keeps the shoulder cap on the sleeve piece, so sleeves are full pieces, not spikes. Scrub 3/4 women: `ax` 0.52.
+- Picker thumbnails (`PanelThumb.tsx`): for any style with a flat-panel asset, the card and the preview render the real baked front pieces in the current colours, with the shade, once to an image. Styles without an asset keep the vector sketch. Cards open the first style that has a flat-panel editor.
+- Left/right labels: the Meshy parts named `*_l` sit at model -x, which is the wearer's right. `lrSwap` (set on exactly the `-meshy.` assets) swaps the displayed label, the "Place at" spot ids and the print-file names. Colour keys (`sleeve`, `sleeveR`, `legL`, `legR`) never change, so saved designs are untouched. The 3D side buttons already follow the wearer.
+- Picker hint "The flat-panel editor for this garment is ..." now prefers the same fit as the one chosen (Men no longer points at Unisex).

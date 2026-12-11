@@ -28,7 +28,8 @@ import Capability3D, { TIER_CAP } from './Capability3D';
 import './studioPicker.css';
 import './studioGallery.css';
 import './studioPickerRog.css';
-import { bakedSleevesFor, bakedCombosFor, pilotEnabled, UV_BAKED_ASSETS } from './studioAssets';
+import { bakedSleevesFor, bakedCombosFor, pilotEnabled, uvBakedAssetFor, UV_BAKED_ASSETS } from './studioAssets';
+import PanelThumb from './PanelThumb';
 
 const PHOTO_BADGE = { reference: Eye, 'editable-2d': Square, '2d-3d-approx': Box, '2d-3d': CheckCircle2 };
 const PHOTO_LABEL = Object.fromEntries(Object.entries(TIER_LABEL).map(([k, t]) => [k, t.label]));
@@ -317,9 +318,13 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
 function TemplateImage({ fam, cfg, pick = {} }: any) {
   const r = applyGarment(cfg, fam.id, pick);
   const base = BASE_PATHS[fam.id] ?? BASE_PATHS['Polo Shirt'];
+  const sketch = <><GarmentThumb paths={getGarmentPaths(fam.id, r.sleeve ?? 'Short')} colors={cfg.colors} size={96}/><span className="ds-sketch">Sketch</span></>;
   if (base.shade) return <><img src={base.shade.front} alt="" decoding="async" draggable={false}/><span className="ds-sketch">From model</span></>;
-  return <><GarmentThumb paths={getGarmentPaths(fam.id, r.sleeve ?? 'Short')} colors={cfg.colors} size={96}/><span className="ds-sketch">Sketch</span></>;
+  const asset = uvBakedAssetFor(fam.id, r.sleeve ?? null, r.fit ?? pick.fit ?? null);
+  return asset ? <><PanelThumb asset={asset} colors={cfg.colors} fallback={sketch}/><span className="ds-sketch">Flat panels</span></> : sketch;
 }
+// A card opens the first style that has a flat-panel editor, so its thumbnail shows that one.
+const cardPick = (fam: any) => bakedCombosFor(fam.id)[0] ?? combosFor(fam, VECTOR)[0] ?? {};
 
 const FIT_LABEL = { male: 'Men', female: 'Women', unisex: 'Unisex' };
 // Every fit and style of a family that resolves to an editable template, once each, with its tier (reference combinations are left out).
@@ -350,7 +355,7 @@ function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
       <button type="button" className="ds-pick-card" aria-pressed={cfg.garment === fam.id} disabled={!fitsRole(fam)}
         title={fitsRole(fam) ? TIER_LABEL[tier].note : `Your set needs a ${ROLE_LABEL[pieceRole].toLowerCase()} here`}
         onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', flat-panel editor' : ''}`}>
-        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={combosFor(fam, VECTOR)[0] ?? {}}/><TierChip tier={tier}/></span>
+        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={cardPick(fam)}/><TierChip tier={tier}/></span>
         <strong>{garmentLabel(fam.id)}</strong>
         {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Flat-panel editor</span>}
         <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tier]} short/></span>
@@ -390,7 +395,7 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
           <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
           {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
           {(() => {
-            const flat = bakedCombosFor(fam.id), here = flat.some(c => c.fit === chosen?.fit && c.sleeve === (chosen?.sleeve ?? null)), alt = flat.find(c => combos.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve));
+            const flat = bakedCombosFor(fam.id), here = flat.some(c => c.fit === chosen?.fit && c.sleeve === (chosen?.sleeve ?? null)), exists = (c: any) => combos.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve), alt = flat.find(c => c.fit === chosen?.fit && exists(c)) ?? flat.find(exists); // same fit first, so Men never points at Unisex
             return flat.length > 0 && !here && alt && <p className="ds-fam-editor" data-kind="elsewhere">The flat-panel editor for this garment is {FIT_LABEL[alt.fit] ?? alt.fit}{alt.sleeve ? `, ${alt.sleeve} sleeve` : ''}. <button type="button" className="ds-chip" onClick={() => { setFit(alt.fit); setSleeve(alt.sleeve); }}>Switch to it</button></p>;
           })()}
           {import.meta.env.DEV && <p className="ds-note" data-kind="pilot">{pilotEnabled() ? 'Pilot garments: on' : `Pilot garments: off. ${UV_BAKED_ASSETS.filter(a => a.rights !== 'approved').length} hidden; set VITE_STUDIO_PILOT=1 in .env.local and restart npm run dev.`}</p>}
@@ -502,7 +507,7 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
           const first = c.id === ALL ? null : inCat(c.id)[0];
           return (
             <button key={c.id} type="button" role="radio" className="ds-chip ds-cat-tile" aria-checked={cat === c.id} onClick={() => setCat(c.id)}>
-              <span className="ds-cat-art" aria-hidden="true">{first ? <TemplateImage fam={first} cfg={cfg} pick={combosFor(first, VECTOR)[0] ?? {}}/> : <span className="ds-cat-all">All</span>}</span>
+              <span className="ds-cat-art" aria-hidden="true">{first ? <TemplateImage fam={first} cfg={cfg} pick={cardPick(first)}/> : <span className="ds-cat-all">All</span>}</span>
               <strong>{c.id === ALL ? 'All uniforms' : CAT_SHORT[c.id] ?? c.id}</strong>
               <small data-n={inCat(c.id).length}>{inCat(c.id).length} garments</small>
             </button>
@@ -532,7 +537,7 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
       <ResultsBar count={families.length} noun="template" layout={view} setLayout={setView} modes={[['grid', 'Grid'], ['list', 'List'], ['carousel', 'Carousel']]}/>
       {view === 'carousel' && families.length > 0 ? (
         <GarmentCarousel families={families} index={carIdx} setIndex={setCarIdx} colour={colour} setColour={setColour}
-          renderImage={f => <TemplateImage fam={f} cfg={pcfg} pick={combosFor(f, VECTOR)[0] ?? {}}/>}
+          renderImage={f => <TemplateImage fam={f} cfg={pcfg} pick={cardPick(f)}/>}
           renderBadge={f => <span className="ds-car-tier"><Badge icon={PHOTO_BADGE[tierOfFamily(f)]} label={PHOTO_LABEL[tierOfFamily(f)]}/><span aria-hidden="true">{PHOTO_LABEL[tierOfFamily(f)]}</span></span>}
           isDisabled={f => !fitsRole(f)} onChoose={setFam}/>
       ) : (

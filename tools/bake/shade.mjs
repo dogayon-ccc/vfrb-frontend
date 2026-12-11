@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 
 const LIGHT = (() => { const l = [-0.2, 0.5, 0.84], n = Math.hypot(...l); return l.map(v => v / n); })();
 const FLAT = LIGHT[2]; // brightness of a surface facing the viewer
-const GAIN = 1.5, FLOOR = 0.48, EDGE = [0.2, 0.6], GROW = 24; // EDGE: facing range over which shade fades to neutral, so side-on triangles at the silhouette leave no dark teeth // how fast creases darken, and the darkest multiplier
+const GAIN = 1.0, FLOOR = 0.62, BLUR = 4, EDGE = [0.2, 0.6], GROW = 24; // GAIN/FLOOR: how fast creases darken and the darkest multiplier; BLUR: smoothing radius (px) so Meshy's noisy normals read as cloth, not foil; EDGE: facing range over which shade fades to neutral
 
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = buf => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -55,13 +55,22 @@ export function shadePng(tris, frame, width = 1024) {
     if (!fill.length) break;
     for (const [i, v] of fill) { depth[i] = 0; val[i] = v; }
   }
-  // One 3x3 pass over covered pixels keeps triangle edges from showing as noise.
-  const ga = Buffer.alloc(W * H * 2);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (depth[i] === -Infinity) continue;
-    let s = 0, c = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const j = yy * W + xx; if (depth[j] !== -Infinity) { s += val[j]; c++; } }
-    ga[i * 2] = Math.round((s / c) * 255); ga[i * 2 + 1] = 255;
+  // Box blur over covered pixels only (two separable passes of radius BLUR) so triangle noise and Meshy's crinkles soften into folds.
+  let src = val, cov = depth;
+  for (const horizontal of [true, false]) {
+    const dst = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (cov[i] === -Infinity) continue;
+      let s = 0, c = 0;
+      for (let d = -BLUR; d <= BLUR; d++) {
+        const xx = horizontal ? x + d : x, yy = horizontal ? y : y + d; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const j = yy * W + xx; if (cov[j] !== -Infinity) { s += src[j]; c++; }
+      }
+      dst[i] = s / c;
+    }
+    src = dst;
   }
+  const ga = Buffer.alloc(W * H * 2);
+  for (let i = 0; i < W * H; i++) if (depth[i] !== -Infinity) { ga[i * 2] = Math.round(src[i] * 255); ga[i * 2 + 1] = 255; }
   return encodePng(W, H, ga);
 }

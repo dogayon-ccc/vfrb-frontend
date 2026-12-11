@@ -53,6 +53,9 @@ export function canvasSize(f: Frame, width = 1024) {
 // Maps the authored SVG (manifest x, y down) onto panel coordinates (x mirrored, origin top-left) so it lines up with the bake canvas.
 export const panelTransform = (f: Frame) => `translate(${f.x1} ${f.y1}) scale(-1 1)`;
 
+// Meshy-derived assets name the part at model -x "left", which is the wearer's RIGHT (front faces +Z); lrSwap makes every label follow the wearer, as the 3D side buttons do.
+const SWAP_NODE: Record<string, string> = { sleeve_l: 'sleeve_r', sleeve_r: 'sleeve_l', leg_l: 'leg_r', leg_r: 'leg_l' };
+export const partLabel = (a: { lrSwap?: boolean }, node: string): string => PART_LABEL[(a.lrSwap && SWAP_NODE[node]) || node] ?? node;
 // Parts that come as a left/right pair, with the label for the match button.
 export const PART_PAIR: Record<string, [string, string]> = { leg_l: ['leg_r', 'both legs'], leg_r: ['leg_l', 'both legs'] };
 export const PART_LABEL: Record<string, string> = {

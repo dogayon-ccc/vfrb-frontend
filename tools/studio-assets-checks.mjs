@@ -103,5 +103,8 @@ for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of [
   ok(base.length >= 1 && base.every(([r], i) => base.every(([o], j) => i === j || !shrink(r).some(p => inside(p, o)))), `${a.id}: ${v} base flat pieces do not overlap`);
 }
 
+ok(M.UV_BAKED_ASSETS.every(a => !!a.lrSwap === /-meshy\./.test(a.id)), 'lrSwap is set on exactly the Meshy-derived assets');
+ok(M.UV_BAKED_ASSETS.every(a => { const r = M.cleanAssetRef(JSON.parse(JSON.stringify(M.assetRefFor(a)))); return r && M.isAssetCurrent(r) && r.assetId === a.id; }), 'every asset ref survives save and restore and is current');
+ok(M.UV_BAKED_ASSETS.every(a => !a.shade || (a.shade.front.endsWith('shade_front.png') && fs.existsSync(new URL('public' + a.shade.front, root)) && fs.existsSync(new URL('public' + a.shade.back, root)))), 'every shade file the registry names exists');
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

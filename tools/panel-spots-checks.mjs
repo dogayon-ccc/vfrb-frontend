@@ -45,6 +45,7 @@ for (const n of TOPS) {
     const ps = P.parsePanelSvg(fs.readFileSync(new URL(`panels_${side}.svg`, d), 'utf8')), list = S.panelSpots(ps, side, fr(side), W), h = P.canvasSize(fr(side), W).height;
     ok(list.length > 0 && list.every(s => s.cx - s.maxW / 2 >= -1 && s.cx + s.maxW / 2 <= W + 1 && s.cy - s.maxH / 2 >= -1 && s.cy + s.maxH / 2 <= h + 1), `${id} ${side}: spots stay on the canvas`);
     const body = ps.filter(p => p.part === 'body'), b = body.length ? P.bboxOf(body.map(p => p.d).join(' ')) : null, f = fr(side), k = W / (f.x1 - f.x0);
+    if (side === 'front') { const sw = S.panelSpots(ps, side, fr(side), W, true), mid = by(sw, 'chest').cx; ok(by(sw, 'sleeve-wearer-left').cx > mid && by(sw, 'sleeve-wearer-right').cx < mid, `${id}: swapped labels put the wearer's left sleeve on the viewer right`); }
     if (b) for (const s of list.filter(s => ['chest', 'lower-front', 'upper-back', 'back-centre', 'lower-back'].includes(s.id)))
       ok(s.cy >= (f.y1 + b.y0) * k - 1 && s.cy <= (f.y1 + b.y1) * k + 1, `${id} ${side}: ${s.id} sits within the body piece's height`);
   }
@@ -56,7 +57,9 @@ for (const [id, dirName] of [['vfrb.pants-meshy.pilot01', 'pants-meshy-pilot01']
     const list = S.panelSpots(ps, side, fr(side), W), h = P.canvasSize(fr(side), W).height;
     ok(['waistband', 'leg-l', 'leg-r'].every(k => by(list, k)), `${id} ${side}: waistband and both legs get spots`);
     ok(list.every(s => s.cx - s.maxW / 2 >= -1 && s.cx + s.maxW / 2 <= W + 1 && s.cy - s.maxH / 2 >= -1 && s.cy + s.maxH / 2 <= h + 1 && s.maxW > 0 && s.maxH > 0), `${id} ${side}: spot boxes stay on the canvas`);
+    if (side === 'front') { const sw = S.panelSpots(ps, side, fr(side), W, true); ok(by(sw, 'leg-l').cx > by(sw, 'leg-r').cx, `${id}: swapped labels put the wearer's left leg on the viewer right`); }
     ok(by(list, 'waistband').cy < by(list, 'leg-l').cy && by(list, 'waistband').cy < by(list, 'leg-r').cy, `${id} ${side}: waistband is above the legs`);
   }
 }
+ok(P.partLabel({ lrSwap: true }, 'sleeve_l') === 'Right sleeve' && P.partLabel({ lrSwap: true }, 'leg_r') === 'Left leg' && P.partLabel({}, 'sleeve_l') === 'Left sleeve' && P.partLabel({ lrSwap: true }, 'body') === 'Body', 'partLabel swaps only left/right parts, only when lrSwap');
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

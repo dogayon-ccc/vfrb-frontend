@@ -1,5 +1,5 @@
 // The inspector's building blocks: parts, add artwork, layers, part colour and the per-side export.
-import { PART_LABEL, PART_PAIR } from './pilotPanels';
+import { PART_PAIR, partLabel } from './pilotPanels';
 import { Eye, EyeOff, Lock, Unlock, Type, Image as ImageIcon, Shapes, ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
 import { layerName, layerKey, layerKind } from './panelArtOps';
 import { isLocked } from './panelCommon';
@@ -12,7 +12,7 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
         <li key={p.node}>
           <button type="button" className="ps-part" aria-pressed={selPart === p.node} onClick={() => { if (!takeRef.current(p.node)) setSelPart(p.node); }}>
             <span className="ps-swatch" style={{ background: partColor(p.node) }} aria-hidden="true" />
-            <span>{PART_LABEL[p.node] ?? p.node}</span>
+            <span>{partLabel(asset, p.node)}</span>
             {hidden(p.node) && <span className="ps-hint">hidden</span>}
           </button>
         </li>
@@ -61,7 +61,7 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
 
   const colourBlock = (
     <section>
-      <h2>{PART_LABEL[selPart] ?? selPart}</h2>
+      <h2>{partLabel(asset, selPart)}</h2>
       <div className="ps-colors" role="group" aria-label="Part colour">
         {PALETTE.map(([name, hex]) => (
           <button key={hex} type="button" className="ps-chip" style={{ background: hex }} aria-label={name} aria-pressed={partHex.toLowerCase() === hex.toLowerCase()} title={name} onClick={() => setColor(selPart, hex)} />
@@ -74,13 +74,13 @@ export function panelBlocks({ asset, colors, details: _details, setColors, setDe
           onChange={e => { const v = e.target.value.trim(); e.target.setAttribute('aria-invalid', String(!HEX.test(v))); if (HEX.test(v)) setColor(selPart, v); }} />
       </label>
       {sharedNote && <p className="ps-note">{sharedNote}</p>}
-      {selPart === 'sleeve_r' && colors.sleeveR && <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setColors(({ sleeveR: _r, ...rest }) => rest)}>Match the left sleeve again</button>}
+      {selPart === 'sleeve_r' && colors.sleeveR && <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setColors(({ sleeveR: _r, ...rest }) => rest)}>Match the {partLabel(asset, 'sleeve_l').toLowerCase()} again</button>}
       {PART_PAIR[selPart] && (() => {
         const other = asset.parts.find(x => x.node === PART_PAIR[selPart][0]);
         return other && <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setColors(c => ({ ...c, [part.colorKey]: partHex.toUpperCase(), [other.colorKey]: partHex.toUpperCase() }))}>Apply to {PART_PAIR[selPart][1]}</button>;
       })()}
       {part.detail && (
-        <label className="ps-check"><input type="checkbox" checked={!hidden(selPart)} onChange={e => setDetails(d => ({ ...d, [part.detail!]: { show: e.target.checked } }))} />Show the {(PART_LABEL[selPart] ?? '').toLowerCase()}</label>
+        <label className="ps-check"><input type="checkbox" checked={!hidden(selPart)} onChange={e => setDetails(d => ({ ...d, [part.detail!]: { show: e.target.checked } }))} />Show the {partLabel(asset, selPart).toLowerCase()}</label>
       )}
     </section>
   );

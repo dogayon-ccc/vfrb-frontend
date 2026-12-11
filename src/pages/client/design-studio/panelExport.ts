@@ -1,5 +1,5 @@
 // Every visible garment piece as its own PNG with a dashed cut line, in one ZIP. Nothing here is calibrated to a real size.
-import { frameSize, bboxOf, type PanelSide, PART_LABEL } from './pilotPanels';
+import { frameSize, bboxOf, type PanelSide, partLabel } from './pilotPanels';
 import { loadPanels, paintParts, renderArtLayer, partHidden } from './panelFlat';
 import { makeZip } from './print/zipStore';
 import type { UvBakedAsset, PanelArt } from './studioAssets';
@@ -30,7 +30,7 @@ export async function panelPiecesZip(asset: UvBakedAsset, colors: Record<string,
       const path = new Path2D(piece.d);
       o.save(); place(); o.clip(path); o.setTransform(mirror ? -1 : 1, 0, 0, 1, mirror ? w : 0, 0); o.drawImage(sheet, -x, -y); o.restore();
       o.save(); place(); o.setLineDash([18 / k, 12 / k]); o.lineWidth = 4 / k; o.strokeStyle = '#111111'; o.stroke(path); o.restore();
-      files.push({ name: `${side}-${(PART_LABEL[piece.part] ?? piece.part).toLowerCase().replace(/\s+/g, '-')}${mirror ? '-mirrored' : ''}.png`, data: await png(out) });
+      files.push({ name: `${side}-${partLabel(asset, piece.part).toLowerCase().replace(/\s+/g, '-')}${mirror ? '-mirrored' : ''}.png`, data: await png(out) });
     }
   }
   files.push({ name: 'READ-ME.txt', data: new TextEncoder().encode(`${NOT_CALIBRATED}\n\nGarment: ${asset.slug} (${asset.id} ${asset.version})\nThe dashed line is the edge of the preview piece.${mirror ? '\nArtwork is mirrored, as for transfer printing.' : ''}\n`) });

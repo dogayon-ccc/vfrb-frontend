@@ -12,6 +12,7 @@ export interface UvBakedAsset {
   transform: { rotation: [number, number, number]; scale: number; position: [number, number, number] };
   parts: readonly UvBakedPart[]; limitations: readonly string[];
   shade?: Record<'front' | 'back', string>; // grey relief from the mesh normals, multiplied over the flat pieces
+  lrSwap?: boolean; // the part named left sits on the wearer's right, so labels are swapped for display only (colour keys never change)
   slug: string; exactOutline?: boolean; cloth?: boolean; // exactOutline: panel SVG needs no tidy-up; cloth: GLB carries fold, wrinkle and stitch data
 }
 
@@ -44,7 +45,7 @@ function authored(a: Authored): UvBakedAsset {
   return {
     id: a.id, version: '1.0.0', garment: a.garment, sleeve: a.sleeve ?? '', fits: a.fits ?? ['unisex'], slug: a.slug,
     glb: file(`${a.dir}.glb`), glbSha256: a.sha.glb, manifest: file('mapping_manifest.json'), mappingSha256: a.sha.manifest, mappingVersion: '1.0.0',
-    rights: 'rights_pending', xMirror: true, exactOutline: true, ...(a.shade ? { shade: { front: file('shade_front.png'), back: file('shade_back.png') } } : {}),
+    rights: 'rights_pending', xMirror: true, exactOutline: true, lrSwap: /-meshy\./.test(a.id), ...(a.shade ? { shade: { front: file('shade_front.png'), back: file('shade_back.png') } } : {}),
     panelSvg: { front: { url: file('panels_front.svg'), sha256: a.sha.front }, back: { url: file('panels_back.svg'), sha256: a.sha.back } },
     frames: a.frames, transform: { rotation: [0, 0, 0], scale: a.scale, position: [0, a.y, 0] }, parts: a.parts,
     limitations: ['pilot garment: source licence not confirmed', 'base size only', 'orthographic design panels from the 3D mesh, not factory sewing patterns', 'left/right orientation not yet confirmed in a browser', ...(a.limitations ?? [])],
@@ -79,22 +80,22 @@ const SCRUB_LIMITS = [...MESHY_LIMITS, ...TOP_LIMITS, 'the V-neck is the mesh\'s
 const SCRUB_WOMEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-women-meshy.pilot01', dir: 'scrub-top-women-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-women', sleeve: 'Short', fits: ['female'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: '0a498e30b7a9d1090965b3b8a8f68caac36baeafdbd32f814d097644210335d0', manifest: '5afe7f52e5dbdeaa9737ede99d5759d091a5780f6ec0ae4d2d26cdf32c95e799', front: 'f61afd5eabdab01a238309fdc6286cbbbf4fab49a4027c02a1d6545d2e472d1f', back: 'ab8e36911763623d64dd79fc12b9a06189d1faf0e028f9d134589025d4d9c9e6' },
-  frames: { front: { x0: -0.79417, x1: 0.79446, y0: -0.69615, y1: 0.69585 }, back: { x0: -0.79417, x1: 0.79417, y0: -0.69615, y1: 0.69585 } }, scale: 0.7, y: -0.054,
+  sha: { glb: '3ed87b326148d181be7518bd2b5e2548954ddad485a9ad188689949ef61dcc28', manifest: 'ecccd4520a08a1cdef92686b0ec9bdc26ca5f5deba0e11491fdd677cb13363d2', front: 'fcdeacab2a816f2e6293c171261cda4a2c6d389432276783b0075e52a860a4da', back: 'ec216ef9d62dde201529e738d23adb27f58aff581f94b30ec3198ca29cd560a5' },
+  frames: { front: { x0: -0.79417, x1: 0.79433, y0: -0.69615, y1: 0.69585 }, back: { x0: -0.79417, x1: 0.79433, y0: -0.69615, y1: 0.69585 } }, scale: 0.7, y: -0.054,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_MEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-men-meshy.pilot01', dir: 'scrub-top-men-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-men', sleeve: 'Short', fits: ['male', 'unisex'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: '7f9cfcb684b4b5876272f7ca30bee45a694c9bdaf6e32ddf518dbb32b5c3b2be', manifest: 'c0baa2c091bacc1c00412dea381cc41f28715a9df451f1747216a545d5891f80', front: '271bd2d093640c3b88d0a3ca6cc47008c14b9b9b5225b4cbfad5a0c8d19b4d91', back: '453460f764a3cc896bf3611dcf886d00fd20e9f0a1fc5fbb37dcc3082a40c33e' },
-  frames: { front: { x0: -0.81861, x1: 0.81855, y0: -0.72742, y1: 0.72725 }, back: { x0: -0.81855, x1: 0.81864, y0: -0.72742, y1: 0.72725 } }, scale: 0.7, y: -0.054,
+  sha: { glb: 'bfe192096c2a11f56a8474fb8eccf5ea54921c7e131607f753ae8324eb18b17b', manifest: 'cf0e3bdb7cc226f5f3154a9d761cd5a7e34f859d62ba9ea5d6ff87c2b1a035b3', front: '120c7a4ac29c037d2df4c0b8aef1a13ad7365b4e4194a93c6a4d6e9ee8b59e5b', back: 'd0e37967ffee8a0c00db5827f8225465492ae3f1734d18c09b507fe42bf0cddc' },
+  frames: { front: { x0: -0.81861, x1: 0.81855, y0: -0.72742, y1: 0.72725 }, back: { x0: -0.81855, x1: 0.81861, y0: -0.72742, y1: 0.72725 } }, scale: 0.7, y: -0.054,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_3Q_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-women-3q-meshy.pilot01', dir: 'scrub-top-women-3q-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-women-3q', sleeve: '3/4', fits: ['female'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: 'bb0c9fe49aa9badedb7b4a2272c116dfd7f4101f7666df177cee742c5bb0feb9', manifest: 'ccd31973538a4e2df4325bbf29396bf8de3d6c008dc14fbc55f87024a05792ff', front: '1142823338bcc719520bb106cdb7236aac2184c8989130e497646a03fc46c030', back: 'fea01e9373f2b97c36275d9ab2566d1d818c7df370eca0270d53d8a0e97394ca' },
-  frames: { front: { x0: -0.92133, x1: 0.92644, y0: -0.9506, y1: 0.94752 }, back: { x0: -0.92655, x1: 0.92133, y0: -0.95048, y1: 0.94752 } }, scale: 0.509, y: -0.05,
+  sha: { glb: 'ba3acfe5b265a272eff21ee5a7c488f4bc3247b04130202295197f8deb39f899', manifest: '0b1e843cae548c1a2937b45835d2361ca9a445d0bdae574d8622b562afd9c114', front: 'dd31ed5bed7696e3ed61e2c645e07b986dbbef95d012c246dfdd569cb0b69208', back: '73c1d80b479be4a3bad00feb9a62712f0c5291694b8a771780052057b4ac0e93' },
+  frames: { front: { x0: -0.92133, x1: 0.92636, y0: -0.9506, y1: 0.94752 }, back: { x0: -0.92655, x1: 0.92133, y0: -0.95048, y1: 0.94752 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const BLAZER_LONG_PILOT = authored({
