@@ -141,6 +141,7 @@ export default function AdminOrders() {
         || String(o.order_id).includes(q)
         || o.customer_name?.toLowerCase().includes(q)
         || o.color?.toLowerCase().includes(q)
+        || o.po_reference?.toLowerCase().includes(q)
         || o.garment_type?.toLowerCase().includes(q)
         || o.client_design_notes?.toLowerCase().includes(q);
       return matchTab && matchQ;
@@ -205,7 +206,7 @@ export default function AdminOrders() {
       <DataTable label="Orders" dense mobileCards loading={loading} rows={8}
         isEmpty={!loadErr && filtered.length === 0}
         toolbar={<>
-          <SearchBox inputRef={keys.searchRef} value={search} onChange={setSearch} placeholder="Search order, customer, garment, color…" label="Search orders" />
+          <SearchBox inputRef={keys.searchRef} value={search} onChange={setSearch} placeholder="Search order, PO, customer, garment, color…" label="Search orders" />
           <div className="adm-only-m"><FilterButton label={`Status: ${tabLabel}`} onClick={() => setSheet(true)} /></div>
           <span className="ui-keyhint adm-only-d" aria-hidden="true"><span><kbd className="ui-kbd">/</kbd> search</span><span><kbd className="ui-kbd">j</kbd><kbd className="ui-kbd">k</kbd> move</span><span><kbd className="ui-kbd">Enter</kbd> open</span></span>
         </>}

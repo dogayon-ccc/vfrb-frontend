@@ -185,6 +185,11 @@ t('confirming a pending order is blocked until a promised date exists', () => {
   assert.match(o, /const noDate = !order\.promised_date/); assert.match(o, /disabled=\{busy \|\| noDate\}/);
 });
 
+t('Orders and Delivery can be searched by the client PO reference', () => {
+  assert.match(src('src/pages/admin/Orders.tsx'), /o\.po_reference\?\.toLowerCase\(\)\.includes\(q\)/);
+  assert.match(src('src/pages/admin/DeliveryTracking.tsx'), /d\.po_reference\?\.toLowerCase\(\)\.includes\(q\)/);
+});
+
 // ---- Stage order
 t('stage order is Pattern, Cutting, Segregation, Sewing, QC, Pressing, Packing', () => {
   const want = ['pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];

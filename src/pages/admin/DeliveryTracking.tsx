@@ -238,7 +238,7 @@ export default function AdminDeliveryTracking() {
     const q = search.toLowerCase().trim();
     return deliveries.filter((d) => (filter === 'all' || autoStatus(d) === filter)
       && (!q || String(d.order_id).includes(q) || String(d.tracking_id).includes(q)
-        || d.customer_name?.toLowerCase().includes(q) || (d.delivery_address ?? d.customer_address ?? '').toLowerCase().includes(q)));
+        || d.customer_name?.toLowerCase().includes(q) || d.po_reference?.toLowerCase().includes(q) || (d.delivery_address ?? d.customer_address ?? '').toLowerCase().includes(q)));
   }, [deliveries, filter, search]);
 
   const tabs = [{ key: 'all', label: 'All', count: deliveries.length }, ...Object.entries(DEL_CFG).map(([k, c]) => ({ key: k, label: c.l, count: counts[k] ?? 0 }))];
@@ -260,7 +260,7 @@ export default function AdminDeliveryTracking() {
       }))} />
 
       <div className="adm-toolbar">
-        <SearchBox value={search} onChange={setSearch} placeholder="Search order, tracking #, customer, address…" label="Search deliveries" />
+        <SearchBox value={search} onChange={setSearch} placeholder="Search order, PO, tracking #, customer, address…" label="Search deliveries" />
         <FilterButton label={`Status: ${tabs.find((t) => t.key === filter)?.label}`} onClick={() => setSheet(true)} />
       </div>
       <div className="adm-only-d"><PillTabs value={filter} onChange={setFilter} tabs={tabs} /></div>
