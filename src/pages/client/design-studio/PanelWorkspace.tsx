@@ -30,7 +30,7 @@ import { SIDES, PALETTE, UPLOAD_TYPES, TEX_W, PANEL_PROPS, styleControls, isLock
 import { usePanelCanvases } from './usePanelCanvases';
 import { usePanelArtActions } from './usePanelArtActions';
 import PanelOutline from './PanelOutline';
-import PanelCaptions from './PanelCaptions';
+import PanelCaptions from './PanelCaptions.tsx'; // explicit: on a case-insensitive filesystem './PanelCaptions' also matches panelCaptions.ts
 import { pieceCaptions } from './panelCaptions';
 import { panelBlocks, PanelExport } from './panelBlocks';
 import './pilotStudio.css';
