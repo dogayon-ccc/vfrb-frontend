@@ -220,6 +220,8 @@ export default function CanvasViewport({ panelArt = null,
   const panRef = useRef(pan);
   const limits = useRef({ x: 0, y: 0 });
   const prevScale = useRef(scale);
+  const zoomNow = useRef(zoom); // the latest zoom for handlers and observers that must not re-subscribe on every zoom step
+  zoomNow.current = zoom;
   const [view, setView] = useState(null);
   const applyPan = useCallback(p => { panRef.current = p; setPan(p); }, []);
   const measure = useCallback(() => {
@@ -326,8 +328,7 @@ export default function CanvasViewport({ panelArt = null,
   const endPan = (e) => { if (drag.current?.id === e.pointerId) drag.current = null; };
   // Touch: two fingers pinch to zoom and drag to pan together; a quick two-finger tap undoes. The pan limits are re-applied by
   // measure() at the new scale. Double-tap (or double-click) the empty stage: Fit, or zoom in when already fitted.
-  const fingers = useRef(new Map()), pinch = useRef(null), zoomNow = useRef(zoom), lastTap = useRef(null);
-  zoomNow.current = zoom;
+  const fingers = useRef(new Map()), pinch = useRef(null), lastTap = useRef(null);
   const pts = () => [...fingers.current.values()];
   const dist = () => { const [a, b] = pts(); return Math.hypot(a.x - b.x, a.y - b.y); };
   const mid = () => { const [a, b] = pts(); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };

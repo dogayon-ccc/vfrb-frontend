@@ -1159,7 +1159,9 @@ export default function DesignStudioStyles() {
       .ds-seg button:disabled{opacity:.4;cursor:not-allowed;}
       .ds-acc-item[data-open="true"] > .ds-acc-head{background:var(--teal-50);color:var(--teal-dark);box-shadow:inset 3px 0 0 var(--teal);}
 
-      .ds-lay{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+      .ds-lay{display:flex;flex-direction:column;gap:8px;padding:12px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;transition:opacity .12s;}
+      .ds-lay[data-busy]{opacity:.5;pointer-events:none;}
+      @media (prefers-reduced-motion:reduce){.ds-lay{transition:none;}}
       .ds-lay-count{font-size:var(--text-2xs);font-weight:800;color:var(--text-muted);}
       .ds-lay-list{list-style:none;display:flex;flex-direction:column;gap:4px;margin:0;padding:0;}
       .ds-lay-row{border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-surface);transition:background .15s,border-color .15s;}

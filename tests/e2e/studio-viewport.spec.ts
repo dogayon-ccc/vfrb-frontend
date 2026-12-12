@@ -84,6 +84,29 @@ test.describe('Front and Back layers', () => {
   });
 });
 
+test.describe('Layers while a side is switching', () => {
+  test('the list is marked busy while it still shows the previous side, then clears', async ({ page }) => {
+    await openScrubTop(page);
+    await page.locator('button[aria-label="Text"]').first().click();
+    await page.locator('input[placeholder^="Type a name"]').fill('FRONT1');
+    await page.locator('button:visible', { hasText: /^Add text$/ }).first().click();
+    await expect(page.getByText(/Layers on this side\s*·\s*1/)).toBeVisible();
+    const trail = await page.evaluate(async () => {
+      const lay = () => document.querySelector('.ds-lay') as HTMLElement | null;
+      const count = () => { const m = document.body.innerText.match(/Layers on this side\s*·\s*(\d+)/); return m ? +m[1] : /Nothing on this side yet/.test(document.body.innerText) ? 0 : -1; };
+      const btn = [...document.querySelectorAll('button')].find(b => /Back view/.test(b.innerText))!;
+      btn.click();
+      const seen: { busy: boolean; count: number }[] = [];
+      for (let i = 0; i < 150; i++) { await new Promise(r => setTimeout(r, 10)); seen.push({ busy: lay()?.getAttribute('aria-busy') === 'true', count: count() }); }
+      return seen;
+    });
+    expect(trail.some(t => t.busy && t.count === 1)).toBe(true); // the previous side's row was on screen, dimmed
+    expect(trail.some(t => !t.busy && t.count === 0)).toBe(true); // the Back side's empty list is live
+    expect(trail.some(t => !t.busy && t.count === 1)).toBe(false); // the previous side's rows are never shown as live
+    expect(trail[trail.length - 1]).toEqual({ busy: false, count: 0 });
+  });
+});
+
 test.describe('Studio panels', () => {
   test('the Logo panel has no reference-for-VFRB card', async ({ page }) => {
     await openScrubTop(page);

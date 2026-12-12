@@ -22,4 +22,9 @@ Not touched: the Order Wizard's customer-submitted reference, its validation, it
 - Reproduced before the change (zoom label 169%, Fit unpressed, garment off-centre by about 123 px and still off after a resize) and verified after, in Chromium (`tests/e2e/studio-viewport.spec.ts`).
 
 ## Front/Back layers
-No persistent leak: text and pocket layers stay on their own side. The Layers list keeps the previous side's rows for about 0.5 to 0.6 s after the switch (sampled every 40 ms); this probably explains the screenshot that showed Front layers over a back garment. Not changed.
+No persistent leak: text and pocket layers stay on their own side (Chromium, `tests/e2e/studio-viewport.spec.ts`).
+
+For about 0.5 to 0.7 s after a side switch the Layers list still showed the previous side's rows (sampled in 2D-only mode too, so it is not 3D load; the longest main-thread task was about 120 ms). That is the likely cause of the screenshot with Front layers beside a back garment. The list is now dimmed and inert (`aria-busy`) while the canvas content is being replaced (`whileSwapping` in `DesignStudio`), and goes live with the new side's rows. The root cause of the delay itself, in the canvas swap, was not traced and is unchanged.
+
+## Test note
+`panelArtOps.test.ts` no longer builds a real Fabric `IText` in the classification test: the first `IText` in a process loads system fonts when the optional native `canvas` package is installed, which exceeded the 5 s default on a Windows machine under parallel load. One test still builds a real `IText`, with a 60 s timeout.

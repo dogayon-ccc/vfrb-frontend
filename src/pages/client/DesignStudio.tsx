@@ -426,9 +426,12 @@ export default function DesignStudio() {
   }, [getCanvasJSON]);
   // While a face or piece swap is mid-way the canvas is not the face in `face`: the save chip check and autosave wait for it to end.
   const swapping = useRef(0);
+  // True while the canvas content is being replaced (a side switch, a draft load); the Layers list is dimmed and inert until it settles,
+  // so rows from the previous side are never shown as live.
+  const [swapBusy, setSwapBusy] = useState(false);
   const whileSwapping = useCallback(async (fn) => {
-    swapping.current += 1;
-    try { return await fn(); } finally { swapping.current -= 1; }
+    swapping.current += 1; setSwapBusy(true);
+    try { return await fn(); } finally { swapping.current -= 1; if (swapping.current === 0) setSwapBusy(false); }
   }, []);
 
   const switchFace = useCallback((newFace) => {
@@ -1292,7 +1295,7 @@ export default function DesignStudio() {
               dock={{ layers, selectedId: selObj?.__layerId, onSelect: selectLayer, onToggleVisibility: toggleLayerVisibility, onAdd: () => setTool('assets'), onOpenLayers: () => setTool('layers') }}
               help={{ onTour: () => setHelp('tour'), onKeys: () => setHelp('keys'), onHowTo: () => setHelp('howto') }}/>}
           drawer={baked ? null :
-            <ToolDrawer face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
+            <ToolDrawer layersBusy={swapBusy} face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
               flyOpen={flyOpen} setFlyOpen={setFlyOpen} drawing={tool === 'draw' || pick === 'pen' || pick === 'line'}
               optsOpen={tool === 'draw' || pick === 'pen' || pick === 'line' || BOX_TOOLS.includes(pick)} endOpts={() => { setPick(null); if (tool === 'draw') setTool('assets'); }}
               activeZone={zone} setActiveZone={setActiveZone} detailFocus={detailFocus}

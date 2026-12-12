@@ -41,11 +41,15 @@ describe('shapes', () => {
 
 describe('artwork kinds, layer identity and locking', () => {
   it('classifies text, shapes, lines and multi-selections', () => {
-    expect(kindOf(new IText('Hello'))).toBe('text');
+    expect(kindOf({ type: 'i-text', text: 'Hello' })).toBe('text');
     expect(kindOf(new Rect({ width: 4, height: 4 }))).toBe('shape');
     expect(kindOf(new Line([0, 0, 4, 0]))).toBe('line');
     expect(kindOf({ type: 'ActiveSelection' })).toBe('multi');
   });
+  // The first IText in a process loads system fonts when the optional native canvas package is installed, which takes seconds on some machines.
+  it('a real Fabric IText is classified as text', () => {
+    expect(kindOf(new IText('Hello'))).toBe('text');
+  }, 60_000);
   it('a layer keeps one key however often it is asked, and two layers never share one', () => {
     const a = new Rect({}), b = new Rect({});
     expect(layerKey(a)).toBe(layerKey(a));
