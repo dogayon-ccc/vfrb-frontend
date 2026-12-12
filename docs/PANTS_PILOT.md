@@ -117,3 +117,11 @@ Blazer Long, Blazer 3/4, Collarless Blazer Long, Lab Coat Long and Scrub Top 3/4
 - `lrSwap` is set on every `authored()` asset; the legacy scrub top and the tees already had `sleeve_l` on the wearer's left and stay unswapped. `studio-assets-checks` reads each `panels_front.svg` and fails when `lrSwap` disagrees with the canvas side.
 - Classic 2D, approximate 3D, Place at and zone labels now read `sleeve`/`sleeveL` as Right sleeve and `sleeveR` as Left sleeve. Colour keys and spot ids are unchanged, so saved designs stay valid.
 - Parts list shows the left part before the right; the panel picker thumbnail has a light backdrop.
+
+## Captions, V-neck scrubs, floor shadow, export checklist (2026-12-12)
+- Each flat piece has a name under it (`panelCaptions.ts`, `PanelCaptions.tsx`); no sizes, since the editor is not calibrated.
+- The flat editor leaves room for the tool rail (`.ps-host` left padding on desktop).
+- Scrub tops (women, men, 3/4) bake a real V opening: `meshyTop(..., { vneck: { x, top, y } })` cuts the neck wedge into its own `collar` piece laid above the body, like the polo. Re-baked; `--check` passes. Collar is a neck-area cut, no fold or binding geometry.
+- The 3D contact shadow follows the garment's lowest point (`FloorShadow`), so a skirt hem is no longer left floating above it.
+- "Garment pieces" shows what the ZIP will contain (artwork layers, hidden parts, mirror) from `exportChecks.ts`; it claims no DPI, size or bleed.
+- Still open: white sliver at the Scrub Top sleeve opening in 3D (mesh back-face), not changed here.

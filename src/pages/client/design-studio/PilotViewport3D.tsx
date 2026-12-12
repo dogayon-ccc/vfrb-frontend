@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, type MutableRefObject, type Ref } from 'react';
+import { Suspense, useEffect, useRef, useState, type MutableRefObject, type Ref } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -28,8 +28,8 @@ function FitCamera({ width, height, resetKey }: { width: number; height: number;
 }
 
 // Turns the garment to the side whose panel is being edited (eases in ~0.3 s; reduced motion jumps).
-function Turn({ angle, spin, children }: { angle: number; spin: MutableRefObject<number | null>; children: React.ReactNode }) {
-  const ref = useRef<THREE.Group>(null);
+function Turn({ angle, spin, gref, children }: { angle: number; spin: MutableRefObject<number | null>; gref: MutableRefObject<THREE.Group | null>; children: React.ReactNode }) {
+  const ref = gref as MutableRefObject<THREE.Group | null>;
   useFrame((_, dt) => {
     const g = ref.current; if (!g) return;
     if (spin.current != null) { g.rotation.y = spin.current; return; } // a recording drives the turn
@@ -40,10 +40,21 @@ function Turn({ angle, spin, children }: { angle: number; spin: MutableRefObject
   return <group ref={ref} name="vfrb-turn">{children}</group>;
 }
 
+// Contact shadow under the garment's own lowest point (measured, re-checked while the model loads), so a short hem is not left floating above it.
+function FloorShadow({ target }: { target: MutableRefObject<THREE.Group | null> }) {
+  const [y, setY] = useState(-0.58), n = useRef(0);
+  useFrame(() => {
+    const g = target.current; if (!g || n.current++ % 15 !== 0 || n.current > 240) return;
+    const low = new THREE.Box3().setFromObject(g).min.y - 0.01;
+    if (Number.isFinite(low) && Math.abs(low - y) > 0.01) setY(low);
+  });
+  return <ContactShadows key={y.toFixed(2)} position={[0, y, 0]} opacity={0.35} scale={3} blur={2.4} far={1.2} frames={1} />;
+}
+
 export interface PilotViewport3DProps extends UvBakedGarmentMeshProps { side: PanelSide; view?: View3D | null; resetKey?: number; errorLabel: string; viewerRef?: Ref<Viewer3D> }
 
 export default function PilotViewport3D({ side, view = null, resetKey = 0, errorLabel, viewerRef, ...mesh }: PilotViewport3DProps) {
-  const preview = mesh.preview ?? DEFAULT_PREVIEW, L = LIGHT_PRESETS[preview.light], spin = useRef<number | null>(null);
+  const preview = mesh.preview ?? DEFAULT_PREVIEW, L = LIGHT_PRESETS[preview.light], spin = useRef<number | null>(null), turn = useRef<THREE.Group | null>(null);
   const a = mesh.asset, span = (a.frames.front.x1 - a.frames.front.x0) * a.transform.scale, neckY = a.frames.front.y1 > 0.75 ? 0.664 * a.transform.scale + a.transform.position[1] : 0;
   return (
     <GarmentMeshErrorBoundary fallback={<div className="ps-3d-error" role="alert">{errorLabel}</div>}>
@@ -53,10 +64,10 @@ export default function PilotViewport3D({ side, view = null, resetKey = 0, error
         <directionalLight position={L.keyPos as [number, number, number]} intensity={L.key} />
         <directionalLight position={L.rimPos as [number, number, number]} intensity={L.rim} />
         <Suspense fallback={null}>
-          <Turn angle={VIEW_ANGLES[view ?? side]} spin={spin}><UvBakedGarmentMesh {...mesh} />{preview.hanger && a.cloth && <TeeHanger neckY={neckY} />}</Turn>
+          <Turn angle={VIEW_ANGLES[view ?? side]} spin={spin} gref={turn}><UvBakedGarmentMesh {...mesh} />{preview.hanger && a.cloth && <TeeHanger neckY={neckY} />}</Turn>
         </Suspense>
         <ViewerCapture handleRef={viewerRef} spinRef={spin} />
-        <ContactShadows position={[0, -0.58, 0]} opacity={0.35} scale={3} blur={2.4} far={1.2} frames={1} />
+        <FloorShadow target={turn} />
         <OrbitControls key={resetKey} enablePan={false} minDistance={1.5} maxDistance={7} minPolarAngle={Math.PI / 3} maxPolarAngle={2.3} />
       </Canvas>
     </GarmentMeshErrorBoundary>

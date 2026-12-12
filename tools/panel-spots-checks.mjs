@@ -62,4 +62,23 @@ for (const [id, dirName] of [['vfrb.pants-meshy.pilot01', 'pants-meshy-pilot01']
   }
 }
 ok(P.partLabel({ lrSwap: true }, 'sleeve_l') === 'Right sleeve' && P.partLabel({ lrSwap: true }, 'leg_r') === 'Left leg' && P.partLabel({}, 'sleeve_l') === 'Left sleeve' && P.partLabel({ lrSwap: true }, 'body') === 'Body', 'partLabel swaps only left/right parts, only when lrSwap');
+
+// Piece captions: one per major piece, wearer-side names, anchored inside the frame; the V-neck scrubs caption their neck piece.
+const bundle = async f => import('data:text/javascript;base64,' + Buffer.from((await build({ entryPoints: [new URL('src/pages/client/design-studio/' + f, root).pathname.replace(/^\/([A-Z]:)/, '$1')], bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' })).outputFiles[0].text).toString('base64'));
+const C = await bundle('panelCaptions.ts'), X = await bundle('exportChecks.ts');
+{
+  const dir = 'public/studio-assets/scrub-top-women-meshy-pilot01', all = fs.readFileSync(new URL('src/pages/client/design-studio/studioAssets.ts', root), 'utf8'), seg = all.slice(all.indexOf("id: 'vfrb.scrub-top-women-meshy.pilot01'"));
+  const m = /front: \{ x0: ([-\d.]+), x1: ([-\d.]+), y0: ([-\d.]+), y1: ([-\d.]+) \}/.exec(seg).slice(1).map(Number), f = { x0: m[0], x1: m[1], y0: m[2], y1: m[3] };
+  const ps = P.parsePanelSvg(fs.readFileSync(new URL(dir + '/panels_front.svg', root), 'utf8')), caps = C.pieceCaptions(ps, f, 'front', { lrSwap: true });
+  ok(caps.every(c => c.fx > 0 && c.fx < 1 && c.fy > 0 && c.fy <= 1.001), 'captions sit inside the frame');
+  ok(['Front', 'Left sleeve', 'Right sleeve'].every(t => caps.some(c => c.text === t)), 'captions name the body and both sleeves');
+  ok(caps.find(c => c.text === 'Left sleeve').fx > caps.find(c => c.text === 'Right sleeve').fx, 'the wearer\'s left sleeve caption sits on the viewer right');
+  ok(ps.some(p => p.part === 'collar'), 'the V-neck scrub bakes a neck (collar) piece');
+}
+{
+  const asset = { parts: [{ node: 'body' }, { node: 'sleeve_l' }, { node: 'chest_pocket', detail: 'pocket' }], lrSwap: true };
+  ok(X.exportChecks(asset, {}, { front: [], back: [] }, false).some(c => c.level === 'warn' && /plain colour/.test(c.text)), 'export check: no artwork is flagged');
+  const c = X.exportChecks(asset, { pocket: { show: false } }, { front: [{}, {}], back: [{}] }, true);
+  ok(c.some(x => /front and back: 3 layers/.test(x.text)) && c.some(x => /chest pocket/.test(x.text)) && c.some(x => /reversed/.test(x.text)), 'export check: artwork count, hidden parts and mirror are stated');
+}
 console.log(`${pass}/${pass + fail} passed`); process.exit(fail ? 1 : 0);

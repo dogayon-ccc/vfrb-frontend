@@ -311,3 +311,12 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
 .ps-stage[data-mat="dark"] { background: #0f262d radial-gradient(circle, rgba(220, 240, 240, 0.16) 1px, transparent 1.6px) 0 0 / 22px 22px; }
 .ps-trims::after { content: 'print'; font-size: 0.6rem; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ps-thread); }
 .ps-trims { position: relative; }
+
+.ps-captions { position: absolute; inset: 0; pointer-events: none; }
+.ps-caption { position: absolute; transform: translate(-50%, 4px); padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .01em; color: #0b3c42; background: rgba(255,255,255,.82); white-space: nowrap; }
+.ps-caption[data-inside] { transform: translate(-50%, calc(-100% - 6px)); }
+@media (min-width: 901px) { .ps-host { padding-left: 9.5rem; } } /* the tool rail floats over the left edge; keep the pieces clear of it */
+.ps-checks { list-style: none; margin: 0.25rem 0 0.5rem; padding: 0; display: grid; gap: 0.25rem; font-size: 0.8125rem; }
+.ps-checks li { padding-left: 1.25rem; position: relative; }
+.ps-checks li::before { content: '✓'; position: absolute; left: 0; color: var(--ps-thread); font-weight: 700; }
+.ps-checks li[data-level="warn"]::before { content: '!'; color: #b45309; }

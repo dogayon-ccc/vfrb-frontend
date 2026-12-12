@@ -30,6 +30,8 @@ import { SIDES, PALETTE, UPLOAD_TYPES, TEX_W, PANEL_PROPS, styleControls, isLock
 import { usePanelCanvases } from './usePanelCanvases';
 import { usePanelArtActions } from './usePanelArtActions';
 import PanelOutline from './PanelOutline';
+import PanelCaptions from './PanelCaptions';
+import { pieceCaptions } from './panelCaptions';
 import { panelBlocks, PanelExport } from './panelBlocks';
 import './pilotStudio.css';
 
@@ -374,6 +376,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
             <div className="ps-host" ref={el => { hosts.current[s] = el; }}>
               <div className="ps-sheet" style={{ width: sheets[s].w, height: sheets[s].h, transform: `translate(${pan.offsets[s].x}px, ${pan.offsets[s].y}px)` }} data-grid={grid || undefined}>
                 {svg.state === 'ready' && <PanelOutline asset={asset} side={s} panels={svg.panels[s]} selPart={selPart} partColor={partColor} hidden={hidden} sheetW={sheets[s].w} shade={asset.shade?.[s]} />}
+                {svg.state === 'ready' && <PanelCaptions items={pieceCaptions(svg.panels[s], asset.frames[s], s, asset).filter(c => !hidden(c.part))} />}
                 <div className="ps-fabric" ref={el => { fabricRoots.current[s] = el; }} />
                 {s === side && <TraceLayer trace={trace} w={sheets[s].w} h={sheets[s].h} over />}
                 {s === side && sel?.box && !busy && tool === 'select' && !readOnly && (

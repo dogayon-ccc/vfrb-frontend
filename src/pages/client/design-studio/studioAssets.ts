@@ -80,23 +80,23 @@ const SCRUB_LIMITS = [...MESHY_LIMITS, ...TOP_LIMITS, 'the V-neck is the mesh\'s
 const SCRUB_WOMEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-women-meshy.pilot01', dir: 'scrub-top-women-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-women', sleeve: 'Short', fits: ['female'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: '3ed87b326148d181be7518bd2b5e2548954ddad485a9ad188689949ef61dcc28', manifest: 'ecccd4520a08a1cdef92686b0ec9bdc26ca5f5deba0e11491fdd677cb13363d2', front: 'fcdeacab2a816f2e6293c171261cda4a2c6d389432276783b0075e52a860a4da', back: 'ec216ef9d62dde201529e738d23adb27f58aff581f94b30ec3198ca29cd560a5' },
-  frames: { front: { x0: -0.79417, x1: 0.79433, y0: -0.69615, y1: 0.69585 }, back: { x0: -0.79417, x1: 0.79433, y0: -0.69615, y1: 0.69585 } }, scale: 0.7, y: -0.054,
-  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+  sha: { glb: 'f1536bc34d7ad46d1eb8d518badccf3e0d4da14b6a84d2ac98d250268b687106', manifest: '9056b6dbcd9c4ac74854e180f3efb2e48e46c85aac7a7f95902208620e67f109', front: '5c248cc813c686c64f0cab4b3369f6b017c86ef914399f25ba5443dab71ad06d', back: '40b69e22187e49253dd20eb393cdd4dd5daef2c71b62838b62ef95123638efc9' },
+  frames: { front: { x0: -0.79417, x1: 0.79433, y0: -0.69564, y1: 0.93585 }, back: { x0: -0.79417, x1: 0.79433, y0: -0.69568, y1: 0.93585 } }, scale: 0.7, y: -0.054,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_MEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-men-meshy.pilot01', dir: 'scrub-top-men-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-men', sleeve: 'Short', fits: ['male', 'unisex'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: 'bfe192096c2a11f56a8474fb8eccf5ea54921c7e131607f753ae8324eb18b17b', manifest: 'cf0e3bdb7cc226f5f3154a9d761cd5a7e34f859d62ba9ea5d6ff87c2b1a035b3', front: '120c7a4ac29c037d2df4c0b8aef1a13ad7365b4e4194a93c6a4d6e9ee8b59e5b', back: 'd0e37967ffee8a0c00db5827f8225465492ae3f1734d18c09b507fe42bf0cddc' },
-  frames: { front: { x0: -0.81861, x1: 0.81855, y0: -0.72742, y1: 0.72725 }, back: { x0: -0.81855, x1: 0.81861, y0: -0.72742, y1: 0.72725 } }, scale: 0.7, y: -0.054,
-  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+  sha: { glb: '638d3bfce3d97ee09663de76b2331dc90fc530110a60578ab271a272348511b4', manifest: '5611c516a8aa11ff6b34b742d2c3b3e6df6ea31a5e4e0e7c63d2bd7a54df376c', front: 'ab7c0e51b4091ff16cfcc74788f657ebf3fca463c3c1a3a49376ad2afea8715c', back: 'd28c2692884fd5180d02ad504d36fbebadea605c61371b54f61e9f8cf7127c79' },
+  frames: { front: { x0: -0.81861, x1: 0.81855, y0: -0.72725, y1: 0.96725 }, back: { x0: -0.81855, x1: 0.81861, y0: -0.72698, y1: 0.96725 } }, scale: 0.7, y: -0.054,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_3Q_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-women-3q-meshy.pilot01', dir: 'scrub-top-women-3q-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-women-3q', sleeve: '3/4', fits: ['female'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: 'ba3acfe5b265a272eff21ee5a7c488f4bc3247b04130202295197f8deb39f899', manifest: '0b1e843cae548c1a2937b45835d2361ca9a445d0bdae574d8622b562afd9c114', front: 'dd31ed5bed7696e3ed61e2c645e07b986dbbef95d012c246dfdd569cb0b69208', back: '73c1d80b479be4a3bad00feb9a62712f0c5291694b8a771780052057b4ac0e93' },
-  frames: { front: { x0: -0.92133, x1: 0.92636, y0: -0.9506, y1: 0.94752 }, back: { x0: -0.92655, x1: 0.92133, y0: -0.95048, y1: 0.94752 } }, scale: 0.509, y: -0.05,
-  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+  sha: { glb: '1325e7faa2887ba107a262998be7cecbb659965427171e0371e10a8b423e7691', manifest: '67fa5adabf6d92b31bbc982339cc03a26e9d0a4efde40b3d9d758e73617789e4', front: 'c3c428e009cca94879322388288b0228ed66f576fc7bdc377ebba7d93e6093e8', back: '302db8974cd8613762a66d23109b2481602ddbce4c104e51a2cbd87acea790ec' },
+  frames: { front: { x0: -0.92133, x1: 0.92636, y0: -0.9506, y1: 1.18752 }, back: { x0: -0.92655, x1: 0.92133, y0: -0.95043, y1: 1.18752 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const BLAZER_LONG_PILOT = authored({
   shade: true, id: 'vfrb.blazer-long-meshy.pilot01', dir: 'blazer-long-meshy-pilot01', garment: /^blazer$/i, slug: 'blazer-long', sleeve: 'Long', fits: ['female'],

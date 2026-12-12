@@ -4,6 +4,7 @@ import { FABRIC_LOOKS, lookById, normalizeLook } from './fabricLooks';
 import { BACKDROPS, backdropCss, type PreviewLook } from './previewLook';
 import { VIDEO_SECONDS, VIDEO_SHAPES, videoType, download, downloadBlob, type Viewer3D, type VideoShape } from './previewCapture';
 import { panelPiecesZip, NOT_CALIBRATED } from './panelExport';
+import { exportChecks } from './exportChecks';
 import type { UvBakedAsset, PanelArt } from './studioAssets';
 
 export interface PreviewControlsProps {
@@ -98,6 +99,7 @@ export default function PreviewControls(p: PreviewControlsProps) {
       <section>
         <h2>Garment pieces</h2>
         <label className="ps-check"><input type="checkbox" checked={mirror} onChange={e => setMirror(e.target.checked)} />Mirror for transfer printing</label>
+        <ul className="ps-checks" aria-label="Before you download">{exportChecks(asset, p.details, p.art(), mirror).map(c => <li key={c.text} data-level={c.level}>{c.text}</li>)}</ul>
         <div className="ps-row"><button type="button" className="ps-btn" onClick={() => void pieces()} disabled={!!busy}>{busy === 'zip' ? 'Preparing pieces' : 'Download pieces (ZIP)'}</button></div>
         <p className="ps-note">{NOT_CALIBRATED}</p>
         {message && <p className="ps-note" role="status">{message}</p>}
