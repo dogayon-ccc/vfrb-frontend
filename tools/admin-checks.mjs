@@ -8,6 +8,7 @@ import { outstandingBalance, canRecordPayment, PAYMENT_BANKS } from '../src/util
 import { STAGES } from '../src/utils/jobAccess.ts';
 import { GUIDES, guideFor, guideKey } from '../src/components/admin/guides.ts';
 import { buildReceipt, sizeLines, receiptNo } from '../src/utils/deliveryReceipt.ts';
+import { pageSlice } from '../src/utils/pageSlice.ts';
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -170,7 +171,11 @@ t('help is a "?" button, closed by default, and not a page banner', () => {
   assert.match(how, /useState\(false\)/); assert.match(how, /aria-expanded=\{open\}/); assert.match(how, /Escape/);
   assert.doesNotMatch(how, /localStorage/);
   for (const f of ['src/pages/admin/DailyOutputLog.tsx', 'src/pages/admin/SalesTransactions.tsx']) assert.doesNotMatch(src(f), /<HowTo/);
-  assert.match(src('src/layouts/AdminLayout.tsx'), /guideFor\(path\)/);
+  assert.match(src('src/components/admin/AdminUI.tsx'), /titleAddon=\{<PageGuide \/>\}/);
+  assert.doesNotMatch(src('src/layouts/AdminLayout.tsx'), /HowTo|guideFor/);
+  for (const f of ['Dashboard', 'SetReview']) assert.match(src(`src/pages/admin/${f}.tsx`), /titleAddon=\{<PageGuide \/>\}/);
+  for (const f of ['ActivityLog', 'Invoice', 'OrderDetail']) assert.match(src(`src/pages/admin/${f}.tsx`), /<PageGuide \/>/);
+  assert.match(src('src/pages/admin/UserManagement.tsx'), /<PageGuide k="users" \/>/);
 });
 t('every admin route in the sidebar and quick-add has a guide', () => {
   const nav = src('src/layouts/adminNav.ts');
@@ -233,6 +238,24 @@ t('invoice uses the order picker; messages hide cancelled orders until asked', (
   const m = src('src/pages/admin/Messages.tsx');
   assert.match(m, /useState\(false\);\n  const \[showCancelled|const \[showCancelled, setShowCancelled\] = useState\(false\)/);
   assert.match(m, /showCancelled \|\| t\.status !== 'cancelled'/);
+});
+
+// ---- Pagination and page help
+t('pageSlice returns from-to of total and clamps the page', () => {
+  const items = Array.from({ length: 70 }, (_, i) => i + 1);
+  const p1 = pageSlice(items, 1); assert.deepEqual([p1.rows.length, p1.from, p1.to, p1.total, p1.pages], [25, 1, 25, 70, 3]);
+  const p3 = pageSlice(items, 3); assert.deepEqual([p3.rows.length, p3.from, p3.to], [20, 51, 70]);
+  assert.equal(pageSlice(items, 9).page, 3); assert.equal(pageSlice(items, 0).page, 1); assert.equal(pageSlice(items, NaN).page, 1);
+  const none = pageSlice([], 4); assert.deepEqual([none.rows.length, none.from, none.to, none.pages, none.page], [0, 0, 0, 1, 1]);
+});
+t('long admin lists share one pager; page help sits in each page header', () => {
+  for (const f of ['Orders', 'ProductionList', 'DeliveryTracking', 'SalesTransactions', 'Materials']) {
+    const s = src(`src/pages/admin/${f}.tsx`);
+    assert.match(s, /<ListPager paged=\{paged\}/, f); assert.match(s, /usePaged\(filtered/, f); assert.doesNotMatch(s, /filtered\.map\(/, f);
+  }
+  assert.doesNotMatch(src('src/pages/admin/PhysicalCount.tsx'), /Variance over 5% is flagged for manager review\. Reconciling/);
+  assert.match(src('src/components/ui/PageHeader.tsx'), /\{titleAddon\}/);
+  assert.match(src('src/styles/admin.css'), /\.vc-card \.vc-table\{margin-top:auto/);
 });
 
 // ---- Stage order

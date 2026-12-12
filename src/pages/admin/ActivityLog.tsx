@@ -1,4 +1,5 @@
 
+import PageGuide from '../../components/admin/PageGuide';
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
@@ -82,7 +83,7 @@ export default function ActivityLog() {
   return (
     <div style={{ fontFamily:'var(--font)' }}>
       <div style={{ marginBottom:18 }}>
-        <h1 style={{ fontSize:22, fontWeight:800, color:'var(--ink)', margin:'0 0 4px' }}>Activity Log</h1>
+        <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}><h1 style={{ fontSize:22, fontWeight:800, color:'var(--ink)', margin:0 }}>Activity Log</h1><PageGuide /></div>
         <p style={{ fontSize:13, color:'var(--text-subtle)', margin:0 }}>
           Every logged output, QC check, stock movement, and PO/RFQ action across the system — {total} record{total === 1 ? '' : 's'}.
         </p>

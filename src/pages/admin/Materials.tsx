@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { NavIcon } from '../../components/ui';
@@ -125,6 +127,7 @@ export default function AdminMaterials() {
     return mats.filter((m) => (cat === 'all' || m.category === cat)
       && (!q || [m.material_name, m.material_code, m.category].some((v) => v?.toLowerCase().includes(q))));
   }, [mats, search, cat]);
+  const paged = usePaged(filtered, `${search}|${cat}`);
 
   const empty = (
     <div className="adm-empty"><NavIcon name="materials" size={30} color="currentColor" />
@@ -186,7 +189,7 @@ export default function AdminMaterials() {
               <table className="adm-table">
                 <thead><tr><th>Material</th><th>Category</th>{ownershipReady && <th>Owned by</th>}<th>Unit</th><th>Specs</th><th className="num">Reorder point</th><th className="num">Unit cost</th><th style={{ textAlign: 'right' }}>Action</th></tr></thead>
                 <tbody>
-                  {filtered.map((m) => (
+                  {paged.rows.map((m) => (
                     <tr key={m.material_id}>
                       <td style={{ fontWeight: 700 }}>{m.material_name}<MaterialCode code={m.material_code} /></td>
                       <td style={{ color: 'var(--text-subtle)' }}>{m.category ?? '—'}</td>
@@ -206,7 +209,7 @@ export default function AdminMaterials() {
       </div>
 
       <div className="adm-only-m adm-stagger" key={search + cat}>
-        {loading ? <SkeletonRows rows={3} h={96} /> : loadErr ? null : filtered.length === 0 ? empty : filtered.map((m, i) => (
+        {loading ? <SkeletonRows rows={3} h={96} /> : loadErr ? null : filtered.length === 0 ? empty : paged.rows.map((m, i) => (
           <div key={m.material_id} className="adm-mcard" style={{ '--i': Math.min(i, 8) }}>
             <div style={{ fontSize: 14, fontWeight: 800 }}>{m.material_name}<MaterialCode code={m.material_code} /></div>
             <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: 2, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{m.category ?? '—'} · {m.unit} {ownerTag(m)} {hasSpecs(m) && <SpecStateBadge row={m} />}</div>
@@ -218,6 +221,7 @@ export default function AdminMaterials() {
           </div>
         ))}
       </div>
+      {!loading && !loadErr && filtered.length > 0 && <ListPager paged={paged} label="Material pages" noun="materials" />}
     </>
   );
 }

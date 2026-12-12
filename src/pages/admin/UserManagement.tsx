@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import PageGuide from '../../components/admin/PageGuide';
 import axios from 'axios';
 import { cacheGet, cacheClear } from '../../utils/cache';
 import { fetchResource } from '../../utils/adminResources';
@@ -451,6 +452,7 @@ export default function AdminUserManagement() {
           { key:'all', label:'All', count:users.length },
           ...Object.entries(ROLE_CFG).filter(([key, r]) => !r.legacy || (counts[key] ?? 0) > 0).map(([key, r]) => ({ key, label:r.tab, count:counts[key] ?? 0 })),
         ]} />
+        <PageGuide k="users" />
         <button className="adm-btn primary" onClick={() => setModal(true)}><NavIcon name="add" size={14} color="currentColor" /> Add User</button>
       </div>
 

@@ -1,4 +1,5 @@
 
+import PageGuide from '../../components/admin/PageGuide';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -483,6 +484,7 @@ export default function AdminOrderDetail() {
           <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
             <h1 className="adm-h1" style={{ margin:0, fontSize:24 }}>Order #{order.order_id}</h1>
             <StatusPill status={order.status} />
+            <PageGuide />
           </div>
           <div className="adm-sub" style={{ marginTop:6 }}>
             {order.garment_type ?? 'Custom'} · {order.quantity_ordered ?? 0} pcs · {order.color ?? '—'}

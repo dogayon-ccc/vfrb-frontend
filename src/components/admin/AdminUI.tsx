@@ -6,13 +6,14 @@ import BottomSheet from '../ui/BottomSheet';
 import StatusChip from '../ui/StatusChip';
 import AlertBanner from '../ui/AlertBanner';
 import UiPageHeader from '../ui/PageHeader';
+import PageGuide from './PageGuide';
 import StatTile, { StatGrid as UiStatGrid } from '../ui/StatTile';
 import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 
 // Shared page header (ui/PageHeader); `sub` kept for existing admin pages.
 export const PageHeader = ({ title, sub, meta, back, children }: any) => (
-  <UiPageHeader className="adm-in" title={title} subtitle={sub} meta={meta} back={back} actions={children} />
+  <UiPageHeader className="adm-in" title={title} subtitle={sub} meta={meta} back={back} actions={children} titleAddon={<PageGuide />} />
 );
 
 // Admin KPI row on the shared stat tiles; numbers ease in once, on the first load only.

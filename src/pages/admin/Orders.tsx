@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import { Link, useNavigate, useSearchParams }                 from 'react-router-dom';
 import axios                                                  from 'axios';
 import { cacheGet, cacheClear }                              from '../../utils/cache';
@@ -147,9 +149,10 @@ export default function AdminOrders() {
       return matchTab && matchQ;
     }),
   [orders, tab, search]);
+  const paged = usePaged(filtered, `${tab}|${search}`);
 
   const openIdx = filtered.findIndex(o => o.order_id === openId);
-  const keys = useListKeys({ count: filtered.length, onOpen: (i) => setOpenId(filtered[i]?.order_id ?? null) });
+  const keys = useListKeys({ count: paged.rows.length, onOpen: (i) => setOpenId(paged.rows[i]?.order_id ?? null) });
   const step = (d) => {
     const n = openIdx + d;
     if (n < 0 || n >= filtered.length) return;
@@ -212,12 +215,12 @@ export default function AdminOrders() {
         </>}
         empty={<EmptyState title={search ? `No results for “${search}”` : `No ${tab === 'all' ? '' : `${LABEL[tab].toLowerCase()} `}orders`}
           action={(search || tab !== 'all') && <button className="adm-link-btn" onClick={() => { setSearch(''); setTab('all'); }}>Clear filters</button>} />}
-        footer={<span>Showing {filtered.length} of {orders.length} orders</span>}>
+        footer={<ListPager paged={paged} label="Order pages" noun="orders" />}>
         <thead>
           <tr><th>Order</th><th>Customer</th><th>Garment</th><th className="num">Pcs</th><th>Status</th><th>Production</th><th>Due</th></tr>
         </thead>
         <tbody ref={keys.listRef}>
-          {filtered.map((o, i) => {
+          {paged.rows.map((o, i) => {
             const swatch = getSwatchColor(o);
             const due = dueOf(o);
             return (

@@ -1,5 +1,6 @@
 // Manager page for the uniform-set gate: which top+bottom pairs VFRB sells as a set, and the uploads held for a decision.
 // Owner is read-only. The server re-checks everything; the disabled states here only save a round trip.
+import PageGuide from '../../components/admin/PageGuide';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { AlertBanner, Button, Card, EmptyState, PageHeader } from '../../components/ui';
@@ -113,7 +114,7 @@ export default function SetReview() {
 
   return (
     <div className="sr-page">
-      <PageHeader title="Uniform sets" subtitle="Which top and bottom VFRB sells together, and the uploads waiting for a decision. Only approved combinations can be accepted."/>
+      <PageHeader title="Uniform sets" titleAddon={<PageGuide />} subtitle="Which top and bottom VFRB sells together, and the uploads waiting for a decision. Only approved combinations can be accepted."/>
       {loadErr && <AlertBanner tone="error" title="Could not load">{loadErr} <Button onClick={load}>Retry</Button></AlertBanner>}
       {notice && <AlertBanner tone="success" title="Done">{notice}</AlertBanner>}
       {readOnly && <AlertBanner tone="info" title="Read-only">A manager makes these decisions.</AlertBanner>}

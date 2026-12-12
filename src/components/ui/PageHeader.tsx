@@ -4,7 +4,7 @@
 import { Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 
-export default function PageHeader({ title, eyebrow, subtitle, meta, actions, back, stitched = false, className = '', children }: any) {
+export default function PageHeader({ title, eyebrow, subtitle, meta, actions, back, titleAddon, stitched = false, className = '', children }: any) {
   const act = actions ?? children;
   return (
     <header className={['ui-head', stitched && 'is-stitched', className].filter(Boolean).join(' ')}>
@@ -13,6 +13,7 @@ export default function PageHeader({ title, eyebrow, subtitle, meta, actions, ba
         <div className="ui-head-row">
           {back && <Link className="ui-head-back" to={back.to} aria-label={`Back to ${back.label}`} title={`Back to ${back.label}`}><ChevronLeft size={16} strokeWidth={2.2} aria-hidden="true" /></Link>}
           <h1 className="ui-title">{title}</h1>
+          {titleAddon}
         </div>
         {subtitle && <p className="ui-sub">{subtitle}</p>}
         {meta && <div className="ui-head-meta">{meta}</div>}

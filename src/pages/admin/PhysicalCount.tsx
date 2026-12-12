@@ -7,7 +7,7 @@ import { NavIcon }                                           from '../../compone
 import { escapeHtml }                                        from '../../utils/escapeHtml';
 import BottomSheet                                           from '../../components/ui/BottomSheet';
 import { isAdmin } from '../../utils/jobAccess';
-import { PageHeader, StatGrid, PillTabs, Panel, StatusPill, Banner, SkeletonRows, ErrorBlock } from '../../components/admin/AdminUI';
+import { PageHeader, StatGrid, PillTabs, Panel, StatusPill, SkeletonRows, ErrorBlock } from '../../components/admin/AdminUI';
 
 const T    = 'var(--teal)';
 const T2   = 'var(--teal-2)';
@@ -466,12 +466,11 @@ export default function AdminPhysicalCount() {
       <StatGrid loading={loading} items={[
         { label: 'Flagged variances', value: summary.flagged_variances ?? 0, color: summary.flagged_variances ? 'var(--warning-text)' : undefined, sub: 'Over 5% variance', onClick: () => setFilterR('flagged') },
         { label: 'Needs reconciliation', value: summary.unreconciled_counts ?? 0, color: 'var(--info)', sub: 'Manager review', onClick: () => setFilterR('pending') },
-        { label: 'Due this week', value: overdue.length, color: overdue.length ? 'var(--danger-text)' : undefined, sub: summary.count_week_start ? 'Weekly count · every Monday' : 'Not counted in 30+ days' },
+        { label: 'Due this week', value: overdue.length, color: overdue.length ? 'var(--warning-text)' : undefined, sub: summary.count_week_start ? 'Weekly count · every Monday' : 'Not counted in 30+ days' },
         { label: 'Last count', value: summary.last_count_date ?? '—', sub: 'Most recent' },
       ]} />
 
       {loadErr && !loading && <div style={{ marginBottom: 14 }}><ErrorBlock msg="Could not load physical counts." onRetry={load} /></div>}
-      <Banner tone="info" icon="info">Variance over 5% is flagged for manager review. Reconciling can optionally adjust system stock to match the physical count, and every adjustment is logged.</Banner>
 
       <PillTabs value={filterR} onChange={setFilterR} tabs={tabs} />
 

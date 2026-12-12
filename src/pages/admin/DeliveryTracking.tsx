@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import axios from 'axios';
 import { cacheGet, cacheSet } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
@@ -242,6 +244,7 @@ export default function AdminDeliveryTracking() {
       && (!q || String(d.order_id).includes(q) || String(d.tracking_id).includes(q)
         || d.customer_name?.toLowerCase().includes(q) || d.po_reference?.toLowerCase().includes(q) || (d.delivery_address ?? d.customer_address ?? '').toLowerCase().includes(q)));
   }, [deliveries, filter, search]);
+  const paged = usePaged(filtered, `${filter}|${search}`);
 
   const tabs = [{ key: 'all', label: 'All', count: deliveries.length }, ...Object.entries(DEL_CFG).map(([k, c]) => ({ key: k, label: c.l, count: counts[k] ?? 0 }))];
   const active = (counts.ready ?? 0) + (counts.in_transit ?? 0) + (counts.partial ?? 0);
@@ -274,7 +277,7 @@ export default function AdminDeliveryTracking() {
             <table className="adm-table">
               <thead><tr><th>Order</th><th>Customer</th><th>Scheduled</th><th className="adm-hide-t">Address</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
               <tbody>
-                {!loading && filtered.map((d, i) => {
+                {!loading && paged.rows.map((d, i) => {
                   const ds = autoStatus(d);
                   return (
                     <tr key={d.tracking_id ?? i}>
@@ -307,7 +310,7 @@ export default function AdminDeliveryTracking() {
       <div className="adm-only-m adm-m-lg adm-cards-t adm-stagger" key={`${filter}-${search}`}>
         {loading ? <SkeletonRows rows={3} h={140} /> : loadErr ? null : filtered.length === 0 ? (
           <div className="adm-empty"><NavIcon name="delivery" size={30} color="currentColor" /><div style={{ marginTop: 8, fontWeight: 700 }}>No deliveries found</div></div>
-        ) : filtered.map((d, i) => {
+        ) : paged.rows.map((d, i) => {
           const ds = autoStatus(d);
           return (
             <div key={d.tracking_id ?? i} className="adm-mcard accent" style={{ '--i': Math.min(i, 8), '--acc': DEL_CFG[ds]?.c ?? 'var(--teal)' }}>
@@ -321,6 +324,7 @@ export default function AdminDeliveryTracking() {
           );
         })}
       </div>
+      {!loading && !loadErr && filtered.length > 0 && <ListPager paged={paged} label="Delivery pages" noun="deliveries" />}
     </>
   );
 }

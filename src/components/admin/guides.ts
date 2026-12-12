@@ -30,11 +30,12 @@ const g = (title: string, steps: [string, string][], footer?: string): Guide => 
 export const GUIDES: Record<string, Guide> = {
   dashboard: g('How the dashboard works', [
     ['Read the counts', 'The tiles show orders in production, QC holds, deliveries waiting, stock counts to reconcile and this month\'s revenue.'],
-    ['Open the page that needs you', 'Use the sidebar to go to Orders, QC, Delivery, Physical Count or Sales & Pay. The dashboard itself does not change anything.'],
+    ['Go where it needs you', 'Use the sidebar to open Orders, QC, Delivery, Physical Count or Sales & Pay. The dashboard itself changes nothing.'],
   ]),
   orders: g('How Orders works', [
-    ['Find an order', 'Search by order number or customer, or pick a status tab. Tabs follow the production stages in order.'],
-    ['Open it', 'Select an order to see its proposal, production and payment on one page.'],
+    ['Find an order', 'Search by order number, PO, customer, garment or colour, or pick a status tab. The tabs follow the production stages in order.'],
+    ['Open it', 'Select a row to see the proposal, production progress, QC, delivery and payment on one page.'],
+    ['Keyboard', 'Press / to search, j and k to move, Enter to open.'],
   ]),
   'order-detail': g('How an order moves', [
     ['Send the proposal', 'A pending order needs a total above zero, a note of 10 to 5000 characters and a promised date at least 7 days ahead.'],
@@ -48,22 +49,31 @@ export const GUIDES: Record<string, Guide> = {
   ]),
   'production-detail': g('How production tracking works', [
     ['Read each stage', 'Every stage tab shows pieces finished per size against what was ordered.'],
-    ['Log work in Output Log', 'Pieces are logged on the Output Log page. This page only shows the result.'],
+    ['Log work in the Output Log', 'Pieces are logged on the Output Log page. This page only shows the result.'],
   ]),
-  'output-log': g('How the Output Log works', OUTPUT_LOG_STEPS.map((s): [string, string] => [s.title, s.body])),
+  'output-log': g('How to log output', [
+    ['1. Pick the order', 'Choose the order. Your stage appears in the Your stage box. A stage can only log pieces that the stage before it has already released.'],
+    ['2. Enter pieces per size', 'Type the pieces finished today in each size box. Total pieces adds them up. Leave a size at 0 if nothing was finished.'],
+    ['3. Press Log output', 'The entry is saved once. If the connection drops, press the button again. The same entry is never counted twice, and "Already saved" means it went through.'],
+    ['4. Check it', 'Open the Today\'s history tab to see every entry saved today.'],
+    ['QC stage', 'When the order is at QC, the inspection card opens in place of the size boxes. See How QC inspection works on that card.'],
+  ]),
   'set-review': g('How Set Review works', [
     ['Approved sets', 'This lists which top and bottom VFRB sells together. Only approved pairs can be accepted on an order.'],
     ['Uploads waiting', 'Customer uploads that need a decision appear here. A pair stays empty until VFRB approves it in writing.'],
   ]),
-  qc: g('How QC History works', [
-    ['Read-only record', 'Every submitted QC checklist is listed, newest first. Filter by all, no failures or had failures.'],
-    ['Inspect pieces elsewhere', 'Pieces are inspected on the Output Log page when an order is at the QC stage. Records are never edited.'],
-  ]),
+  qc: g('How QC works', [
+    ['Where to inspect', 'Inspection is done on the Output Log page. Choose an order that is at the QC stage and the QC card opens.'],
+    ['Answer the checks', 'Mark each check Pass or Fail. Every piece is inspected. There is no sampling.'],
+    ['List the pieces', 'Type the pieces that passed as numbers or ranges, like 1-20, 25. Add each failed piece with its defect. A piece that passed is final.'],
+    ['Rework and reinspect', 'A failed piece goes back for rework. When it is fixed, list it as passed in a new entry. Old entries stay on record.'],
+    ['This page', 'QC History lists every saved checklist, newest first. It is read-only.'],
+  ], 'Only QC staff or a manager can save QC.'),
   delivery: g('How Delivery works', [
-    ['Prepared deliveries', 'Packed orders show as Prepared. Choose Mark delivered, set the pieces delivered and add notes.'],
-    ['Payment with delivery', 'You can record the full bank payment in the same step, or later from Sales & Pay.'],
+    ['Mark delivered', 'Prepared orders have Mark delivered. Set the pieces delivered, add notes and confirm the address.'],
+    ['Record the payment', 'In the same step you can record the full balance by bank transfer, or leave it for Sales & Pay.'],
     ['Print the receipt', 'Receipt opens a delivery receipt with the PO, quantity and size lines. Print makes a Customer copy and a VFRB copy, each with signature lines.'],
-    ['Returns', 'A delivered order has Record return, which needs a note.'],
+    ['Returns', 'A delivered order has Record return, which needs a reason.'],
   ]),
   messages: g('How Messages works', [
     ['Pick a conversation', 'Each thread belongs to one order. Search by order, customer or text, or filter Unread.'],
@@ -71,26 +81,33 @@ export const GUIDES: Record<string, Guide> = {
     ['Reply', 'Type in the box and press Enter to send. Shift+Enter starts a new line.'],
   ]),
   inventory: g('How Inventory works', [
-    ['Three views', 'VFRB stock is what VFRB buys, Client-supplied lists customer-provided material, and Transaction log shows every movement.'],
-    ['Move stock', 'Stock In records a goods receipt, Stock Out a goods issue. Count mode and wastage adjust the balance.'],
-    ['Reorder flag', 'A material at or below its reorder point is flagged. Create PO starts a purchase.'],
+    ['Read the stock', 'VFRB stock is what VFRB buys: thread, trims, buttons, zippers. Client-supplied lists material customers provide. Transaction log shows every movement.'],
+    ['Stock In', 'When goods arrive, choose Stock In, pick the material, enter the quantity and a note such as the delivery it came with, then Record Receipt.'],
+    ['Stock Out', 'Use Stock Out when material is issued to production. The Transaction log also shows count adjustments and wastage.'],
+    ['Count mode', 'Choose Count mode, enter the shelf count of each material, then Save. Differences are logged as count adjustments.'],
+    ['Reorder', 'A material at or below its reorder point is flagged. Create PO starts a purchase.'],
   ]),
   materials: g('How Materials works', [
-    ['Master data', 'This is the list of materials with unit and reorder point. Stock quantities live in Inventory.'],
-    ['Add or edit', 'Use Add material, or select a row to edit it.'],
+    ['What this list is', 'Master data: code, category, unit, reorder point and unit cost. Quantities change only in Inventory, so every change is logged.'],
+    ['Add or edit', 'Use Add material, or Edit on a row. Choose Client-supplied for fabric that customers provide.'],
+    ['Specs', 'Specs not recorded means the technical details are still empty for that material.'],
   ]),
   'physical-count': g('How Physical Count works', [
-    ['Count the shelf', 'Log the counted quantity for a material. The variance is worked out against system stock.'],
-    ['Review variances', 'A variance over 5 percent is flagged for a manager. Reconciling can adjust system stock, and the adjustment is logged.'],
-    ['Weekly rhythm', 'Due this week shows materials not counted since Monday.'],
-  ]),
+    ['1. Log a count', 'Choose Log count, pick the material and enter the quantity on the shelf. You can also press + beside a material under "not counted since Monday".'],
+    ['2. Read the variance', 'The count is compared with system stock. A difference over 5 percent is flagged for a manager.'],
+    ['3. Reconcile', 'A manager opens a flagged count and reconciles it. This can adjust system stock to match the shelf, and the adjustment is logged.'],
+    ['Print sheet', 'Print sheet makes a blank counting sheet to take to the shelf.'],
+  ], 'Counts are due every Monday.'),
   procurement: g('How Procurement works', [
-    ['RFQ, then PO', 'Request a quote from a supplier, then turn it into a purchase order.'],
-    ['Receive and match', 'On delivery, record the goods receipt and match the received colour against the order swatch.'],
+    ['1. New RFQ', 'Choose New RFQ, pick the material, the quantity needed, the date needed and any notes.'],
+    ['2. Log the response', 'When the supplier replies, open the RFQ and choose Log response to record their offer.'],
+    ['3. Convert to PO', 'A manager picks the best response and chooses Convert to PO.'],
+    ['4. Receive and match colour', 'When the goods arrive, choose Receive + match color on the PO. Record what came and compare the colour with the order swatch. If a PO is on colour hold, a manager clears it with Confirm color.'],
   ], 'Suppliers have no login. Everything here is entered by VFRB staff.'),
   suppliers: g('How Suppliers works', [
-    ['Master data', 'Suppliers are records kept by VFRB: contact person, number, email, address and payment terms.'],
-    ['No supplier portal', 'Suppliers cannot sign in. Add or edit them here only.'],
+    ['Master data', 'A supplier record holds the contact person, email, phone, address and payment terms.'],
+    ['Add or edit', 'Use Add Supplier, or the pencil on a card.'],
+    ['No supplier portal', 'Suppliers cannot sign in. Everything here is entered by VFRB staff.'],
   ]),
   transactions: g('How payment works', PAYMENT_STEPS.map((s): [string, string] => [s.title, s.body])),
   invoice: g('How Invoice works', [
@@ -99,14 +116,16 @@ export const GUIDES: Record<string, Guide> = {
   ]),
   reports: g('How Reports works', [
     ['Pick a view', 'Switch between Overview, Sales and the other tabs. Figures come from recorded orders and payments.'],
+    ['Charts and tables', 'Each chart has Show as table for the exact numbers. Export CSV is on the page.'],
     ['Manager only', 'Reports are visible to managers. Nothing here edits data.'],
   ]),
   customers: g('How Customers works', [
-    ['Read-only list', 'Registered customers appear here with their type. Search or filter to find one.'],
-    ['Changes', 'Customers manage their own profile. Staff accounts are in Settings.'],
+    ['Find a customer', 'Search or filter by account type.'],
+    ['Create an account', 'Create account adds a customer account.'],
+    ['Staff accounts', 'Staff and managers are managed in Settings, under Users.'],
   ]),
   feedback: g('How Feedback works', [
-    ['What comes in', 'Comments customers and staff send about the system.'],
+    ['What comes in', 'Comments that customers and staff send about the system.'],
     ['Triage', 'Mark a new item Reviewed once read, or Archive it to clear it from the list.'],
   ]),
   showcase: g('How Showcase works', [
@@ -115,7 +134,8 @@ export const GUIDES: Record<string, Guide> = {
     ['Take down', 'Under Published, Remove from showcase hides a design at once. Customers can also withdraw their own.'],
   ], 'Nothing is published without the customer\'s consent and your approval.'),
   'activity-log': g('How the Activity Log works', [
-    ['Operations record', 'Shows output logged, stage progress, QC checks, counts and stock movements.'],
+    ['Operations record', 'Shows output logged, stage progress, QC checks, counts, stock movements and PO or RFQ actions.'],
+    ['Filter', 'Filter by action type to find one kind of event.'],
     ['Read-only', 'Use it to check who did what and when.'],
   ]),
   'audit-logs': g('How the Audit Log works', [
@@ -123,9 +143,16 @@ export const GUIDES: Record<string, Guide> = {
     ['Versus Activity Log', 'The Activity Log is about daily work. This one is about access and changes.'],
   ]),
   settings: g('How Settings works', [
-    ['Your preferences', 'Notifications and appearance for your own account.'],
+    ['Your account', 'Profile holds your details and Password changes your password. Notifications turns email updates on or off.'],
+    ['Company', 'Managers edit the company details and logo.'],
     ['Users', 'Managers add and manage staff accounts from the Users tab.'],
   ]),
+  users: g('How user accounts work', [
+    ['Add a user', 'Choose Add User, pick the account type, then enter the name and an email, a username, or both. Without an email the person signs in with the username.'],
+    ['Station or role', 'Production staff are assigned a station, which is their production stage.'],
+    ['Find someone', 'Use the search box or the role tabs. Select a person to see their details.'],
+    ['Change or stop access', 'Edit account changes the details and can email a password reset link. Deactivate stops sign-in; Activate restores it.'],
+  ], 'Only managers can add or change accounts.'),
 };
 
 // /admin/orders/12 -> order-detail, /admin/designs/showcase-queue -> showcase

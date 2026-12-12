@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import axios from 'axios';
 import { cacheGet, cacheSet, cacheClear } from '../../utils/cache';
 import { NavIcon } from '../../components/ui';
@@ -191,6 +193,7 @@ export default function AdminSalesTransactions() {
     const q = search.toLowerCase().trim();
     return txns.filter((t) => !q || String(t.order_id).includes(q) || clientOf(t).toLowerCase().includes(q) || (t.or_number ?? '').toLowerCase().includes(q));
   }, [txns, search]);
+  const paged = usePaged(filtered, search);
 
   const empty = (
     <div className="adm-empty"><NavIcon name="salesPay" size={30} color="currentColor" />
@@ -226,7 +229,7 @@ export default function AdminSalesTransactions() {
               <table className="adm-table">
                 <thead><tr><th>Txn</th><th>Order</th><th>Customer</th><th>Paid</th><th>Balance</th><th>Method</th><th className="adm-hide-t">OR / ref</th><th>Recorded</th></tr></thead>
                 <tbody>
-                  {filtered.map((t, i) => (
+                  {paged.rows.map((t, i) => (
                     <tr key={t.transaction_id ?? i}>
                       <td style={{ color: 'var(--text-subtle)' }}>#{t.transaction_id}</td>
                       <td><OrderLink id={t.order_id} /></td>
@@ -246,7 +249,7 @@ export default function AdminSalesTransactions() {
       </div>
 
       <div className="adm-only-m adm-stagger" key={search}>
-        {loading ? <SkeletonRows rows={3} h={110} /> : loadErr ? null : filtered.length === 0 ? empty : filtered.map((t, i) => (
+        {loading ? <SkeletonRows rows={3} h={110} /> : loadErr ? null : filtered.length === 0 ? empty : paged.rows.map((t, i) => (
           <div key={t.transaction_id ?? i} className="adm-mcard accent" style={{ '--i': Math.min(i, 8), '--acc': Number(t.balance_due) > 0 ? 'var(--warning)' : 'var(--success)' }}>
             <div className="adm-mrow"><OrderLink id={t.order_id} prefix="Order #" /><Method m={t.payment_method} /></div>
             <div style={{ marginTop: 6, fontWeight: 700 }}>{clientOf(t)}</div>
@@ -258,6 +261,7 @@ export default function AdminSalesTransactions() {
           </div>
         ))}
       </div>
+      {!loading && !loadErr && filtered.length > 0 && <ListPager paged={paged} label="Payment pages" noun="payments" />}
     </>
   );
 }

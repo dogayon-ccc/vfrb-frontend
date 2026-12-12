@@ -1,4 +1,5 @@
 
+import PageGuide from '../../components/admin/PageGuide';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
@@ -124,9 +125,12 @@ export default function AdminInvoice() {
         }
       `}</style>
       <div style={{ marginBottom:28 }}>
-        <h1 style={{ display:'flex', alignItems:'center', gap:8, fontSize:22, fontWeight:800, color:'var(--ink)', marginBottom:4 }}>
-          <NavIcon name="invoice" size={20} color="var(--ink)" /> Invoice Generator
-        </h1>
+        <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
+          <h1 style={{ display:'flex', alignItems:'center', gap:8, fontSize:22, fontWeight:800, color:'var(--ink)', margin:0 }}>
+            <NavIcon name="invoice" size={20} color="var(--ink)" /> Invoice Generator
+          </h1>
+          <PageGuide />
+        </div>
         <p style={{ color:'var(--text-subtle)', fontSize:13 }}>
           Pick an order to generate a printable invoice.
         </p>

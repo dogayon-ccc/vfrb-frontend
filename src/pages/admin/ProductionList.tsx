@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { stationStage } from '../../utils/jobAccess';
@@ -63,9 +65,10 @@ export default function ProductionList() {
           || o.color?.toLowerCase().includes(q) || o.customer_name?.toLowerCase().includes(q)))
       .sort((a, b) => STAGE_ORDER.indexOf(a.status) - STAGE_ORDER.indexOf(b.status));
   }, [orders, stage, search]);
+  const paged = usePaged(filtered, `${stage}|${search}`);
 
   const go = (o) => nav(`/admin/production/${o.order_id}`);
-  const keys = useListKeys({ count: filtered.length, onOpen: (i) => filtered[i] && go(filtered[i]) });
+  const keys = useListKeys({ count: paged.rows.length, onOpen: (i) => paged.rows[i] && go(paged.rows[i]) });
   const holds = orders.filter(qcHold).length;
   const overdue = orders.filter(isOverdue).length;
   const pieces = orders.reduce((s, o) => s + (Number(o.quantity_ordered) || 0), 0);
@@ -109,10 +112,10 @@ export default function ProductionList() {
         </>}
         empty={<EmptyState title={search ? `No results for “${search}”` : 'No orders in production right now'}
           action={(search || stage !== 'all') && <button className="adm-link-btn" onClick={() => { setSearch(''); setStage('all'); }}>Clear filters</button>} />}
-        footer={<span>{filtered.length} of {orders.length} orders · Enter opens tracking</span>}>
+        footer={<ListPager paged={paged} label="Production order pages" noun="orders" />}>
         <thead><tr><th>Order</th><th>Customer</th><th>Garment</th><th className="num">Pcs</th><th>Stage</th><th>Current stage output</th><th>Deadline</th></tr></thead>
         <tbody ref={keys.listRef}>
-          {filtered.map((o, i) => (
+          {paged.rows.map((o, i) => (
             <tr key={o.order_id} {...keys.rowProps(i)} aria-label={`Order ${o.order_id}, ${LABEL[o.status]}`}>
               <td data-label="Order"><b style={{ color: 'var(--teal)' }}>#{o.order_id}</b></td>
               <td data-label="Customer" style={{ maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.customer_name ?? '—'}</td>

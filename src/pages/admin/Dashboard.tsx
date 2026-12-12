@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
+import PageGuide from '../../components/admin/PageGuide';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { TTL } from '../../utils/cache';
@@ -111,7 +112,7 @@ export default function AdminDashboard() {
         .dash-out b{text-align:right;font-variant-numeric:tabular-nums}
       `}</style>
 
-      <PageHeader title="Dashboard"
+      <PageHeader title="Dashboard" titleAddon={<PageGuide />}
         subtitle={new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
         actions={<>
           <LiveStamp at={live.at} busy={live.busy} onRefresh={live.run} />
