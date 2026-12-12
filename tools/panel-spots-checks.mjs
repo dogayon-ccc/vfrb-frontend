@@ -37,7 +37,7 @@ ok(S.spotScale(100, 50, { maxW: 200, maxH: 200 }) === 1 && S.spotScale(400, 50, 
 // Bottoms: spots come from the leg and waistband panels of the real Meshy-derived assets.
 
 // Laid-apart tops (asymmetric frames): every spot lands on the canvas and inside the piece it names.
-const TOPS = ['polo', 'blouse', 'collarless-blazer', 'scrub-top-women', 'scrub-top-men', 'scrub-top-women-3q', 'blazer-long', 'blazer-3q', 'collarless-blazer-long', 'lab-coat-long'];
+const TOPS = ['polo', 'polo-male', 'polo-female', 'blouse', 'collarless-blazer', 'scrub-top-women', 'scrub-top-men', 'scrub-top-women-3q', 'blazer-long', 'blazer-3q', 'collarless-blazer-long', 'lab-coat-long'];
 for (const n of TOPS) {
   const id = `vfrb.${n}-meshy.pilot01`, seg = all.slice(all.indexOf(`id: '${id}'`)), fr = side => { const m = new RegExp(`${side}: \\{ x0: ([-\\d.]+), x1: ([-\\d.]+), y0: ([-\\d.]+), y1: ([-\\d.]+) \\}`).exec(seg).slice(1).map(Number); return { x0: m[0], x1: m[1], y0: m[2], y1: m[3] }; };
   const d = new URL(`public/studio-assets/${n}-meshy-pilot01/`, root);

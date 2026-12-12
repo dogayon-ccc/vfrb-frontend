@@ -33,15 +33,16 @@ describe('pants pilot asset', () => {
     }
   });
 
-  it('opens Polo Shirt flat panels for unisex only, the one fit its GLB was made for', () => {
-    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.id).toBe('vfrb.polo-meshy.pilot01');
-    for (const fit of ['male', 'female']) expect(uvBakedAssetFor('Polo Shirt', 'Short', fit, true)).toBeNull();
+  it('gives Polo Shirt a separate flat-panel asset per fit, never one shared across fits', () => {
+    const ids = ['male', 'female', 'unisex'].map(f => uvBakedAssetFor('Polo Shirt', 'Short', f, true)?.id);
+    expect(ids).toEqual(['vfrb.polo-male-meshy.pilot01', 'vfrb.polo-female-meshy.pilot01', 'vfrb.polo-meshy.pilot01']);
   });
 
   it('never lists one flat-panel asset under more than one fit', () => {
     const fits = (g: string) => bakedCombosFor(g, true).filter(c => c.sleeve === 'Short').map(c => c.fit);
     expect(fits('Scrub Top').sort()).toEqual(['female', 'male', 'unisex']);
     expect(fits('T-Shirt').sort()).toEqual(['female', 'male']);
+    expect(fits('Polo Shirt').sort()).toEqual(['female', 'male', 'unisex']);
   });
 
   it('opens Shorts in flat panels in the pilot build only', () => {
