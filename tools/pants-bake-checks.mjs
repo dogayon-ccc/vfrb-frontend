@@ -69,7 +69,7 @@ const SRC = { 'vfrb.scrub-top-women-3q-meshy.pilot01': ['scrub-top-women-3q-mesh
 const dir = process.env.AUTHORED_DIR ?? (process.env.PANTS_SOURCE_GLB ? process.env.PANTS_SOURCE_GLB.replace(/[\\/][^\\/]+$/, '') : null);
 function drift(id) {
   const [name, file, kind] = SRC[id], base = kind === 'meshy' ? process.env.MESHY_DIR : dir;
-  if (base && !fs.existsSync(`${base}/${file}`)) { console.log(`(${id}: ${file} not in the source folder, drift check skipped)`); return; }
+  if (base && !fs.existsSync(`${base}/${file}`) && /polo-(male|female)/.test(id)) { console.log(`(${id}: ${file} not in the source folder, drift check skipped)`); return; }
   if (!base) { console.log(`(${id}: ${kind === 'meshy' ? 'MESHY_DIR' : 'AUTHORED_DIR'} not set, drift check skipped)`); return; }
   try { execFileSync('node', ['tools/bake/bake-asset.mjs', name, `${base}/${file}`, '--check'], { cwd: fileURLToPath(root), stdio: 'pipe' }); ok(true, `${id}: bake --check`); }
   catch (e) { ok(false, `${id}: bake --check ${e.stdout?.toString().slice(0, 200)}`); }
