@@ -63,7 +63,7 @@ const PANTS_PILOT = authored({
 const TOP_LIMITS = ['armhole is a straight slanted cut, so the sleeve cap and shoulder seam are approximate', 'pieces are laid apart in the flat view only'];
 const SLEEVES: UvBakedPart[] = [{ node: 'sleeve_l', colorKey: 'sleeve' }, { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve' }];
 const POLO_PILOT = authored({
-  shade: true, id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['male', 'female', 'unisex'],
+  shade: true, id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['unisex'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
   sha: { glb: '9df98877f52f81444fb8f7ec9791c7370b748ebe0d72bc4ac04fef1c9616abfd', manifest: '1d6d6b990ec89a446923d61639692e8fdbe930b33e40ed6b1136007e6e711486', front: '53a96dea7e937815fd43177b2b76f1245776221099402b584d2b835b83310d84', back: 'c076cf5838cd5cfa5bdf7e94d8274289b69e55129513b1034bc7b4579c3b5162' },
   frames: { front: { x0: -0.96396, x1: 0.96759, y0: -0.95025, y1: 1.18644 }, back: { x0: -0.96759, x1: 0.964, y0: -0.95053, y1: 1.18644 } }, scale: 0.509, y: -0.05,
@@ -85,7 +85,7 @@ const SCRUB_WOMEN_PILOT = authored({
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_MEN_PILOT = authored({
-  shade: true, id: 'vfrb.scrub-top-men-meshy.pilot01', dir: 'scrub-top-men-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-men', sleeve: 'Short', fits: ['male', 'unisex'],
+  shade: true, id: 'vfrb.scrub-top-men-meshy.pilot01', dir: 'scrub-top-men-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-men', sleeve: 'Short', fits: ['male'],
   limitations: SCRUB_LIMITS,
   sha: { glb: '638d3bfce3d97ee09663de76b2331dc90fc530110a60578ab271a272348511b4', manifest: '5611c516a8aa11ff6b34b742d2c3b3e6df6ea31a5e4e0e7c63d2bd7a54df376c', front: 'ab7c0e51b4091ff16cfcc74788f657ebf3fca463c3c1a3a49376ad2afea8715c', back: 'd28c2692884fd5180d02ad504d36fbebadea605c61371b54f61e9f8cf7127c79' },
   frames: { front: { x0: -0.81861, x1: 0.81855, y0: -0.72725, y1: 0.96725 }, back: { x0: -0.81855, x1: 0.81861, y0: -0.72698, y1: 0.96725 } }, scale: 0.7, y: -0.054,
@@ -159,9 +159,10 @@ const SKIRT_PILOT = authored({
   parts: [{ node: 'skirt_body', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 
+// A fit is listed only for a GLB made for it: a source that serves several fits is 'unisex' alone (see docs/GLB_FIT_COVERAGE.md).
 // The Meshy scrub tops come first, so they win over the hand-cut Blender one (kept only so designs saved on it still resolve).
 export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, SCRUB_3Q_PILOT, {
-  id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['male', 'unisex'],
+  id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
   manifest: `${BASE}/mapping_manifest.json`, mappingSha256: 'c59c80d7c7f9c7590a233b0a299a54774078022379a77216c938ee8941878bfa', mappingVersion: '1.0.0',
   rights: 'rights_pending', xMirror: true, slug: 'scrub-top',
@@ -183,7 +184,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_
     { node: 'lower_pockets', colorKey: 'body', detail: 'lowerPockets' },
   ],
   limitations: ['pilot garment: source licence not confirmed', 'base size only', 'pocket side walls and the neck inside show the part colour, not artwork'],
-}, tee('mens', ['male', 'unisex'], {
+}, tee('mens', ['male'], {
   glb: '28523a7c58288925731a2f19cea5469cd695721627703de5359be8b39a7e3d7a', manifest: 'e3b99023b352a5145f0b4df0609dcab942a7955b35afc8943c9541de4dd066f8',
   front: 'c0c2ed8cdd08b4c44000946f7077efbf2e9914d1f028ec026e4da400d7fe0794', back: '7badae2e893c5ece7e469f4b5e7d5e41cff2adaafcc36197950d9a8dede2f016',
 }, 0.88402, [1.912, 0.776, 0.471]), tee('womens', ['female'], {

@@ -374,12 +374,18 @@ function Choice({ label, items, value, set, text }: any) {
 }
 
 // Step 2 of "Build from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
+// Every fit that has its own flat-panel asset is offered even without a vector template, so Women and Men never collapse onto one sketch.
+export const stepCombos = (fam: any, flat = bakedCombosFor(fam.id)) => {
+  const base = combosFor(fam, VECTOR), has = (c: any) => base.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve);
+  return [...base, ...flat.filter(c => !has(c)).map(c => ({ ...c, status: '2d-3d-approx' }))];
+};
 function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' }: any) {
-  const combos = combosFor(fam, VECTOR);
+  const combos = stepCombos(fam), flatKeys = new Set(bakedCombosFor(fam.id).map(c => `${c.fit}|${c.sleeve}`));
+  const firstOf = (fit: string) => { const l = combos.filter(c => c.fit === fit); return (l.find(c => flatKeys.has(`${c.fit}|${c.sleeve}`)) ?? l[0])?.sleeve ?? null; }; // panel editor style first
   const fits = [...new Set(combos.map(c => c.fit))];
   const [fit, setFit] = useState(combos.find(c => c.fit === cfg.fit)?.fit ?? fits[0]);
   const styles = combos.filter(c => c.fit === fit);
-  const [sleeve, setSleeve] = useState(styles[0]?.sleeve ?? null);
+  const [sleeve, setSleeve] = useState(firstOf(fit));
   const chosen = styles.find(c => c.sleeve === sleeve) ?? styles[0];
   return (
     <>
@@ -390,7 +396,7 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
         <div className="ds-fam-side">
           <h3>{garmentLabel(fam.id)}</h3>
           {fam.derived && <p className="ds-note">{DERIVED_LABEL}. One colour zone: the outline is traced from the reference model.</p>}
-          <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(combos.find(c => c.fit === v)?.sleeve ?? null); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
+          <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(firstOf(v)); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
           <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
           {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
           {(() => {

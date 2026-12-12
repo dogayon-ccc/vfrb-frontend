@@ -49,11 +49,12 @@ for (const a of M.UV_BAKED_ASSETS) {
 const pilot = M.UV_BAKED_ASSETS[0];
 ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'male', false) === (pilot.rights === 'approved' ? pilot : null), 'rights gate: pending asset stays hidden without the pilot flag');
 ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'male', true)?.id === pilot.id, 'rights gate: pending asset opens with the pilot flag');
-ok(M.uvBakedAssetFor('scrub top', 'Short', 'unisex', true)?.id === pilot.id, 'garment match ignores case; unisex fit accepted');
+ok(M.uvBakedAssetFor('scrub top', 'Short', 'male', true)?.id === pilot.id, 'garment match ignores case; male fit accepted');
+ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'unisex', true)?.id === 'vfrb.scrub-top.pilot01', 'unisex scrub opens the unisex (authored) panels, not the men\'s cut');
 ok(M.uvBakedAssetFor('Scrub Top', '3/4', 'male', true) === null, 'a different sleeve has no baked asset');
 ok(M.uvBakedAssetFor('Scrub Top', 'Short', 'kids', true) === null, 'an unlisted fit has no baked asset');
 const [mens, womens] = ['vfrb.tee.mens', 'vfrb.tee.womens'].map(id => M.UV_BAKED_ASSETS.find(a => a.id === id));
-ok(M.uvBakedAssetFor('T-Shirt', 'Short', 'male', false) === mens && M.uvBakedAssetFor('T-Shirt', 'Short', 'unisex', false) === mens, "T-shirt: men's and unisex use the men's cut without the pilot flag");
+ok(M.uvBakedAssetFor('T-Shirt', 'Short', 'male', false) === mens && M.uvBakedAssetFor('T-Shirt', 'Short', 'unisex', false) === null, "T-shirt: the men's cut is male only; no unisex GLB exists");
 ok(M.uvBakedAssetFor('T-Shirt', 'Short', 'female', false) === womens, "T-shirt: women's fit uses the women's cut");
 ok(M.uvBakedAssetFor('T-Shirt', 'Long', 'male', true) === null, 'T-shirt: long sleeves have no baked asset');
 const tee = { garment: 'T-Shirt', sleeve: 'Short', fit: 'male' };

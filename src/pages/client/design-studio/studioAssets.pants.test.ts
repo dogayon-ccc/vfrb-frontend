@@ -18,10 +18,10 @@ describe('pants pilot asset', () => {
     expect(uvBakedCapabilityFor('Pants', null, null, true)?.zones).toEqual(['legL', 'legR', 'waistband']);
   });
   it('opens Polo Shirt (short sleeve) in flat panels in the pilot build only', () => {
-    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', false)).toBeNull();
-    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', true)?.id).toBe('vfrb.polo-meshy.pilot01');
-    expect(uvBakedAssetFor('Polo Shirt', 'Long', 'male', true)).toBeNull();
-    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'male', true)?.parts.map(p => p.node)).toEqual(['body', 'collar', 'sleeve_l', 'sleeve_r']);
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', false)).toBeNull();
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.id).toBe('vfrb.polo-meshy.pilot01');
+    expect(uvBakedAssetFor('Polo Shirt', 'Long', 'unisex', true)).toBeNull();
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.parts.map(p => p.node)).toEqual(['body', 'collar', 'sleeve_l', 'sleeve_r']);
   });
 
   it('opens Blouse and Collarless Blazer (short sleeve, female) in flat panels in the pilot build only', () => {
@@ -33,8 +33,15 @@ describe('pants pilot asset', () => {
     }
   });
 
-  it('opens Polo Shirt for every fit', () => {
-    for (const fit of ['male', 'female', 'unisex']) expect(uvBakedAssetFor('Polo Shirt', 'Short', fit, true)?.id).toBe('vfrb.polo-meshy.pilot01');
+  it('opens Polo Shirt flat panels for unisex only, the one fit its GLB was made for', () => {
+    expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.id).toBe('vfrb.polo-meshy.pilot01');
+    for (const fit of ['male', 'female']) expect(uvBakedAssetFor('Polo Shirt', 'Short', fit, true)).toBeNull();
+  });
+
+  it('never lists one flat-panel asset under more than one fit', () => {
+    const fits = (g: string) => bakedCombosFor(g, true).filter(c => c.sleeve === 'Short').map(c => c.fit);
+    expect(fits('Scrub Top').sort()).toEqual(['female', 'male', 'unisex']);
+    expect(fits('T-Shirt').sort()).toEqual(['female', 'male']);
   });
 
   it('opens Shorts in flat panels in the pilot build only', () => {
