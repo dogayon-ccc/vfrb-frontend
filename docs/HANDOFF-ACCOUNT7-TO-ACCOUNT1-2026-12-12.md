@@ -39,3 +39,21 @@ Not browser-verified yet: V-neck scrubs, captions, skirt shadow.
 
 ## Do not
 Merge to main, force-push, rewrite history, deploy, touch backend/migrations/payment/CI, change dependencies, use Meshy credits, or stage `out.txt`, `logic.txt`, `typecheck-print-export.txt`.
+
+## Update 2026-12-12 night (head `06b18a0`)
+Your merge is already done: Account 7 merged `aa875f9` (`647a074`) and fixed the Windows import (`12c77cb`). Do not redo it; `git fetch` and fast-forward to `origin/feat/blank-builder-studio-20261206`. Your expected tree hashes no longer apply (more commits on top).
+
+| Commit | Change |
+|---|---|
+| `9689984` | Fit rule: a fit is listed only for a GLB made for it. Polo flat panels unisex, Scrub Men male, authored scrub unisex, men's tee male. `GarmentPicker.tsx`: `stepCombos` adds every flat-panel fit to "Build from scratch", `firstOf` opens the panel-editor style first (Scrub Men no longer opens the 3/4 sketch). |
+| `be221d0` | Polo Male and Polo Female baked from their own GLBs (`polo-male-meshy-pilot01`, `polo-female-meshy-pilot01`); baker keys `polo-male-meshy`, `polo-female-meshy`. Cut parameters are copied from the unisex polo and not tuned. |
+| `09f7729` | `docs/GLB_FIT_COVERAGE.md`: what exists per fit, the 14 GLBs still to make in Meshy, photo specs. |
+| `06b18a0` | `pants-bake-checks`: only the two polo sources may be absent from the source folder. |
+
+Answers to your open points:
+- `logic-checks` "16 GLB(s) are not in public/": those are the `vfrb-staged/*` GLBs that exist only on Cloudinary. Not a code bug. No FAIL lines appeared on the laptop after your assertion changes.
+- Picker chip "Flat-panel editor" (`GarmentPicker.tsx:359`) is still the old wording; matching it to "panel editor" is yours if you want it.
+- Your panel-editor consistency pass (pills, "Design | Scene and export", missing AI Design tab) was not started by Account 7. It is yours.
+- Verified in the sandbox only (headless): Scrub Men/Women/Unisex and Polo Men/Women/Unisex show flat panels in the picker; Scrub Men opens in the Studio with the V-neck. Not browser-verified on the laptop.
+
+Still open for Account 7: 3D white sliver at the Scrub Top sleeve opening, Mandarin Long and Button-Down flat panels (waiting on GLBs), tune polo male/female cuts, saved pilot designs made on the old polo/scrub assets (resolve to the new asset by fit; untested).
