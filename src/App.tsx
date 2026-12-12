@@ -88,6 +88,8 @@ const AdminQCChecklist       = lazy(() => import('./pages/admin/QCChecklist'));
 // ── Customer Pages — all lazy ─────────────────────────────────────────────────
 const CustomerDashboard   = lazy(() => import('./pages/client/Dashboard'));
 const CustomerOrders      = lazy(() => import('./pages/client/Orders'));
+const CustomerCreateOrder = lazy(() => import('./pages/client/CreateOrder'));
+const CustomerGuides      = lazy(() => import('./pages/client/Guides'));
 const CustomerMyDesigns   = lazy(() => import('./pages/client/MyDesigns'));
 const CustomerOrderDetail = lazy(() => import('./pages/client/OrderDetail'));
 const CustomerOrderWizard = lazy(() => import('./pages/client/OrderWizard'));
@@ -334,6 +336,9 @@ export default function App() {
             <Route path="orders"      element={<CustomerOrders/>}/>
             <Route path="orders/:id"  element={<CustomerOrderDetail/>}/>
             <Route path="order/create"element={<CustomerOrderWizard/>}/>
+            <Route path="new-order"   element={<CustomerCreateOrder/>}/>
+            <Route path="guides"      element={<CustomerGuides/>}/>
+            <Route path="guides/:slug" element={<CustomerGuides/>}/>
             <Route path="ai-materials"element={<CustomerAIMaterials/>}/>
             <Route path="messages"    element={<CustomerMessages/>}/>
             <Route path="billing"     element={<Navigate to="/settings?tab=billing" replace/>}/>

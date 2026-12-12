@@ -58,16 +58,18 @@ function DesignCard({ img, garment, colors, title, meta, badge, tone, primary, s
 function SetThumb({ pieces, name, what = 'Saved preview' }: any) {
   const [kinds, setKinds] = useState<Record<string, string>>({});
   const fits = pieceFits(pieces); // scales colour silhouettes only; a saved render keeps its own framing
+  const allColours = pieces.length === 2 && pieces.every(p => kinds[p.role] === 'fallback'); // same state on both halves: say it once
   return (
     <span className="mx-set">
       {pieces.map((p, i) => (
         <span key={p.role} className="mx-set-piece">
           <DesignThumb compact src={p.src} garment={p.garment} colors={p.colors} name={`${ROLE_LABEL[p.role]} of ${name}`} what={what} scale={2} fit={fits?.[i] ?? 1}
             onKind={(k: string) => setKinds(m => (m[p.role] === k ? m : { ...m, [p.role]: k }))} />
-          {kinds[p.role] === 'fallback' && <span className="mx-set-note" aria-hidden="true"><span className="l">{p.src ? 'Preview unavailable' : 'No saved preview'}</span><span className="s">No preview</span></span>}
+          {kinds[p.role] === 'fallback' && !allColours && <span className="mx-set-note" aria-hidden="true"><span className="l">{p.src ? 'Preview unavailable' : 'No saved preview'}</span><span className="s">No preview</span></span>}
           <span className="mx-set-tag" aria-hidden="true">{ROLE_LABEL[p.role]}</span>
         </span>
       ))}
+      {allColours && <span className="mx-set-all" aria-hidden="true">Colours only</span>}
     </span>
   );
 }

@@ -1,5 +1,6 @@
 // Upload-first order for a complete uniform set: reference check → top and bottom size matrices → delivery → one order.
 // The server stores the verdict; this screen only shows it and never sends a garment or verdict of its own.
+import AfterSubmit from './AfterSubmit';
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -85,7 +86,8 @@ export default function SetUploadOrder() {
   const verdict = ref?.verdict;
   return (
     <div className="cx-page wz-page so-page">
-      <PageHeader back={{ to: '/dashboard', label: 'Home' }} title="New order" subtitle={`Step ${stage + 1} of ${STAGES.length}: ${STAGES[stage]}`}/>
+      <PageHeader back={{ to: '/new-order', label: 'Create order' }} eyebrow="Create order · Uploaded reference" title="New order" subtitle={`Step ${stage + 1} of ${STAGES.length}: ${STAGES[stage]}`}/>
+      <div className="wz-cols"><div className="wz-main">
       <ol className="wz-steps" aria-label="Order steps">
         {STAGES.map((l, i) => (
           <li key={l} className="wz-step" data-s={i < stage ? 'done' : i === stage ? 'now' : 'todo'} aria-current={i === stage ? 'step' : undefined}>
@@ -211,6 +213,8 @@ export default function SetUploadOrder() {
             : <Button variant="primary" disabled={busy || !check.ok} onClick={submit}>{busy ? 'Submitting…' : 'Submit order'}</Button>}
         </div>
       </div>
+      </div>
+      <div className="wz-side"><AfterSubmit kind="upload"/></div></div>
     </div>
   );
 }

@@ -111,29 +111,29 @@ html:not([data-theme="dark"]) .cm-shell {
 .cm-shell .ui-steps { max-width: calc(var(--n, 5) * 200px); margin-inline: auto; }
 .od-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 92px), 200px)); justify-content: start; }
 
-/* Page change: a tailor's tape drawn across the top, never covering content */
-.rv[data-area="app"] { inset: 0 0 auto 0; height: 14px; display: block; background: var(--atl-paper, #F7F6F2); border-bottom: 1px solid var(--atl-line, #E5E4DF); clip-path: inset(0 100% 0 0); animation: atl-tape 400ms cubic-bezier(.4, 0, .2, 1) both; }
-.rv[data-area="app"] .rv__mark, .rv[data-area="app"] .rv__bar { display: none; }
-.rv[data-area="app"]::after {
-  content: ""; position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(90deg, #0E7C6B 0 2px, transparent 2px 40px) left bottom / 100% 11px no-repeat,
-    repeating-linear-gradient(90deg, #0E7C6B 0 1px, transparent 1px 8px) left bottom / 100% 6px no-repeat;
+/* Rail: a discreet glass strip that opens over the page on hover or keyboard focus (never shifts content). */
+@media (min-width: 768px) {
+  .cm-shell .cx-rail { background: rgb(11 59 54 / .74); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: width .22s var(--cx-ease, ease), box-shadow .22s, background-color .22s; }
+  .cm-shell .cx-rail:is(:hover, :focus-within) { background: rgb(11 59 54 / .97); }
+  .cm-shell .cx-rail:not(:hover):not(:focus-within) .cx-rail-link:not([aria-current="page"]):not(.cx-rail-create) { opacity: .78; }
 }
-@keyframes atl-tape { 0% { clip-path: inset(0 100% 0 0); opacity: 1; } 70% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .rv[data-area="app"] { display: none; } }
-
-/* Rail collapse (desktop): the tablet slim rail, on demand. Labels open over the page on hover or focus. */
-.cx-rail-toggle { display: none; }
 @media (min-width: 1280px) {
-  .cx-rail-toggle { display: flex; }
-  html[data-cx] .cm-shell[data-rail="slim"] { --cx-rail-w: 76px; }
-  .cm-shell[data-rail="slim"] .cx-rail { transition: width .2s var(--cx-ease, ease), box-shadow .2s; }
-  .cm-shell[data-rail="slim"] .cx-rail:is(:hover, :focus-within) { width: 232px; box-shadow: 8px 0 24px rgb(var(--vf-navy-rgb) / .14); }
-  .cm-shell[data-rail="slim"] .cx-rail:not(:hover):not(:focus-within) .cx-rail-link { justify-content: center; padding: 0; }
-  .cm-shell[data-rail="slim"] .cx-rail:not(:hover):not(:focus-within) .cx-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-cx] .cm-shell { --cx-rail-w: var(--cx-rail-sm); }
+  .cm-shell .cx-rail:is(:hover, :focus-within) { width: 232px; box-shadow: 8px 0 28px rgb(11 59 54 / .22); }
+  .cm-shell .cx-rail:not(:hover):not(:focus-within) .cx-rail-link { justify-content: center; padding: 0; }
+  .cm-shell .cx-rail:not(:hover):not(:focus-within) .cx-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (prefers-reduced-motion: reduce) { .cm-shell[data-rail="slim"] .cx-rail { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cm-shell .cx-rail { transition: none; } }
+.cm-shell .cx-rail .cx-rail-create { background: var(--vf-mint, #02c39a); color: #052e29; font-weight: 700; margin-bottom: 10px; }
+.cm-shell .cx-rail .cx-rail-create:hover { background: var(--vf-mint-hi, #4fe0bc); }
+.cm-shell .cx-rail .cx-rail-create svg { color: #052e29; }
+
+/* Notifications open from the dark top bar: restore dark ink on their white panel */
+.cm-shell .cx-bell-panel { --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink); }
+
+/* Plus Jakarta sets its word spaces tight; open them a touch */
+.cm-shell { word-spacing: .05em; }
+.cm-shell :is(h1, h2, h3, .ui-card-title) { word-spacing: .08em; }
 
 /* Phones: frosted bottom nav; recent designs scroll sideways instead of stacking full-height */
 @media (max-width: 767px) {

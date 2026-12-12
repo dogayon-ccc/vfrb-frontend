@@ -174,7 +174,7 @@ function ProposalCard({ order, orderId, onDone, showToast }: any) {
         <dl className="od-prop-grid">
           <div><dt>Delivery date</dt><dd>{order.promised_date ? fmtDate(order.promised_date) : '—'}</dd></div>
         </dl>
-        {order.proposal_note && <p className="od-prop-note"><strong>Note from Admin:</strong> {order.proposal_note}</p>}
+        {order.proposal_note && <p className="od-prop-note"><strong>Note from VFRB:</strong> {order.proposal_note}</p>}
         {ps === 'declined' && <p className="od-prop-note">You declined this proposal. VFRB will review your reason and may send a new one.</p>}
 
         {open && !mode && (

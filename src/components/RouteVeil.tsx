@@ -24,7 +24,7 @@ export default function RouteVeil() {
   }, [pathname, area]);
 
   return (
-    <div key={run} data-area={area} className={`rv${run === 0 ? ' rv--boot' : ''}${lite ? ' rv--lite' : ''}`} aria-hidden="true">
+    <div key={run} className={`rv${run === 0 ? ' rv--boot' : ''}${lite ? ' rv--lite' : ''}`} aria-hidden="true">
       <i className="rv__mark"><img src={logo} alt="" width="56" height="56" /></i>
       <i className="rv__bar" />
     </div>
