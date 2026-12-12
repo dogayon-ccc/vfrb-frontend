@@ -1,6 +1,5 @@
 // The one garment picker: Inspiration (real VFRB photos with their honest status) and Templates (the catalog).
 // Used inline on the empty canvas and inside the picker modal ("Change garment"). Header and action footer stay in view while it scrolls.
-import { REFERENCE_NOT_STORED } from '../order-wizard/studioSetOrder';
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, SlidersHorizontal, Eye, Square, CheckCircle2, Box, X, PencilRuler, ArrowLeft, LayoutGrid, List, Search } from 'lucide-react';
 import { BASE_PATHS, getGarmentPaths, customPaths } from './garmentPaths';
@@ -354,7 +353,7 @@ function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
     <li style={{ '--i': Math.min(i, 8) }}>
       <button type="button" className="ds-pick-card" aria-pressed={cfg.garment === fam.id} disabled={!fitsRole(fam)}
         title={fitsRole(fam) ? TIER_LABEL[tier].note : `Your set needs a ${ROLE_LABEL[pieceRole].toLowerCase()} here`}
-        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', flat-panel editor' : ''}`}>
+        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', panel editor' : ''}`}>
         <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={cardPick(fam)}/><TierChip tier={tier}/></span>
         <strong>{garmentLabel(fam.id)}</strong>
         {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Flat-panel editor</span>}
@@ -396,10 +395,10 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
           {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
           {(() => {
             const flat = bakedCombosFor(fam.id), here = flat.some(c => c.fit === chosen?.fit && c.sleeve === (chosen?.sleeve ?? null)), exists = (c: any) => combos.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve), alt = flat.find(c => c.fit === chosen?.fit && exists(c)) ?? flat.find(exists); // same fit first, so Men never points at Unisex
-            return flat.length > 0 && !here && alt && <p className="ds-fam-editor" data-kind="elsewhere">The flat-panel editor for this garment is {FIT_LABEL[alt.fit] ?? alt.fit}{alt.sleeve ? `, ${alt.sleeve} sleeve` : ''}. <button type="button" className="ds-chip" onClick={() => { setFit(alt.fit); setSleeve(alt.sleeve); }}>Switch to it</button></p>;
+            return flat.length > 0 && !here && alt && <p className="ds-fam-editor" data-kind="elsewhere">The panel editor for this garment is {FIT_LABEL[alt.fit] ?? alt.fit}{alt.sleeve ? `, ${alt.sleeve} sleeve` : ''}. <button type="button" className="ds-chip" onClick={() => { setFit(alt.fit); setSleeve(alt.sleeve); }}>Switch to it</button></p>;
           })()}
           {import.meta.env.DEV && <p className="ds-note" data-kind="pilot">{pilotEnabled() ? 'Pilot garments: on' : `Pilot garments: off. ${UV_BAKED_ASSETS.filter(a => a.rights !== 'approved').length} hidden; set VITE_STUDIO_PILOT=1 in .env.local and restart npm run dev.`}</p>}
-          {bakedSleevesFor(fam.id).includes(chosen?.sleeve ?? '') && <p className="ds-fam-editor">This style opens in the flat-panel editor: colour each pattern piece and place artwork on the front and back.</p>}
+          {bakedSleevesFor(fam.id).includes(chosen?.sleeve ?? '') && <p className="ds-fam-editor">This style opens in the panel editor: colour each pattern piece and place artwork on the front and back.</p>}
         </div>
       </div>
       <Foot>
@@ -565,7 +564,7 @@ function ArtScope({ value, onChange }: any) {
   );
 }
 
-export default function GarmentPicker({ tab = 'inspiration', inline = false, onExit = null, exitLabel = undefined, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, onAttachRefused = null, referenceName = null, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
+export default function GarmentPicker({ tab = 'inspiration', inline = false, onExit = null, exitLabel = undefined, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
   // A landing tile's category (studioIntent.js) opens the scratch list filtered to it; an unknown id is ignored.
   const [startCat] = useState(() => { const c = inline && !cfg.garment ? peekStudioCategory() : null; return CATALOG.some(x => x.id === c) ? c : null; });
   useEffect(clearStudioCategory, []);
@@ -585,7 +584,7 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, onE
           </div>
         )}
         {onSketchArt && !artRefused && <p><button type="button" className="ds-btn" onClick={onSketchArt} disabled={artChecking}><PencilRuler size={15} aria-hidden="true"/>Create a 2D garment from this photo</button> <span className="ds-note" role="status">{artChecking ? PERSON_CHECKING : 'Reads the outline into an editable sketch you confirm (2D only).'}</span></p>}</>
-    : <><p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>{referenceName && <p className="ds-note">Reference file attached: {referenceName}. {REFERENCE_NOT_STORED}</p>}</>;
+    : <p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>;
   const head = (legend, side = null) => <Head title={title} sub={sub} onClose={onClose} onExit={onExit} exitLabel={exitLabel} view={view} setView={setView} legend={legend} side={side} onUpload={pendingArt ? null : onUpload}/>;
   // Compact header once the picker's scroll box (the inline stage or the modal) has scrolled. The gap between the two thresholds, with
   // scroll anchoring off (CSS), keeps the header's own height change from flipping it back.

@@ -30,12 +30,12 @@ export function bboxOf(d: string): Frame | null {
 
 // The traced body outline has gaps beside every pocket, wider than the pocket's own box. Each pocket row band is backed across the body's full width
 // (never wider than the body), so the gap shows the body colour instead of the page. Rows come from the pocket, columns from the body.
-export function pocketBackings(panels: readonly { part: string; d: string }[], pockets: ReadonlySet<string>): Frame[] {
-  const body = panels.filter(p => p.part === 'body').map(p => bboxOf(p.d)).find(Boolean);
-  if (!body) return [];
+export function pocketBackings(panels: readonly { part: string; d: string; side?: PanelSide }[], pockets: ReadonlySet<string>): Frame[] {
+  const bodyPanel = panels.find(p => p.part === 'body' && bboxOf(p.d)), body = bodyPanel && bboxOf(bodyPanel.d);
+  if (!bodyPanel || !body) return [];
   const pad = (body.y1 - body.y0) * 0.01, out: Frame[] = [];
   for (const p of panels) {
-    if (!pockets.has(p.part)) continue;
+    if (!pockets.has(p.part) || (p.side && bodyPanel.side && p.side !== bodyPanel.side)) continue; // a pocket on the other side never backs this body
     const b = bboxOf(p.d);
     if (b) out.push({ x0: body.x0, x1: body.x1, y0: Math.max(body.y0, b.y0 - pad), y1: Math.min(body.y1, b.y1 + pad) });
   }

@@ -426,9 +426,12 @@ export default function DesignStudio() {
   }, [getCanvasJSON]);
   // While a face or piece swap is mid-way the canvas is not the face in `face`: the save chip check and autosave wait for it to end.
   const swapping = useRef(0);
+  // True while the canvas content is being replaced (a side switch, a draft load); the Layers list is dimmed and inert until it settles,
+  // so rows from the previous side are never shown as live.
+  const [swapBusy, setSwapBusy] = useState(false);
   const whileSwapping = useCallback(async (fn) => {
-    swapping.current += 1;
-    try { return await fn(); } finally { swapping.current -= 1; }
+    swapping.current += 1; setSwapBusy(true);
+    try { return await fn(); } finally { swapping.current -= 1; if (swapping.current === 0) setSwapBusy(false); }
   }, []);
 
   const switchFace = useCallback((newFace) => {
@@ -660,11 +663,6 @@ export default function DesignStudio() {
   pendingArtRef.current = pendingArt;
   const startUpload = useCallback((file) => { logoUpload.setKind('artwork'); setArtScope(null); setArtRefused(null); setPendingArt(file); }, [logoUpload]);
   const uploadSketch = useRef(null); // set while a Custom Top exists only for a pending photo: { offer } is the draft offer it retired
-  const attachRefusedArt = useCallback(async () => {
-    const bad = await logoUpload.attachPhoto(pendingArt);
-    if (bad) { flashError(bad); return; }
-    setPendingArt(null); setArtRefused(null);
-  }, [logoUpload, pendingArt, flashError]);
   // From the picker: the photo is checked first, so a refused one never creates a garment. An accepted one opens a custom top for the review.
   const sketchPending = useCallback(async () => {
     setArtRefused(null); setArtChecking(true);
@@ -881,14 +879,13 @@ export default function DesignStudio() {
     setTrace(null);
     clearStudioHandoff({ keepRef });
     setCfg(INIT_CFG()); // the whole design, so its name and colours never carry onto the next garment
-    if (!keepRef) logoUpload.removeReference();
     setAutoState(null);
     await saveInFlight.current?.catch(() => {}); // a save still on the wire would recreate the draft after the delete
     const ownsDraft = !lockRef.current?.designId && (lastSavedFp.current || accountCopy.current);
     setLock(null); setStudioLock(null);
     lastSavedFp.current = baseFp.current = null; accountCopy.current = false;
     if (ownsDraft) await axios.delete('/api/customer/drafts/latest').catch(() => flashError('The garment was removed here, but your account draft could not be deleted. Discard it from My Designs.'));
-  }, [whileSwapping, loadCanvasJSON, settleOverlays, setTrace, logoUpload, flashError]);
+  }, [whileSwapping, loadCanvasJSON, settleOverlays, setTrace, flashError]);
   const pieceLeft = uset && remainingPiece(uset);
   const removeGarment = useCallback(() => {
     setAskRemove(false); setUset(null); setShowSet(false); setApplyBoth(false);
@@ -1298,7 +1295,7 @@ export default function DesignStudio() {
               dock={{ layers, selectedId: selObj?.__layerId, onSelect: selectLayer, onToggleVisibility: toggleLayerVisibility, onAdd: () => setTool('assets'), onOpenLayers: () => setTool('layers') }}
               help={{ onTour: () => setHelp('tour'), onKeys: () => setHelp('keys'), onHowTo: () => setHelp('howto') }}/>}
           drawer={baked ? null :
-            <ToolDrawer face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
+            <ToolDrawer layersBusy={swapBusy} face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
               flyOpen={flyOpen} setFlyOpen={setFlyOpen} drawing={tool === 'draw' || pick === 'pen' || pick === 'line'}
               optsOpen={tool === 'draw' || pick === 'pen' || pick === 'line' || BOX_TOOLS.includes(pick)} endOpts={() => { setPick(null); if (tool === 'draw') setTool('assets'); }}
               activeZone={zone} setActiveZone={setActiveZone} detailFocus={detailFocus}
@@ -1327,7 +1324,7 @@ export default function DesignStudio() {
                   onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
                   onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}
                   onUpload={null} pendingArt={pendingArt} onCancelArt={() => { setPendingArt(null); setArtRefused(null); }} onSketchArt={REF_PHOTO_TOOLS ? sketchPending : null}
-                  artRefused={artRefused} artChecking={artChecking} onAttachRefused={attachRefusedArt} referenceName={logoUpload.reference?.name}
+                  artRefused={artRefused} artChecking={artChecking}
                   artScope={artScope} onArtScope={uset ? null : setArtScope}/>}/>} setViewMode={setViewMode}
               viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>)}/>
 

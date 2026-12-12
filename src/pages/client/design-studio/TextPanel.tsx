@@ -108,8 +108,10 @@ export default function TextPanel({ onAdd, bodyColor }: any) {
         <div className="ds-compose">
           <input ref={inputRef} value={val} onChange={e => setVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }}
             placeholder="Type a name, slogan or number" aria-label="Text, name or number" maxLength={32}/>
-          <button type="button" className="ds-compose-emoji" aria-label="Insert emoji" aria-pressed={showEmoji} onClick={() => setShowEmoji(v => !v)}>🙂</button>
-          <button type="button" className="ds-addbtn" disabled={!val.trim()} onClick={add}>Add text</button>
+          <div className="ds-compose-actions">
+            <button type="button" className="ds-compose-emoji" aria-label="Insert emoji" aria-pressed={showEmoji} onClick={() => setShowEmoji(v => !v)}>🙂</button>
+            <button type="button" className="ds-addbtn" disabled={!val.trim()} onClick={add}>Add text</button>
+          </div>
         </div>
       </div>
     </div>

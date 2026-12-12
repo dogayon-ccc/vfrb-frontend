@@ -7,7 +7,7 @@ import './textilePanel.css';
 export const ICON = { logo: 'image', artwork: 'image', drawing: 'draw', shape: 'shapes', text: 'text', pocket: 'shapes' };
 const KIND = { logo: 'Logo', artwork: 'Artwork image', drawing: 'Drawing', shape: 'Shape', text: 'Text' };
 
-export default function LayersPanel({ layers, unmapped = [], zoneChoices = [], onReassign = null, onDuplicate = null, onBlend = null, selectedId, garment, onSelect, onToggleVisibility, onToggleLock, onOpacity, onRename, onDelete, onReorder, onAdd = null, onGroup = null, onUngroup = null, selection = null, selectedIds = null }: any) {
+export default function LayersPanel({ busy = false, layers, unmapped = [], zoneChoices = [], onReassign = null, onDuplicate = null, onBlend = null, selectedId, garment, onSelect, onToggleVisibility, onToggleLock, onOpacity, onRename, onDelete, onReorder, onAdd = null, onGroup = null, onUngroup = null, selection = null, selectedIds = null }: any) {
   const [dragId, setDragId] = useState(null);
   const [overId, setOverId] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -72,7 +72,7 @@ export default function LayersPanel({ layers, unmapped = [], zoneChoices = [], o
   );
 
   return (
-    <div className="ds-lay">
+    <div className="ds-lay" aria-busy={busy || undefined} data-busy={busy || undefined}>
       {layers.length === 0 ? (
         <div className="ds-lay-empty">
           <p>Nothing on this side yet.</p>

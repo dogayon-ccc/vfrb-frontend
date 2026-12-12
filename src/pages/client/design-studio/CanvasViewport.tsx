@@ -220,6 +220,8 @@ export default function CanvasViewport({ panelArt = null,
   const panRef = useRef(pan);
   const limits = useRef({ x: 0, y: 0 });
   const prevScale = useRef(scale);
+  const zoomNow = useRef(zoom); // the latest zoom for handlers and observers that must not re-subscribe on every zoom step
+  zoomNow.current = zoom;
   const [view, setView] = useState(null);
   const applyPan = useCallback(p => { panRef.current = p; setPan(p); }, []);
   const measure = useCallback(() => {
@@ -241,10 +243,21 @@ export default function CanvasViewport({ panelArt = null,
   useEffect(() => {
     const pane = paneRef.current;
     if (!pane) return undefined;
-    const ro = new ResizeObserver(() => measure());
+    // At the fitted zoom the garment is meant to sit centred, so a stale pan offset (the pane changed size, a tool panel opened) is dropped.
+    // Above the fitted zoom the customer's own zoom and position are kept; zoom itself is never touched here.
+    const ro = new ResizeObserver(() => {
+      if (zoomNow.current <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+      measure();
+    });
     ro.observe(pane);
     return () => ro.disconnect();
-  }, [measure]);
+  }, [measure, applyPan]);
+  // Zooming back out to the fitted size recentres, so the garment is never left shifted at the zoom that is meant to show all of it.
+  const prevZoom = useRef(zoom);
+  useEffect(() => {
+    if (prevZoom.current > 1 && zoom <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+    prevZoom.current = zoom;
+  }, [zoom, applyPan]);
   const canPan = !!view?.canPan && show2D;
   // The Navigator renders here (it needs the stage's pan and zoom) but shows in the Pieces column's slot (desktop only).
   const [toolSlot, setToolSlot] = useState(null);
@@ -315,8 +328,7 @@ export default function CanvasViewport({ panelArt = null,
   const endPan = (e) => { if (drag.current?.id === e.pointerId) drag.current = null; };
   // Touch: two fingers pinch to zoom and drag to pan together; a quick two-finger tap undoes. The pan limits are re-applied by
   // measure() at the new scale. Double-tap (or double-click) the empty stage: Fit, or zoom in when already fitted.
-  const fingers = useRef(new Map()), pinch = useRef(null), zoomNow = useRef(zoom), lastTap = useRef(null);
-  zoomNow.current = zoom;
+  const fingers = useRef(new Map()), pinch = useRef(null), lastTap = useRef(null);
   const pts = () => [...fingers.current.values()];
   const dist = () => { const [a, b] = pts(); return Math.hypot(a.x - b.x, a.y - b.y); };
   const mid = () => { const [a, b] = pts(); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };

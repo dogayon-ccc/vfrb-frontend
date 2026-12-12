@@ -3,7 +3,8 @@ import { ZONE_LABEL, zonesFor, splitSleeves } from './dsShared';
 import { getGarmentPaths } from './garmentPaths';
 import { assetFor } from './garmentAssets';
 import { familyFor, resolveFit } from './garmentCatalog';
-import { sleeves3DFor } from './garmentCapabilities';
+import { sleeves3DFor, scannedEntryFor } from './garmentCapabilities';
+import { fitNote } from './fitNote';
 import { isParametric } from './customGarment';
 import { colourName } from './SwatchGrid';
 import { bakedSleevesFor } from './studioAssets';
@@ -103,9 +104,10 @@ export function PartButtons({ cfg, active = null, onPick }: any) {
 export function PartStyles({ cfg, setCfg, zone }: any) {
   const { family, fits, sleeves } = styleOptions(cfg);
   if (zone === 'body' && fits.length) {
+    const note = fitNote(fits, resolveFit(family.id, cfg.fit), f => scannedEntryFor(cfg.garment, cfg.sleeve, f));
     return (
       <section className="ds-part-sec">
-        <p className="ds-h3">Pattern fit <small className="ds-note">sizing only, not a different 3D model</small></p>
+        <p className="ds-h3">Pattern fit {note && <small className="ds-note">{note}</small>}</p>
         <div className="ds-seg ds-seg--sm" role="radiogroup" aria-label="Pattern fit">
           {fits.map(id => (
             <button key={id} type="button" role="radio" aria-checked={resolveFit(family.id, cfg.fit) === id}

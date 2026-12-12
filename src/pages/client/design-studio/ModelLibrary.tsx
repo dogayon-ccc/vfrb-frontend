@@ -45,7 +45,7 @@ export default function ModelLibrary({ onOpen }: { onOpen: (card: ModelCard, cat
           <img src={picked.thumb} alt={`Front view of the ${picked.name} model`} width={320} height={320}/>
           <h3>{picked.name}</h3>
           <p className="ds-lib-kind" data-kind={picked.kind}>{KIND_LABEL[picked.kind]}</p>
-          {bakedCombosFor(picked.family).length > 0 && <p className="ds-hub-note" data-kind="flat">This garment also opens in the flat-panel editor (pilot). Choose it under Build from scratch.</p>}
+          {bakedCombosFor(picked.family).length > 0 && <p className="ds-hub-note" data-kind="flat">This garment also opens in the panel editor. Choose it under Build from scratch.</p>}
           <dl>
             <dt>Colour areas in 3D</dt><dd>{picked.zones.map(zoneLabel).join(', ')}</dd>
             <dt>Text and logos</dt><dd>{picked.artwork}</dd>
