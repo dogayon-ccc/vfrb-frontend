@@ -1449,7 +1449,7 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
   const setSnapOptions = useCallback((o) => { snapOpts.current = { ...snapOpts.current, ...o }; fc.current?.requestRenderAll(); }, []);
 
-  // AI design edits: the same preset anchors addLogo uses, on this garment's real paths; null for an unknown preset.
+  // Preset anchors: the same preset anchors addLogo uses, on this garment's real paths; null for an unknown preset.
   // g/s: the garment a just-switched design is moving to (the AI start path), before this hook sees it.
   const presetPos = useCallback((presetId, g = garment, s = sleeve) => {
     const p = LOGO_PRESETS.find(x => x.id === presetId);

@@ -11,7 +11,6 @@ import ColorsPanel from './ColorsPanel';
 import DetailsPanel from './DetailsPanel';
 import TextPanel from './TextPanel';
 import { SelectionInspector, isEditableSelection } from './RightInfoPanel';
-import AIDesignChat from '../AIDesignChat';
 import { TOOLS, TABS, tabOf, zonesFor, ZONE_LABEL, placementsFor, RIGHT_TOOLS, isFlyoutTool } from './dsShared';
 import { assetFor } from './garmentAssets';
 import ScenePanel from './ScenePanel';
@@ -20,8 +19,8 @@ import useMedia from '../../../hooks/useMedia';
 
 
 // Phones and tablets: the four tabs plus More (View, Save a copy).
-const NAV = ['type', 'add', 'layers', 'ai'];
-const NAV_LABEL = { type: 'Garment', add: 'Add', layers: 'Layers', ai: 'AI Design' };
+const NAV = ['type', 'add', 'layers'];
+const NAV_LABEL = { type: 'Garment', add: 'Add', layers: 'Layers' };
 // Phone/tablet sheet heights: peek (its bar only), half, full. The bar's button steps through them; a drag moves one or two steps.
 export const SNAPS = ['peek', 'half', 'full'];
 export const snapStep = (snap, dy) => (Math.abs(dy) < 24 ? snap
@@ -67,20 +66,20 @@ function SpecSummary({ cfg, layers = [], status = null }: any) {
   );
 }
 
-// Desktop (>=1024px): the right panel has two tabs only (Layers, AI Design); Garment, Add, Text, Scene and the Selection inspector open in
+// Desktop (>=1024px): the right panel has one tab (Layers); Garment, Add, Text, Scene and the Selection inspector open in
 // StudioFlyout beside the left tool rail (`flyOpen`/`setFlyOpen`/`drawing` come from DesignStudio). Below 1024px and in colour-only designs
 // this is still one panel/bottom sheet with every tab.
-// Panel: labelled tabs (Garment, Add, Layers, AI Design), the active tab's tool, then a spec summary (desktop); a canvas
+// Panel: labelled tabs (Garment, Add, Layers), the active tab's tool, then a spec summary (desktop); a canvas
 // selection swaps in the Selection inspector. Save and order live in TopBar.
 // A tab holding several tools (Garment: type/colours/pattern/details; Add: logo/text/draw) switches them with a labelled segment.
-// Phones and tablets: a bottom nav (Garment, Add, Layers, AI Design, More) under a sheet of at most 40% of the screen that folds to
+// Phones and tablets: a bottom nav (Garment, Add, Layers, More) under a sheet of at most 40% of the screen that folds to
 // a handle; the spec summary is one line there. `garmentExtra` (piece actions) shows in the Garment sheet there; `more` = { onView, onCopy, canCopy, copying }.
 // `onlyTools`: the tools a restricted design may use (a colour-only copy passes ['color']); everything else is hidden.
 export default function ToolDrawer({ tool: pickedTool, setTool, onOpenTool, onlyTools = null, garmentExtra = null, more = null, flyOpen = false, setFlyOpen = null, drawing = false, optsOpen = false, endOpts = null, ...p }: any) {
   const hasSelection = isEditableSelection(p.selObj);
   const allowed = id => !onlyTools || onlyTools.includes(id);
   const split = useMedia('(min-width:1024px)') && !onlyTools && !!setFlyOpen;
-  // Split mode: the right panel keeps its own section (Layers or AI Design); asking for either from anywhere (dock, Add layer...) switches it.
+  // Split mode: the right panel keeps its own section (Layers); asking for it from anywhere (dock, Add layer...) switches it.
   const [rightTab, setRightTab] = useState('layers');
   useEffect(() => { if (split && RIGHT_TOOLS.includes(pickedTool)) setRightTab(pickedTool); }, [split, pickedTool]);
   const shown = split ? rightTab : pickedTool;
@@ -115,7 +114,6 @@ export default function ToolDrawer({ tool: pickedTool, setTool, onOpenTool, only
                      onInspo={() => p.setShowInspo(true)} onShowcase={() => p.setShowShowcase(true)}/>,
     text:    () => <TextPanel onAdd={p.addText} bodyColor={p.cfg?.colors?.body}/>,
     draw:    () => <div className="ds-sum"><p className="ds-note">Brush and eraser options are in the panel on the canvas. Pick another tool from the tool bar, or finish here.</p><button type="button" className="ds-btn" onClick={() => endOpts?.()}>Done drawing</button></div>,
-    ai:      () => <div className="ds-sum"><AIDesignChat cfg={p.cfg} textItems={p.textItems} ai={p.ai}/></div>,
     layers:  () => layersList(),
     scene:   () => <ScenePanel/>,
     pattern: () => (assetFor(p.cfg.garment, p.cfg.sleeve, 'front', p.cfg.fit)

@@ -44,7 +44,6 @@ import { useLogoUpload } from './design-studio/useLogoUpload';
 import InspoGallery from './design-studio/InspoGallery';
 import ShowcaseGallery from './design-studio/ShowcaseGallery';
 import { T2, INIT_CFG, FONTS, PATTERNS, zonesFor, REF_PHOTO_TOOLS, isFlyoutTool } from './design-studio/dsShared';
-import { templateFacts, checkEdit, applyStateEdits } from './design-studio/designEdits';
 import { describePatterns } from './design-studio/wovenPatterns';
 import { deserializeDesign, serializeDesign, draftLabel } from './design-studio/designSerialization';
 import { saveStatus, confirmedSave, saveErrorReason } from './design-studio/saveStatus';
@@ -107,7 +106,7 @@ export default function DesignStudio() {
   const [zoom,       setZoom]       = useState(1);
   const [tool,       setTool]       = useState('type');
   const [assetsTab,  setAssetsTab]  = useState('logo');
-  // Desktop: the left flyout (Garment, Add, Text, Scene, Selection) is open or not; the right panel is Layers / AI Design only (ToolDrawer).
+  // Desktop: the left flyout (Garment, Add, Text, Scene, Selection) is open or not; the right panel is Layers only (ToolDrawer).
   const [flyOpen, setFlyOpen] = useState(false);
   const [viewMode,   setViewMode]   = useState<ViewMode>('2d');
   useEffect(() => { if (baked && viewMode !== '2d') setViewMode('2d'); }, [baked, viewMode]); // a baked garment has its own Panels/Split/3D switch in the workspace
@@ -482,42 +481,6 @@ export default function DesignStudio() {
     return compositeFrontBack(frontUrl, backUrl);
   }), [face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportPNG, cfg]);
 
-  // AI design edits (B5). Every operation is re-checked against the template it lands on (the current one, or the template a
-  // from-scratch brief maps to). Preview applies them to the one DesignState, so the 2D canvas and the 3D view show the same thing;
-  // Undo restores the exact design and overlays from before; Keep makes the edit part of the design. One preview at a time.
-  const [aiPreview, setAiPreview] = useState(null); // { cfg, canvas, result } while an AI edit is previewed
-  const previewAI = useCallback(({ start = null, ops = [] }: any) => {
-    if (aiPreview) return { applied: 0, skipped: [{ why: 'keep or undo the current preview first' }] };
-    const base = start ?? cfg;
-    const facts = templateFacts(base), ids = start ? [] : textItems().map(t => t.id);
-    const ok = [], skipped = [];
-    ops.forEach(op => { const why = checkEdit(op, facts, ids); (why ? skipped : ok).push(why ? { op, why } : op); });
-    if (!ok.length && !start) return { applied: 0, skipped };
-    const result = applyStateEdits(base, ok);
-    setAiPreview({ cfg, canvas: getCanvasJSON(), result, mark: markHistory() });
-    setCfg(result);
-    const font = FONTS.find(f => f.id === 'inter').css;
-    const ink = parseInt((result.colors?.body ?? '#000000').slice(1), 16) > 0x7fffff ? '#111827' : '#FFFFFF'; // readable on the body colour
-    const texts = () => ok.forEach(op => {
-      if (op.op === 'add_text') addText(op.text, ink, font, 22, presetPos(op.placement, result.garment, result.sleeve));
-      if (op.op === 'edit_text') editText(op.target, { text: op.text });
-      if (op.op === 'move_text') editText(op.target, { presetId: op.placement });
-    });
-    if (start) setTimeout(texts, 250); else texts(); // a new template draws its base first
-    setAiPulse(true); setTimeout(() => setAiPulse(false), 1200);
-    return { applied: ok.length, skipped };
-  }, [aiPreview, cfg, textItems, getCanvasJSON, markHistory, addText, editText, presetPos]);
-  const undoAI = useCallback(() => {
-    if (!aiPreview) return;
-    setCfg(aiPreview.cfg);
-    loadCanvasJSON(aiPreview.canvas, { keepHistory: true });
-    settleHistory(aiPreview.mark, false); // Cancel leaves no undo step behind
-    setAiPreview(null);
-  }, [aiPreview, loadCanvasJSON, settleHistory]);
-  const keepAI = useCallback(() => { settleHistory(aiPreview?.mark, true); setAiPreview(null); }, [aiPreview, settleHistory]);
-  // Changes made by hand during a preview are lost on Undo; the panel says so.
-  const aiEditedSince = !!aiPreview && cfg !== aiPreview.result;
-  const viewAI3D = useCallback(() => { if (has3DFor(cfg)) { setHas3DLoaded(true); setViewMode('3d'); } }, [cfg]);
 
   // ── Draft restore on mount ────────────────────────────────────────────────
   // REGRESSION FIX: this used to apply the saved draft's garment straight into
@@ -1303,8 +1266,7 @@ export default function DesignStudio() {
               assetsTab={assetsTab} setAssetsTab={setAssetsTab} logoUpload={logoUpload}
               setShowInspo={openInspo} setShowShowcase={toggleShowcase} onChangeGarment={changeGarment}
               brushSize={brushSize} brushColor={brushColor} erasing={erasing} setErasing={setErasing} garmentRect={garmentRect}
-              changeBrushSize={changeBrushSize} changeBrushColor={changeBrushColor}
-              ai={{ preview: previewAI, undo: undoAI, keep: keepAI, previewing: !!aiPreview, editedSince: aiEditedSince, view3D: viewAI3D, has3D: has3DFor(cfg) }} textItems={textItems} layers={layers} unmapped={unmapped} layoutList={layoutList} placeLayout={placeLayout} duplicateLayer={duplicateLayer} setLayerBlend={setLayerBlend} groupSelected={groupSelected} ungroupSelected={ungroupSelected} selectionState={selectionState} selectedLayerIds={selectedLayerIds} zoneChoices={zoneChoices} reassignUnmapped={reassignUnmapped} selObj={selObj} alignSelected={alignSelected}
+              changeBrushSize={changeBrushSize} changeBrushColor={changeBrushColor} textItems={textItems} layers={layers} unmapped={unmapped} layoutList={layoutList} placeLayout={placeLayout} duplicateLayer={duplicateLayer} setLayerBlend={setLayerBlend} groupSelected={groupSelected} ungroupSelected={ungroupSelected} selectionState={selectionState} selectedLayerIds={selectedLayerIds} zoneChoices={zoneChoices} reassignUnmapped={reassignUnmapped} selObj={selObj} alignSelected={alignSelected}
               selectLayer={selectLayer} toggleLayerVisibility={toggleLayerVisibility}
               toggleLayerLock={toggleLayerLock} toggleSelectedLock={toggleSelectedLock} setLayerOpacity={setLayerOpacity}
               pushHistory={pushHistory} presetPos={presetPos} nudgeSelected={nudgeSelected}

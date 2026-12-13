@@ -844,7 +844,7 @@ export default function DesignStudioStyles() {
       .ds-opts-custom{overflow:hidden;background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
       .ds-opts-custom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;}
       @media (max-width:767px){.ds-opts{width:auto;}}
-      /* Left flyout (desktop): Garment, Add, Text, Scene and the Selection inspector beside the tool rail; the right panel is Layers + AI Design only */
+      /* Left flyout (desktop): Garment, Add, Text, Scene and the Selection inspector beside the tool rail; the right panel is Layers only */
       .ds-tools-dock{display:none;}
       .ds-panel.ds-fly,.ds-fly{display:none;}
       @media (min-width:1024px){
