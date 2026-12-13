@@ -17,4 +17,9 @@ describe('flat-panel registry', () => {
     const ids = UV_BAKED_ASSETS.map((a: any) => a.id);
     expect(ids.length).toBe(new Set(ids).size);
   });
+  it('Mandarin Collar Short has a female flat panel and no male or unisex one', () => {
+    expect(uvBakedAssetFor('Mandarin Collar', 'Short', 'female', true)?.id).toBe('vfrb.mandarin-short-female-meshy.pilot01');
+    expect(uvBakedAssetFor('Mandarin Collar', 'Short', 'male', true)).toBeFalsy();
+    expect(uvBakedAssetFor('Mandarin Collar', 'Short', 'unisex', true)).toBeFalsy();
+  });
 });

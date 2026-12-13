@@ -206,3 +206,7 @@ Pinterest and shop photos are research references only. Keep them out of the rep
 | Total (no retries) | | 16 | leaves about 44 downloads for retries and for Male/Female pants, shorts and lab coat if wanted |
 
 No Meshy credits were used and no GLB was generated in this pass.
+
+### Update 2026-12-13 (late)
+- Mandarin Collar / Short / Female now has a baked flat panel (`vfrb.mandarin-short-female-meshy.pilot01`, source `mandarin-tunic-housekeeping.glb`, ax .27 ay .02 k .2). Still rights_pending.
+- Mandarin Long Male not baked: arms hang against the torso in the front view, so one planar armhole cut cannot separate them. Needs a different cut or a regenerated A-pose GLB.

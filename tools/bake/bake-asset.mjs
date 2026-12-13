@@ -81,6 +81,8 @@ const GARMENTS = {
   'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
   'polo-male-meshy': meshyTop('polo-male', { ax: 0.47, ay: 0.07, k: 0.19, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
   'polo-female-meshy': meshyTop('polo-female', { ax: 0.44, ay: 0.11, k: 0.10, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
+  'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { ax: 0.27, ay: 0.02, k: 0.2 }),
+  'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.82, ay: -0.95, k: -0.21, out: 0.15 }),
   'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),
   'collarless-blazer-meshy': meshyTop('collarless-blazer', { ax: 0.47, ay: 0.05, k: 0.2 }),
   'skirt-pencil': {
