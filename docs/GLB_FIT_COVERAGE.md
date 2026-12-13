@@ -109,3 +109,100 @@ Applies to: Scrub Top Women Short, Scrub Top Men Short, Scrub Top Unisex (if kep
 3. Button-Down Short and Long male/female, Mandarin Short male and Long female, 5 downloads.
 4. Blazer Long and 3/4 male, Barong Short and Long male, Round Neck Long male and female, Scrub Top Men 3/4, 7 downloads.
 5. Optional: pants, shorts and lab coat male/female.
+
+## Audit 2026-12-13 (from the live catalog and registry, not from older docs)
+
+Customer-facing fits are Male, Female and Unisex only. There is no "Standard" fit, label or fallback anywhere in `src/` (grep: the only "Standard" hits are three.js `MeshStandardMaterial`). A missing counterpart is a missing asset, never a silent reuse of the other fit.
+
+Legend: FP = flat-panel (baked) asset, GLB = a real 3D file exists for exactly this fit, 2D = classic editor only.
+
+| Garment | Style | Male | Female | Unisex | Finding |
+|---|---|---|---|---|---|
+| Polo Shirt | Short | FP polo-male | FP polo-female | FP polo (unisex source) | complete |
+| Polo Shirt | Long | 2D, **missing** | 2D, **missing** | 2D | no Long GLB for any fit |
+| Scrub Top | Short | FP scrub-top-men | FP scrub-top-women | FP scrub-top (authored) | complete; openings in 3D, see above |
+| Scrub Top | 3/4 | 2D, **missing** | FP women-3q | no FP | Unisex 3/4 has an authored GLB (`authored/scrub-top-vneck-three-quarter.glb`) that is not baked |
+| T-Shirt | Short | FP tee.mens | FP tee.womens | not offered | complete |
+| Round Neck | Short | not offered | GLB approx (fuchsia scan), no FP | not offered | Male missing; Female has no FP |
+| Round Neck | Long | shared | shared | shared | **one FP (`vfrb.tee.long`) is registered under unisex+male+female**; authored by `tools/make-tee.mjs`, rights approved |
+| Button-Down | Short | 2D, **missing** | 2D, **missing** | GLB approx `work-shirt-short-sleeve-capped`, no FP | only a Unisex GLB exists |
+| Button-Down | Long | 2D, **missing** | GLB `button-down-bir-long` (photo), no FP | GLB `shirt-utility-beige-long`, no FP | Male missing |
+| Mandarin Collar | Short | 2D, **missing** | GLB `mandarin-tunic-housekeeping`, no FP | not offered | Male missing; Female has no FP |
+| Mandarin Collar | Long | GLB `shirt-mandarin-long-male`, no FP | 2D, **missing** | not offered | Female missing; Male has no FP |
+| Blazer | Long, 3/4 | not offered | FP blazer-long, FP blazer-3q | not offered | Male is not in the catalog at all |
+| Collarless Blazer | Long, Short | not offered | FP both | not offered | complete for Female |
+| Blouse | Short | not offered | FP blouse | not offered | Female-only, complete |
+| Dress | Short | not offered | GLB approx `dress-bir-green-yellow-collar`, no FP | not offered | Female-only by rule; no FP |
+| Skirt, Pleated Skirt | none | not offered | not offered | FP (labelled Unisex) | **owner decision**: skirts are physically female; the catalog labels them Unisex |
+| Pants, Shorts, Jogger Scrub Pants | none | not offered | not offered | FP each (labelled Unisex) | one GLB each; Male/Female pairs optional |
+| Lab Coat | Long | not offered | not offered | FP lab-coat-long | Unisex by rule, complete |
+| Lab Coverall | Long | not offered | not offered | GLB `lab-coverall-garment`, no FP | Unisex by rule; needs a coverall bake config |
+| Barong Shirt | Short, Long | 2D, no fit label | not offered | not offered | male-only garment; no GLB (the `polo-barong-brown` scan is a polo-barong, not a formal barong) |
+
+### Incorrectly shared or mislabelled
+1. `vfrb.tee.long` (Round Neck Long) is one FP registered under three fits. Left unchanged: removing it would drop Round Neck Long from Male and Unisex users until real per-fit GLBs exist (items 11 and 12 below). Needs an owner decision.
+2. Skirt and Pleated Skirt carry fit `unisex` in the catalog. Needs an owner decision (Female by your rule).
+3. `shirt-utility-beige-long.glb` is registered as the Button-Down Long **Unisex** model, but the gallery table (`modelCatalog`) tags the same photo `male`. If it is a men's shirt, Button-Down Long Male already exists and Unisex Long does not (row 6 would then be satisfied). Needs an owner decision.
+4. `SCRUB_3Q_PILOT` was listed twice in `UV_BAKED_ASSETS`; fixed in this branch (the uniqueness test is in `withSleeve.test.ts`).
+
+### Real GLB, no flat panel yet (bakeable without spending Meshy credits)
+Scrub Top Unisex 3/4 (authored GLB), Mandarin Long Male, Mandarin Short Female, Button-Down Long (Female and Unisex), Button-Down Short Unisex, Round Neck Short Female, Dress, Lab Coverall. Each needs its own baker entry and cut tuning like the Polo work; none was attempted in this pass.
+
+### Confirmed missing GLBs (verified against the catalog above)
+The 14-item list from 2026-12-12 stands. Order is unchanged and the Blazer and Polo Unisex rows need an owner decision before downloads are spent.
+
+| # | File to create | Garment | Fit | Style | Why missing |
+|---|---|---|---|---|---|
+| 1 | polo-long-male.glb | Polo | Male | Long | no Long Polo GLB at all |
+| 2 | polo-long-female.glb | Polo | Female | Long | same |
+| 3 | scrub-top-men-three-quarter.glb | Scrub Top | Male | 3/4 | only Women 3/4 exists |
+| 4 | button-down-short-male.glb | Button-Down | Male | Short | only a Unisex Short GLB |
+| 5 | button-down-short-female.glb | Button-Down | Female | Short | same |
+| 6 | button-down-long-male.glb | Button-Down | Male | Long | Long exists for Female (BIR) and Unisex only |
+| 7 | mandarin-short-male.glb | Mandarin Collar | Male | Short | only the Female housekeeping tunic |
+| 8 | mandarin-long-female.glb | Mandarin Collar | Female | Long | only Male Long |
+| 9 | roundneck-long-male.glb | Round Neck | Male | Long | shared authored GLB |
+| 10 | roundneck-long-female.glb | Round Neck | Female | Long | shared authored GLB |
+| 11 | blazer-long-male.glb | Blazer | Male | Long | catalog is Female-only; add only if VFRB offers Men's blazers |
+| 12 | blazer-3q-male.glb | Blazer | Male | 3/4 | same |
+| 13 | barong-short-male.glb | Barong | Male | Short | no barong GLB |
+| 14 | barong-long-male.glb | Barong | Male | Long | no barong GLB |
+| R1 | scrub-top-women-short.glb (redo) | Scrub Top | Female | Short | 741 px see-through gap at the sleeve |
+| R2 | polo-female-short.glb (redo) | Polo | Female | Short | 283 px / 175 px gap at the sleeve |
+
+### Reference pages (research only, rights not verified)
+I could read the text of these pages but could not view their photos from here, so which photo is garment-only and straight-on is **not confirmed**. Pinterest is not reachable from this workspace; use the search phrases to find a clean flat or ghost-mannequin image yourself.
+
+| Item | Reference page | Pinterest or Google search phrase |
+|---|---|---|
+| 1 Polo Long Male | the navy long-sleeve polo photo you attached (Stedman-style) | `men long sleeve polo shirt flat lay front white background` |
+| 2 Polo Long Female | the royal blue long-sleeve women's polo you attached | `women long sleeve polo shirt ghost mannequin front` |
+| 3 Scrub 3/4 Male | the black V-neck 3/4 scrub you attached (a model photo; prefer a garment-only shot) | `mens v neck scrub top three quarter sleeve flat lay` |
+| 4 Button-Down Short Male | https://www.academy.com/shop/pdp/dickies-mens-short-sleeve-work-shirt-200923614 and https://www.landsend.com/products/mens-short-sleeve-straight-collar-work-shirt/id_332446 (has Front and Back images) | `mens short sleeve work shirt flat lay front back` |
+| 5 Button-Down Short Female | https://landsend.com/products/school-uniform-womens-short-sleeve-broadcloth-shirt/id_338848 (Front and Back images) | `womens short sleeve oxford shirt ghost mannequin front` |
+| 6 Button-Down Long Male | https://landsend.com/products/mens-long-sleeve-straight-collar-work-shirt/id_310240 and https://www.landsend.com/products/mens-long-sleeve-indigo-work-shirt/id_396003 (Front and Back images) | `mens long sleeve work shirt flat lay navy front back` |
+| 7 Mandarin Short Male | https://www.webstaurantstore.com/g/425/uncommon-chef-0921-white-customizable-short-sleeve-cook-shirt-with-mandarin-collar | `mens short sleeve mandarin collar shirt front white background` |
+| 8 Mandarin Long Female | https://workuniformcompany.co.uk/products/womens-mandarin-collar-shirt-long-sleeved | `womens long sleeve mandarin collar shirt ghost mannequin` |
+| 9, 10 Round Neck Long | https://www.customink.com/products/t-shirts/long-sleeve-t-shirts/tultex-fine-jersey-crewneck-long-sleeve-t-shirt/2807800 | `long sleeve crew neck tee flat lay front back` (one search per fit) |
+| 11, 12 Blazer Male | https://www2.hm.com/en_us/productpage.1312981002.html (single-breasted, notch lapel, two flap pockets) | `mens single breasted blazer ghost mannequin front` |
+| 13, 14 Barong Male | https://vintagallery.com/products/unisex-short-sleeved-barong-kontra-katatagan and https://barongwarehouse.com/blogs/barong-bridges/barong-tagalog-for-men-and-women-from-the-philippines-what-it-is-and-how-to-buy-it | `barong tagalog long sleeve flat front` and `barong tagalog short sleeve flat front` |
+| R1, R2 | your own current Scrub Women and Polo Female photos | same photos, re-run with the settings below |
+
+Pinterest and shop photos are research references only. Keep them out of the repository. Do not feed a photo whose logo or embroidery you do not have permission to reproduce.
+
+### Meshy prompt template (use per item, replace the bracketed parts)
+`A [fit: men's | women's] [short | long | three-quarter]-sleeve [garment] uniform, garment only, no person, no mannequin, front-facing, sleeves hanging straight down and slightly away from the body, closed sleeve tubes with a visible hem opening, plain solid [navy] fabric, no logos, no embroidery, no folds hiding the sleeve openings, clean even topology.`
+- Add for collars: Polo "folded flat collar with a two-button placket"; Mandarin "short stand collar, no fold"; Button-Down "pointed collar, full button placket, chest pockets only if the photo shows them"; Barong "sheer-look collar-and-pechera front, no embroidery".
+- Settings: image-to-3D from one front photo, symmetry on, texture only as colour reference, about 40k triangles, GLB output.
+- Accept a result only if a side view in the Meshy viewer shows no see-through gap at the sleeve opening, the sleeve is not a flat cone, and there is no body inside the garment.
+
+### Download plan (about 60 left)
+| Tier | Items | Downloads | Note |
+|---|---|---|---|
+| 1 Fix what is visibly broken | R1, R2 | 2, up to 4 with one retry each | retries do not count as new variants |
+| 2 Missing Long sleeves | 1, 2, 6, 8, 9, 10 | 6 | the Studio already shows Long for these |
+| 3 Missing counterparts | 3, 4, 5, 7 | 4 | |
+| 4 Owner decision first | 11, 12, 13, 14 | 4 | only if VFRB offers Men's blazers and barongs |
+| Total (no retries) | | 16 | leaves about 44 downloads for retries and for Male/Female pants, shorts and lab coat if wanted |
+
+No Meshy credits were used and no GLB was generated in this pass.

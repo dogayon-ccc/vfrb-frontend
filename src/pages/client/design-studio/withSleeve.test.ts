@@ -10,3 +10,11 @@ describe('sleeve switch in the panel editor', () => {
     expect(next.fit).toBe('female');
   });
 });
+
+describe('flat-panel registry', () => {
+  it('lists every asset id once', async () => {
+    const { UV_BAKED_ASSETS } = await import('./studioAssets');
+    const ids = UV_BAKED_ASSETS.map((a: any) => a.id);
+    expect(ids.length).toBe(new Set(ids).size);
+  });
+});
