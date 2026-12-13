@@ -73,3 +73,39 @@ Priority 2 (only if Dave wants gendered versions, now one unisex GLB): Pants mal
 1. Save the GLB in `meshy-out/`, note the Pinterest pin URL and Meshy task id in the D3 provenance record. Rights stay `rights_pending`.
 2. Send the GLBs to the engineer. Baking is `node tools/bake/bake-asset.mjs <garment-key> <glb>` (a `meshyTop` entry per top, plane cuts tuned by looking at the render), then register in `studioAssets.ts` with one fit.
 3. Do not run Meshy for a garment that is female-only or male-only by nature.
+
+## Update 2026-12-13: Polo tuning, side-view openings, regeneration briefs
+
+### Polo Male and Female cuts (baker params, `tools/bake/bake-asset.mjs`)
+- Male: `ax 0.47, ay 0.07, k 0.19` (was 0.43 / 0.04 / 0.19). The sleeve hem bottom is at y ~0.08, so `ay 0.04` let a thin strip of torso into the sleeve panel; `ax 0.47` keeps the torso edge in the body panel.
+- Female: `ax 0.44, ay 0.11, k 0.10` (was 0.43 / 0.04 / 0.19). The old slope cut the sleeve cap into the body, which left a triangular wedge; the sleeve is now a real sleeve outline.
+- Only the flat-panel split changed. The 3D surface is the same union of triangles, so side-view renders are unchanged (see openings below). Asset ids, fits, colour keys and panel spot ids are unchanged.
+
+### Openings seen from the side in 3D (headless render, UNVERIFIED in a real browser)
+Metric: light pixels fully enclosed by the garment silhouette (`/home/claude/out/scripts/repro_3d_side.py`).
+
+| Asset (fit, sleeve) | GLB loaded | Right side | Left side |
+|---|---|---|---|
+| Scrub Top, Unisex, Short | scrub-top-pilot01.glb | 136 px | not measured |
+| Scrub Top, Men, Short | scrub-top-men-meshy-pilot01.glb | 136 px, silhouette near-identical to Unisex (142 px differ) | not measured |
+| Scrub Top, Women, 3/4 | scrub-top-women-3q-meshy-pilot01.glb | 0 px | not measured |
+| Scrub Top, Women, Short | scrub-top-women-meshy-pilot01.glb | 741 px | not measured |
+| Polo, Men, Short | polo-male-meshy-pilot01.glb | 0 px | 0 px |
+| Polo, Women, Short | polo-female-meshy-pilot01.glb | 283 px | 175 px |
+
+The material is already DoubleSide (`clothMaterial.ts`), and a re-cut of the Polo panels left the 3D pixel counts identical, so the opening is in the mesh surface itself, not in the shader or the panel cut. It is not fixable honestly in code: no patch geometry, no material that hides it.
+
+### Meshy regeneration brief for the affected assets
+Applies to: Scrub Top Women Short, Scrub Top Men Short, Scrub Top Unisex (if kept), Polo Female.
+- Photo: one garment, front view, flat on a plain light background or on an invisible mannequin, sleeves hanging straight down, no human body, no hands, no hanger, no folds that hide the sleeve opening.
+- Sleeve: a visible hem opening with the hem turned in, so the sleeve is a closed tube with an inner wall.
+- Meshy settings: image-to-3D, PBR off, symmetry on, texture only for colour reference (VFRB recolours in the Studio), target ~40k triangles.
+- Accept only if: a side view in the Meshy viewer shows no see-through gap at the sleeve opening and the sleeve is not a flat cone.
+- Name the file `<garment>-<fit>-<sleeve>.glb` and record who made it, the source photo and the licence before it leaves `rights_pending`.
+
+### Priority order for the remaining Meshy downloads
+1. Re-generate Scrub Top Women Short and Polo Female (visible openings above), 2 downloads.
+2. Polo Long male and female (no long-sleeve Polo exists), 2 downloads.
+3. Button-Down Short and Long male/female, Mandarin Short male and Long female, 5 downloads.
+4. Blazer Long and 3/4 male, Barong Short and Long male, Round Neck Long male and female, Scrub Top Men 3/4, 7 downloads.
+5. Optional: pants, shorts and lab coat male/female.

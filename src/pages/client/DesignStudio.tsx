@@ -1239,7 +1239,7 @@ export default function DesignStudio() {
                 colors={cfg.colors} setColors={setBakedColors} details={(cfg as any).details ?? {}} setDetails={setBakedDetails}
                 initialArt={panelArtRef.current} onArt={onPanelArt} title={garmentLabel(cfg.garment)} subtitle="Base-size preview only. Garment size is chosen separately in the bulk order."
                 headerExtra={<PanelSleeveSwitch garment={cfg.garment} sleeve={cfg.sleeve} disabled={locked || colorOnly}
-                  onPick={(sv: string) => { if (panelArtRef.current) flashError('Delete the text and logos on the flat pieces first. They cannot move to another sleeve.'); else setCfg((c: any) => withSleeve(c, sv, familyFor(c.garment), false)); }}/>}/>
+                  onPick={(sv: string) => { if (panelArtRef.current) flashError('Delete the text and logos on the flat pieces first. They cannot move to another sleeve.'); else setCfg((c: any) => withSleeve(c, sv, familyFor(c.garment), !!uvBakedAssetFor(c.garment, sv, c.fit))); }}/>}/>
             </Suspense>
           </div>
         ) : null}
