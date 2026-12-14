@@ -278,10 +278,13 @@ export function flatPanelNote(d: DesignSignals & { garment?: string | null; slee
     const why = d.inspirationId ? 'it was started from a template or reference photo' : (faces?.front?.length || faces?.back?.length) ? 'it has logos, text or shapes on the classic canvas' : 'it uses a pattern';
     return `This garment has a panel editor, but this design is in the standard editor because ${why}. Start a new design to use the panel editor.`;
   }
-  const other = UV_BAKED_ASSETS.find(a => a.garment.test(d.garment!) && (a.rights === 'approved' || allowPending));
-  if (!other) return null;
-  const sleeve = other.sleeve ? `${other.sleeve} sleeve` : null, fits = other.fits.join(' or ');
-  return `The panel editor for ${d.garment} is ${[fits && `${fits} fit`, sleeve].filter(Boolean).join(', ')}. This fit or style uses the standard editor.`;
+  const combos = bakedCombosFor(d.garment, allowPending);
+  if (!combos.length) return null;
+  const FIT: Record<string, string> = { male: 'Men', female: 'Women', unisex: 'Unisex' };
+  const bySleeve = new Map<string, string[]>();
+  for (const c of combos) bySleeve.set(c.sleeve ? `${c.sleeve} sleeve` : 'one length', [...(bySleeve.get(c.sleeve ? `${c.sleeve} sleeve` : 'one length') ?? []), FIT[c.fit] ?? c.fit]);
+  const list = [...bySleeve].map(([sl, fits]) => `${[...new Set(fits)].join(', ')} (${sl})`).join('; ');
+  return `The panel editor for ${d.garment} covers ${list}. This fit or style uses the standard editor.`;
 }
 
 export interface AssetRef { assetId: string; assetVersion: string; mappingHash: string }

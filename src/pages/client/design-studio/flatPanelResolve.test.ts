@@ -18,3 +18,12 @@ describe('flat-panel resolution (saved designs reopen on the same asset)', () =>
     expect(uvBakedAssetFor('Scrub Top', '3/4', 'male', true)).toBeFalsy();
   });
 });
+
+import { flatPanelNote } from './studioAssets';
+describe('flat-panel note', () => {
+  it('names every covered fit, not just the first registered one', () => {
+    const n = flatPanelNote({ garment: 'Polo Shirt', sleeve: 'Long', fit: 'male' }, undefined, true)!;
+    expect(n).toContain('Men'); expect(n).toContain('Women'); expect(n).toContain('Unisex'); expect(n).toContain('Short sleeve');
+  });
+  it('is silent for a garment with no panel editor', () => { expect(flatPanelNote({ garment: 'Jack Shirt', sleeve: null, fit: 'male' }, undefined, true)).toBeNull(); });
+});
