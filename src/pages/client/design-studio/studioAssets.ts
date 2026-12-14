@@ -72,7 +72,7 @@ const POLO_PILOT = authored({
 const POLO_MALE_PILOT = authored({
   shade: true, id: 'vfrb.polo-male-meshy.pilot01', dir: 'polo-male-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: '45a9011def7ae353121314bfdec0bd938ced3c870325652e38adfdda38f29f35', manifest: '5ba29b9f568e9139877db10e5287fa6d4b30ae070d98d31cecd2d68413a2b538', front: '938c717b9148d1bb7db6b72de53dab6c1b5f9f19871dc29f90e586a16a140b57', back: 'ce12f7feb51dae537c025893b1c4fab2678bb8af5b539ebc3f426468a6ff802f' },
+  sha: { glb: '502c46abbffb71fa2a0afa646b853eed7f6bd2ecb88047b5a75d2526c4e9cc7f', manifest: '3b09268710caaa5b3c6a33bcc74cf457bc52eb72e645700ceb086c1c2256afee', front: '362d8e9476bf5fb2e26915a4703190dd2005f39258e0296c430803a455123829', back: '334eb4c9b8d2ab7ff0bb8ef918725980bfec0a78d4426c5da1332c425ddb4871' },
   frames: { front: { x0: -0.94016, x1: 0.94558, y0: -0.94963, y1: 1.04786 }, back: { x0: -0.94558, x1: 0.94016, y0: -0.94961, y1: 1.04786 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
