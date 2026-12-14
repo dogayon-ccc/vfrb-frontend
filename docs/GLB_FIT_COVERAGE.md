@@ -224,3 +224,9 @@ Full table: `docs/ROUTING_MATRIX.md` (regenerate with `WRITE_MATRIX=1 npx vitest
 Templates still without flat panels for their top piece (need a verified GLB or a different source): Short-Sleeve Notch Jacket (set), Peplum Top (set), Barong Shirt (set), Button-Down Short Male (Two-Tone set), Mandarin Collar Long Male (Polka Dot), Utility Work Shirt, Dress family except BIR Official (Belted Shift, Maternity Tunic), Open-Front Blazer, Asymmetric Collar Blouse, Belted Tunic Blouse, Jack Shirt. Bottoms without panels: Pantsuit Trousers, Men's Slacks, Creased Trousers, Midi Pencil Skirt (parametric custom garments), Pleated Skirt, Shorts.
 
 Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vfrb.dress-bir-meshy.pilot01`, rights_pending, params ax .3 / ay .35 / k 0): body plus two cap-sleeve pieces; the stand collar stays part of the body panel. Headless render only, not BROWSER-VERIFIED.
+
+### Intake of a new GLB (2026-12-14)
+1. Name the file after its template id (e.g. `peplum-set-navy.glb`), one garment per file; set photos must be split into top and bottom GLBs.
+2. `node tools/bake/auto-tune.mjs <file.glb>` screens armhole cuts with the real baker and prints the cleanest candidates (one piece each, sleeves 4-30% of the area). It never registers anything.
+3. Look at the winner's panels, bake it with `bake-asset.mjs` into `public/studio-assets/<dir>`, register it in `studioAssets.ts` (rights_pending) and run the checks.
+4. "none clean" means the arms hang against the torso: that GLB needs an A-pose source, not a different cut.
