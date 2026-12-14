@@ -591,12 +591,15 @@ export default function DesignStudio() {
 
   // First run: open a gallery photo exactly like the Inspo gallery does (same target rules), then show the garment's properties.
   // "Use as template": the photo's garment and fit in the photo's colour; a reference set also opens its bottom as the other set piece.
+  // A template whose garment has a flat-panel asset opens in the panel editor; the photo only supplies colours (the classic editor keeps the photo as its reference).
+  const panelReady = (c) => !!uvBakedAssetFor(c.garment, c.sleeve, c.fit);
   const pickPhoto = useCallback((d, filters) => {
     const t = openTarget(d, filters);
     if (!t) return;
-    setCfg(p => { const c = applyGarment(p, t.garment, { ...t, inspirationId: d.id }); return { ...c, colors: withPhotoColour(c.colors, d.id, 0) }; });
+    setCfg(p => { const c = applyGarment(p, t.garment, { ...t, inspirationId: d.id }); return { ...c, inspirationId: panelReady(c) ? null : c.inspirationId, colors: withPhotoColour(c.colors, d.id, 0) }; });
     if (d.pieces?.bottom && !uset && pieceOf(t.garment) === 'top') {
-      const b = applyGarment(cfg, d.pieces.bottom, { category: t.category, inspirationId: d.id });
+      const b0 = applyGarment(cfg, d.pieces.bottom, { category: t.category, inspirationId: d.id });
+      const b = { ...b0, inspirationId: panelReady(b0) ? null : b0.inspirationId };
       const bottom = serializeDesign({ ...b, colors: withPhotoColour(b.colors, d.id, 1) }, { overlays: [], frontOverlays: [], backOverlays: [] });
       setUset({ id: uid(), active: 'top', pieces: { top: null, bottom } });
     }
