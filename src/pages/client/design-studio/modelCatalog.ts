@@ -2,7 +2,7 @@
 // so a card can never promise more than the editor delivers. No model is listed as verified: none has a sign-off record.
 import { CATALOG } from './garmentCatalog';
 import { has3DFor, scannedEntryFor } from './garmentCapabilities';
-import { uvBakedAssetFor } from './studioAssets';
+import { pilotEnabled, uvBakedAssetFor } from './studioAssets';
 
 export type ModelKind = 'panels' | 'parts' | 'scan';
 export interface ModelCard {
@@ -20,14 +20,15 @@ export const zoneLabel = (z: string) => ZONE_LABEL[z] ?? z;
 
 export const thumbFor = (url: string) => `/studio-assets/model-thumbs/${decodeURI(url).replace(/^\/(studio-assets|models)\//, '').replace(/\.glb$/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.webp`;
 
-export function modelLibrary(): ModelCard[] {
+export function modelLibrary(allowPending = pilotEnabled()): ModelCard[] {
   const cards = new Map<string, ModelCard>();
   for (const cat of CATALOG as any[]) for (const fam of cat.families) {
     for (const sleeve of fam.styles.length ? fam.styles : [null]) for (const fit of fam.fits.length ? fam.fits : [null]) {
-      const baked = uvBakedAssetFor(fam.id, sleeve, fit, false);
-      const entry: any = !baked && has3DFor({ garment: fam.id, sleeve, fit }) ? scannedEntryFor(fam.id, sleeve, fit) : null;
+      const baked = uvBakedAssetFor(fam.id, sleeve, fit, allowPending); // pilot assets count only when the pilot flag is on
+      const entry: any = has3DFor({ garment: fam.id, sleeve, fit }) ? scannedEntryFor(fam.id, sleeve, fit) : null;
       if (!baked && !entry) continue;
-      const url: string = baked ? baked.glb : entry.models[fit ?? ''] ?? (Object.values(entry.models)[0] as string);
+      const entryUrl: string | null = entry ? entry.models[fit ?? ''] ?? (Object.values(entry.models)[0] as string) : null;
+      const url: string = baked && (baked.rights === 'approved' || !entryUrl) ? baked.glb : entryUrl!; // pilot cards reuse the existing model thumbnail
       const id = `${fam.id}|${sleeve ?? ''}|${url}`;
       const seen = cards.get(id);
       if (seen) {
