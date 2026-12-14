@@ -9,7 +9,7 @@ import MaterialCode from '../../components/admin/MaterialCode';
 import Badge from '../../components/ui/Badge';
 import { isOwner, isAdmin } from '../../utils/jobAccess';
 import MaterialSpecSection, { SpecStateBadge } from '../../components/admin/MaterialSpecSection';
-import { PageHeader, Panel, Banner, SearchBox, ErrorBlock, SkeletonRows, Toast, useToast, useIsMobile } from '../../components/admin/AdminUI';
+import { PageHeader, Panel, SearchBox, ErrorBlock, SkeletonRows, Toast, useToast, useIsMobile } from '../../components/admin/AdminUI';
 
 // Material master data: what a material is and how it is planned and valued. Quantities live in Inventory.
 const UNITS = ['meters', 'kg', 'grams', 'yards', 'pieces', 'rolls', 'packs'];
@@ -167,9 +167,6 @@ export default function AdminMaterials() {
         <Link className="adm-btn" to="/admin/inventory"><NavIcon name="inventory" size={14} color="currentColor" /> Stock levels</Link>
         {!isOwner() && <button className="adm-btn primary" onClick={() => setModal('add')}><NavIcon name="add" size={14} color="currentColor" /> Add material</button>}
       </PageHeader>
-      <Banner tone="info" icon="info">
-        This list defines each material: code, category, unit, reorder point and cost. Quantities change only in <Link to="/admin/inventory">Inventory</Link>, so every change is logged.
-      </Banner>
 
       <div className="adm-toolbar" style={{ flexWrap: 'wrap', gap: 10 }}>
         <SearchBox value={search} onChange={setSearch} placeholder="Search name, code or category…" label="Search materials" />

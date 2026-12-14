@@ -245,6 +245,7 @@ export default function AdminDeliveryTracking() {
         || d.customer_name?.toLowerCase().includes(q) || d.po_reference?.toLowerCase().includes(q) || (d.delivery_address ?? d.customer_address ?? '').toLowerCase().includes(q)));
   }, [deliveries, filter, search]);
   const paged = usePaged(filtered, `${filter}|${search}`);
+  const hasAddr = deliveries.some((d) => (d.delivery_address ?? d.customer_address ?? '').trim());
 
   const tabs = [{ key: 'all', label: 'All', count: deliveries.length }, ...Object.entries(DEL_CFG).map(([k, c]) => ({ key: k, label: c.l, count: counts[k] ?? 0 }))];
   const active = (counts.ready ?? 0) + (counts.in_transit ?? 0) + (counts.partial ?? 0);
@@ -275,7 +276,7 @@ export default function AdminDeliveryTracking() {
         <Panel flush>
           <div className="adm-tbl-scroll">
             <table className="adm-table">
-              <thead><tr><th>Order</th><th>Customer</th><th>Scheduled</th><th className="adm-hide-t">Address</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Scheduled</th>{hasAddr && <th className="adm-hide-t">Address</th>}<th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr></thead>
               <tbody>
                 {!loading && paged.rows.map((d, i) => {
                   const ds = autoStatus(d);
@@ -284,7 +285,7 @@ export default function AdminDeliveryTracking() {
                       <td style={{ fontWeight: 600 }}><OrderLink id={d.order_id}/><div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-subtle)', whiteSpace: 'nowrap' }}>Tracking #{d.tracking_id}</div></td>
                       <td><div style={{ maxWidth: '18ch', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={d.customer_name ?? ''}>{d.customer_name ?? '—'}</div></td>
                       <td style={{ whiteSpace: 'nowrap', fontSize: 12, color: 'var(--text-subtle)' }}>{fmtDate(schedOf(d))}</td>
-                      <td className="adm-hide-t" style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, color: 'var(--text-subtle)' }} title={d.delivery_address ?? d.customer_address ?? ''}>{d.delivery_address ?? d.customer_address ?? '—'}</td>
+                      {hasAddr && <td className="adm-hide-t" style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, color: 'var(--text-subtle)' }} title={d.delivery_address ?? d.customer_address ?? ''}>{d.delivery_address ?? d.customer_address ?? '—'}</td>}
                       <td>
                         <AutoPill d={d} />
                         {d.actual_delivery_date && <div style={{ fontSize: 10, color: 'var(--text-faint)', marginTop: 4 }}>on {fmtDate(d.actual_delivery_date, false)}</div>}

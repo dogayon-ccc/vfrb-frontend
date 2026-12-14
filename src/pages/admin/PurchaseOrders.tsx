@@ -1,4 +1,5 @@
 
+import { fmtQty, fmtDay } from '../../utils/format';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion }                            from 'framer-motion';
 import axios                                 from 'axios';
@@ -770,7 +771,7 @@ export default function AdminPurchaseOrders() {
                       {!!rfq.auto_generated && <span className="adm-pill" title="Created automatically because this material crossed its reorder threshold." style={{ background: 'var(--teal-50)', color: 'var(--teal)' }}>Auto-suggested</span>}
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: 4 }}>
-                      {rfq.qty_needed} {rfq.unit} needed · by {rfq.needed_by_date ?? 'ASAP'} · {rfq.auto_generated ? 'System (automation)' : (rfq.created_by_name ?? '—')} · {responses.length} response{responses.length !== 1 ? 's' : ''}
+                      {fmtQty(rfq.qty_needed)} {rfq.unit} needed · by {fmtDay(rfq.needed_by_date, 'ASAP')} · {rfq.auto_generated ? 'System (automation)' : (rfq.created_by_name ?? '—')} · {responses.length} response{responses.length !== 1 ? 's' : ''}
                     </div>
                   </div>
                 </div>

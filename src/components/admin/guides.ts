@@ -52,10 +52,10 @@ export const GUIDES: Record<string, Guide> = {
     ['Log work in the Output Log', 'Pieces are logged on the Output Log page. This page only shows the result.'],
   ]),
   'output-log': g('How to log output', [
-    ['1. Pick the order', 'Choose the order. Your stage appears in the Your stage box. A stage can only log pieces that the stage before it has already released.'],
-    ['2. Enter pieces per size', 'Type the pieces finished today in each size box. Total pieces adds them up. Leave a size at 0 if nothing was finished.'],
-    ['3. Press Log output', 'The entry is saved once. If the connection drops, press the button again. The same entry is never counted twice, and "Already saved" means it went through.'],
-    ['4. Check it', 'Open the Today\'s history tab to see every entry saved today.'],
+    ['Pick the order', 'Choose the order. Your stage appears in the Your stage box. A stage can only log pieces that the stage before it has already released.'],
+    ['Enter pieces per size', 'Type the pieces finished today in each size box. Total pieces adds them up. Leave a size at 0 if nothing was finished.'],
+    ['Press Log output', 'The entry is saved once. If the connection drops, press the button again. The same entry is never counted twice, and "Already saved" means it went through.'],
+    ['Check it', 'Open the Today\'s history tab to see every entry saved today.'],
     ['QC stage', 'When the order is at QC, the inspection card opens in place of the size boxes. See How QC inspection works on that card.'],
   ]),
   'set-review': g('How Set Review works', [
@@ -93,16 +93,16 @@ export const GUIDES: Record<string, Guide> = {
     ['Specs', 'Specs not recorded means the technical details are still empty for that material.'],
   ]),
   'physical-count': g('How Physical Count works', [
-    ['1. Log a count', 'Choose Log count, pick the material and enter the quantity on the shelf. You can also press + beside a material under "not counted since Monday".'],
-    ['2. Read the variance', 'The count is compared with system stock. A difference over 5 percent is flagged for a manager.'],
-    ['3. Reconcile', 'A manager opens a flagged count and reconciles it. This can adjust system stock to match the shelf, and the adjustment is logged.'],
+    ['Log a count', 'Choose Log count, pick the material and enter the quantity on the shelf. You can also press + beside a material under "not counted since Monday".'],
+    ['Read the variance', 'The count is compared with system stock. A difference over 5 percent is flagged for a manager.'],
+    ['Reconcile', 'A manager opens a flagged count and reconciles it. This can adjust system stock to match the shelf, and the adjustment is logged.'],
     ['Print sheet', 'Print sheet makes a blank counting sheet to take to the shelf.'],
   ], 'Counts are due every Monday.'),
   procurement: g('How Procurement works', [
-    ['1. New RFQ', 'Choose New RFQ, pick the material, the quantity needed, the date needed and any notes.'],
-    ['2. Log the response', 'When the supplier replies, open the RFQ and choose Log response to record their offer.'],
-    ['3. Convert to PO', 'A manager picks the best response and chooses Convert to PO.'],
-    ['4. Receive and match colour', 'When the goods arrive, choose Receive + match color on the PO. Record what came and compare the colour with the order swatch. If a PO is on colour hold, a manager clears it with Confirm color.'],
+    ['New RFQ', 'Choose New RFQ, pick the material, the quantity needed, the date needed and any notes.'],
+    ['Log the response', 'When the supplier replies, open the RFQ and choose Log response to record their offer.'],
+    ['Convert to PO', 'A manager picks the best response and chooses Convert to PO.'],
+    ['Receive and match colour', 'When the goods arrive, choose Receive + match color on the PO. Record what came and compare the colour with the order swatch. If a PO is on colour hold, a manager clears it with Confirm color.'],
   ], 'Suppliers have no login. Everything here is entered by VFRB staff.'),
   suppliers: g('How Suppliers works', [
     ['Master data', 'A supplier record holds the contact person, email, phone, address and payment terms.'],
@@ -143,9 +143,10 @@ export const GUIDES: Record<string, Guide> = {
     ['Versus Activity Log', 'The Activity Log is about daily work. This one is about access and changes.'],
   ]),
   settings: g('How Settings works', [
-    ['Your account', 'Profile holds your details and Password changes your password. Notifications turns email updates on or off.'],
-    ['Company', 'Managers edit the company details and logo.'],
-    ['Users', 'Managers add and manage staff accounts from the Users tab.'],
+    ['Your account', 'Profile, Notifications and Password belong to your own account.'],
+    ['Company', 'Managers edit the company name, contact details, address and logo.'],
+    ['AI guidance and Fabric requirements', 'These two tabs are manager settings.'],
+    ['User Management', 'Managers add and manage staff accounts here.'],
   ]),
   users: g('How user accounts work', [
     ['Add a user', 'Choose Add User, pick the account type, then enter the name and an email, a username, or both. Without an email the person signs in with the username.'],

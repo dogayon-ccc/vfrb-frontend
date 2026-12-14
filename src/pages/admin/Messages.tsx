@@ -50,7 +50,7 @@ export default function AdminMessages() {
       const r = await axios.get('/api/admin/messages');
       const data = r.data?.threads ?? r.data?.data ?? r.data ?? [];
       setThreads(data); setLoadErr(false);
-      setSelId((cur) => cur ?? (window.matchMedia('(min-width:768px)').matches && data.length ? (data[0].order_id ?? data[0].id) : null));
+      setSelId((cur) => cur ?? (() => { const first = data.find((t) => t.status !== 'cancelled'); return window.matchMedia('(min-width:768px)').matches && first ? (first.order_id ?? first.id) : null; })());
       return true;
     } catch { setLoadErr(true); return false; } finally { setLoading(false); }
   }, []);

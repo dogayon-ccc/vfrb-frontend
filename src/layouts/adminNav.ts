@@ -14,7 +14,7 @@ export const NAV = [
   { to:'/admin/production',             icon:Factory,         label:'Production Orders', group:'Operate',   short:'Production' },
   { to:'/admin/output-log',             icon:FileText,        label:'Output Log',        group:'Operate' },
   { to:'/admin/set-review',            icon:ClipboardCheck,  label:'Set Review',        group:'Operate' },
-  { to:'/admin/qc',                     icon:ShieldCheck,     label:'QC Checklist',      group:'Operate' },
+  { to:'/admin/qc',                     icon:ShieldCheck,     label:'QC History',      group:'Operate' },
   { to:'/admin/delivery',               icon:Truck,           label:'Delivery',          group:'Operate' },
   { to:'/admin/messages',               icon:MessageSquare,   label:'Messages',          group:'Operate' },
   { to:'/admin/inventory',              icon:Package,         label:'Inventory',         group:'Materials', short:'Stock' },

@@ -1,14 +1,13 @@
 
-import PageGuide from '../../components/admin/PageGuide';
 import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import { getStorageUrl } from '../../utils/fileUrl';
 import { escapeHtml } from '../../utils/escapeHtml';
-import { COMPANY } from '../../utils/company';
+import useCompany from '../../hooks/useCompany';
 import OrderPicker from '../../components/admin/OrderPicker';
 import { NavIcon } from '../../components/ui';
-import { Toast, useToast } from '../../components/admin/AdminUI';
+import { PageHeader, Toast, useToast } from '../../components/admin/AdminUI';
 
 const STATUS_LABEL = {
   pending:'Pending', confirmed:'Confirmed', pattern:'Pattern',
@@ -18,6 +17,7 @@ const STATUS_LABEL = {
 };
 
 export default function AdminInvoice() {
+  const company = useCompany();
   const [orderId,  setOrderId]  = useState('');
   const [order,    setOrder]    = useState(null);
   const [loading,  setLoading]  = useState(false);
@@ -124,17 +124,7 @@ export default function AdminInvoice() {
           .inv-actions { flex-direction:column; gap:8px; }
         }
       `}</style>
-      <div style={{ marginBottom:28 }}>
-        <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
-          <h1 style={{ display:'flex', alignItems:'center', gap:8, fontSize:22, fontWeight:800, color:'var(--ink)', margin:0 }}>
-            <NavIcon name="invoice" size={20} color="var(--ink)" /> Invoice Generator
-          </h1>
-          <PageGuide />
-        </div>
-        <p style={{ color:'var(--text-subtle)', fontSize:13 }}>
-          Pick an order to generate a printable invoice.
-        </p>
-      </div>
+      <PageHeader title="Invoice" subtitle="Pick an order to generate a printable invoice." />
 
       <div style={{ background:'var(--bg-card)', borderRadius:'var(--r-lg)', border:'1px solid var(--border)',
         padding:'20px', marginBottom:24, boxShadow:'var(--shadow-xs)' }}>
@@ -188,8 +178,8 @@ export default function AdminInvoice() {
                 <h1 style={{ fontSize:26, fontWeight:800, color:'var(--ink)', marginBottom:4 }}>
                   INVOICE
                 </h1>
-                <p style={{ color:'var(--text-subtle)', fontSize:13 }}>{COMPANY.name}</p>
-                <p style={{ color:'var(--text-subtle)', fontSize:12 }}>{COMPANY.address}</p>
+                <p style={{ color:'var(--text-subtle)', fontSize:13 }}>{company.name}</p>
+                <p style={{ color:'var(--text-subtle)', fontSize:12 }}>{company.address}</p>
               </div>
               <div style={{ textAlign:'right' }}>
                 <p style={{ fontSize:20, fontWeight:800, color:'var(--teal)' }}>

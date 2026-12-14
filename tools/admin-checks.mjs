@@ -9,6 +9,8 @@ import { STAGES } from '../src/utils/jobAccess.ts';
 import { GUIDES, guideFor, guideKey } from '../src/components/admin/guides.ts';
 import { buildReceipt, sizeLines, receiptNo } from '../src/utils/deliveryReceipt.ts';
 import { pageSlice } from '../src/utils/pageSlice.ts';
+import { fmtQty, fmtDay, fmtTerms } from '../src/utils/format.ts';
+import { mergeCompany } from '../src/utils/companyProfile.ts';
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log('ok', name); };
@@ -174,7 +176,7 @@ t('help is a "?" button, closed by default, and not a page banner', () => {
   assert.match(src('src/components/admin/AdminUI.tsx'), /titleAddon=\{<PageGuide \/>\}/);
   assert.doesNotMatch(src('src/layouts/AdminLayout.tsx'), /HowTo|guideFor/);
   for (const f of ['Dashboard', 'SetReview']) assert.match(src(`src/pages/admin/${f}.tsx`), /titleAddon=\{<PageGuide \/>\}/);
-  for (const f of ['ActivityLog', 'Invoice', 'OrderDetail']) assert.match(src(`src/pages/admin/${f}.tsx`), /<PageGuide \/>/);
+  assert.match(src('src/pages/admin/OrderDetail.tsx'), /<PageGuide \/>/);
   assert.match(src('src/pages/admin/UserManagement.tsx'), /<PageGuide k="users" \/>/);
 });
 t('every admin route in the sidebar and quick-add has a guide', () => {
@@ -256,6 +258,32 @@ t('long admin lists share one pager; page help sits in each page header', () => 
   assert.doesNotMatch(src('src/pages/admin/PhysicalCount.tsx'), /Variance over 5% is flagged for manager review\. Reconciling/);
   assert.match(src('src/components/ui/PageHeader.tsx'), /\{titleAddon\}/);
   assert.match(src('src/styles/admin.css'), /\.vc-card \.vc-table\{margin-top:auto/);
+});
+
+// ---- Screenshot review fixes
+t('quantities, dates and supplier terms are shown readably', () => {
+  assert.equal(fmtQty('10.0000'), '10'); assert.equal(fmtQty('1500.5'), '1,500.5'); assert.equal(fmtQty(null), ''); assert.equal(fmtQty('abc'), 'abc');
+  assert.equal(fmtDay('2026-11-16'), 'Nov 16, 2026'); assert.equal(fmtDay(null, 'ASAP'), 'ASAP'); assert.equal(fmtDay('nope'), '—');
+  assert.equal(fmtTerms('net_30'), 'Net 30'); assert.equal(fmtTerms('cash'), 'Cash'); assert.equal(fmtTerms('Net 30'), 'Net 30'); assert.equal(fmtTerms(''), '');
+});
+t('company settings win when filled in; blanks keep the defaults', () => {
+  const d = { name: 'VFRB Enterprise', tagline: 'Custom Uniforms', address: 'Old address' };
+  assert.deepEqual(mergeCompany(d, null), { name: 'VFRB Enterprise', tagline: 'Custom Uniforms', address: 'Old address', phone: '', email: '' });
+  const m = mergeCompany(d, { company_name: ' VFRB ', address: '31 San Guillermo St.', contact_number: '0917', contact_email: '', logo_url: null });
+  assert.deepEqual([m.name, m.address, m.phone, m.email], ['VFRB', '31 San Guillermo St.', '0917', '']);
+});
+t('guide panel is portaled, pages are named like the sidebar, and screenshot defects stay fixed', () => {
+  const how = src('src/components/admin/HowTo.tsx');
+  assert.match(how, /createPortal\(/); assert.match(how, /document\.body/);
+  assert.doesNotMatch(src('src/styles/admin.css'), /\.adm-help-panel\{position:absolute/);
+  assert.doesNotMatch(src('src/components/admin/guides.ts'), /\['\d\. /);
+  assert.match(src('src/layouts/adminNav.ts'), /label:'QC History'/); assert.match(src('src/pages/admin/SetReview.tsx'), /<PageHeader title="Set Review"/);
+  assert.match(src('src/pages/admin/Messages.tsx'), /data\.find\(\(t\) => t\.status !== 'cancelled'\)/);
+  assert.match(src('src/pages/admin/DeliveryTracking.tsx'), /hasAddr && <th/);
+  assert.doesNotMatch(src('src/pages/admin/Materials.tsx'), /<Banner/);
+  assert.match(src('src/components/ui/Badge.tsx'), /whiteSpace: 'nowrap'/);
+  for (const f of ['Invoice', 'ActivityLog']) assert.match(src(`src/pages/admin/${f}.tsx`), /<PageHeader title="/);
+  assert.match(src('src/pages/admin/Invoice.tsx'), /useCompany\(\)/); assert.match(src('src/components/admin/DeliveryReceipt.tsx'), /useCompany\(\)/);
 });
 
 // ---- Stage order

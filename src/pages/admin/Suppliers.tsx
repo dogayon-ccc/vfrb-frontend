@@ -1,4 +1,5 @@
 
+import { fmtTerms } from '../../utils/format';
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { cacheGet, cacheSet, cacheClear } from '../../utils/cache';
@@ -111,7 +112,7 @@ export default function AdminSuppliers() {
       ) : (
         <div className="adm-cards-grid adm-stagger" key={search}>
           {filtered.map((s, i) => (
-            <div key={s.supplier_id} className="adm-mcard adm-card-lift" style={{ '--i':Math.min(i,8), marginBottom:0, cursor:'pointer' }}
+            <div key={s.supplier_id} className="adm-mcard adm-card-lift" style={{ '--i':Math.min(i,8), marginBottom:0, cursor:'pointer', display:'flex', flexDirection:'column' }}
               tabIndex={0} role="button" aria-label={`Edit ${s.supplier_name}`}
               onClick={() => setModal(s)} onKeyDown={e => { if (e.key === 'Enter') setModal(s); }}>
               <div style={{ display:'flex', gap:12, alignItems:'center' }}>
@@ -127,10 +128,10 @@ export default function AdminSuppliers() {
                 {s.email && <div style={{ display:'flex', gap:7, alignItems:'center', fontSize:12, color:'var(--text-subtle)', minWidth:0 }}><NavIcon name="email" size={13} color="var(--text-faint)" /><span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{s.email}</span></div>}
               </div>
               {(s.payment_terms_with_supplier || s.materials_supplied) && (
-                <div style={{ marginTop:12, paddingTop:12, borderTop:'1px solid var(--bg-surface)' }}>
+                <div style={{ marginTop:'auto', paddingTop:12, borderTop:'1px solid var(--bg-surface)' }}>
                   {s.payment_terms_with_supplier && (s.payment_terms_with_supplier === 'not_specified'
                     ? <span className="adm-chip">Terms not set</span>
-                    : <span className="adm-chip" style={{ background:'var(--teal-50)', color:'var(--teal-dark)' }}>{s.payment_terms_with_supplier}</span>)}
+                    : <span className="adm-chip" style={{ background:'var(--teal-50)', color:'var(--teal-dark)' }}>{fmtTerms(s.payment_terms_with_supplier)}</span>)}
                   {s.materials_supplied && <p style={{ fontSize:12, color:'var(--text-subtle)', margin:'8px 0 0', lineHeight:1.5, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{s.materials_supplied}</p>}
                 </div>
               )}

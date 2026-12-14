@@ -625,10 +625,10 @@ button.adm-row:focus-visible,.adm-order-card:focus-visible{outline:2px solid var
 .adm-help-btn span{width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;line-height:1}
 .adm-help-btn:hover span,.adm-help-btn[aria-expanded="true"] span{background:var(--teal);color:#fff}
 .adm-help-btn:focus-visible{outline:2px solid var(--teal);outline-offset:-4px;border-radius:50%}
-.adm-help-panel{position:absolute;z-index:40;top:100%;right:0;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13px;text-align:left;font-weight:400}
+.adm-help-panel{position:fixed;z-index:400;width:min(420px,calc(100vw - 24px));max-height:70vh;overflow:auto;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13px;text-align:left;font-weight:400}
 .adm-help-panel ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;list-style:decimal}
 .adm-help-panel p{margin:10px 0 0;font-size:12px;color:var(--text-subtle)}
-@media (max-width:640px){.adm-help-panel{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto;max-height:60vh;z-index:80}}
+@media (max-width:640px){.adm-help-panel{left:12px!important;right:12px!important;bottom:12px!important;top:auto!important;width:auto;max-height:60vh}}
 
 /* Delivery receipt: modelled on VFRB's paper receipt; ink on white, one red mark for the number */
 .dr-portal{position:fixed;inset:0;z-index:300;background:#e4e7ea;display:flex;flex-direction:column}
@@ -688,7 +688,6 @@ button.adm-row:focus-visible,.adm-order-card:focus-visible{outline:2px solid var
 .adm-pick-main span{display:block;font-size:12px;color:var(--text-subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adm-pick-state{flex:none;font-size:11px;font-weight:600;color:var(--text-subtle)}
 .adm-pick-empty{padding:12px;font-size:13px;color:var(--text-subtle)}
-.ui-head-row .adm-help-panel,.um-bar .adm-help-panel{left:0;right:auto}
 .ui-head-row .adm-help{flex:none}
 
 /* Chart cards in a row share one height; "Show as table" sits on the same line across the row */

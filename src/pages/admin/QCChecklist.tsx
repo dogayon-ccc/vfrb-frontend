@@ -35,7 +35,7 @@ export default function AdminQCChecklist() {
       </PageHeader>
 
       <Banner tone="info" icon="info" action={<Link className="adm-btn" to="/admin/output-log">Open Output Log</Link>}>
-        New QC checks are recorded in Daily Output Log: pick an order at the QC stage and the checklist opens there. Every piece is inspected. The order moves to Pressing only when every piece has passed.
+        New QC checks are recorded in the Output Log.
       </Banner>
       {loadErr && <Banner tone="warn" icon="warning" action={<button className="adm-btn" onClick={() => load(1)}>Retry</button>}>QC history could not be loaded.</Banner>}
 

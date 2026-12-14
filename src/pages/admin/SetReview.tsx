@@ -114,7 +114,7 @@ export default function SetReview() {
 
   return (
     <div className="sr-page">
-      <PageHeader title="Uniform sets" titleAddon={<PageGuide />} subtitle="Which top and bottom VFRB sells together, and the uploads waiting for a decision. Only approved combinations can be accepted."/>
+      <PageHeader title="Set Review" titleAddon={<PageGuide />} subtitle="Which top and bottom VFRB sells together, and the uploads waiting for a decision. Only approved combinations can be accepted."/>
       {loadErr && <AlertBanner tone="error" title="Could not load">{loadErr} <Button onClick={load}>Retry</Button></AlertBanner>}
       {notice && <AlertBanner tone="success" title="Done">{notice}</AlertBanner>}
       {readOnly && <AlertBanner tone="info" title="Read-only">A manager makes these decisions.</AlertBanner>}
