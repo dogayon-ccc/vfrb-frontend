@@ -8,6 +8,15 @@ const FIT_LABEL: Record<string, string> = { male: "Men's cut", female: "Women's 
 const fitText = (c: ModelCard) => c.fits.map(f => FIT_LABEL[f] ?? f).join(', ');
 const subtitle = (c: ModelCard) => [c.sleeve ? `${c.sleeve} sleeve` : '', fitText(c)].filter(Boolean).join(', ');
 
+const FIT_WORD: Record<string, string> = { male: 'Men', female: 'Women', unisex: 'Unisex' };
+// Says plainly where this card opens: flat panels with 3D, or a 3D preview only (and which cuts of the garment do have panels).
+const modelNote = (c: any): string => {
+  if (c.kind === 'panels') return 'Opens the flat-panel editor beside the 3D preview.';
+  const other = bakedCombosFor(c.family);
+  if (!other.length) return '3D preview only. This garment has no flat-panel editor yet.';
+  return `3D preview only for this cut. Flat panels exist for ${[...new Set(other.map(o => `${FIT_WORD[o.fit] ?? o.fit}${o.sleeve ? `, ${o.sleeve} sleeve` : ''}`))].join('; ')}. Choose it under Build from scratch.`;
+};
+
 export default function ModelLibrary({ onOpen }: { onOpen: (card: ModelCard, category: string, fit: string | null) => void }) {
   const cards = useMemo(modelLibrary, []);
   const categories = useMemo(() => [...new Set(cards.flatMap(c => c.categories))], [cards]);
@@ -45,7 +54,7 @@ export default function ModelLibrary({ onOpen }: { onOpen: (card: ModelCard, cat
           <img src={picked.thumb} alt={`Front view of the ${picked.name} model`} width={320} height={320}/>
           <h3>{picked.name}</h3>
           <p className="ds-lib-kind" data-kind={picked.kind}>{KIND_LABEL[picked.kind]}</p>
-          {bakedCombosFor(picked.family).length > 0 && <p className="ds-hub-note" data-kind="flat">{picked.kind === 'panels' ? 'Opens in the panel editor with matching 3D.' : 'This garment also opens in the panel editor. Choose it under Build from scratch.'}</p>}
+          <p className="ds-hub-note" data-kind="flat">{modelNote(picked)}</p>
           <dl>
             <dt>Colour areas in 3D</dt><dd>{picked.zones.map(zoneLabel).join(', ')}</dd>
             <dt>Text and logos</dt><dd>{picked.artwork}</dd>

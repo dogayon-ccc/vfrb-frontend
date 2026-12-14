@@ -211,3 +211,14 @@ No Meshy credits were used and no GLB was generated in this pass.
 - Mandarin Collar / Short / Female now has a baked flat panel (`vfrb.mandarin-short-female-meshy.pilot01`, source `mandarin-tunic-housekeeping.glb`, ax .27 ay .02 k .2). Still rights_pending.
 - Mandarin Long Male not baked: arms hang against the torso in the front view, so one planar armhole cut cannot separate them. Needs a different cut or a regenerated A-pose GLB.
 - Round Neck Short Female (`vfrb.roundneck-short-female-meshy.pilot01`, ax .22 ay .03 k .35) and Button-Down Long Female (`vfrb.buttondown-long-female-meshy.pilot01`, ax .15 ay -.41 k 0 out .3) baked and registered; still rights_pending. Button-Down arms hang against the torso, so the planar cut gives a boxy body with the shoulders on the sleeve panels (raglan-like); a regenerated A-pose GLB would cut cleaner.
+
+## Update 2026-12-14: start-path routing
+
+Full table: `docs/ROUTING_MATRIX.md` (regenerate with `WRITE_MATRIX=1 npx vitest run src/pages/client/design-studio/startRouting.test.ts`; pilot assets included).
+
+- Build from scratch: flat panels when a registered asset matches garment, sleeve and fit; otherwise the classic editor. No fit fallback.
+- Use as model: a card says "Flat panels with matching 3D" exactly when Build from scratch would open flat panels for the same combination (test-enforced). Other cards say "3D preview only" and name the cuts that do have panels.
+- Use as template: a photo template whose top garment has a registered asset opens in the panel editor (the photo supplies colours only). Kinds: Uniform set (both pieces exist), Single garment, Dress. Sets whose bottom has no asset open the bottom in the classic editor.
+- Picker chips ("Uniform set · flat panels") ship as `picker-template-kind.patch` (GarmentPicker.tsx belongs to Account 1).
+
+Templates still without flat panels for their top piece (need a verified GLB or a different source): Short-Sleeve Notch Jacket (set), Peplum Top (set), Barong Shirt (set), Button-Down Short Male (Two-Tone set), Mandarin Collar Long Male (Polka Dot), Utility Work Shirt, Dress family (BIR Official, Belted Shift, Maternity Tunic), Open-Front Blazer, Asymmetric Collar Blouse, Belted Tunic Blouse, Jack Shirt. Bottoms without panels: Pantsuit Trousers, Men's Slacks, Creased Trousers, Midi Pencil Skirt (parametric custom garments), Pleated Skirt, Shorts.

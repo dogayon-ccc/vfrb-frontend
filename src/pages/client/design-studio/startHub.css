@@ -103,3 +103,7 @@
 .ds-hub-pics{display:flex;flex-wrap:wrap;gap:8px;}
 .ds-hub-pics figure{margin:0;flex:1 1 120px;min-width:0;text-align:center;font-size:12px;}
 .ds-hub-pics img{width:100%;max-height:200px;object-fit:contain;background:#fff;border-radius:6px;}
+
+/* Template card kind: single garment, uniform set or dress (applied by the picker patch). */
+.ds-pick-kind { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; font: 600 11px/16px var(--cx-sans); background: rgb(255 255 255 / .94); color: #0b2b33; }
+.ds-pick-kind[data-editor="panels"] { background: #0e7c86; color: #fff; }
