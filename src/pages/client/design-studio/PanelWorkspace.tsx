@@ -411,7 +411,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
         {!narrow && (
           <div className="ps-seg ps-righttabs" role="group" aria-label="Inspector pages">
             <button type="button" aria-pressed={rightTab === 'design'} onClick={() => setRightTab('design')}>Design</button>
-            <button type="button" aria-pressed={rightTab === 'scene'} onClick={() => setRightTab('scene')}>Scene and export</button>
+            <button type="button" aria-pressed={rightTab === 'scene'} onClick={() => setRightTab('scene')}>Scene &amp; export</button>
           </div>
         )}
         {trace && setTrace && <TraceControls trace={trace} setTrace={setTrace} overOnly />}

@@ -356,7 +356,7 @@ function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
         onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', panel editor' : ''}`}>
         <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={cardPick(fam)}/><TierChip tier={tier}/></span>
         <strong>{garmentLabel(fam.id)}</strong>
-        {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Flat-panel editor</span>}
+        {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Panel editor</span>}
         <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tier]} short/></span>
       </button>
     </li>

@@ -320,3 +320,63 @@ input[type="color"].ps-chip { padding: 2px; background: transparent; }
 .ps-checks li { padding-left: 1.25rem; position: relative; }
 .ps-checks li::before { content: '✓'; position: absolute; left: 0; color: var(--ps-thread); font-weight: 700; }
 .ps-checks li[data-level="warn"]::before { content: '!'; color: #b45309; }
+
+/* ── One Studio, two editors (Account 1, 2026-12) ──
+   Presentation only. The panel editor's floating controls take the Studio's own chrome (dark teal, mint when active), like the classic editor's stage bar.
+   The cutting mat stays light on purpose: garment colour is judged against a neutral stage. Nothing here touches geometry, assets, colour keys or spot ids. */
+
+/* The tool rail is one column. Its Shapes and Trims buttons used to sit side by side (two columns, about 125px), and the pieces' left padding that was meant to clear it
+   lost to the more specific `.ps-panel:first-of-type .ps-host` rule, so the rail covered the viewer-left sleeve. */
+.ps-rail .ps-bar-menu { display: flex; flex-direction: column; gap: 0.15rem; }
+@media (min-width: 901px) {
+  .ps-panel:first-of-type .ps-host { padding-left: 6.25rem; }
+  .ps-panel + .ps-panel .ps-host { padding-left: 1rem; } /* the second panel of a side-by-side pair has no rail beside it */
+}
+
+/* The zoom bar and the sleeve/side pills stay inside the 2D pane when the 3D pane shares the stage. */
+.ps-zoom { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 1.5rem); }
+.ps-stage[data-split="true"] .ps-zoom { max-width: calc(60% - 1rem); }
+.ps-stage[data-split="true"] > .ps-stagebar { max-width: calc(60% - 1rem); }
+.ps-stage { container: psstage / inline-size; }
+@container psstage (max-width: 600px) {
+  .ps-stage[data-split="true"] > .ps-stagebar { flex-wrap: wrap; justify-content: center; row-gap: 0.35rem; }
+  .ps[data-embedded="1"] .ps-stage[data-split="true"] .ps-panel { padding-top: 6.25rem; }
+  .ps[data-embedded="1"] .ps-stage[data-split="true"] .ps-panel .ps-state--hint { top: 6.5rem; }
+}
+
+/* Inspector tabs: one line each, so "Scene & export" never wraps into a taller tab than "Design". */
+.ps-righttabs button { white-space: nowrap; font-size: 0.875rem; padding: 0 0.5rem; }
+
+/* Floating controls = Studio chrome. */
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-selbar, .ps-bar-pop, .ps-stagebar .ps-seg) {
+  --ps-ink: #eaf6f4; --ps-ink-2: #a9c7c4; --ps-line: rgba(255, 255, 255, 0.16);
+  background: var(--vf-chrome, #072226); color: var(--ps-ink); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--cx-r-lg, 14px); box-shadow: 0 8px 22px rgba(4, 17, 23, 0.28);
+}
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop, .ps-stagebar .ps-seg) button { color: var(--ps-ink); border-radius: var(--cx-r-md, 10px); }
+.ps[data-embedded="1"] .ps-selbar button { color: var(--ps-ink); }
+.ps[data-embedded="1"] .ps-selbar .ps-selbar-danger { color: #ff8d8d; }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop, .ps-selbar) button:hover:not(:disabled),
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, 0.09); }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop) button[aria-pressed="true"],
+.ps[data-embedded="1"] .ps-rail button[aria-expanded="true"],
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button[aria-pressed="true"] { background: var(--vf-mint, #02c39a); color: #072226; }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom) button:disabled { opacity: 0.4; }
+.ps[data-embedded="1"] .ps-trims::after { color: var(--vf-mint, #02c39a); }
+.ps[data-embedded="1"] .ps-trims[aria-expanded="true"]::after { color: #072226; }
+.ps[data-embedded="1"] .ps-bar-flag { border-color: rgba(255, 255, 255, 0.28); }
+.ps[data-embedded="1"] .ps-bar-pop small { color: var(--ps-ink-2); }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-selbar, .ps-bar-pop, .ps-stagebar) :focus-visible { outline: 2px solid var(--vf-mint, #02c39a); outline-offset: 2px; }
+.ps[data-embedded="1"] .ps-stagebar .ps-seg { overflow: hidden; }
+@media (max-width: 900px) { .ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-stagebar .ps-seg) { box-shadow: none; } }
+
+/* Stage pills never wrap their labels; in a narrow pane they tighten instead of breaking "Short sleeve" over two lines. */
+.ps-stagebar .ps-seg button { white-space: nowrap; }
+@container psstage (max-width: 760px) {
+  .ps-stage[data-split="true"] > .ps-stagebar { gap: 0.35rem; }
+  .ps-stage[data-split="true"] > .ps-stagebar .ps-seg button { padding: 0 0.55rem; font-size: 0.8125rem; }
+}
+
+/* A sleeve pill that opens the standard editor carries a small tag, so the switch of editor is never a surprise. */
+.ps-seg-tag { margin-left: 0.4rem; padding: 0.05rem 0.35rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.ps-seg button[aria-pressed="true"] .ps-seg-tag { opacity: 1; }
