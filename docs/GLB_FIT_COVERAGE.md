@@ -230,3 +230,9 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 2. `node tools/bake/auto-tune.mjs <file.glb>` screens armhole cuts with the real baker and prints the cleanest candidates (one piece each, sleeves 4-30% of the area). It never registers anything.
 3. Look at the winner's panels, bake it with `bake-asset.mjs` into `public/studio-assets/<dir>`, register it in `studioAssets.ts` (rights_pending) and run the checks.
 4. "none clean" means the arms hang against the torso: that GLB needs an A-pose source, not a different cut.
+
+## Update 2026-12-15: Maternity Tunic Dress (female, 3/4)
+- Source: Meshy free-plan GLB generated 2026-12-14 from a VFRB photo; geometry only, so `tools/bake/add-uv.mjs` added normals and a planar front/back UV (geometry unchanged). Rights stay `rights_pending` until the licence is documented.
+- Baked with `meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 })`; opens in the panel editor under `VITE_STUDIO_PILOT=1`.
+- Not baked: Belted Shift Dress (Elegant Beige Belted Dress) because the belt leaves stepped notches at the waist cut.
+- Fused top+bottom GLBs (Gray Pantsuit, Midnight Peplum Suit, Security Uniform, Brown Shirt and Black Pants) are one mesh with no UVs; they cannot be split honestly. Regenerate top-only and bottom-only from cropped single-garment photos (A-pose).
