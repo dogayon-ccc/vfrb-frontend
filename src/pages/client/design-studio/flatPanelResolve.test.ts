@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { UV_BAKED_ASSETS, uvBakedAssetFor } from './studioAssets';
 
-const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress'];
+const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks"];
 const nameOf = (a: any) => NAMES.find(n => a.garment.test(n))!;
 
 describe('flat-panel resolution (saved designs reopen on the same asset)', () => {

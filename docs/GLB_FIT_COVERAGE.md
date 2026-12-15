@@ -236,3 +236,9 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 - Baked with `meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 })`; opens in the panel editor under `VITE_STUDIO_PILOT=1`.
 - Not baked: Belted Shift Dress (Elegant Beige Belted Dress) because the belt leaves stepped notches at the waist cut.
 - Fused top+bottom GLBs (Gray Pantsuit, Midnight Peplum Suit, Security Uniform, Brown Shirt and Black Pants) are one mesh with no UVs; they cannot be split honestly. Regenerate top-only and bottom-only from cropped single-garment photos (A-pose).
+
+## Update 2026-12-15: Barong Shirt, Two-Tone Shirt, Men's Slacks
+- Meshy free-plan GLBs generated 2026-12-15 from cropped VFRB photos (geometry only; planar UV via `tools/bake/add-uv.mjs`). Rights stay `rights_pending`.
+- Barong Shirt (male, Short) and Two-Tone Shirt (male, Short): `meshyTop(... { ax: 0.46, ay: -0.12, k: 0.1 })`. Collar and placket stay in the body panel. A small armpit hook remains (source geometry). The Two-Tone shoulder stripes are texture, not geometry.
+- Men's Slacks (male): plane-cut legs and waistband like Pants. Known defect: the source mesh has the legs spread wide apart, so the 3D stance is wider than a real trouser and the right hem is ragged.
+- Not baked: Sapphire Square Neck Dress (bottom geometry is malformed) and the Two-Tone Tracksuit (flat-lay source: four flat copies, depth 0.11, 8 components).
