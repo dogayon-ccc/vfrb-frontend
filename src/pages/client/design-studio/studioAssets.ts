@@ -93,8 +93,8 @@ const MANDARIN_SHORT_FEMALE_PILOT = authored({
 const ROUNDNECK_SHORT_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.roundneck-short-female-meshy.pilot01', dir: 'roundneck-short-female-meshy-pilot01', garment: /^round.?neck$/i, slug: 'round-neck-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: 'd24913b9a5aeb81f2063910be2734ee7bc28b13071c2b95fadfdf906cbbccb49', manifest: '9fcab016dac5d2ce17cc324a5e25e9baccc3d60e1e2389d3d6c75e00abc68765', front: 'aa3dab34e55872f27e94ec42a2331ecc0a8c61592a06e4df584359faf0be658b', back: 'f90575aa9b5730265a88455b29fd0913f25943ee34a7e4d18b9f4b06c1b41d00' },
-  frames: { front: { x0: -0.38451, x1: 0.38451, y0: -0.38852, y1: 0.38852 }, back: { x0: -0.38451, x1: 0.38451, y0: -0.38852, y1: 0.38837 } }, scale: 1.29, y: -0.05,
+  sha: { glb: '8985c4d53d0cd42185ee3d85cfd17b5e30843477c9269b1580ab8ac482365bb9', manifest: '818f03cc708580eaa81effaa922c90e2a60e89585294fb5c2980b566eaf3a631', front: 'f02bccbdaeedeaa5db0973482ecbe3521fcad2998e779ef5a0b4e99bfc40433a', back: '7e1d3ecb2b15ccdac9cd3646fe874190c7bb6bdfcfdb8e65a76227b546d90188' },
+  frames: { front: { x0: -0.38451, x1: 0.38451, y0: -0.38852, y1: 0.38852 }, back: { x0: -0.38441, x1: 0.38451, y0: -0.38852, y1: 0.38837 } }, scale: 1.29, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const BUTTONDOWN_LONG_FEMALE_PILOT = authored({
