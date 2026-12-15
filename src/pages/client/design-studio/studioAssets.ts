@@ -126,7 +126,7 @@ const BARONG_MALE_PILOT = authored({
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const TWOTONE_MALE_PILOT = authored({
-  shade: true, id: 'vfrb.twotone-male-meshy.pilot01', dir: 'twotone-male-meshy-pilot01', garment: /^two-tone shirt$/i, slug: 'twotone-male', sleeve: 'Short', fits: ['male'],
+  shade: true, id: 'vfrb.twotone-male-meshy.pilot01', dir: 'twotone-male-meshy-pilot01', garment: /^two-tone shirt$/i, slug: 'twotone-male', sleeve: '', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar and placket stay part of the body panel; Meshy free-plan source with a planar-projected UV'],
   sha: { glb: 'aa5a95430d6ecd5f423d4a1966650c11dd431bd48c437e06c7de391046eb28d2', manifest: '6d43a3172af1b9586124651367bc36d24d9dba559f9155fa790d95ae8fdb8c3d', front: '6a8f0e66e73904156cce72b97d9e19c27c2154295181909e1f6bcabb4038bea7', back: '94aac2b9c327b551540d6fde4727c792bd749bad2038694315bc9f1f4509b25f' },
   frames: { front: { x0: -0.83001, x1: 0.84231, y0: -0.94738, y1: 0.94447 }, back: { x0: -0.84187, x1: 0.82993, y0: -0.94899, y1: 0.94733 } }, scale: 0.52, y: -0.05,

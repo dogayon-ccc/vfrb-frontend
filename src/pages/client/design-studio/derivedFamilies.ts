@@ -92,7 +92,6 @@ export const REMOVED_DERIVED = {
   'pantsuit-notch-short-gray-top': ['Short-Sleeve Notch Jacket', `${PLANE_CUT_TOP}; rebuilt as a parametric family (customGarment PARAM_FAMILIES)`],
   'peplum-set-navy-top': ['Peplum Top', `${PLANE_CUT_TOP}; rebuilt as a parametric family (customGarment PARAM_FAMILIES)`],
   'polo-barong-brown-top': ['Barong Shirt', `${PLANE_CUT_TOP}; rebuilt as a parametric family (customGarment PARAM_FAMILIES)`],
-  'shirt-two-tone-gpc-top': ['Button-Down', PLANE_CUT_TOP],
   'set-pinstripe-pants-top': ['Blazer', PLANE_CUT_TOP],
   'set-pinstripe-skirt-top': ['Blazer', PLANE_CUT_TOP],
   'blouse-pleated-bib-white': ['Blouse', 'flattened hanger scan with the neck opening partly closed (opening_cover 0.138)'],
