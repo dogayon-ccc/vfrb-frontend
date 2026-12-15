@@ -112,7 +112,7 @@ const DRESS_BIR_PILOT = authored({
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const DRESS_MATERNITY_PILOT = authored({
-  shade: true, id: 'vfrb.dress-maternity-meshy.pilot01', dir: 'dress-maternity-meshy-pilot01', garment: /^maternity tunic dress$/i, slug: 'dress-maternity-female', sleeve: '3/4', fits: ['female'],
+  shade: true, id: 'vfrb.dress-maternity-meshy.pilot01', dir: 'dress-maternity-meshy-pilot01', garment: /^maternity tunic dress$/i, slug: 'dress-maternity-female', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'one-piece dress: short sleeves are cut from the one mesh; Meshy free-plan source with a planar-projected UV'],
   sha: { glb: 'feca76207c1b101f63062bb03a16fde6cd76a14051ebc5016d963956e02c5101', manifest: '1beb53a96d074b5080fce43407874756e798ebbd0e751df99dab2b3273549137', front: 'eb84f4abe820220e71e73e43a39a24c0e170c7a8facaae3591b49fac952af74e', back: 'b6f44c723dceda76177134ad2bca4f9990413a18b079d02fce3fc9002c036891' },
   frames: { front: { x0: -0.60184, x1: 0.60694, y0: -0.93767, y1: 0.94681 }, back: { x0: -0.60694, x1: 0.60291, y0: -0.95105, y1: 0.94717 } }, scale: 0.52, y: -0.05,
@@ -318,7 +318,7 @@ export function flatPanelNote(d: DesignSignals & { garment?: string | null; slee
   if (uvBakedAssetFor(d.garment, d.sleeve, d.fit, allowPending)) {
     if (bakedAssetForDesign(d, faces, allowPending)) return null;
     const why = d.inspirationId ? 'it was started from a template or reference photo' : (faces?.front?.length || faces?.back?.length) ? 'it has logos, text or shapes on the classic canvas' : 'it uses a pattern';
-    return `This garment has a panel editor, but this design is in the standard editor because ${why}. Start a new design to use the panel editor.`;
+    return `This garment has a panel editor, but this design is in the 2D editor because ${why}. Start a new design to use the panel editor.`;
   }
   const combos = bakedCombosFor(d.garment, allowPending);
   if (!combos.length) return null;
@@ -326,7 +326,7 @@ export function flatPanelNote(d: DesignSignals & { garment?: string | null; slee
   const bySleeve = new Map<string, string[]>();
   for (const c of combos) bySleeve.set(c.sleeve ? `${c.sleeve} sleeve` : 'one length', [...(bySleeve.get(c.sleeve ? `${c.sleeve} sleeve` : 'one length') ?? []), FIT[c.fit] ?? c.fit]);
   const list = [...bySleeve].map(([sl, fits]) => `${[...new Set(fits)].join(', ')} (${sl})`).join('; ');
-  return `The panel editor for ${d.garment} covers ${list}. This fit or style uses the standard editor.`;
+  return `The panel editor for ${d.garment} covers ${list}. This fit or style opens in the 2D editor.`;
 }
 
 export interface AssetRef { assetId: string; assetVersion: string; mappingHash: string }

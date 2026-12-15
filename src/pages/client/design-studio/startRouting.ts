@@ -1,4 +1,5 @@
 // One place that says which editor each start path lands in, so the picker, model library and docs cannot disagree.
+import { EDITOR_LABEL, CHIP_LABEL } from './editorLabels';
 import { CATALOG, FAMILY_BY_NAME, applyGarment } from './garmentCatalog';
 import { ENTRIES, openTarget } from './designGallery';
 import { uvBakedAssetFor, pilotEnabled } from './studioAssets';
@@ -40,10 +41,10 @@ export function routingMatrix(allowPending = pilotEnabled()): MatrixRow[] {
     if (!FAMILY_BY_NAME[fam.id]) continue;
     for (const sleeve of fam.styles.length ? fam.styles : [null]) for (const fit of fam.fits.length ? fam.fits : [null]) {
       const panels = !!uvBakedAssetFor(fam.id, sleeve, fit, allowPending);
-      rows.push({ path: 'scratch', name: fam.displayName, sleeve, fit, editor: panels ? 'panels' : 'classic', label: panels ? 'Flat panels + 3D' : 'Classic 2D editor' });
+      rows.push({ path: 'scratch', name: fam.displayName, sleeve, fit, editor: panels ? 'panels' : 'classic', label: panels ? EDITOR_LABEL.panels : EDITOR_LABEL.classic });
     }
   }
-  for (const c of modelLibrary(allowPending)) rows.push({ path: 'model', name: c.name, sleeve: c.sleeve, fit: c.fit, editor: c.kind === 'panels' ? 'panels' : 'classic', label: c.kind === 'panels' ? 'Flat panels + 3D' : '3D preview only' });
-  for (const d of ENTRIES as any[]) { const r = templateRoute(d, allowPending); rows.push({ path: 'template', name: `${r.name} [${KIND_LABEL[r.kind]}]`, sleeve: r.top?.sleeve ?? null, fit: r.top?.fit ?? null, editor: r.editor, label: r.bottom ? `top ${r.top!.panels ? 'panels' : 'classic'}, bottom ${r.bottom.panels ? 'panels' : 'classic'}` : r.editor === 'inspiration' ? 'Inspiration only' : r.editor === 'panels' ? 'Flat panels + 3D' : 'Classic 2D editor' }); }
+  for (const c of modelLibrary(allowPending)) rows.push({ path: 'model', name: c.name, sleeve: c.sleeve, fit: c.fit, editor: c.kind === 'panels' ? 'panels' : 'classic', label: c.kind === 'panels' ? EDITOR_LABEL.panels : EDITOR_LABEL.model });
+  for (const d of ENTRIES as any[]) { const r = templateRoute(d, allowPending); rows.push({ path: 'template', name: `${r.name} [${KIND_LABEL[r.kind]}]`, sleeve: r.top?.sleeve ?? null, fit: r.top?.fit ?? null, editor: r.editor, label: r.bottom ? `top: ${r.top!.panels ? CHIP_LABEL.panels : CHIP_LABEL.classic}; bottom: ${r.bottom.panels ? CHIP_LABEL.panels : CHIP_LABEL.classic}` : r.editor === 'inspiration' ? EDITOR_LABEL.reference : r.editor === 'panels' ? EDITOR_LABEL.panels : EDITOR_LABEL.classic }); }
   return rows;
 }
