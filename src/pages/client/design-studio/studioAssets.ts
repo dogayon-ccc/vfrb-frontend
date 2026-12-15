@@ -153,6 +153,20 @@ const ASYMBLOUSE_FEMALE_PILOT = authored({
   frames: { front: { x0: -0.89227, x1: 0.89331, y0: -0.95017, y1: 0.94177 }, back: { x0: -0.89377, x1: 0.89378, y0: -0.94716, y1: 0.95001 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
+const NOTCHJACKET_PILOT = authored({
+  shade: true, id: 'vfrb.notchjacket-female-meshy.pilot01', dir: 'notchjacket-female-meshy-pilot01', garment: /^short-sleeve notch jacket$/i, slug: 'notchjacket-female', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve notch jacket: collar and lapel stay part of the body panel; derived single-garment GLB from a VFRB photo'],
+  sha: { glb: '6cd2640cf0f3e69d2cd7210d67ac1457ffad8aa95780928010c82743168f4947', manifest: '329f13229ea5674df7889e0db20eaf2de85297b4dc23282d17b5a9bf50a1fd46', front: '42527c892d5f3d1db72de1ad2f2dd9d40e559bdfcf43f69c306a9904c9199c48', back: '27a33309aaa36f72c696fef687bcac64bc241259abf4dd690a2e5ce4b1e64bdb' },
+  frames: { front: { x0: -0.80804, x1: 0.80829, y0: -0.95, y1: 0.94687 }, back: { x0: -0.80829, x1: 0.80804, y0: -0.95, y1: 0.95 } }, scale: 0.52, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+const PEPLUM_PILOT = authored({
+  shade: true, id: 'vfrb.peplum-female-meshy.pilot01', dir: 'peplum-female-meshy-pilot01', garment: /^peplum top$/i, slug: 'peplum-female', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve peplum top: the peplum stays part of the body panel; derived single-garment GLB from a VFRB photo'],
+  sha: { glb: '7838448bdb94141299da6d125d11f52aeb3d4b529ac0ddee793c854761859e1d', manifest: '8aa5f75fedbd8b24ba5b936024c56c9812035415fb75b44db15a4576de96a43d', front: 'b8affef037f80f389c300fa96889a6a68689c00b79c20a50036064f4374ea434', back: 'f1cc28fa04856d4130c36791ef30d34d5f37e6a00a70858fa8577f7fd51a1705' },
+  frames: { front: { x0: -0.95261, x1: 0.95261, y0: -0.95, y1: 0.94998 }, back: { x0: -0.95261, x1: 0.95261, y0: -0.95, y1: 0.94742 } }, scale: 0.52, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
 const BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
@@ -279,7 +293,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, NOTCHJACKET_PILOT, PEPLUM_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

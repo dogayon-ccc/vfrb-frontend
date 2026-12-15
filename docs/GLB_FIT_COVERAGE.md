@@ -245,4 +245,5 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 
 ## Update 2026-12-15 (2): Jack Shirt, Asymmetric Collar Blouse
 - Both baked from existing single-garment GLBs in `vfrb-derived` with `meshyTop(... { ax: 0.46, ay: -0.12, k: 0.1 })`; collars stay in the body panel; a small armpit hook remains (source geometry). `rights_pending`.
-- Screened and NOT registered: Round Neck Tunic Blouse (right sleeve leaves a sliver and the waist steps), Open-Front Blazer (not screened yet).
+- Screened and NOT registered: Round Neck Tunic Blouse (right sleeve leaves a sliver and the waist steps), Open-Front Blazer (screened: the open front leaves no closed body to cut; not registered).
+- Flat panels added Dec 16: Short-Sleeve Notch Jacket (female, Short) and Peplum Top (female, Short) from derived single-garment GLBs, cut with the A-pose armhole line; Round Neck Short Female re-cut (ax .20, ay .03, k .30) so the sleeves are full pieces ending at the armpit. Not BROWSER-VERIFIED.
