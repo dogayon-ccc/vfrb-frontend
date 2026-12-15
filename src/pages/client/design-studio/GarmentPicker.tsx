@@ -29,6 +29,7 @@ import './studioGallery.css';
 import './studioPickerRog.css';
 import { bakedSleevesFor, bakedCombosFor, pilotEnabled, uvBakedAssetFor, UV_BAKED_ASSETS } from './studioAssets';
 import PanelThumb from './PanelThumb';
+import { templateKind, templateRoute, KIND_LABEL } from './startRouting';
 
 const PHOTO_BADGE = { reference: Eye, 'editable-2d': Square, '2d-3d-approx': Box, '2d-3d': CheckCircle2 };
 const PHOTO_LABEL = Object.fromEntries(Object.entries(TIER_LABEL).map(([k, t]) => [k, t.label]));
@@ -291,7 +292,7 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
         {shown.map((d, i) => (
           <li key={d.id} style={{ '--i': Math.min(i, 8) }}>
             <button type="button" className="ds-pick-card" onClick={() => setPreview(d)} title={TIER_LABEL[tierOf(d)].note} aria-label={`${d.label}, ${PHOTO_LABEL[tierOf(d)]}`}>
-              <span className="ds-pick-img"><img src={d.thumb} alt="" loading="lazy" decoding="async"/><TierChip tier={tierOf(d)}/></span>
+              <span className="ds-pick-img"><img src={d.thumb} alt="" loading="lazy" decoding="async"/><TierChip tier={tierOf(d)}/><span className="ds-pick-kind" data-kind={templateKind(d)} data-editor={templateRoute(d).editor}>{KIND_LABEL[templateKind(d)]}{templateRoute(d).editor === 'panels' ? ' · panel editor' : ''}</span></span>
               <strong>{garmentLabel(d.label)}</strong>
               <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tierOf(d)]} short/></span>
             </button>
