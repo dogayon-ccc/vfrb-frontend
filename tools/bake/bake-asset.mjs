@@ -237,7 +237,8 @@ export function writeGlb(parts, srcJson) {
 }
 
 export async function bake(name, glbFile, spec = null) {
-  const g = spec ?? GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
+  let g = spec ?? GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
+  if (process.env.VFRB_EXPLODED !== "1" && g.layout) { const { layout, ...rest } = g; g = rest; } // assembled flat view: pieces sit where they are sewn
   const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts, derived } = g.derive ? await deriveParts(glbFile, g.derive) : await readGarmentGlb(glbFile);
   const { parts, fixed } = repairInsideOut(srcParts, g), bytes = writeGlb(parts, srcJson), glbSha = sha(bytes);
   const panels = [], shadeTris = { front: [], back: [] }, svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside

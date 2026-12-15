@@ -101,7 +101,9 @@ for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of [
   const rings = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/ d="M([^"]+)Z"/g)].map(m => m[1].split(' L').map(p => p.split(',').map(Number)));
   const ids = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/<path[^>]*data-panel="([^"]+)"[^>]* d="M([^"]+)Z"/g)].map(m => m[1].split('.')[0]);
   const base = rings.map((r, i) => [r, ids[i]]).filter(([, n]) => !(a.parts.find(x => x.node === n)?.detail) && !['fly', 'drawstring', 'waistband', 'cuffs', 'collar'].includes(n)); // collar sits in a notch of the body, so the shrink-to-centre test would hit the shared seam; pockets, fly, drawstring and the waistband/cuff bands sit on top of a base piece by construction
-  ok(base.length >= 1 && base.every(([r], i) => base.every(([o], j) => i === j || !shrink(r).some(p => inside(p, o)))), `${a.id}: ${v} base flat pieces do not overlap`);
+  // pieces sit side by side in the assembled view, so they may share a seam: they fail only when more than 3% of a piece lies inside another
+  const share = (r, o) => { const xs = r.map(p => p[0]), ys = r.map(p => p[1]); let n = 0, hit = 0; for (let i = 0; i < 48; i++) for (let j = 0; j < 48; j++) { const q = [Math.min(...xs) + (i + 0.5) * (Math.max(...xs) - Math.min(...xs)) / 48, Math.min(...ys) + (j + 0.5) * (Math.max(...ys) - Math.min(...ys)) / 48]; if (inside(q, r)) { n++; if (inside(q, o)) hit++; } } return n ? hit / n : 0; };
+  ok(base.length >= 1 && base.every(([r], i) => base.every(([o], j) => i === j || share(r, o) < 0.03)), `${a.id}: ${v} base flat pieces do not overlap`);
 }
 
 // The _l part sits on the canvas left (the viewer's left = the wearer's right) exactly when lrSwap is set; xMirror flips the SVG x axis.
