@@ -1,4 +1,6 @@
 
+import ListPager from '../../components/admin/ListPager';
+import usePaged from '../../hooks/usePaged';
 import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
@@ -203,7 +205,10 @@ export default function AdminInventory() {
         && (!q || m.material_name?.toLowerCase().includes(q) || m.material_code?.toLowerCase().includes(q) || m.category?.toLowerCase().includes(q)))
       .sort((a, b) => FLAG_RANK[flagOf(a)] - FLAG_RANK[flagOf(b)] || String(a.material_name).localeCompare(String(b.material_name)));
   }, [materials, search, cat, filter]);
-  const keys = useListKeys({ count: tab === 'stock' && !counting ? filtered.length : 0 });
+  const pagedStock = usePaged(filtered, `${search}|${cat}|${filter}`);
+  const stockRows = counting ? filtered : pagedStock.rows;
+  const pagedLogs = usePaged(logs, 'logs');
+  const keys = useListKeys({ count: tab === 'stock' && !counting ? stockRows.length : 0 });
 
   const entries = Object.entries(counted).filter(([, v]) => v !== '' && Number(v) >= 0);
   const fmtLog = (d) => d ? new Date(d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}) : '—';
@@ -325,13 +330,13 @@ export default function AdminInventory() {
                   <button className="adm-btn" onClick={exitCount} disabled={saving}>Cancel</button>
                   <button className="adm-btn primary" onClick={saveCounts} disabled={saving || !entries.length} style={{ minHeight:44 }}>{saving ? 'Saving…' : `Save ${entries.length} count${entries.length===1?'':'s'}`}</button>
                 </span></>
-            : <span>{filtered.length} of {materials.length} materials<span className="inv-col-bar"> · bar full at 2× reorder point, tick = reorder point</span></span>}>
+            : <><ListPager paged={pagedStock} label="Stock pages" noun="materials" /><p className="inv-col-bar adm-note">Bar full at 2× reorder point, tick = reorder point.</p></>}>
           <thead><tr>
             <th>Material</th><th className="num">On hand</th><th className="inv-col-bar">Stock</th><th className="num inv-col-reo">Reorder at</th><th>Flag</th>
             {counting && <><th className="num">Counted</th><th className="num">Variance</th></>}
           </tr></thead>
           <tbody ref={keys.listRef}>
-            {filtered.map((m, i) => {
+            {stockRows.map((m, i) => {
               const f = flagOf(m);
               const sys = Number(m.quantity_in_stock) || 0;
               const v = counted[m.material_id] ?? '';
@@ -386,10 +391,10 @@ export default function AdminInventory() {
       {tab==='logs' && !isStation() && (
         <DataTable label="Transaction log" dense mobileCards loading={loading} rows={8} isEmpty={logs.length === 0}
           empty={<EmptyState title="No transactions yet" />}
-          footer={logs.length > 30 ? <span>Latest 30 of {logs.length}</span> : null}>
+          footer={<ListPager paged={pagedLogs} label="Transaction pages" noun="transactions" />}>
           <thead><tr><th>Material</th><th>Type</th><th className="num">Change</th><th>Reason</th><th>Date</th><th>By</th></tr></thead>
           <tbody>
-            {logs.slice(0,30).map((l,i)=>{
+            {pagedLogs.rows.map((l,i)=>{
               const tc = TYPE_CFG[l.type] ?? { color:'var(--text-subtle)', bg:'var(--bg-surface)' };
               return (
                 <tr key={l.log_id??i}>

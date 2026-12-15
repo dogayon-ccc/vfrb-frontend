@@ -286,6 +286,16 @@ t('guide panel is portaled, pages are named like the sidebar, and screenshot def
   assert.match(src('src/pages/admin/Invoice.tsx'), /useCompany\(\)/); assert.match(src('src/components/admin/DeliveryReceipt.tsx'), /useCompany\(\)/);
 });
 
+t('inventory and QC history use the shared pager, and admin tables no longer scroll inside a box', () => {
+  const inv = src('src/pages/admin/Inventory.tsx');
+  assert.match(inv, /<ListPager paged=\{pagedStock\}/); assert.match(inv, /<ListPager paged=\{pagedLogs\}/);
+  assert.match(inv, /const stockRows = counting \? filtered : pagedStock\.rows/); assert.doesNotMatch(inv, /logs\.slice\(0,30\)/);
+  const qc = src('src/pages/admin/QCChecklist.tsx');
+  assert.match(qc, /<Pagination always page=\{page\}/); assert.doesNotMatch(qc, /Load more/); assert.match(qc, /setRows\(r\.data\.data\)/);
+  const css = src('src/styles/admin.css');
+  assert.match(css, /\.adm-shell \.ui-table-scroll\{max-height:var\(--ui-table-max,none\)\}/); assert.match(css, /\.adm-sheet-foot\{[^}]*box-shadow/);
+});
+
 // ---- Stage order
 t('stage order is Pattern, Cutting, Segregation, Sewing, QC, Pressing, Packing', () => {
   const want = ['pattern', 'cutting', 'segregation', 'sewing', 'qc', 'pressing', 'packing'];

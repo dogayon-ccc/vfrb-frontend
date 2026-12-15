@@ -1,4 +1,5 @@
 // QC history (read-only): every submitted checklist from GET /api/admin/qc-checklists. New checks are recorded in Daily Output Log at the QC stage.
+import Pagination from '../../components/ui/Pagination';
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -14,6 +15,7 @@ export default function AdminQCChecklist() {
   const [rows, setRows] = useState([]);
   const [page, setPage] = useState(1);
   const [last, setLast] = useState(1);
+  const [count, setCount] = useState({ total: 0, from: 0, to: 0 });
   const [result, setResult] = useState('');
   const [orderQ, setOrderQ] = useState('');
   const [loading, setLoading] = useState(true);
@@ -23,7 +25,7 @@ export default function AdminQCChecklist() {
   const load = useCallback((p = 1) => {
     setLoading(true); setLoadErr(false);
     axios.get('/api/admin/qc-checklists', { params: { page: p, per_page: 25, result: result || undefined, order_id: orderId || undefined } })
-      .then((r) => { setRows((cur) => (p === 1 ? r.data.data : [...cur, ...r.data.data])); setPage(r.data.current_page); setLast(r.data.last_page); })
+      .then((r) => { setRows(r.data.data); setPage(r.data.current_page); setLast(r.data.last_page); setCount({ total: r.data.total ?? r.data.data.length, from: r.data.from ?? 0, to: r.data.to ?? 0 }); })
       .catch(() => setLoadErr(true)).finally(() => setLoading(false));
   }, [result, orderId]);
   useEffect(() => { load(1); }, [load]);
@@ -70,11 +72,7 @@ export default function AdminQCChecklist() {
             </table>
           </div>
         )}
-        {page < last && (
-          <div style={{ padding: 12, textAlign: 'center' }}>
-            <button className="adm-btn" onClick={() => load(page + 1)} disabled={loading}>{loading ? 'Loading…' : 'Load more'}</button>
-          </div>
-        )}
+        {!loadErr && rows.length > 0 && <Pagination always page={page} pages={last} onPage={load} busy={loading} label="QC history pages" total={count.total} from={count.from} to={count.to} noun="checklists" />}
       </Panel>
     </>
   );
