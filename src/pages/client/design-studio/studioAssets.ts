@@ -146,6 +146,13 @@ const JACK_MALE_PILOT = authored({
   frames: { front: { x0: -1.10154, x1: 1.10151, y0: -0.95, y1: 0.95 }, back: { x0: -1.10151, x1: 1.10133, y0: -0.95, y1: 0.95 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
+const ASYMBLOUSE_FEMALE_PILOT = authored({
+  shade: true, id: 'vfrb.asymblouse-female-meshy.pilot01', dir: 'asymblouse-female-meshy-pilot01', garment: /^asymmetric collar blouse$/i, slug: 'asymblouse-female', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve blouse: asymmetric collar stays part of the body panel; derived single-garment GLB from a VFRB photo'],
+  sha: { glb: 'b16242fc570b101f2bd7ad5bd07a9050a86d127d4cb7512b3c0b50319e5e56da', manifest: 'f87d36a63cc53f6a4e0ae13165602e356183ccec7355c15338d348150663382c', front: '4227328a1468193de27e684ebca7961261f77d547b6f974c6912923019ebc339', back: 'b42ab94008b757722c35d36beab52285531caf0657a438531e2aa7f6ad18664e' },
+  frames: { front: { x0: -1.09378, x1: 1.09393, y0: -0.95017, y1: 0.95001 }, back: { x0: -1.09377, x1: 1.09401, y0: -0.94999, y1: 0.95001 } }, scale: 0.52, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
 const BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
@@ -272,7 +279,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

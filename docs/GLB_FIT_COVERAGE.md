@@ -242,3 +242,7 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 - Barong Shirt (male, Short) and Two-Tone Shirt (male, Short): `meshyTop(... { ax: 0.46, ay: -0.12, k: 0.1 })`. Collar and placket stay in the body panel. A small armpit hook remains (source geometry). The Two-Tone shoulder stripes are texture, not geometry.
 - Men's Slacks (male): plane-cut legs and waistband like Pants. Known defect: the source mesh has the legs spread wide apart, so the 3D stance is wider than a real trouser and the right hem is ragged.
 - Not baked: Sapphire Square Neck Dress (bottom geometry is malformed) and the Two-Tone Tracksuit (flat-lay source: four flat copies, depth 0.11, 8 components).
+
+## Update 2026-12-15 (2): Jack Shirt, Asymmetric Collar Blouse
+- Both baked from existing single-garment GLBs in `vfrb-derived` with `meshyTop(... { ax: 0.46, ay: -0.12, k: 0.1 })`; collars stay in the body panel; a small armpit hook remains (source geometry). `rights_pending`.
+- Screened and NOT registered: Round Neck Tunic Blouse (right sleeve leaves a sliver and the waist steps), Open-Front Blazer (not screened yet).

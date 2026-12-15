@@ -93,6 +93,7 @@ const GARMENTS = {
   'barong-male-meshy': meshyTop('barong-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'jack-male-meshy': meshyTop('jack-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
+  'asymblouse-female-meshy': meshyTop('asymblouse-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.82, ay: -0.95, k: -0.21, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.22, ay: 0.03, k: 0.35 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
