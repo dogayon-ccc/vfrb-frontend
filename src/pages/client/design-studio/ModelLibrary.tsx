@@ -1,11 +1,13 @@
 // Start from a 3D model: browse the real model files the Studio serves, read what each one supports, then open it in the shared editor.
-import { bakedCombosFor } from './studioAssets';
+import { bakedCombosFor, uvBakedAssetFor, pilotEnabled } from './studioAssets';
 import { useMemo, useState } from 'react';
 import { modelLibrary, zoneLabel, KIND_LABEL, type ModelCard } from './modelCatalog';
 import { hasWebGL } from './webglSupport';
 
 const FIT_LABEL: Record<string, string> = { male: "Men's cut", female: "Women's cut", unisex: 'Unisex' };
-const fitText = (c: ModelCard) => c.fits.map(f => FIT_LABEL[f] ?? f).join(', ');
+// A garment made for one cut has no fit choice in the catalog; the card still names the cut its asset was made for.
+const fitsOf = (c: ModelCard) => (c.fits.length ? c.fits : uvBakedAssetFor(c.family, c.sleeve, null, pilotEnabled())?.fits ?? []);
+const fitText = (c: ModelCard) => fitsOf(c).map(f => FIT_LABEL[f] ?? f).join(', ');
 const subtitle = (c: ModelCard) => [c.sleeve ? `${c.sleeve} sleeve` : '', fitText(c)].filter(Boolean).join(', ');
 
 const FIT_WORD: Record<string, string> = { male: 'Men', female: 'Women', unisex: 'Unisex' };
