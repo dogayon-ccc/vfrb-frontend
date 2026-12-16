@@ -89,3 +89,44 @@ test('the sleeve pill that opens the standard editor says so, and export explain
   const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
   expect(file.suggestedFilename()).toMatch(/\.png$/);
 });
+
+test('the tool rail is one Tab stop; arrows rove inside it and focus stays visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPanelEditor(page);
+  const rail = page.locator('.ps-rail > button, .ps-rail > .ps-bar-menu > button');
+  const stops = () => rail.evaluateAll(els => els.map(e => ({ t: (e as HTMLElement).innerText.split('\n')[0], i: (e as HTMLElement).tabIndex })));
+  const inRail = () => page.evaluate(() => !!document.activeElement?.closest('.ps-rail'));
+  const label = () => page.evaluate(() => (document.activeElement as HTMLElement).innerText.split('\n')[0]);
+
+  // exactly one tool is in the Tab sequence: the selected one
+  expect((await stops()).filter(s => s.i === 0).map(s => s.t)).toEqual(['Select']);
+  expect((await stops()).filter(s => s.i === -1)).toHaveLength(5);
+
+  // Tab leaves the toolbar after its one stop; Shift+Tab comes back to that stop
+  await rail.first().focus();
+  await page.keyboard.press('Tab');
+  expect(await inRail()).toBe(false);
+  await page.keyboard.press('Shift+Tab');
+  expect(await label()).toBe('Select');
+
+  // an arrow moves focus and the Tab stop; the stop is remembered when the toolbar is left and re-entered
+  await page.keyboard.press('ArrowDown');
+  expect(await label()).toBe('Pan');
+  expect((await stops()).filter(s => s.i === 0).map(s => s.t)).toEqual(['Pan']);
+  await page.keyboard.press('Tab');
+  expect(await inRail()).toBe(false);
+  await page.keyboard.press('Shift+Tab');
+  expect(await label()).toBe('Pan');
+
+  // focus is visible on a tool reached by arrow (a mint ring), not just focused
+  const ring = await page.evaluate(() => { const e = document.activeElement as HTMLElement; const cs = getComputedStyle(e); return { fv: e.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor }; });
+  expect(ring.fv).toBe(true);
+  expect(ring.style).not.toBe('none');
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  expect(ring.color).toBe('rgb(2, 195, 154)');
+
+  // a mouse click on a tool makes it the Tab stop and still selects it
+  await page.locator('.ps-rail > button', { hasText: 'Select' }).click();
+  expect((await stops()).filter(s => s.i === 0).map(s => s.t)).toEqual(['Select']);
+  await expect(page.locator('.ps-rail > button', { hasText: 'Select' })).toHaveAttribute('aria-pressed', 'true');
+});

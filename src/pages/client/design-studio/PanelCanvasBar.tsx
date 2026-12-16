@@ -5,6 +5,8 @@ import { SHAPES, type ShapeKind } from './panelArtOps';
 import { TRIMS, TRIM_NOTE, type TrimKind } from './panelTrims';
 
 export type PanelTool = 'select' | 'pan';
+const RAIL = ['select', 'pan', 'image', 'text', 'shapes', 'trims'] as const;
+type RailKey = (typeof RAIL)[number];
 export const ZOOM_MIN = 1, ZOOM_MAX = 4, ZOOM_STEP = 0.25;
 export const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z / ZOOM_STEP) * ZOOM_STEP));
 
@@ -30,30 +32,46 @@ export default function PanelCanvasBar({ tool, setTool, zoom, setZoom, grid, set
     document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
-  // Toolbar pattern: one tab stop, Up/Down (and Home/End) move between the tools; the open Shapes and Trims menus keep their own buttons.
+  // Toolbar pattern with a roving tabindex: the rail is one Tab stop (the selected tool, or the last one focused). Up/Down (and Left/Right on a phone,
+  // where the rail lies flat), Home and End move between the enabled tools. A disabled tool is never a stop or a target. The open Shapes and Trims
+  // menus keep their own buttons in the normal Tab order.
+  const [stop, setStop] = useState<RailKey>(tool);
+  useEffect(() => { setStop(tool); }, [tool]);
+  const enabled = RAIL.filter(k => !(k !== 'select' && k !== 'pan' && disabled));
+  const stopKey = enabled.includes(stop) ? stop : enabled[0];
+  const rove = (k: RailKey) => ({ 'data-tool': k, tabIndex: k === stopKey ? 0 : -1, onFocus: () => setStop(k) });
+  const [flat, setFlat] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 900px)').matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(max-width: 900px)'), on = () => setFlat(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
   const railKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) || (e.target as HTMLElement).closest('.ps-bar-pop')) return;
-    const tools = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(':scope > button, :scope > .ps-bar-menu > button')].filter(b => !b.disabled);
-    const at = tools.indexOf(document.activeElement as HTMLButtonElement);
-    if (at < 0 || !tools.length) return;
+    const target = e.target as HTMLElement;
+    if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key) || target.closest('.ps-bar-pop')) return;
+    const at = enabled.indexOf(target.closest<HTMLElement>('[data-tool]')?.dataset.tool as RailKey);
+    if (at < 0) return;
     e.preventDefault();
-    tools[e.key === 'Home' ? 0 : e.key === 'End' ? tools.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + tools.length) % tools.length].focus();
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? enabled.length - 1 : (at + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length;
+    setStop(enabled[next]);
+    e.currentTarget.querySelector<HTMLElement>(`[data-tool="${enabled[next]}"]`)?.focus();
   };
   return (
     <div className="ps-bar">
-      <div className="ps-rail" role="toolbar" aria-label="Panel tools" aria-orientation="vertical" onKeyDown={railKeys}>
-        <button type="button" title="Select, move and resize artwork" aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{face(MousePointer2, 'Select')}</button>
-        <button type="button" title="Drag the mat to move the panels" aria-pressed={tool === 'pan'} onClick={() => setTool('pan')}>{face(Hand, 'Pan')}</button>
-        <button type="button" title="Add a logo or image to this side" onClick={onImage} disabled={disabled}>{face(ImageIcon, 'Image')}</button>
-        <button type="button" title="Add text to this side" onClick={onText} disabled={disabled}>{face(Type, 'Text')}</button>
+      <div className="ps-rail" role="toolbar" aria-label="Panel tools" aria-orientation={flat ? 'horizontal' : 'vertical'} onKeyDown={railKeys}>
+        <button type="button" {...rove('select')} title="Select, move and resize artwork" aria-pressed={tool === 'select'} onClick={() => setTool('select')}>{face(MousePointer2, 'Select')}</button>
+        <button type="button" {...rove('pan')} title="Drag the mat to move the panels" aria-pressed={tool === 'pan'} onClick={() => setTool('pan')}>{face(Hand, 'Pan')}</button>
+        <button type="button" {...rove('image')} title="Add a logo or image to this side" onClick={onImage} disabled={disabled}>{face(ImageIcon, 'Image')}</button>
+        <button type="button" {...rove('text')} title="Add text to this side" onClick={onText} disabled={disabled}>{face(Type, 'Text')}</button>
         <div className="ps-bar-menu" ref={box}>
-          <button type="button" title="Add a shape" aria-expanded={open === 'shapes'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'shapes' ? '' : 'shapes'))} disabled={disabled}>{face(Shapes, 'Shapes')}</button>
+          <button type="button" {...rove('shapes')} title="Add a shape" aria-expanded={open === 'shapes'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'shapes' ? '' : 'shapes'))} disabled={disabled}>{face(Shapes, 'Shapes')}</button>
           {open === 'shapes' && (
             <div className="ps-bar-pop" role="group" aria-label="Shapes">
               {SHAPES.map(([k, label]) => <button key={k} type="button" onClick={() => { onShape(k); setOpen(''); }}>{label}</button>)}
             </div>
           )}
-          <button type="button" aria-expanded={open === 'trims'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'trims' ? '' : 'trims'))} disabled={disabled} className="ps-trims" title={TRIM_NOTE}>{face(Shirt, 'Trims')}</button>
+          <button type="button" {...rove('trims')} aria-expanded={open === 'trims'} aria-haspopup="true" onClick={() => setOpen(o => (o === 'trims' ? '' : 'trims'))} disabled={disabled} className="ps-trims" title={TRIM_NOTE}>{face(Shirt, 'Trims')}</button>
           {open === 'trims' && (
             <div className="ps-bar-pop" role="group" aria-label="Printed trims" title={TRIM_NOTE}>
               {TRIMS.map(([k, label]) => <button key={k} type="button" onClick={() => { onTrim(k); setOpen(''); }}>{label}</button>)}
