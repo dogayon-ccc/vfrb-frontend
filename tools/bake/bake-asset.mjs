@@ -80,7 +80,7 @@ const GARMENTS = {
   'pantsuit-meshy': {
     layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', glb: 'pantsuit-meshy-pilot01.glb',
-    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1, xAt: 0.025 }, { name: 'leg_r', xSign: 1, xAt: 0.025 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'creased-meshy': {

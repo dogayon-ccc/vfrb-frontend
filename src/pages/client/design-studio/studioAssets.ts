@@ -170,8 +170,8 @@ const PEPLUM_PILOT = authored({
 const PANTSUIT_PILOT = authored({
   shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', garment: /^pantsuit trousers$/i, slug: 'pantsuit-trousers', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'tailored trousers: waistband and two legs are separate panels; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '2a5bdcfce0269fe99cedb4a5aaefafd9b064420e3e5a106488824485346b0e72', manifest: 'aacfdce892e6393414ccee41743998f289b9f8e88ad5143ae23659266e724bff', front: 'a601d66259a5cb02dc38d5fe58070051b13bcc0e53a38cb1c9b0fd61c98b88bd', back: '62db82a841db3f25e4a8e011bdcb3a53d6af25eb320277d91ec82b3b0e3e00fa' },
-  frames: { front: { x0: -0.36296, x1: 0.36707, y0: -0.95177, y1: 0.9726 }, back: { x0: -0.36697, x1: 0.36307, y0: -0.95161, y1: 0.9726 } }, scale: 0.52, y: -0.05,
+  sha: { glb: '805420dc56376d4e457538be90a754a1257f176e0e9e89627b27085594ce8c84', manifest: '376eed1c29119ab06a1a83844a1e2c628bb1ddad0e23e3d66b748468c06bf106', front: '98635dbf85c48f3679d8785320278c20a2ed414af3bda9bf080b86808129e688', back: 'fedcda99f7793a9c1a732c44347e95821d44d97817321fcb86287a82d1537ffd' },
+  frames: { front: { x0: -0.36296, x1: 0.36697, y0: -0.95177, y1: 0.9726 }, back: { x0: -0.36697, x1: 0.36296, y0: -0.95161, y1: 0.9726 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const CREASED_PILOT = authored({

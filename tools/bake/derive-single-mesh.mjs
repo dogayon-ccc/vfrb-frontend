@@ -34,6 +34,7 @@ function clip(poly, axis, at, keep) {
   return out;
 }
 
+// xAt: x of the leg split when the source is off-centre (default 0)
 // spec: { crop?: fraction, pair?: -1|1, band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
 // A cut is [axis, at, keep] (axis 0 = x, 1 = y, or [wx, wy] for a slanted plane; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
 export async function deriveParts(file, spec) {
@@ -59,7 +60,7 @@ export async function deriveParts(file, spec) {
   const cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, regions = [];
   if (spec.band) regions.push({ name: spec.band.name, any: [[[1, cutY, 1]]] });
   for (const r of spec.rest) {
-    const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, 0, r.xSign]] : []), ...(r.cut ?? [])];
+    const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, r.xAt ?? 0, r.xSign]] : []), ...(r.cut ?? [])];
     regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]) });
   }
   const parts = [], sourceTris = index.length / 3;
