@@ -1,3 +1,5 @@
+import { deliveryProgress } from './deliveryQty.ts';
+
 export const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
 export type Breakdown = Record<string, Record<string, number>>;
 
@@ -18,9 +20,9 @@ export function sizeLines(breakdown: Breakdown | null | undefined, deliveredQty:
 }
 
 export function buildReceipt(d: any, breakdown?: Breakdown | null, today = new Date()) {
-  const ordered = Number(d.quantity_ordered) || 0;
-  const delivered = Number(d.delivered_qty) || 0;
-  const qty = delivered > 0 ? delivered : ordered;
+  const prog = deliveryProgress(d);
+  // Pieces actually delivered; before delivery, the physical pieces ordered (not the billed sets).
+  const qty = prog.already > 0 ? prog.already : prog.total;
   const when = dateOf(d.actual_delivery_date) ?? dateOf(d.expected_delivery_date) ?? dateOf(d.estimated_delivery_date) ?? today;
   return {
     no: receiptNo(d.tracking_id),
@@ -31,7 +33,8 @@ export function buildReceipt(d: any, breakdown?: Breakdown | null, today = new D
     orderNo: d.order_id,
     description: [d.garment_type || 'Uniform order', d.color].filter(Boolean).join(', '),
     qty,
-    partial: delivered > 0 && ordered > 0 && delivered < ordered ? { delivered, ordered } : null,
+    partial: prog.already > 0 && prog.already < prog.total ? { delivered: prog.already, ordered: prog.total } : null,
+    sets: prog.setsDiffer ? { sets: prog.sets, pieces: prog.total } : null,
     sizes: sizeLines(breakdown, qty),
   };
 }

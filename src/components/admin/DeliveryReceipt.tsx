@@ -14,6 +14,7 @@ const fmtDate = (d: Date) => d.toLocaleDateString('en-PH', { month: 'long', day:
 
 function Sheet({ r, copy, co }: { r: ReturnType<typeof buildReceipt>; copy: string; co: CompanyView }) {
   const lines: { text: string; qty?: string; sub?: boolean }[] = [{ text: r.description, qty: `${r.qty} pcs` }];
+  if (r.sets) lines.push({ text: `Order: ${r.sets.sets} sets, ${r.sets.pieces} pieces`, sub: true });
   if (r.partial) lines.push({ text: `Partial delivery: ${r.partial.delivered} of ${r.partial.ordered} pieces`, sub: true });
   r.sizes?.forEach((p) => lines.push({ text: `${p.component}: ${p.cells.map((c) => `${c.size} ${c.qty}`).join(', ')}`, sub: true }));
   const blanks = Math.max(0, RULED_LINES - lines.length);

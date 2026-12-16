@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import ListPager from '../../components/admin/ListPager';
 import usePaged from '../../hooks/usePaged';
 import axios from 'axios';
@@ -7,6 +7,8 @@ import { NavIcon } from '../../components/ui';
 import BottomSheet from '../../components/ui/BottomSheet';
 import DeliveryReceipt from '../../components/admin/DeliveryReceipt';
 import { PAYMENT_BANKS as BANKS, outstandingBalance, canRecordPayment, peso } from '../../utils/paymentBalance';
+import { deliveryProgress, physicalTotal, freshDelivery } from '../../utils/deliveryQty';
+import { intentKey, keepDeliveryKey, deliveryLanded, type KeyStore } from '../../utils/deliveryKey';
 import { PageHeader, StatGrid, PillTabs, Panel, StatusPill, SearchBox, ErrorBlock, SkeletonRows, FilterSheet, FilterButton, useIsMobile, OrderLink } from '../../components/admin/AdminUI';
 
 // Prepared once packing is done; staff move it to In transit, then Delivered. Full payment delivers an order already in transit.
@@ -19,13 +21,27 @@ const DEL_CFG = {
   returned:  { l:'Returned',            c:'var(--danger)',  tone:'returned'   },
 };
 const autoStatus = (d) => (['delivered', 'returned'].includes(d.delivery_status) ? d.delivery_status : Number(d.delivered_qty) > 0 ? 'partial' : d.delivery_status === 'in_transit' ? 'in_transit' : 'ready');
-const AutoPill = ({ d }: any) => { const k = autoStatus(d); return <StatusPill status={DEL_CFG[k].tone} label={k === 'partial' ? `${DEL_CFG[k].l} · ${d.delivered_qty}/${d.quantity_ordered ?? '—'}` : DEL_CFG[k].l} />; };
+const AutoPill = ({ d }: any) => { const k = autoStatus(d); return <StatusPill status={DEL_CFG[k].tone} label={k === 'partial' ? `${DEL_CFG[k].l} · ${d.delivered_qty}/${physicalTotal(d) || '—'}` : DEL_CFG[k].l} />; };
 
 
 // Auto-created deliveries fall back to "Address pending"; the server refuses Delivered until a real address is on file.
 const lacksAddress = (d) => d.delivery_method !== 'pickup' && (!d.delivery_address?.trim() || /^address pending$/i.test(d.delivery_address.trim()));
 
-function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
+// The list row can be up to 60 s old (cached), so the sheet never trusts it: it loads the delivery fresh and builds the form from that.
+export function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
+  const [row, setRow] = useState<any>(null);
+  useEffect(() => {
+    let off = false;
+    axios.get(`/api/admin/delivery/${delivery.tracking_id}`)
+      .then((r) => { if (!off) setRow(freshDelivery(delivery, r.data?.data ?? r.data)); })
+      .catch(() => { if (!off) setRow(delivery); });
+    return () => { off = true; };
+  }, [delivery.tracking_id]);
+  if (!row) return <BottomSheet title={`Order #${delivery.order_id} delivery`} onClose={onClose} isMobile={isMobile} maxWidth={480}><SkeletonRows rows={3} h={44} /></BottomSheet>;
+  return <DeliveryForm delivery={row} onClose={onClose} onDone={onDone} isMobile={isMobile} />;
+}
+
+function DeliveryForm({ delivery, onClose, onDone, isMobile }: any) {
   const needsAddress = lacksAddress(delivery);
   // A delivery still being prepared can ship first; pickups go straight to Delivered.
   // A delivered order can only be returned; a returned one is checked and sent again.
@@ -43,18 +59,18 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
   // Packed pieces not yet delivered; the server caps delivered_qty at this too.
   const [ready, setReady] = useState(null);
   const [qty,   setQty]   = useState('');
-  useEffect(() => {
-    let off = false;
-    axios.get(`/api/admin/orders/${delivery.order_id}/production-summary`)
-      .then((r) => { if (off) return; const n = Number(r.data?.ready_for_delivery) || 0; setReady(n); setQty(String(n)); })
-      .catch(() => { if (!off) setReady(false); });
-    return () => { off = true; };
-  }, [delivery.order_id]);
+  const loadReady = useCallback((off: () => boolean = () => false) => axios.get(`/api/admin/orders/${delivery.order_id}/production-summary`)
+    .then((r) => { if (off()) return; const n = Number(r.data?.ready_for_delivery) || 0; setReady(n); setQty(String(n)); })
+    .catch(() => { if (!off()) setReady(false); }), [delivery.order_id]);
+  useEffect(() => { let off = false; loadReady(() => off); return () => { off = true; }; }, [loadReady]);
   const qtyNum = Number(qty);
   const qtyBad = ready !== false && (!Number.isInteger(qtyNum) || qtyNum < 1 || (ready != null && qtyNum > ready));
-  const ordered = Number(delivery.quantity_ordered) || 0;
-  const already = Number(delivery.delivered_qty) || 0;
-  const isPartial = ordered > 0 && already + qtyNum < ordered;
+  const prog = deliveryProgress(delivery, qtyNum);
+  const { total: ordered, already, isPartial } = prog;
+  const keyStore = useRef<KeyStore>(null);
+  const inFlight = useRef(false);
+  const landed = useRef<any>(null);
+  const done = () => onDone(landed.current);
 
   const [recordPayment, setRecordPayment] = useState(true);
   const [bank,          setBank]          = useState('');
@@ -71,30 +87,65 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
     return () => { off = true; };
   }, [delivery.order_id]);
   const bal = outstandingBalance(orderInfo);
+  // The server accepts the full balance once the order is for_delivery or completed, even after a partial delivery.
   const payNow = step === 'delivered' && recordPayment && bal.state === 'due';
   const payReady = canRecordPayment(bal, bank, receiptOk);
 
-  const submit = async () => {
-    setBusy(true); setErr(''); setWarn('');
-    if (step === 'returned') {
-      try { await axios.patch(`/api/admin/delivery/${delivery.tracking_id}/status`, { delivery_status: 'returned', notes: notes.trim() }); onDone(); }
-      catch (e) { setErr(e.response?.data?.message ?? 'Failed to record the return.'); setBusy(false); }
-      return;
+  // The same request body keeps one idempotency key, so a retry can never record a delivery twice.
+  const send = (path: string, body: object) => {
+    const { store, key } = intentKey(keyStore.current, body);
+    keyStore.current = store;
+    return axios.patch(path, { ...body, idempotency_key: key });
+  };
+  // After an uncertain failure, ask the server what it holds before anyone presses retry.
+  const reconcile = async () => {
+    try {
+      const r = await axios.get(`/api/admin/delivery/${delivery.tracking_id}`);
+      const fresh = r.data?.data ?? r.data;
+      if (!deliveryLanded(step, delivery, qtyNum, fresh)) return false;
+      landed.current = fresh;
+      return true;
+    } catch { return false; }
+  };
+  // A partial reply carries the running total; a closing reply omits it, so the detail is fetched again.
+  const rememberReply = async (res: any) => {
+    const d = res?.data;
+    if (d && d.delivered_qty != null) { landed.current = { tracking_id: delivery.tracking_id, delivered_qty: d.delivered_qty, delivery_status: d.delivery_status, packed_total: d.packed_total }; return; }
+    try { const r = await axios.get(`/api/admin/delivery/${delivery.tracking_id}`); landed.current = r.data?.data ?? r.data; } catch { landed.current = null; }
+  };
+  // Returns true when the delivery step is done (including "the server already had it").
+  const settle = async (e: any, fallback: string) => {
+    if (keepDeliveryKey(e)) {
+      if (await reconcile()) { keyStore.current = null; return true; }
+      setErr(`${e.response?.data?.message ?? fallback} It may have been saved. Press the button again: the same request is sent and it cannot be recorded twice.`);
+    } else {
+      keyStore.current = null;
+      setErr(e.response?.data?.message ?? fallback);
+      if (e.response?.status === 422) await loadReady();
     }
-    if (step === 'in_transit') {
-      try {
-        await axios.patch(`/api/admin/delivery/${delivery.tracking_id}/status`, { delivery_status: 'in_transit', courier_name: courier.trim() || null, tracking_number: trackingNo.trim() || null, notes: notes || null, ...(needsAddress ? { delivery_address: address.trim() } : {}) });
-        onDone();
-      } catch (e) { setErr(e.response?.data?.message ?? 'Failed to mark in transit.'); setBusy(false); }
-      return;
+    return false;
+  };
+
+  const run = async () => {
+    setBusy(true); setErr(''); setWarn('');
+    const base = `/api/admin/delivery/${delivery.tracking_id}`;
+    if (step === 'returned' || step === 'in_transit') {
+      const body = step === 'returned'
+        ? { delivery_status: 'returned', notes: notes.trim() }
+        : { delivery_status: 'in_transit', courier_name: courier.trim() || null, tracking_number: trackingNo.trim() || null, notes: notes || null, ...(needsAddress ? { delivery_address: address.trim() } : {}) };
+      try { const res = await send(`${base}/status`, body); keyStore.current = null; await rememberReply(res); done(); return; }
+      catch (e) {
+        if (await settle(e, step === 'returned' ? 'Failed to record the return.' : 'Failed to mark in transit.')) { done(); return; }
+        setBusy(false); return;
+      }
     }
     if (payNow && !payReady) { setErr('Choose BDO or Metrobank and confirm the bank receipt, or switch off "Record the payment now" to record it later.'); setBusy(false); return; }
     try {
-      await axios.patch(`/api/admin/delivery/${delivery.tracking_id}/delivered`, { notes, ...(ready !== false && qty ? { delivered_qty: qtyNum } : {}), ...(needsAddress ? { delivery_address: address.trim() } : {}) });
+      const res = await send(`${base}/delivered`, { notes, ...(ready !== false && qty ? { delivered_qty: qtyNum } : {}), ...(needsAddress ? { delivery_address: address.trim() } : {}) });
+      keyStore.current = null;
+      await rememberReply(res);
     } catch (e) {
-      setErr(e.response?.data?.message ?? 'Failed to mark delivered.');
-      setBusy(false);
-      return;
+      if (!(await settle(e, 'Failed to mark delivered.'))) { setBusy(false); return; }
     }
     if (payNow) {
       try {
@@ -102,16 +153,21 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
       } catch (e) {
         // The delivery is already marked: never offer to submit it twice, only to close.
         setMarked(true);
-        setWarn(`${e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Payment could not be recorded.'} The payment was not recorded. The delivery is already marked delivered, so record the payment from Sales & Pay.`);
+        setWarn(`${e.response?.data?.errors?.amount_paid?.[0] ?? e.response?.data?.message ?? 'Payment could not be recorded.'} The payment was not recorded. The delivery is already saved, so record the payment from Sales & Pay.`);
         setBusy(false);
         return;
       }
     }
-    onDone();
+    done();
+  };
+  const submit = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    try { await run(); } finally { inFlight.current = false; }
   };
 
   return (
-    <BottomSheet title={isReturn ? `Record a return · order #${delivery.order_id}` : canTransit ? `Update delivery · order #${delivery.order_id}` : `Mark order #${delivery.order_id} delivered`} onClose={marked ? onDone : onClose} isMobile={isMobile} maxWidth={480}>
+    <BottomSheet title={isReturn ? `Record a return · order #${delivery.order_id}` : canTransit ? `Update delivery · order #${delivery.order_id}` : `Mark order #${delivery.order_id} delivered`} onClose={marked ? done : onClose} isMobile={isMobile} maxWidth={480}>
       <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
         {canTransit && (
           <div className="adm-chip-row" role="radiogroup" aria-label="New delivery status">
@@ -134,7 +190,7 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
           <input className="adm-input" type="number" inputMode="numeric" min={1} max={ready || undefined} value={qty} onChange={e=>setQty(e.target.value)} disabled={marked || ready === null || ready === false} aria-describedby="dlv-qty-hint" />
           <span id="dlv-qty-hint" style={{ display:'block', fontSize:12, marginTop:4, color: qtyBad ? 'var(--danger-text)' : 'var(--text-subtle)' }}>
             {ready === null ? 'Checking packed pieces…' : ready === false ? 'Packed count unavailable — the full remaining quantity will be delivered.'
-              : `${ready} packed and ready · ${already} of ${ordered} delivered so far${!qtyBad && isPartial ? ' · this is a partial delivery' : ''}`}
+              : `${ready} packed and ready · ${already}${ordered > 0 ? ` of ${ordered}` : ''} pieces delivered so far${prog.setsDiffer ? ` (${prog.sets} sets)` : ''}${!qtyBad && isPartial ? ' · this is a partial delivery' : ''}`}
           </span>
         </label>}
         {needsAddress && !isReturn && (
@@ -189,7 +245,7 @@ function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
         {err && <ErrorBlock msg={err} />}
         {warn && <div className="adm-callout warn" role="alert" style={{ marginBottom:0 }}><NavIcon name="warning" size={16} color="currentColor" /><div>{warn}</div></div>}
         <div className="adm-sheet-foot">
-          {marked ? <button className="adm-btn primary" onClick={onDone}>Close</button> : (
+          {marked ? <button className="adm-btn primary" onClick={done}>Close</button> : (
             <>
               <button className="adm-btn" onClick={onClose}>Cancel</button>
               <button className="adm-btn success" onClick={submit} disabled={busy || (isReturn && !notes.trim()) || (step === 'delivered' && (ready === null || qtyBad)) || (needsAddress && !address.trim()) || (payNow && !payReady)}><NavIcon name="success" size={14} color="currentColor" /> {busy ? 'Saving…' : isReturn ? 'Record return' : step === 'in_transit' ? 'Mark in transit' : isPartial && ready !== false ? `Deliver ${qtyNum} piece${qtyNum === 1 ? '' : 's'}` : 'Confirm delivery'}</button>
@@ -254,7 +310,7 @@ export default function AdminDeliveryTracking() {
   return (
     <>
       {modal?.type === 'receipt' && <DeliveryReceipt delivery={modal.delivery} onClose={() => setModal(null)} />}
-      {modal?.type === 'delivered' && <MarkDeliveredModal isMobile={isMobile} delivery={modal.delivery} onClose={() => setModal(null)} onDone={() => { setModal(null); load(true); }} />}
+      {modal?.type === 'delivered' && <MarkDeliveredModal isMobile={isMobile} delivery={modal.delivery} onClose={() => setModal(null)} onDone={(u) => { setModal(null); if (u) setDeliveries((p) => p.map((x) => (x.tracking_id === (u.tracking_id ?? modal.delivery.tracking_id) ? { ...x, ...u } : x))); load(true); }} />}
       {sheet && <FilterSheet title="Filter by status" options={tabs} value={filter} onChange={setFilter} onClose={() => setSheet(false)} isMobile={isMobile} />}
 
       <PageHeader title="Delivery Tracking" sub={`${deliveries.length} deliveries · ${active} active`}>

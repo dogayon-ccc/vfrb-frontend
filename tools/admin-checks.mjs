@@ -8,6 +8,8 @@ import { outstandingBalance, canRecordPayment, PAYMENT_BANKS } from '../src/util
 import { STAGES } from '../src/utils/jobAccess.ts';
 import { GUIDES, guideFor, guideKey } from '../src/components/admin/guides.ts';
 import { buildReceipt, sizeLines, receiptNo } from '../src/utils/deliveryReceipt.ts';
+import { deliveryProgress, physicalTotal, freshDelivery } from '../src/utils/deliveryQty.ts';
+import { intentKey, keepDeliveryKey, deliveryLanded } from '../src/utils/deliveryKey.ts';
 import { pageSlice } from '../src/utils/pageSlice.ts';
 import { fmtQty, fmtDay, fmtTerms } from '../src/utils/format.ts';
 import { mergeCompany } from '../src/utils/companyProfile.ts';
@@ -310,4 +312,35 @@ t('stage order is Pattern, Cutting, Segregation, Sewing, QC, Pressing, Packing',
   assert.ok(site.indexOf("['Cutting'") < site.indexOf("['Segregation'"));
 });
 
+
+// ---- Delivery quantity (billed sets vs physical pieces) and idempotency keys
+t('physical pieces drive progress; set wording only when sets differ from pieces', () => {
+  assert.equal(physicalTotal({ quantity_ordered: 100, physical_pieces: 200 }), 200);
+  assert.equal(deliveryProgress({ quantity_ordered: 100, physical_pieces: 200, delivered_qty: 0 }).setsDiffer, true);
+  const single = deliveryProgress({ quantity_ordered: 50, physical_pieces: 50, delivered_qty: 0 }, 20);
+  assert.equal(single.total, 50); assert.equal(single.setsDiffer, false); assert.equal(single.isPartial, true);
+  assert.equal(physicalTotal({ quantity_ordered: 50 }), 50);
+});
+t('freshDelivery drops quantity fields the detail omits instead of keeping stale list values', () => {
+  const r = freshDelivery({ tracking_id: 9, quantity_ordered: 100, physical_pieces: 200, delivered_qty: 40 }, { tracking_id: 9, quantity_ordered: 50 });
+  assert.equal(r.physical_pieces, undefined); assert.equal(r.delivered_qty, 0); assert.equal(physicalTotal(r), 50);
+});
+t('same body keeps one idempotency key; a changed body gets a new one', () => {
+  const a = intentKey(null, { delivered_qty: 5, notes: '' }); const b = intentKey(a.store, { notes: '', delivered_qty: 5 }); const c = intentKey(b.store, { delivered_qty: 6, notes: '' });
+  assert.equal(a.key, b.key); assert.notEqual(a.key, c.key);
+});
+t('key is kept for no reply, 5xx and the lock-timeout 409, dropped for key-reuse 409 and 422', () => {
+  assert.equal(keepDeliveryKey({}), true); assert.equal(keepDeliveryKey({ response: { status: 504 } }), true);
+  assert.equal(keepDeliveryKey({ response: { status: 409, data: { message: 'This delivery is being updated. Try again in a moment.' } } }), true);
+  assert.equal(keepDeliveryKey({ response: { status: 409, data: { message: 'This idempotency_key was already used for a different delivery request.' } } }), false);
+  assert.equal(keepDeliveryKey({ response: { status: 422 } }), false);
+});
+t('deliveryLanded recognises a shipment the server already holds', () => {
+  assert.equal(deliveryLanded('delivered', { delivered_qty: 0 }, 20, { delivered_qty: 20, delivery_status: 'in_transit' }), true);
+  assert.equal(deliveryLanded('delivered', { delivered_qty: 0 }, 20, { delivered_qty: 0, delivery_status: 'in_transit' }), false);
+});
+t('delivery PATCH bodies carry no billed quantity and payment is not hidden by partial delivery', () => {
+  const d = src('src/pages/admin/DeliveryTracking.tsx');
+  assert.doesNotMatch(d, /quantity_ordered\s*:/); assert.doesNotMatch(d, /payNow\s*=[^\n]*isPartial/);
+});
 console.log(`\n${n} admin checks passed`);
