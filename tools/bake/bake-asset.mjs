@@ -108,11 +108,11 @@ const GARMENTS = {
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { ax: 0.27, ay: 0.02, k: 0.2 }),
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
-  'barong-male-meshy': meshyTop('barong-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
-  'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
-  'jack-male-meshy': meshyTop('jack-male', { ax: 0.46, ay: -0.12, k: 0.1 }),
+  'barong-male-meshy': meshyTop('barong-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
+  'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
+  'jack-male-meshy': meshyTop('jack-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
-  'notchjacket-female-meshy': meshyTop('notchjacket-female', { ax: 0.46, ay: -0.2, k: 0.1 }),
+  'notchjacket-female-meshy': meshyTop('notchjacket-female', { ax: 0.46, ay: -0.2, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'peplum-female-meshy': meshyTop('peplum-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.82, ay: -0.95, k: -0.21, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.20, ay: 0.03, k: 0.30 }),
@@ -258,7 +258,11 @@ export function writeGlb(parts, srcJson) {
 
 export async function bake(name, glbFile, spec = null) {
   let g = spec ?? GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
-  if (process.env.VFRB_EXPLODED !== "1" && g.layout) { const { layout, ...rest } = g; g = rest; } // assembled flat view: pieces sit where they are sewn
+  if (process.env.VFRB_EXPLODED !== "1" && g.layout) { // assembled flat view: pieces sit where they are sewn, each parted by a thin seam gap so the cuts are visible
+    const f = +(process.env.VFRB_SEAM ?? 0.18);
+    g = { ...g, layout: Object.fromEntries(Object.entries(g.layout).map(([n, l]) => [n, Object.fromEntries(Object.entries(l).map(([k, v]) => [k, +(v * f).toFixed(4)]))])) };
+    if (!f) { const { layout, ...rest } = g; g = rest; }
+  }
   const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts, derived } = g.derive ? await deriveParts(glbFile, g.derive) : await readGarmentGlb(glbFile);
   const { parts, fixed } = repairInsideOut(srcParts, g), bytes = writeGlb(parts, srcJson), glbSha = sha(bytes);
   const panels = [], shadeTris = { front: [], back: [] }, svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside
