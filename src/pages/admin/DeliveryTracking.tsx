@@ -27,17 +27,26 @@ const AutoPill = ({ d }: any) => { const k = autoStatus(d); return <StatusPill s
 // Auto-created deliveries fall back to "Address pending"; the server refuses Delivered until a real address is on file.
 const lacksAddress = (d) => d.delivery_method !== 'pickup' && (!d.delivery_address?.trim() || /^address pending$/i.test(d.delivery_address.trim()));
 
-// The list row can be up to 60 s old (cached), so the sheet never trusts it: it loads the delivery fresh and builds the form from that.
+// The list row can be 60 s old (cached), so the form is built only from a fresh detail; on failure it shows an error and Retry, never the cached row.
 export function MarkDeliveredModal({ delivery, onClose, onDone, isMobile }: any) {
   const [row, setRow] = useState<any>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let off = false;
+    setRow(null); setFailed(false);
     axios.get(`/api/admin/delivery/${delivery.tracking_id}`)
       .then((r) => { if (!off) setRow(freshDelivery(delivery, r.data?.data ?? r.data)); })
-      .catch(() => { if (!off) setRow(delivery); });
+      .catch(() => { if (!off) setFailed(true); });
     return () => { off = true; };
-  }, [delivery.tracking_id]);
-  if (!row) return <BottomSheet title={`Order #${delivery.order_id} delivery`} onClose={onClose} isMobile={isMobile} maxWidth={480}><SkeletonRows rows={3} h={44} /></BottomSheet>;
+  }, [delivery.tracking_id, attempt]);
+  if (!row) return (
+    <BottomSheet title={`Order #${delivery.order_id} delivery`} onClose={onClose} isMobile={isMobile} maxWidth={480}>
+      {failed
+        ? <ErrorBlock msg="Could not load this delivery, so no quantities are shown." onRetry={() => setAttempt((n) => n + 1)} />
+        : <SkeletonRows rows={3} h={44} />}
+    </BottomSheet>
+  );
   return <DeliveryForm delivery={row} onClose={onClose} onDone={onDone} isMobile={isMobile} />;
 }
 

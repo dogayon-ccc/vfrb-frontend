@@ -70,8 +70,11 @@ export const GUIDES: Record<string, Guide> = {
     ['This page', 'QC History lists every saved checklist, newest first. It is read-only.'],
   ], 'Only QC staff or a manager can save QC.'),
   delivery: g('How Delivery works', [
-    ['Mark delivered', 'Prepared orders have Mark delivered. Set the pieces delivered, add notes and confirm the address.'],
-    ['Record the payment', 'In the same step you can record the full balance by bank transfer, or leave it for Sales & Pay.'],
+    ['Prepare it', 'A delivery appears as Prepared once packing is done. Make sure it has a real address; the server refuses Delivered without one.'],
+    ['Move it in transit', 'Update delivery sets In transit. Courier and tracking number are optional.'],
+    ['Partial delivery', 'In Mark delivered, set Pieces delivered now below the packed pieces. The order stays open as Partially delivered and shows the running total.'],
+    ['Complete the delivery', 'Deliver the last pieces and confirm. The order then closes as Delivered.'],
+    ['Pay the full balance', 'In the same step, record the full balance by bank transfer (BDO or Metrobank) once the order is For delivery or Completed, even after a partial delivery. Partial payments are not accepted. Or leave it for Sales & Pay.'],
     ['Print the receipt', 'Receipt opens a delivery receipt with the PO, quantity and size lines. Print makes a Customer copy and a VFRB copy, each with signature lines.'],
     ['Returns', 'A delivered order has Record return, which needs a reason.'],
   ]),
