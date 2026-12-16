@@ -260,3 +260,15 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 ## Dec 16 (jogger + wide-leg pantsuit)
 - Jogger Scrub Pants: authored jogger replaced by Meshy Black Drawstring Jogger (waistband, two legs, cuffs separate). Drawstring/pockets stay part of the leg panels. GLB-VERIFIED, rights_pending.
 - Pantsuit Trousers: source swapped to Black Wide Leg Trousers (flared, distinct from slacks/jogger). Pantsuit thumbnail refreshed; jogger thumbnail not regenerated (falls back to the glb-less card).
+
+## Dec 16 GLB audit (46 usable single-garment GLBs, non-mannequin)
+- BAKED (35 sources, flat panels from mesh geometry): all entries in `tools/pants-bake-checks.mjs` SRC.
+- OPEN, superseded by a better source: `pantsuit-trousers-gray`, `slacks-male-tailored` (two pairs side by side), `pencil-skirt-navy`, `processed/pants-trousers`, `processed/skirt-pencil`, `processed/shorts-textured`.
+- OPEN, bakeable next (needs a catalog family or owner decision): `shirt-mandarin-long-male`, `shirt-utility-beige-long`, `processed/work-shirt-short-sleeve(-capped)`.
+- NOT bakeable honestly: `lab-coverall-garment` (fused human figure), Open-Front Blazer (open front), Belted Shift Dress (belt notches), Black Dress Pants with Belt (floating block), Black Leather Trousers (two flat pants).
+- No GLB bounded by catalog yet: Black Dress Pants (flared), Wide Leg (used for Pantsuit), Filipiniana Blouse (butterfly sleeves).
+
+## Redundant "Traced from reference photos" gallery (patch for Account 1, GarmentPicker.tsx)
+`DERIVED_FAMS` (line ~348) lists Belted Shift Dress and Maternity Tunic Dress, which the Dress category already covers. Suggested one-line patch:
+`const DERIVED_HIDE = new Set(['dress-butter-belted','dress-tunic-maternity-navy']); const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference' && !DERIVED_HIDE.has(f.id));`
+(I did not edit GarmentPicker.tsx: Account 1's file.) Verify the ids against `derivedFamilies.ts` ROWS before applying.
