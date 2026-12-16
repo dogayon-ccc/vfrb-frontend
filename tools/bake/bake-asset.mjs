@@ -71,6 +71,24 @@ const GARMENTS = {
     derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
+  'pantsuit-meshy': {
+    layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
+    shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', glb: 'pantsuit-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
+  'creased-meshy': {
+    layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
+    shade: true, id: 'vfrb.creased-meshy.pilot01', dir: 'creased-meshy-pilot01', glb: 'creased-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
+  'pencil-skirt-meshy': {
+    layout: { waistband: { up: 0.14 } },
+    shade: true, id: 'vfrb.pencil-skirt-meshy.pilot01', dir: 'pencil-skirt-meshy-pilot01', glb: 'pencil-skirt-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
+    parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
+  },
   'skirt-school-meshy': {
     layout: { waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.skirt-school-meshy.pilot01', dir: 'skirt-school-meshy-pilot01', glb: 'skirt-school-meshy-pilot01.glb',
