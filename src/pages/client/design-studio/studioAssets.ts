@@ -135,8 +135,8 @@ const TWOTONE_MALE_PILOT = authored({
 const SLACKS_MALE_PILOT = authored({
   shade: true, id: 'vfrb.slacks-male-meshy.pilot01', dir: 'slacks-male-meshy-pilot01', garment: /^men's slacks$/i, slug: 'slacks-male', sleeve: '', fits: ['male'],
   limitations: [...MESHY_LIMITS, 'Meshy free-plan source with a planar-projected UV; waistband cut by plane'],
-  sha: { glb: '73826c562f4b63952573db9f711ce11a3e8993a2936383e3ff3cb258fb8f4317', manifest: 'c755ba44337924d1b888a9e76439bcb2b8d66bfb325179312e949d861c65f5d0', front: 'd5ae4ba90b7e54b8ba63ad6932e4052b423971efb0e19127154cdb25496b27dc', back: 'e2c7c20265debfce7190a45a351a33ad6679f4305813b001f8542d88ece30847' },
-  frames: { front: { x0: -0.37488, x1: 0.37507, y0: -0.95123, y1: 0.97288 }, back: { x0: -0.37488, x1: 0.37488, y0: -0.95123, y1: 0.97288 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '1b2c5013fc6f63b015eedcc2c1a5bd3d1c8e66346cc1aba189a5d0c91b2f0318', manifest: '694be50ba3abc17e1d214a5316952023364708ad1b755f02ba1634244f590e3e', front: '20e8559ee80fec73ac69e2484723fb5e3dc17c92b2d8122c8632a3cc547cd4bc', back: 'ebea1f2b33cb3bf2ae0378fa90376aac48b1efad8392ac6562820e00c3346d54' },
+  frames: { front: { x0: -0.34291, x1: 0.34661, y0: -0.95158, y1: 0.97257 }, back: { x0: -0.34661, x1: 0.34307, y0: -0.95156, y1: 0.97257 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const JACK_MALE_PILOT = authored({
@@ -184,9 +184,16 @@ const CREASED_PILOT = authored({
 const PENCILSKIRT_PILOT = authored({
   shade: true, id: 'vfrb.pencil-skirt-meshy.pilot01', dir: 'pencil-skirt-meshy-pilot01', garment: /^midi pencil skirt$/i, slug: 'midi-pencil-skirt', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'pencil skirt: waistband and skirt body are separate panels; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '601e8239f1fcf1a54567705822a0a06b42606607f9c713b8c064927fd8ed94da', manifest: 'a84dea5d51ef6f554bd494dd6b3be8c13163c5469338f4e93a33d84f2ac0e18e', front: 'c017a25f8d0096a9a33b2a630cd7e6cc756b2044cd5202d393c4e31158a8787c', back: 'fff33b040568f86057ce9b3d1278e1df2cd9cc229ea7f92a3a4e4247683f2ef0' },
-  frames: { front: { x0: -0.53793, x1: 0.53946, y0: -0.9499, y1: 0.8042 }, back: { x0: -0.53946, x1: 0.53793, y0: -0.95, y1: 0.8042 } }, scale: 0.53, y: 0,
+  sha: { glb: 'fd7065bb820e0cc39b6005c7aebdedfdad43dbe4833cdda2cb0e725f6d5808f5', manifest: '7d9736fc1d610522eba907e65cc9aeeab602969c69151cfc039861ea88396f1c', front: '193df6e757b8c21652db935ef2384728f16ee85ac5a8e58b053f2be7a2d19528', back: 'e0b93ce83064e4c8a939cfc306c59391ef9704bfc2671e6f8d712ad8080a573b' },
+  frames: { front: { x0: -0.42552, x1: 0.42981, y0: -0.95071, y1: 0.97297 }, back: { x0: -0.42957, x1: 0.42576, y0: -0.95071, y1: 0.97297 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'skirt_body', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
+});
+const MANDARIN_SHORT_MALE_PILOT = authored({
+  shade: true, id: 'vfrb.mandarin-short-male-meshy.pilot01', dir: 'mandarin-short-male-meshy-pilot01', garment: /^mandarin collar$/i, slug: 'mandarin-collar-male', sleeve: 'Short', fits: ['male'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the stand collar is its own panel; sleeves are separate panels'],
+  sha: { glb: 'ee48222ba828321d01694bbdbdaefd55f8e9537b78281b6142aa295e25faaeb6', manifest: '35da5c070478e93c48218dd719f229ee809ff644b9a7cfdf39031fb70d69208a', front: '1c71244febbdd928c19a447df51dcee13ab0d4c7488fc58d27dab4ac2601d5c4', back: 'fe28a05d75d39071c3b2b71e64a17f1717850652b050746cd4b149258192118f' },
+  frames: { front: { x0: -0.82527, x1: 0.83358, y0: -0.95098, y1: 0.99011 }, back: { x0: -0.83326, x1: 0.82521, y0: -0.95098, y1: 0.99011 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
@@ -314,7 +321,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, NOTCHJACKET_PILOT, PEPLUM_PILOT, PANTSUIT_PILOT, CREASED_PILOT, PENCILSKIRT_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, NOTCHJACKET_PILOT, PEPLUM_PILOT, PANTSUIT_PILOT, CREASED_PILOT, PENCILSKIRT_PILOT, MANDARIN_SHORT_MALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>

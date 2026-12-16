@@ -62,7 +62,7 @@ const GARMENTS = {
   'slacks-male-meshy': {
     layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.slacks-male-meshy.pilot01', dir: 'slacks-male-meshy-pilot01', glb: 'slacks-male-meshy-pilot01.glb',
-    derive: { pair: -1, band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'shorts-meshy': {
@@ -86,7 +86,7 @@ const GARMENTS = {
   'pencil-skirt-meshy': {
     layout: { waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.pencil-skirt-meshy.pilot01', dir: 'pencil-skirt-meshy-pilot01', glb: 'pencil-skirt-meshy-pilot01.glb',
-    derive: { crop: 0.09, band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
+    derive: { band: { name: 'waistband', top: 0.1 }, rest: [{ name: 'skirt_body' }] },
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'skirt-school-meshy': {
@@ -114,6 +114,7 @@ const GARMENTS = {
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'notchjacket-female-meshy': meshyTop('notchjacket-female', { ax: 0.46, ay: -0.2, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'peplum-female-meshy': meshyTop('peplum-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
+  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { ax: 0.47, ay: -0.1, k: 0.2, collar: { x: 0.26, y: 0.78 } }),
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.82, ay: -0.95, k: -0.21, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.20, ay: 0.03, k: 0.30 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),

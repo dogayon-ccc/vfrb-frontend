@@ -251,3 +251,8 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 ## Dec 16 (later)
 - Men's Slacks: the source GLB holds two pairs (front view and back view) side by side; the baker now keeps one (`derive.pair`) and splits it into real left/right legs and a waistband.
 - Midi Pencil Skirt: the source skirt still carried a peplum hem at the top; `derive.crop` removes it. The silhouette is still wider at the waist than a true pencil skirt (source geometry), so a cleaner skirt GLB is wanted.
+
+## Dec 16 (Meshy batch 3, 9 GLBs)
+- Registered: Midi Pencil Skirt now from Beige Pencil Skirt (fitted waist, hip curve, clean hem); Men's Slacks now from Navy Dress Pants (slim, clean hems); Mandarin Collar Short male from Black Embroidered Short Sleeve Shirt (stand collar and sleeves are separate panels).
+- Not registered (no catalog family to attach them to, or unusable): Black Dress Pants (flared hem), Black Wide Leg Trousers, Black Drawstring Jogger Pants (single pair, good; authored Jogger Scrub Pants keeps its pocket/cuff zones, owner decision), Black Leather Trousers (front and back pair in one file, needs `derive.pair`), Embroidered Filipiniana Blouse (butterfly sleeves; no matching family), Black Dress Pants with Belt (loose block floating beside the leg: unusable).
+- Lab Coverall: `lab-coverall.glb` is a fused human figure (hood, arms, hands), so it is not a garment-only mesh and stays unregistered; it needs a single-garment, A-pose GLB.

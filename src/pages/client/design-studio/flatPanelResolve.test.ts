@@ -13,7 +13,7 @@ describe('flat-panel resolution (saved designs reopen on the same asset)', () =>
     for (const a of UV_BAKED_ASSETS as any[]) for (const f of a.fits) expect(['male', 'female', 'unisex']).toContain(f);
   });
   it('a fit with no asset never falls back to another fit', () => {
-    expect(uvBakedAssetFor('Mandarin Collar', 'Short', 'male', true)).toBeFalsy();
+    expect(uvBakedAssetFor('Mandarin Collar', 'Short', 'unisex', true)).toBeFalsy();
     expect(uvBakedAssetFor('Polo Shirt', 'Short', 'female', true)?.id).toBe('vfrb.polo-female-meshy.pilot01');
     expect(uvBakedAssetFor('Scrub Top', '3/4', 'male', true)).toBeFalsy();
   });
