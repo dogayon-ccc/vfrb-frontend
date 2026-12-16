@@ -135,8 +135,8 @@ const TWOTONE_MALE_PILOT = authored({
 const SLACKS_MALE_PILOT = authored({
   shade: true, id: 'vfrb.slacks-male-meshy.pilot01', dir: 'slacks-male-meshy-pilot01', garment: /^men's slacks$/i, slug: 'slacks-male', sleeve: '', fits: ['male'],
   limitations: [...MESHY_LIMITS, 'Meshy free-plan source with a planar-projected UV; waistband cut by plane'],
-  sha: { glb: '499c0b2c402412f0073b9b174162161eaf07f74efa3a75bfc4aca528e21bbfe9', manifest: '4cf2ac7200fc5b731ddc6714617a406b2f0b8e8ab47aef212ef6a1fcff07573a', front: 'fac49aed7e35831970bbd7e15ac822d8ea1a0ec192020972da4538704316e5c1', back: 'b14ba3ce1fe91769918703ddd21ca8df0e12cb7f1bdff1b65d3180e44f77770f' },
-  frames: { front: { x0: -0.82448, x1: 0.82848, y0: -0.95123, y1: 0.97288 }, back: { x0: -0.82848, x1: 0.82448, y0: -0.95123, y1: 0.97288 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '73826c562f4b63952573db9f711ce11a3e8993a2936383e3ff3cb258fb8f4317', manifest: 'c755ba44337924d1b888a9e76439bcb2b8d66bfb325179312e949d861c65f5d0', front: 'd5ae4ba90b7e54b8ba63ad6932e4052b423971efb0e19127154cdb25496b27dc', back: 'e2c7c20265debfce7190a45a351a33ad6679f4305813b001f8542d88ece30847' },
+  frames: { front: { x0: -0.37488, x1: 0.37507, y0: -0.95123, y1: 0.97288 }, back: { x0: -0.37488, x1: 0.37488, y0: -0.95123, y1: 0.97288 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const JACK_MALE_PILOT = authored({
@@ -184,8 +184,8 @@ const CREASED_PILOT = authored({
 const PENCILSKIRT_PILOT = authored({
   shade: true, id: 'vfrb.pencil-skirt-meshy.pilot01', dir: 'pencil-skirt-meshy-pilot01', garment: /^midi pencil skirt$/i, slug: 'midi-pencil-skirt', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'pencil skirt: waistband and skirt body are separate panels; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: 'df4c64394a72f31fc3d3fbd405ea9c1eb6fd429a5fe87c0a4a78a7b5145140c9', manifest: '52adc8b2210bb99f7ed68e66fcb7649f681bef0f51ec2b77e7efd26ce795cf23', front: 'd1293cc70df5e570782e3b74fd8a4ebe99bba90acea804af610f102efd9fba9d', back: 'cb1f521f15a70cb33e5ba83c370e6d171d6a9b32359938c18e22631ebc9c2959' },
-  frames: { front: { x0: -0.54408, x1: 0.5441, y0: -0.95, y1: 0.9752 }, back: { x0: -0.5441, x1: 0.5439, y0: -0.95, y1: 0.9752 } }, scale: 0.52, y: -0.05,
+  sha: { glb: '601e8239f1fcf1a54567705822a0a06b42606607f9c713b8c064927fd8ed94da', manifest: 'a84dea5d51ef6f554bd494dd6b3be8c13163c5469338f4e93a33d84f2ac0e18e', front: 'c017a25f8d0096a9a33b2a630cd7e6cc756b2044cd5202d393c4e31158a8787c', back: 'fff33b040568f86057ce9b3d1278e1df2cd9cc229ea7f92a3a4e4247683f2ef0' },
+  frames: { front: { x0: -0.53793, x1: 0.53946, y0: -0.9499, y1: 0.8042 }, back: { x0: -0.53946, x1: 0.53793, y0: -0.95, y1: 0.8042 } }, scale: 0.53, y: 0,
   parts: [{ node: 'skirt_body', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const BLOUSE_PILOT = authored({

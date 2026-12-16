@@ -34,7 +34,7 @@ function clip(poly, axis, at, keep) {
   return out;
 }
 
-// spec: { band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
+// spec: { crop?: fraction, pair?: -1|1, band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
 // A cut is [axis, at, keep] (axis 0 = x, 1 = y, or [wx, wy] for a slanted plane; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
 export async function deriveParts(file, spec) {
   const { json, parts: src } = await readGarmentGlb(file);
@@ -45,9 +45,18 @@ export async function deriveParts(file, spec) {
   if (volume(pos, index) < 0) { for (let t = 0; t < index.length; t += 3) [index[t + 1], index[t + 2]] = [index[t + 2], index[t + 1]]; flipped = true; }
   const nrm = smoothNormals(pos, index);
   let y0 = Infinity, y1 = -Infinity; for (let i = 0; i < n; i++) { y0 = Math.min(y0, pos[i * 3 + 1]); y1 = Math.max(y1, pos[i * 3 + 1]); }
-  const cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, soup = [];
+  const soup = [];
   for (let t = 0; t < index.length; t += 3) soup.push([0, 1, 2].map(k => ({ p: [...pos.subarray(index[t + k] * 3, index[t + k] * 3 + 3)], n: [...nrm.subarray(index[t + k] * 3, index[t + k] * 3 + 3)] })));
-  const regions = [];
+  // crop: drop the top fraction of the height (e.g. a peplum hem that the source skirt still carries); the band is then measured from the new top.
+  if (spec.crop) { const cut = y1 - (y1 - y0) * spec.crop; y1 = cut; const kept = soup.map(t => clip(t, 1, cut, -1)).filter(q => q.length >= 3); soup.length = 0; for (const q of kept) for (let k = 1; k < q.length - 1; k++) soup.push([q[0], q[k], q[k + 1]]); }
+  // pair: the source holds two pairs side by side (front view and back view); keep the one on that side of x = 0 and centre it.
+  if (spec.pair) {
+    const keep = soup.filter(t => Math.sign(t.reduce((a, v) => a + v.p[0], 0)) === spec.pair);
+    let lo = Infinity, hi = -Infinity; for (const t of keep) for (const v of t) { lo = Math.min(lo, v.p[0]); hi = Math.max(hi, v.p[0]); }
+    const mid = (lo + hi) / 2; for (const t of keep) for (const v of t) v.p[0] -= mid;
+    soup.length = 0; soup.push(...keep);
+  }
+  const cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, regions = [];
   if (spec.band) regions.push({ name: spec.band.name, any: [[[1, cutY, 1]]] });
   for (const r of spec.rest) {
     const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, 0, r.xSign]] : []), ...(r.cut ?? [])];
