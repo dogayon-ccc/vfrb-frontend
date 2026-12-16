@@ -256,3 +256,7 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 - Registered: Midi Pencil Skirt now from Beige Pencil Skirt (fitted waist, hip curve, clean hem); Men's Slacks now from Navy Dress Pants (slim, clean hems); Mandarin Collar Short male from Black Embroidered Short Sleeve Shirt (stand collar and sleeves are separate panels).
 - Not registered (no catalog family to attach them to, or unusable): Black Dress Pants (flared hem), Black Wide Leg Trousers, Black Drawstring Jogger Pants (single pair, good; authored Jogger Scrub Pants keeps its pocket/cuff zones, owner decision), Black Leather Trousers (front and back pair in one file, needs `derive.pair`), Embroidered Filipiniana Blouse (butterfly sleeves; no matching family), Black Dress Pants with Belt (loose block floating beside the leg: unusable).
 - Lab Coverall: `lab-coverall.glb` is a fused human figure (hood, arms, hands), so it is not a garment-only mesh and stays unregistered; it needs a single-garment, A-pose GLB.
+
+## Dec 16 (jogger + wide-leg pantsuit)
+- Jogger Scrub Pants: authored jogger replaced by Meshy Black Drawstring Jogger (waistband, two legs, cuffs separate). Drawstring/pockets stay part of the leg panels. GLB-VERIFIED, rights_pending.
+- Pantsuit Trousers: source swapped to Black Wide Leg Trousers (flared, distinct from slacks/jogger). Pantsuit thumbnail refreshed; jogger thumbnail not regenerated (falls back to the glb-less card).

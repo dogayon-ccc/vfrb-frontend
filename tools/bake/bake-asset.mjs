@@ -59,6 +59,12 @@ const GARMENTS = {
     derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1 }, { name: 'leg_r', xSign: 1 }] },
     parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
+  'jogger-meshy': {
+    layout: { waistband: { up: 0.14 } },
+    shade: true, id: 'vfrb.jogger-meshy.pilot01', dir: 'jogger-meshy-pilot01', glb: 'jogger-meshy-pilot01.glb',
+    derive: { band: { name: 'waistband', top: 0.07 }, rest: [{ name: 'leg_l', xSign: -1, cut: [[1, -0.82, 1]] }, { name: 'leg_r', xSign: 1, cut: [[1, -0.82, 1]] }, { name: 'cuffs', union: [[[0, 0, -1], [1, -0.82, -1]], [[0, 0, 1], [1, -0.82, -1]]] }] },
+    parts: { leg_l: { kind: 'tube', views: ['front', 'back'] }, leg_r: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] }, cuffs: { kind: 'tube', views: ['front', 'back'] } },
+  },
   'slacks-male-meshy': {
     layout: { leg_l: { out: 0.08 }, leg_r: { out: 0.08 }, waistband: { up: 0.14 } },
     shade: true, id: 'vfrb.slacks-male-meshy.pilot01', dir: 'slacks-male-meshy-pilot01', glb: 'slacks-male-meshy-pilot01.glb',

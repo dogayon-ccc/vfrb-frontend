@@ -170,8 +170,8 @@ const PEPLUM_PILOT = authored({
 const PANTSUIT_PILOT = authored({
   shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', garment: /^pantsuit trousers$/i, slug: 'pantsuit-trousers', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'tailored trousers: waistband and two legs are separate panels; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '6b38d15c53b3264b02f326e723eb48e8883fdaa6b74bac3659dee43c4a1f0f88', manifest: '15dc5ef3c27f849ea3eebd9845ebebaaaad8969f9bde3aaf5de44641ba7b6c8a', front: '1c7d4e3f45b07928aa2923b3b1d710a425290450d9b2d5815aee74236e6bf16a', back: '13d00348b073256d2e9083e84433e2873fc2700190274e63062ca7f8a5e3de41' },
-  frames: { front: { x0: -0.45933, x1: 0.45973, y0: -0.94967, y1: 0.9752 }, back: { x0: -0.45969, x1: 0.45933, y0: -0.95, y1: 0.9752 } }, scale: 0.52, y: -0.05,
+  sha: { glb: '2a5bdcfce0269fe99cedb4a5aaefafd9b064420e3e5a106488824485346b0e72', manifest: 'aacfdce892e6393414ccee41743998f289b9f8e88ad5143ae23659266e724bff', front: 'a601d66259a5cb02dc38d5fe58070051b13bcc0e53a38cb1c9b0fd61c98b88bd', back: '62db82a841db3f25e4a8e011bdcb3a53d6af25eb320277d91ec82b3b0e3e00fa' },
+  frames: { front: { x0: -0.36296, x1: 0.36707, y0: -0.95177, y1: 0.9726 }, back: { x0: -0.36697, x1: 0.36307, y0: -0.95161, y1: 0.9726 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const CREASED_PILOT = authored({
@@ -272,11 +272,11 @@ const SKIRT_SCHOOL_PILOT = authored({
   parts: [{ node: 'skirt_body', colorKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const JOGGER_PILOT = authored({
-  id: 'vfrb.pants-jogger.pilot01', dir: 'pants-jogger-pilot01', garment: /^jogger scrub pants$/i, slug: 'jogger-scrub-pants',
-  sha: { glb: '08de23c116f62fb01c014349e81a9147b78b5b976cb7c2148b6d1b2adb993405', manifest: '1f4ec832d704e98f7cafa8c9b4ac6999f8962870f48bbee7b1a40558a53e321c', front: '42d1c83266cc340977d4a2183ac621a12a19310ef1133f5c7e0f96dbaa52c17f', back: 'ba20a4ece2212dd8bb26e7499241b4ebe87f0e2108b2ee746f46c0783cb6f19d' },
-  frames: { front: { x0: -0.44462, x1: 0.44462, y0: -0.88, y1: 0.94999 }, back: { x0: -0.44462, x1: 0.44462, y0: -0.88, y1: 0.94999 } }, scale: 0.528, y: -0.0685,
-  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }, { node: 'cuffs', colorKey: 'cuffs', fallbackKey: 'body' },
-    { node: 'side_pockets', colorKey: 'sidePockets', fallbackKey: 'body', detail: 'sidePockets' }, { node: 'drawstring', colorKey: 'drawstring', fallbackKey: 'waistband' }],
+  shade: true, id: 'vfrb.jogger-meshy.pilot01', dir: 'jogger-meshy-pilot01', garment: /^jogger scrub pants$/i, slug: 'jogger-scrub-pants',
+  limitations: [...MESHY_LIMITS, 'waistband, cuffs and both legs are separate panels; side pockets and the drawstring are part of the leg panels'],
+  sha: { glb: '8a9a3e41b7e2da4f7c0dcc2198e0d599f22fd59f646b835152400d188722078e', manifest: '57558889bf78b5498264fd8add5a2a7628dc47778f11dae9c555a922cf7d5df0', front: '688b47ef6928eeb216c621d1bc0396f4d12ec307f085c8cee06f34a6b24cc9e5', back: '20842e3f7dd24826bb64d70bc65e2d12a8559a20618b0247ef4d684994cfa015' },
+  frames: { front: { x0: -0.33613, x1: 0.34, y0: -0.95089, y1: 0.97297 }, back: { x0: -0.34009, x1: 0.33613, y0: -0.95133, y1: 0.97297 } }, scale: 0.52, y: -0.05,
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }, { node: 'cuffs', colorKey: 'cuffs', fallbackKey: 'body' }],
 });
 const SKIRT_PILOT = authored({
   id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', garment: /^skirt$/i, slug: 'skirt',
