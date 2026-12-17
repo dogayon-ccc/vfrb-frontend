@@ -121,8 +121,8 @@ const DRESS_MATERNITY_PILOT = authored({
 const BARONG_MALE_PILOT = authored({
   shade: true, id: 'vfrb.barong-male-meshy.pilot01', dir: 'barong-male-meshy-pilot01', garment: /^barong shirt$/i, slug: 'barong-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar is a separate panel, placket and embroidery stay part of the body panel; Tripo source'],
-  sha: { glb: '97b168888eb110bb27e0b17e96bb2b00120b2c056fcfc1407221eea3ba9164e1', manifest: '31290f16c44c32216ad40009b70aa87d50e1b8428e2155330540bc30df598779', front: 'db55f3fa5a1ebbdf70416f9ecd276b81456e4a6aff688c383378ef1e97d8bc59', back: '484203c722c3d0a8e151ef20060c60ec00957c1e18f642e710dd64d531fc95d2' },
-  frames: { front: { x0: -0.88574, x1: 0.88574, y0: -0.95001, y1: 0.9932 }, back: { x0: -0.88574, x1: 0.88595, y0: -0.95001, y1: 0.9932 } }, scale: 0.52, y: -0.05,
+  sha: { glb: '36c1b796503d45c41afe6e5f0ec0cb9be24ea497ee3f6a2a8bf4043cd1d28de0', manifest: 'cc44c623cd68cbf97909a9eb330d70090fc87a8bc66a5c2bc67127cf43ab6656', front: '17b3c6336c6eba9fe50a268379c0053591166d0f472eb8f8c5c66f7368fd67e3', back: 'f27e0a16b9c58cefc33abadb259f12c9042a04a334c1110a7b08c9204663b38d' },
+  frames: { front: { x0: -0.87134, x1: 0.87134, y0: -0.95, y1: 0.9932 }, back: { x0: -0.87134, x1: 0.87155, y0: -0.94995, y1: 0.9932 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const TWOTONE_MALE_PILOT = authored({
