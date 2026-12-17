@@ -91,7 +91,7 @@ export const GUIDES: Guide[] = [
       { title: 'Message about an order', body: 'Open Messages, choose the order, and write to the VFRB team. Replies appear in the same thread.' },
       { title: 'Spot new replies', body: 'A count on Messages shows replies you have not read yet.' },
       { title: 'Watch the bell', body: 'Updates such as a new proposal show in the notifications at the top.' },
-      { title: 'Call or email', body: 'Phone, email and address are on this page and under Settings, Help and support.' },
+      { title: 'Call or email', body: 'Phone, email and address are on this page.' },
     ],
     cta: { label: 'Open Messages', to: '/messages' },
   },

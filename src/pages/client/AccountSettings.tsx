@@ -1,15 +1,13 @@
 // src/pages/client/AccountSettings.jsx — settings hub: profile, photo & appearance, addresses, notifications, fabrics, billing, security.
 import { useState, useEffect } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Navigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import axios from 'axios';
 import { Card, Button, Field, NavIcon, ConfirmDialog, PageHeader, Skeleton } from '../../components/ui';
 import EmptyState from '../../components/EmptyState';
 import { ProfileSection, PasswordSection } from './settings/ProfileSection';
 import BillingSection from './settings/BillingSection';
-import HelpSection from './settings/HelpSection';
-import FeedbackSection from './settings/FeedbackSection';
 import LoadError from './settings/LoadError';
 import { Notice as Toast, useFlash, useRecords, fieldErrors, RecordRow, DefaultToggle, Skeletons } from './settings/RecordKit';
 import { phPhoneError, compactPhone, formatPhMobile, isPhMobile } from '../../utils/phPhone';
@@ -229,15 +227,13 @@ const SECTIONS = [
   { id: 'fabrics',       label: 'Preferred fabrics',    hint: 'Fabrics the VFRB team should know about', icon: 'package' },
   { id: 'billing',       label: 'Invoice details',      hint: 'Billing name, company, billing address', icon: 'invoice' },
   { id: 'password',      label: 'Password and security', hint: 'Change or recover your password', icon: 'lock' },
-  { id: 'help',          label: 'Help and support',     hint: 'Guides and contact', icon: 'info' },
-  { id: 'feedback',      label: 'Feedback',             hint: 'Report a bug or suggest an idea', icon: 'chat' },
 ];
 const PANELS = {
   profile: ProfileSection, shipping: ShippingSection,
-  fabrics: FabricsSection, billing: BillingSection, password: PasswordSection, help: HelpSection, feedback: FeedbackSection,
+  fabrics: FabricsSection, billing: BillingSection, password: PasswordSection,
 };
 
-export default function AccountSettings() {
+function AccountSettingsInner() {
   const reduce = useReducedMotion();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab');
@@ -295,4 +291,12 @@ export default function AccountSettings() {
       ) : sec ? panel : list}
     </div>
   );
+}
+
+// Help and Feedback now live on Help & Support; old links (?tab=help, ?tab=feedback) land there.
+export default function AccountSettings() {
+  const [params] = useSearchParams();
+  const tab = params.get('tab');
+  if (tab === 'help' || tab === 'feedback') return <Navigate to={tab === 'feedback' ? '/guides#feedback' : '/guides'} replace />;
+  return <AccountSettingsInner />;
 }

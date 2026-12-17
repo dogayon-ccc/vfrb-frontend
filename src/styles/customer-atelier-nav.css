@@ -14,6 +14,7 @@
   padding: 6px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-lg); box-shadow: var(--cx-elev-2);
   /* The bar is dark chrome and redefines the ink tokens; the panel is a light surface, so reset them (same as .cx-bell-panel). */
   --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink);
+  --cx-thread-ink: var(--teal-dark); --cx-thread-tint: color-mix(in srgb, var(--teal) 10%, var(--cx-card)); 
   --cx-line: color-mix(in srgb, var(--color-ink) 12%, transparent); --cx-line-strong: color-mix(in srgb, var(--color-ink) 24%, transparent);
   --cx-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
   transform-origin: top right; animation: cx-pm-in var(--cx-dur-2) var(--cx-ease) both;
@@ -40,7 +41,7 @@
 
 /* ── Touch tablets (768-1023px): a hover-to-open rail is unusable without a mouse, so use the thumb-reach bottom bar ── */
 @media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
-  .cm-shell.cm-shell { --cx-rail-w: 0px; grid-template-columns: minmax(0, 1fr); }
+  .cm-shell.cm-shell[data-rail] { --cx-rail-w: 0px; grid-template-columns: minmax(0, 1fr); }
   .cm-shell .cx-rail { display: none; }
   .cm-shell .cm-main { grid-column: 1; }
   .cm-shell .cx-nav { display: flex; }
@@ -50,3 +51,72 @@
   .cm-shell .cm-content { padding-bottom: calc(var(--cx-nav-h) + 32px + env(safe-area-inset-bottom, 0px)); }
   .cm-shell .cm-content[data-fab] { padding-bottom: calc(var(--cx-nav-h) + 96px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ── Rail: one definition. Collapsed icon strip by default; the toggle pins it open and the page moves over (no hover, no overlay) ── */
+@media (min-width: 768px) {
+  .cm-shell[data-rail=closed] { --cx-rail-w: 72px; }
+  .cm-shell[data-rail=open] { --cx-rail-w: 232px; }
+  .cm-shell .cx-rail { justify-self: start; width: var(--cx-rail-w); z-index: 150; overflow-x: hidden; transition: width var(--cx-dur-3) var(--cx-ease); }
+  .cm-shell .cx-rail-toggle { flex: none; width: calc(100% - 24px); margin: 14px 12px 0; }
+  .cm-shell .cx-rail nav { padding-top: 10px; }
+  .cm-shell[data-rail=closed] .cx-rail-link { justify-content: center; padding: 0; }
+  .cm-shell[data-rail=closed] .cx-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cm-shell[data-rail=open] .cx-rail-link { justify-content: flex-start; padding: 0 14px; }
+  .cm-shell[data-rail=open] .cx-rail-label { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; }
+  .cm-shell .cx-rail-toggle:focus-visible { outline: 3px solid var(--vf-mint-hi, #4fe0bc); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-shell .cx-rail { transition: none; } }
+
+/* ── Page help (the "?" beside a title) ── */
+.ui-help { position: relative; display: inline-flex; align-items: center; }
+.ui-help-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: -8px; border: 0; border-radius: 999px; background: none; color: var(--cx-ink-3); cursor: pointer; }
+.ui-help-btn:hover { color: var(--cx-thread-ink); background: var(--cx-hover); }
+.ui-help-btn[aria-expanded=true] { color: var(--cx-thread-ink); }
+.ui-help[data-on=dark] .ui-help-btn { color: color-mix(in srgb, currentColor 78%, transparent); }
+.ui-help-btn:focus-visible, .ui-help-x:focus-visible, .ui-help-links a:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.ui-help-panel {
+  --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink);
+  --cx-thread-ink: var(--teal-dark); --cx-thread-tint: color-mix(in srgb, var(--teal) 10%, var(--cx-card)); 
+  position: fixed; z-index: 320; left: 8px; right: 8px; bottom: calc(var(--cx-nav-h) + 8px + env(safe-area-inset-bottom, 0px));
+  max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; text-align: left;
+  background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-lg); box-shadow: var(--cx-elev-2);
+  animation: cx-pm-in var(--cx-dur-2) var(--cx-ease) both;
+}
+.ui-help-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-help-top b { font: 700 16px/1.25 var(--cx-sans); color: var(--cx-ink); }
+.ui-help-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; border-radius: 999px; background: none; color: var(--cx-ink-3); cursor: pointer; }
+.ui-help-x:hover { background: var(--cx-hover); color: var(--cx-ink); }
+.ui-help-what { margin: 4px 0 12px; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.ui-help-steps { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: h; display: grid; gap: 10px; }
+.ui-help-steps li { counter-increment: h; position: relative; padding-left: 32px; font: 400 14px/1.45 var(--cx-sans); color: var(--cx-ink); }
+.ui-help-steps li::before { content: counter(h); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--cx-thread-tint); color: var(--cx-thread-ink); font: 700 12px/1 var(--cx-sans); }
+.ui-help-tip { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--cx-r-md); background: var(--cx-hover); font: 400 13px/1.45 var(--cx-sans); color: var(--cx-ink-2); }
+.ui-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 10px; border-top: 1px dashed var(--cx-line-strong); }
+.ui-help-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 700 14px/1 var(--cx-sans); color: var(--cx-thread-ink); text-decoration: none; }
+.ui-help-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 768px) {
+  .ui-help-panel { position: absolute; left: 0; right: auto; bottom: auto; top: calc(100% + 10px); width: min(400px, calc(100vw - var(--cx-rail-w, 72px) - 64px)); }
+}
+@media (prefers-reduced-motion: reduce) { .ui-help-panel { animation: none; } }
+
+/* Dashboard hero: greeting + help, and the draft resume link */
+.dx-hello-row { display: flex; align-items: center; gap: 4px; }
+.dx-draft-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.dx-continue { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--vf-mint-hi, #4fe0bc); font: 700 14px/1.2 var(--cx-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dx-continue:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+
+/* Help & Support page extras */
+.gd-h { margin: 28px 0 12px; font: 700 13px/1.2 var(--cx-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--cx-ink-3); }
+.gd-more { margin: 0; padding: 0; list-style: none; }
+.gd-more li + li { border-top: 1px dashed var(--cx-line-strong); }
+.gd-more a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--cx-ink); text-decoration: none; }
+.gd-more a:hover { background: var(--cx-hover); }
+.gd-more a > svg:first-child { flex: none; color: var(--cx-thread-ink); }
+.gd-more a > svg:last-child { margin-left: auto; flex: none; color: var(--cx-ink-3); }
+.gd-more span { min-width: 0; display: grid; gap: 2px; }
+.gd-more b { font: 700 14px/1.25 var(--cx-sans); }
+.gd-more small { font-size: var(--text-meta); color: var(--cx-ink-3); }
+.gd-feedback { max-width: 640px; scroll-margin-top: calc(var(--cx-bar-h) + 16px); }
+
+/* An open help panel must sit above the cards that follow the animated header (each header is its own stacking layer). */
+.ui-head:has(.ui-help-panel), .cust-msg-head:has(.ui-help-panel), .dx-hero:has(.ui-help-panel) { position: relative; z-index: 40; }

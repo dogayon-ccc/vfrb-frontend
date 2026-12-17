@@ -25,7 +25,7 @@ describe('Create order hub', () => {
   });
 });
 
-describe('Guides & Help', () => {
+describe('Help & Support', () => {
   const app = <Routes><Route path="/guides" element={<Guides />} /><Route path="/guides/:slug" element={<Guides />} /></Routes>;
   it('lists every guide and the contact details', () => {
     at(app, '/guides');
@@ -40,6 +40,6 @@ describe('Guides & Help', () => {
   });
   it('sends an unknown guide back to the hub', () => {
     at(app, '/guides/not-a-guide');
-    expect(screen.getByRole('heading', { name: /guides & help/i, level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /help & support/i, level: 1 })).toBeInTheDocument();
   });
 });

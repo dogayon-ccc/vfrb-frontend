@@ -11,6 +11,7 @@ import { fetchAllPages } from '../../utils/fetchAllPages';
 import { cacheGet, cacheSet, cacheClear, TTL } from '../../utils/cache';
 import { Button, Stepper, Skeleton, EmptyState, AlertBanner, ConfirmDialog, AttentionStrip } from '../../components/ui';
 import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
+import PageHelp from '../../components/ui/PageHelp';
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { openDesign } from '../../utils/designActions';
 import { startBlankStudio } from '../../utils/designEntry';
@@ -139,17 +140,17 @@ export default function CustomerDashboard() {
 
       <motion.section initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}
         className="dx-hero cx-navy" aria-labelledby="dash-hero-t">
-        {/* Primary action: order a complete uniform set from an uploaded reference. Design Studio stays a separate, secondary entry. */}
+        {/* One Create order action. The Studio and an uploaded reference are chosen on that page, so nothing here competes with it. */}
         <div className="dx-hero-txt">
-          <h1 className="dx-hello">{greeting(user.name)}</h1>
+          <div className="dx-hello-row"><h1 className="dx-hello">{greeting(user.name)}</h1><PageHelp onDark /></div>
           <p className="dx-kicker">New uniform-set order</p>
-          <h2 id="dash-hero-t" className="dx-title">Order a complete uniform</h2>
-          <p className="dx-hero-sub">Upload a picture or drawing of the top and the bottom. VFRB checks the file, then you enter sizes for each piece.</p>
+          <h2 id="dash-hero-t" className="dx-title">Create an order</h2>
+          <p className="dx-hero-sub">Design your uniform in the Studio, or upload a picture or drawing for VFRB to check. Sizes and delivery come next.</p>
           <div className="dx-hero-acts">
-            <Button variant="primary" size="lg" icon="add" className="dx-cta" onClick={() => nav('/order/create')}>Upload uniform reference</Button>
-            <Button size="lg" icon="designStudio" onClick={draft ? openStudio : startNew}>{draft ? 'Continue my design draft' : 'Open Design Studio'}</Button>
+            <Button variant="primary" size="lg" icon="add" className="dx-cta" onClick={() => nav('/new-order')}>Create order</Button>
           </div>
-          {draft && <p className="dx-draft-line">Draft: <b>{draftTitle}</b> · edited {reltime(draft.updated_at)}
+          {draft && <p className="dx-draft-line">Unfinished design: <b>{draftTitle}</b> · edited {reltime(draft.updated_at)}
+            <button type="button" className="dx-continue" onClick={openStudio}>Continue design</button>
             <button type="button" className="dx-discard" onClick={() => setAskDiscard(true)}>Discard draft</button></p>}
         </div>
         <div className="dx-stage">

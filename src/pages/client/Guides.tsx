@@ -1,10 +1,12 @@
-// Guides & Help: a hub of short tutorials, and one article view per guide (/guides/:slug).
-import { Link, useParams, Navigate } from 'react-router-dom';
-import { Compass, Shirt, Upload, Layers, Route as RouteIcon, ReceiptText, MessageSquare, Phone, Mail, MapPin, ArrowRight, Lightbulb } from 'lucide-react';
+// Help & Support: the single help destination — guides, FAQ and policies, contact and feedback. One article view per guide (/guides/:slug).
+import { useEffect } from 'react';
+import { Link, useParams, Navigate, useLocation } from 'react-router-dom';
+import { Compass, Shirt, Upload, Layers, Route as RouteIcon, ReceiptText, MessageSquare, Phone, Mail, MapPin, ArrowRight, Lightbulb, CircleHelp, ScrollText, ShieldCheck, BookOpen } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import Card from '../../components/ui/Card';
 import usePageTitle from '../../hooks/usePageTitle';
 import { CONTACT } from '../../components/site/config';
+import FeedbackSection from './settings/FeedbackSection';
 import { GUIDES, guideBySlug, type GuideIcon } from './guides/content';
 
 const ICONS: Record<GuideIcon, any> = { start: Compass, designs: Shirt, upload: Upload, sets: Layers, track: RouteIcon, invoice: ReceiptText, chat: MessageSquare };
@@ -17,16 +19,28 @@ function Contact() {
         <li><Mail size={18} aria-hidden="true" /><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><span>Email</span></li>
         <li><MapPin size={18} aria-hidden="true" /><address>{CONTACT.address.join(', ')}</address><span>Address</span></li>
       </ul>
-      <p className="gd-contact-more">For a specific order, <Link to="/messages">send a message</Link> so it arrives with the order attached. More in <Link to="/settings?tab=help">Settings, Help and support</Link>.</p>
+      <p className="gd-contact-more">For a specific order, <Link to="/messages">send a message</Link> so it arrives with the order attached.</p>
     </Card>
   );
 }
 
+// Public guides and policies, previously listed under Settings > Help and support.
+const MORE = [
+  { to: '/design-studio?help=howto', icon: BookOpen, label: 'Design Studio how-to guides', hint: 'Colour, logos, text, layers, sets and ordering' },
+  { to: '/guide', icon: Compass, label: 'How ordering works', hint: 'Design, order, track' },
+  { to: '/faq', icon: CircleHelp, label: 'FAQ', hint: 'Common questions' },
+  { to: '/terms', icon: ScrollText, label: 'Terms of Service', hint: 'Order and payment terms' },
+  { to: '/privacy', icon: ShieldCheck, label: 'Privacy Policy', hint: 'How your data is handled' },
+];
+
 function Hub() {
-  usePageTitle('Guides & Help');
+  usePageTitle('Help & Support');
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === '#feedback') document.getElementById('feedback')?.scrollIntoView({ block: 'start' }); }, [hash]);
   return (
     <div className="cx-page gd-page">
-      <PageHeader title="Guides & Help" subtitle="Short, step-by-step answers for ordering with VFRB." />
+      <PageHeader title="Help & Support" subtitle="Step-by-step guides, answers, policies, and a way to reach VFRB." />
+      <h2 className="gd-h">Guides</h2>
       <ul className="gd-grid">
         {GUIDES.map(g => { const Icon = ICONS[g.icon]; return (
           <li key={g.slug}>
@@ -40,23 +54,30 @@ function Hub() {
       </ul>
       <div className="gd-bottom">
         <Contact />
-        <Card className="gd-extra" as="section" title="Design Studio guide">
-          <p>The full how-to for colours, logos, text, layers and sets lives on the public guide.</p>
-          <Link to="/guide" className="ui-btn" data-v="secondary">Open the Studio guide <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Card className="gd-extra" as="section" title="FAQ, policies and public guides" padding="none">
+          <ul className="gd-more">
+            {MORE.map(m => (
+              <li key={m.to}><Link to={m.to}><m.icon size={18} aria-hidden="true" /><span><b>{m.label}</b><small>{m.hint}</small></span><ArrowRight size={14} aria-hidden="true" /></Link></li>
+            ))}
+          </ul>
         </Card>
       </div>
+      <section id="feedback" className="gd-feedback" aria-labelledby="gd-feedback-h">
+        <h2 id="gd-feedback-h" className="gd-h">Report a problem or suggest an idea</h2>
+        <FeedbackSection />
+      </section>
     </div>
   );
 }
 
 function Article({ slug }: { slug: string }) {
   const g = guideBySlug(slug);
-  usePageTitle(g ? g.title : 'Guides & Help');
+  usePageTitle(g ? g.title : 'Help & Support');
   if (!g) return <Navigate to="/guides" replace />;
   const i = GUIDES.findIndex(x => x.slug === slug); const next = GUIDES[(i + 1) % GUIDES.length];
   return (
     <div className="cx-page gd-page">
-      <PageHeader back={{ to: '/guides', label: 'Guides & Help' }} title={g.title} subtitle={g.summary} meta={`${g.minutes} min read`} />
+      <PageHeader back={{ to: '/guides', label: 'Help & Support' }} title={g.title} subtitle={g.summary} meta={`${g.minutes} min read`} />
       <div className="gd-article">
         <ol className="gd-steps">
           {g.steps.map((s, n) => (

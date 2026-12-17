@@ -343,7 +343,7 @@ export default function App() {
             <Route path="messages"    element={<CustomerMessages/>}/>
             <Route path="billing"     element={<Navigate to="/settings?tab=billing" replace/>}/>
             <Route path="settings"    element={<CustomerSettings/>}/>
-            <Route path="help"        element={<Navigate to="/settings?tab=help" replace/>}/>
+            <Route path="help"        element={<Navigate to="/guides" replace/>}/>
             <Route path="profile"     element={<Navigate to="/settings?tab=profile" replace/>}/>
           </Route>
 
