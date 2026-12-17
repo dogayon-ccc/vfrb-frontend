@@ -120,14 +120,14 @@ const DRESS_MATERNITY_PILOT = authored({
 });
 const BARONG_MALE_PILOT = authored({
   shade: true, id: 'vfrb.barong-male-meshy.pilot01', dir: 'barong-male-meshy-pilot01', garment: /^barong shirt$/i, slug: 'barong-male', sleeve: 'Short', fits: ['male'],
-  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar and placket stay part of the body panel; Meshy free-plan source with a planar-projected UV'],
-  sha: { glb: '39e34a737675b61127547f365218a685d8f22ee8942cc12937054a465ab76d51', manifest: '1caf720535008b17cacef19e6b592b0b7a36e7eda61ef51925a6cb0d39501527', front: 'c8f7f24432d10cf7e61f508c5730f0813ae5b05eea5c819d6bb9cb123674fadd', back: '7b4441d8ed3a5b220f6e4642e1684d8ff12d912ac73f708edc3876dab998736f' },
-  frames: { front: { x0: -0.94995, x1: 0.954, y0: -0.95034, y1: 0.99039 }, back: { x0: -0.95377, x1: 0.95, y0: -0.95042, y1: 0.99039 } }, scale: 0.52, y: -0.05,
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar is a separate panel, placket and embroidery stay part of the body panel; Tripo source'],
+  sha: { glb: '97b168888eb110bb27e0b17e96bb2b00120b2c056fcfc1407221eea3ba9164e1', manifest: '31290f16c44c32216ad40009b70aa87d50e1b8428e2155330540bc30df598779', front: 'db55f3fa5a1ebbdf70416f9ecd276b81456e4a6aff688c383378ef1e97d8bc59', back: '484203c722c3d0a8e151ef20060c60ec00957c1e18f642e710dd64d531fc95d2' },
+  frames: { front: { x0: -0.88574, x1: 0.88574, y0: -0.95001, y1: 0.9932 }, back: { x0: -0.88574, x1: 0.88595, y0: -0.95001, y1: 0.9932 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const TWOTONE_MALE_PILOT = authored({
   shade: true, id: 'vfrb.twotone-male-meshy.pilot01', dir: 'twotone-male-meshy-pilot01', garment: /^two-tone shirt$/i, slug: 'twotone-male', sleeve: '', fits: ['male'],
-  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar and placket stay part of the body panel; Meshy free-plan source with a planar-projected UV'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar is a separate panel, placket and embroidery stay part of the body panel; Tripo source'],
   sha: { glb: '568470793daee0f83bdafa69883ebe0d0ebf9f886d2a02b9fe999e63fc119fa9', manifest: 'b9e9b50deefa03534f6a1c6fa5a26c7a55b229a8ec3bb7c8a31b3e0afe8fbee4', front: 'e73153e30b08371605415edf5331f521d28c28640151db6988b71ee0f566a6ff', back: '40e109d9077f4aa15b8b02ebd86bb0447cbda6da7fd61751caa5be038cffb993' },
   frames: { front: { x0: -0.86601, x1: 0.87847, y0: -0.94929, y1: 0.99053 }, back: { x0: -0.87831, x1: 0.86618, y0: -0.94929, y1: 0.99053 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
@@ -177,8 +177,8 @@ const PANTSUIT_PILOT = authored({
 const CREASED_PILOT = authored({
   shade: true, id: 'vfrb.creased-meshy.pilot01', dir: 'creased-meshy-pilot01', garment: /^creased trousers$/i, slug: 'creased-trousers', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'creased trousers: waistband and two legs are separate panels; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '2b62ffcbdc802e64a2edb804c207325e9cab84f555ac88fd3ef230e2818dacf6', manifest: 'cf162b0ff1ad2b500b40d41eced928e1664ef908853e2c42ff9a3783e240682e', front: '575297a696728f81aa1331c2eb307830c2150b27caae10128931b1c3f4045653', back: 'fadfcf27ffff98ad03ff665fba59d31655e89af24c7ac510743e01df3062da4b' },
-  frames: { front: { x0: -0.41069, x1: 0.4124, y0: -0.95, y1: 0.9752 }, back: { x0: -0.41223, x1: 0.41065, y0: -0.94967, y1: 0.9752 } }, scale: 0.52, y: -0.05,
+  sha: { glb: '1c0596fc44938f058fe2777ceaffd2fdc2114fb84e5e0424632abecc41fcea0e', manifest: 'eb0d37aad7f366dadcbb0ea599747ba46b9da5451988b33e02593dfe547e6d33', front: '03e52d0b2031955084591f5d9b06a99da61f7a0920f6333fe1adf84ca2718675', back: '1f9eaf82c36e260bcbdd355d76cf6804b23c7e7308d20de2e5cc7612c69fb3a9' },
+  frames: { front: { x0: -0.37965, x1: 0.37973, y0: -0.95, y1: 0.9752 }, back: { x0: -0.37965, x1: 0.37973, y0: -0.95, y1: 0.9752 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const PENCILSKIRT_PILOT = authored({
