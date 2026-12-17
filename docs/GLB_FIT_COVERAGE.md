@@ -272,3 +272,8 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 `DERIVED_FAMS` (line ~348) lists Belted Shift Dress and Maternity Tunic Dress, which the Dress category already covers. Suggested one-line patch:
 `const DERIVED_HIDE = new Set(['dress-butter-belted','dress-tunic-maternity-navy']); const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference' && !DERIVED_HIDE.has(f.id));`
 (I did not edit GarmentPicker.tsx: Account 1's file.) Verify the ids against `derivedFamilies.ts` ROWS before applying.
+
+## Dec 17 (Tripo batch, 13 GLBs)
+- All 13 were normalised (dequantized, centred, 1.9 tall) into `/home/claude/meshy-norm`; every one is garment-only and upright (front silhouettes checked in the sandbox).
+- Baked: Mandarin Collar / Long / male (white polka-dot shirt). Replaced a stale duplicate `mandarin-long-male-meshy` baker entry.
+- Not baked yet: Barong Short (swap candidate), Barong Long (no catalog family), Round Neck Long (blue), Mandarin Short male beige (variant), Creased Trousers swap (white trousers), Polo red, Collarless blazer tan, Pinstripe blazer, Vest blouse, Black leather skirt, both dresses.
