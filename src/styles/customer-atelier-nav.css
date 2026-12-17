@@ -1,0 +1,52 @@
+/* Customer bar: account menu + touch-tablet navigation. Scoped to .cm-shell so Admin is untouched. */
+
+/* ── Account menu (ProfileMenu) ── */
+.cm-shell .cx-pm { position: relative; display: flex; }
+.cm-shell button.cx-user { border: 0; background: none; font: inherit; cursor: pointer; }
+.cm-shell .cx-user[data-active] .cx-av, .cm-shell .cx-user[aria-expanded=true] .cx-av { box-shadow: 0 0 0 2px var(--cx-card), 0 0 0 4px var(--cx-thread-ink); }
+.cx-pm-chev { display: none; color: var(--cx-ink-3); transition: transform var(--cx-dur-1) var(--cx-ease); }
+.cx-user[aria-expanded=true] .cx-pm-chev { transform: rotate(180deg); }
+.cx-pm-panel {
+  position: fixed; z-index: 330;
+  top: calc(var(--cx-bar-h) + env(safe-area-inset-top, 0px) + 6px);
+  left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+  max-height: calc(100dvh - var(--cx-bar-h) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-lg); box-shadow: var(--cx-elev-2);
+  /* The bar is dark chrome and redefines the ink tokens; the panel is a light surface, so reset them (same as .cx-bell-panel). */
+  --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink);
+  --cx-line: color-mix(in srgb, var(--color-ink) 12%, transparent); --cx-line-strong: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  --cx-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  transform-origin: top right; animation: cx-pm-in var(--cx-dur-2) var(--cx-ease) both;
+}
+.cx-pm-head { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; margin-bottom: 4px; border-bottom: 1px dashed var(--cx-line-strong); }
+.cx-pm-head .cx-av { width: 40px; height: 40px; }
+.cx-pm-head span:last-child { min-width: 0; display: grid; gap: 2px; }
+.cx-pm-head b { font: 700 15px/1.2 var(--cx-sans); color: var(--cx-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-pm-head small { font-size: var(--text-meta); color: var(--cx-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-pm-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--cx-r-md); background: none; color: var(--cx-ink-2); font: 600 14px/1.2 var(--cx-sans); text-align: left; text-decoration: none; cursor: pointer; }
+.cx-pm-item svg { flex-shrink: 0; color: var(--cx-ink-3); }
+.cx-pm-item:hover { background: var(--cx-hover); color: var(--cx-ink); }
+.cx-pm-item[aria-current=page] { background: var(--cx-thread-tint); color: var(--cx-thread-ink); font-weight: 700; }
+.cx-pm-sep { margin: 6px 8px; border-top: 1px dashed var(--cx-line-strong); }
+.cx-pm-out, .cx-pm-out svg { color: var(--danger-text); }
+.cx-pm-out:hover { background: color-mix(in srgb, var(--danger-text) 10%, transparent); color: var(--danger-text); }
+.cm-shell .cx-pm :focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+@keyframes cx-pm-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (min-width: 768px) {
+  .cx-pm-chev { display: block; }
+  .cx-pm-panel { position: absolute; top: calc(100% + 8px); left: auto; right: 0; width: 300px; max-height: min(70dvh, 520px); }
+}
+@media (prefers-reduced-motion: reduce) { .cx-pm-panel { animation: none; } .cx-pm-chev { transition: none; } }
+
+/* ── Touch tablets (768-1023px): a hover-to-open rail is unusable without a mouse, so use the thumb-reach bottom bar ── */
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .cm-shell.cm-shell { --cx-rail-w: 0px; grid-template-columns: minmax(0, 1fr); }
+  .cm-shell .cx-rail { display: none; }
+  .cm-shell .cm-main { grid-column: 1; }
+  .cm-shell .cx-nav { display: flex; }
+  .cm-shell .cx-scrim { display: block; }
+  .cm-shell .cx-sheet { display: block; left: auto; right: max(12px, env(safe-area-inset-right)); width: min(360px, calc(100% - 24px)); bottom: calc(var(--cx-nav-h) + 8px + env(safe-area-inset-bottom, 0px)); border-radius: var(--cx-r-xl); border: 1px solid var(--cx-line); }
+  .cm-shell .cm-studio-fab { display: grid; }
+  .cm-shell .cm-content { padding-bottom: calc(var(--cx-nav-h) + 32px + env(safe-area-inset-bottom, 0px)); }
+  .cm-shell .cm-content[data-fab] { padding-bottom: calc(var(--cx-nav-h) + 96px + env(safe-area-inset-bottom, 0px)); }
+}

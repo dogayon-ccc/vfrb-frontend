@@ -16,8 +16,10 @@ import { haptic } from '../utils/haptics';
 import NavBadge from '../components/ui/NavBadge';
 import useDialogFocus from '../hooks/useDialogFocus';
 import { Button } from '../components/ui';
+import ProfileMenu from '../components/customer/ProfileMenu';
 import '../styles/customer-shell.css';
-import { LayoutDashboard, ClipboardList, MessageSquare, Settings, LogOut, Shirt, MoreHorizontal, Bell, Megaphone, Plus, LifeBuoy } from 'lucide-react';
+import '../styles/customer-atelier-nav.css';
+import { LayoutDashboard, ClipboardList, MessageSquare, LogOut, Shirt, MoreHorizontal, Bell, Megaphone, Plus, LifeBuoy } from 'lucide-react';
 
 const NAV = [
   { to:'/dashboard',  icon:LayoutDashboard, label:'Dashboard',  short:'Home',    end:true  },
@@ -26,7 +28,6 @@ const NAV = [
   // AI Materials has no nav entry — it's the blocking MaterialsReveal screen after order submit, not a standalone page.
   { to:'/messages',   icon:MessageSquare,   label:'Messages',   short:'Messages', end:false },
   { to:'/guides',     icon:LifeBuoy,        label:'Guides & Help', short:'Guides', end:false },
-  { to:'/settings',   icon:Settings,        label:'Settings',   short:'Settings', end:false },
 ];
 // Bottom nav: Home, Designs, Orders, Messages + More.
 const MOB_NAV = NAV.slice(0, 4);
@@ -170,10 +171,7 @@ export default function CustomerLayout() {
             </div>
           )}
         </div>
-        <NavLink to="/settings" className="cx-user" title="Account settings">
-          <span className="cx-av" aria-hidden="true">{me.avatar ? <img src={me.avatar} alt="" /> : initials}</span>
-          <span className="cx-user-n">{name}</span><span className="sr-only">, account settings</span>
-        </NavLink>
+        <ProfileMenu name={name} email={me.email} initials={initials} avatar={me.avatar} onSignOut={logout} />
       </header>
 
       {/* Full rail on desktop; tablet shows icons only (labels stay for screen readers, title gives a tooltip). */}
@@ -225,7 +223,6 @@ export default function CustomerLayout() {
               initial={still ? false : { y:40, opacity:0 }} animate={{ y:0, opacity:1 }} exit={still ? { opacity:0 } : { y:40, opacity:0 }}
               transition={{ duration: still ? 0 : .3, ease:[.22, 1, .36, 1] }}>
               <h2>More</h2>
-              <NavLink to="/settings" end className="cx-rail-link" onClick={() => setMoreOpen(false)}><Settings size={20} strokeWidth={1.9} aria-hidden="true" /><span>Settings</span></NavLink>
               <NavLink to="/guides" className="cx-rail-link" onClick={() => setMoreOpen(false)}><LifeBuoy size={20} strokeWidth={1.9} aria-hidden="true" /><span>Guides &amp; Help</span></NavLink>
               <NavLink to="/settings?tab=feedback" className="cx-rail-link" onClick={() => setMoreOpen(false)}><Megaphone size={20} strokeWidth={1.9} aria-hidden="true" /><span>Send feedback</span></NavLink>
               <div className="cx-rail-sep" />
