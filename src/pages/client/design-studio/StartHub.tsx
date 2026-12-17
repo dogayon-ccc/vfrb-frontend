@@ -103,7 +103,6 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
       polo ? <GarmentThumb paths={polo} colors={BLANK} size={104}/> : null],
     ['template', 'Use a template', 'Design first. Open a VFRB uniform design as your own copy: single garment, uniform set (top with its bottom) or dress.', template ? <img src={template.thumb} alt=""/> : null],
     ...(setTrace ? [['reference', 'Start from a reference photo', 'Answer a few questions, pick a close garment and trace over your picture.', <ImagePlus size={56} strokeWidth={1.4} aria-hidden="true"/>] as [StartPath, string, string, ReactNode]] : []),
-    ['model', 'Start from a 3D model', '3D first. Pick a real garment model. With a flat-panel match it opens 2D and 3D side by side; otherwise it is a 3D preview only.', <img src={modelLibrary().find(c => c.family === 'Blazer')?.thumb} alt=""/>],
   ];
 
   return (

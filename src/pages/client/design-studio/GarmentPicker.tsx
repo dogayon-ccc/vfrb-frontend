@@ -192,7 +192,6 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
   const legend = <Legend labels={PHOTO_LABEL} icons={PHOTO_BADGE} present={Object.keys(PHOTO_BADGE).filter(k => shown.some(d => tierOf(d) === k))}/>;
   const back = () => { setPreview(null); setView3D('3d'); setRef3DFailed(false); setTryCol(false); setRefPart('top'); };
   const famFitsRole = f => !pieceRole || pieceOf(f.id) === pieceRole;
-  const derived = DERIVED_FAMS.filter(f => !pieceOf(f.id) && (!(pieceRole && roleOn) || famFitsRole(f)));
   if (derivedFam) return <>{head(null)}<FamilySteps fam={derivedFam} cfg={cfg} backLabel="Back to photos" onBack={() => setDerivedFam(null)} onOpen={pick => onPickFamily(derivedFam, homeOf(derivedFam.id, cfg.category), pick)}/></>;
 
   if (preview) {
@@ -299,13 +298,6 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
         ))}
       </ul>
       {shown.length === 0 && <p className="ds-note">No photos match. Clear the search or filters.</p>}
-      {derived.length > 0 && kind !== 'reference' && (
-        <section className="ds-pick-sec" aria-label="Templates traced from reference photos">
-          <h3>Traced from reference photos</h3>
-          <p className="ds-note">{DERIVED_LABEL}: each template is traced from the 3D model of a VFRB reference photo, with one colour zone.</p>
-          <ul className="ds-pick-grid">{derived.map((f, i) => <FamilyCard key={f.id} fam={f} cfg={cfg} fitsRole={famFitsRole} pieceRole={pieceRole} onPick={setDerivedFam} i={i}/>)}</ul>
-        </section>
-      )}
       {onClose && <Foot><span className="ds-pick-count">{shown.length} shown</span><button type="button" className="ds-btn" onClick={onClose}>Keep current garment</button></Foot>}
       </div>
     </>
@@ -345,7 +337,6 @@ const homeOf = (famId, cur) => (CATALOG.find(c => c.id === cur && c.families.som
 const ALL_FAMILIES = [...new Map(CATALOG.flatMap(c => c.families).map(f => [f.id, f])).values()].filter(f => f.status3D !== 'none');
 const OWN_FAMILIES = ALL_FAMILIES.filter(f => !f.derived);
 // Templates traced from a reference photo's model: listed under "Use a template", never under "Build from scratch".
-const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference');
 
 function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
   const tier = tierOfFamily(fam), panels = bakedSleevesFor(fam.id).length > 0;
