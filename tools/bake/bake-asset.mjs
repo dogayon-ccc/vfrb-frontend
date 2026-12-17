@@ -122,6 +122,7 @@ const GARMENTS = {
   'peplum-female-meshy': meshyTop('peplum-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
   'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { ax: 0.47, ay: -0.1, k: 0.2, collar: { x: 0.26, y: 0.78 } }),
+  'roundneck-long-meshy': meshyTop('roundneck-long', { ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.20, ay: 0.03, k: 0.30 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
   'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),

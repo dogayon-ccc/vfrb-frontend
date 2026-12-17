@@ -4,10 +4,16 @@ import { UV_BAKED_ASSETS, uvBakedAssetFor } from './studioAssets';
 const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt'];
 const nameOf = (a: any) => NAMES.find(n => a.garment.test(n))!;
 
+// With the pilot flag on, the baked Round Neck Long replaces the plain tee block; without it the tee still opens.
+const SUPERSEDED: Record<string, string> = { 'vfrb.tee.long': 'vfrb.roundneck-long-meshy.pilot01' };
+
 describe('flat-panel resolution (saved designs reopen on the same asset)', () => {
   it('every asset resolves from its own garment, sleeve and fit', () => {
     for (const a of UV_BAKED_ASSETS as any[]) for (const fit of a.fits)
-      expect(uvBakedAssetFor(nameOf(a), a.sleeve, fit, true)?.id, `${a.id} / ${fit}`).toBe(a.id);
+      expect(uvBakedAssetFor(nameOf(a), a.sleeve, fit, true)?.id, `${a.id} / ${fit}`).toBe(SUPERSEDED[a.id] ?? a.id);
+  });
+  it('without the pilot flag Round Neck Long still opens the approved tee', () => {
+    expect(uvBakedAssetFor('Round Neck', 'Long', 'female', false)?.id).toBe('vfrb.tee.long');
   });
   it('only male, female or unisex are ever registered', () => {
     for (const a of UV_BAKED_ASSETS as any[]) for (const f of a.fits) expect(['male', 'female', 'unisex']).toContain(f);

@@ -202,6 +202,13 @@ const MANDARIN_LONG_MALE_PILOT = authored({
   frames: { front: { x0: -0.73169, x1: 0.73169, y0: -0.95033, y1: 0.9932 }, back: { x0: -0.73169, x1: 0.73169, y0: -0.95033, y1: 0.9932 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
+const ROUNDNECK_LONG_PILOT = authored({
+  shade: true, id: 'vfrb.roundneck-long-meshy.pilot01', dir: 'roundneck-long-meshy-pilot01', garment: /^round.?neck$/i, slug: 'round-neck-long', sleeve: 'Long', fits: ['unisex', 'male', 'female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'crew-neck long-sleeve shirt: neckline stays part of the body panel; sleeves are separate panels'],
+  sha: { glb: '0687aa8805d7b0c374c504f5df806a582b1e180a2b36ef28b075147d6b370b97', manifest: '923b8bbb79c286049cdc94e7271c5a958c4ca2717da15b1e27b97df2511bca41', front: '87ae454351d92d9f20a950998587d377a0961a8aca304b11f38ff871199ec922', back: '0898165b4754585918018c844267a01778e064a579ccb444c25f67b0309ac217' },
+  frames: { front: { x0: -0.7868, x1: 0.7868, y0: -0.95, y1: 0.95 }, back: { x0: -0.7868, x1: 0.78672, y0: -0.94968, y1: 0.95 } }, scale: 0.52, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
 const BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
@@ -294,7 +301,7 @@ const SKIRT_PILOT = authored({
 
 // A fit is listed only for a GLB made for it: a source that serves several fits is 'unisex' alone (see docs/GLB_FIT_COVERAGE.md).
 // The Meshy scrub tops come first, so they win over the hand-cut Blender one (kept only so designs saved on it still resolve).
-export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, {
+export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, ROUNDNECK_LONG_PILOT, {
   id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
   manifest: `${BASE}/mapping_manifest.json`, mappingSha256: 'c59c80d7c7f9c7590a233b0a299a54774078022379a77216c938ee8941878bfa', mappingVersion: '1.0.0',
@@ -339,9 +346,8 @@ export const pilotEnabled = (): boolean => (import.meta as any).env?.VITE_STUDIO
 
 export function uvBakedAssetFor(garment: string | null | undefined, sleeve: string | null | undefined, fit?: string | null, allowPending = pilotEnabled()): UvBakedAsset | null {
   if (!garment) return null;
-  const a = UV_BAKED_ASSETS.find(x => x.garment.test(garment) && x.sleeve === (sleeve ?? '') && (!fit || x.fits.includes(fit)));
-  if (!a) return null;
-  return a.rights === 'approved' || allowPending ? a : null;
+  const a = UV_BAKED_ASSETS.find(x => x.garment.test(garment) && x.sleeve === (sleeve ?? '') && (!fit || x.fits.includes(fit)) && (x.rights === 'approved' || allowPending));
+  return a ?? null;
 }
 
 // A design made in the classic editor (a reference photo, silhouette logos or text, or a fabric pattern) stays there, so none of it can vanish.

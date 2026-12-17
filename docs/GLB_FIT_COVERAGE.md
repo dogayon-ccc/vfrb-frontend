@@ -277,3 +277,8 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 - All 13 were normalised (dequantized, centred, 1.9 tall) into `/home/claude/meshy-norm`; every one is garment-only and upright (front silhouettes checked in the sandbox).
 - Baked: Mandarin Collar / Long / male (white polka-dot shirt). Replaced a stale duplicate `mandarin-long-male-meshy` baker entry.
 - Not baked yet: Barong Short (swap candidate), Barong Long (no catalog family), Round Neck Long (blue), Mandarin Short male beige (variant), Creased Trousers swap (white trousers), Polo red, Collarless blazer tan, Pinstripe blazer, Vest blouse, Black leather skirt, both dresses.
+
+## Dec 17 (evening): Round Neck Long precision bake
+- `roundneck-long-meshy` baked from `roundneck-long-blue.glb` (Tripo, normalised Draco). Armhole cut ax 0.5, ay -0.95, k -0.05; body + two sleeve panels; neckline stays in the body panel.
+- Registered ahead of the approved tee-long block, fits unisex/male/female. `uvBakedAssetFor` now skips assets the build may not show, so builds without VITE_STUDIO_PILOT still open the approved tee.
+- Status: TEST-VERIFIED (618/618, 1031/1031, 129/129); BROWSER-VERIFIED: no (needs Dave).
