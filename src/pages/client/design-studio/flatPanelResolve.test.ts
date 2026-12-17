@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { UV_BAKED_ASSETS, uvBakedAssetFor } from './studioAssets';
+import { UV_BAKED_ASSETS, uvBakedAssetFor, bakedSleevesFor, bakedCombosFor } from './studioAssets';
 
 const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt'];
 const nameOf = (a: any) => NAMES.find(n => a.garment.test(n))!;
@@ -14,6 +14,11 @@ describe('flat-panel resolution (saved designs reopen on the same asset)', () =>
   });
   it('without the pilot flag Round Neck Long still opens the approved tee', () => {
     expect(uvBakedAssetFor('Round Neck', 'Long', 'female', false)?.id).toBe('vfrb.tee.long');
+  });
+  it('a style is listed once even when two assets share it', () => {
+    const sl = bakedSleevesFor('Round Neck', true), co = bakedCombosFor('Round Neck', true).map(c => `${c.fit}|${c.sleeve}`);
+    expect(new Set(sl).size).toBe(sl.length);
+    expect(new Set(co).size).toBe(co.length);
   });
   it('only male, female or unisex are ever registered', () => {
     for (const a of UV_BAKED_ASSETS as any[]) for (const f of a.fits) expect(['male', 'female', 'unisex']).toContain(f);
