@@ -22,15 +22,19 @@ const r5 = x => Number(x.toFixed(5)), r6 = x => Number(x.toFixed(6));
 // surface: a patch lying on the garment, belongs to the view its normal faces.
 export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line from the armpit (ax, ay) with slope k (x per y); the body keeps the shoulder slope.
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
-function meshyTop(name, { ax, ay, k, collar, vneck, out = 0.2, collarUp = 0.24, trims }) {
-  const R = [1, -k], L = [-1, -k], AT = +(ax - k * ay).toFixed(4), inB = [[R, AT, -1], [L, AT, -1]], P = { kind: 'tube', views: ['front', 'back'] };
+// armhole [[y, x], ...] (|x| of the silhouette armpit gap, y ascending): a convex polyline = max of its segment lines, so a sleeve is on the outer side of all of them and the body inside any.
+const armLines = pts => pts.slice(1).map(([y, x], i) => { const [y0, x0] = pts[i], s = (x - x0) / (y - y0); return { s, at: +(x0 - s * y0).toFixed(4) }; });
+function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.24, trims }) {
+  const AL = armhole ? armLines(armhole) : [{ s: k, at: +(ax - k * ay).toFixed(4) }], P = { kind: 'tube', views: ['front', 'back'] };
+  if (AL.some((l, i) => i && l.s < AL[i - 1].s)) throw new Error(`${name}: armhole polyline must be convex`);
+  const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]), inBs = sideR.flatMap(r => sideL.map(l => [[...r, -1], [...l, -1]]));
   // vneck {x, top, y}: the opening runs from (±x, top) down to (0, y); it becomes the 'collar' piece, laid above the body in the flat view.
   const sv = vneck ? (vneck.top - vneck.y) / vneck.x : 0, A = [-sv, 1], B = [sv, 1];
-  const body = vneck ? [[[1, ay, -1]], [[1, ay, 1], [A, vneck.y, -1], ...inB], [[1, ay, 1], [B, vneck.y, -1], ...inB]] : collar
-    ? [[[1, ay, -1]], [[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
-    : [[[1, ay, -1]], [[1, ay, 1], ...inB]];
+  const body = [[[1, ay, -1]], ...inBs.flatMap(inB => vneck ? [[[1, ay, 1], [A, vneck.y, -1], ...inB], [[1, ay, 1], [B, vneck.y, -1], ...inB]] : collar
+    ? [[[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
+    : [[[1, ay, 1], ...inB]])];
   const rest = [...(vneck ? [{ name: 'collar', cut: [[A, vneck.y, 1], [B, vneck.y, 1]] }] : collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body },
-    { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
+    { name: 'sleeve_l', cut: [...sideL.map(l => [...l, 1]), [1, ay, 1]] }, { name: 'sleeve_r', cut: [...sideR.map(r => [...r, 1]), [1, ay, 1]] }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
   return {
     id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}) },
     layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar || vneck ? { collar: { up: collarUp } } : {}) },

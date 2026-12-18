@@ -302,3 +302,6 @@ Each new GLB was baked and rendered beside the existing asset of the same garmen
 - NOT applied: Mandarin Long (polka-dot, wrinkled mesh gives fragments), Barong Long (only 3 of the buttons are detectable). Incomplete buttons would be misleading, so those assets keep buttons inside the body panel.
 - Pocket: `trims.pocket` (box + fine-detail triangles) exists in the baker but no asset uses it; on the one candidate tried (polka-dot) it returned scribbles, not a pocket outline.
 - Status: GLB-VERIFIED (sandbox render), TEST-VERIFIED (633/633, 1076/1076); BROWSER-VERIFIED: no.
+
+## Dec 18 — armhole polyline (tool only)
+`meshyTop({ armhole: [[y, |x|], …] })` builds a convex max-of-lines armhole from silhouette armpit-gap centres. Tried on Barong Long: the hem flared and notched versus the straight cut, so it was NOT adopted; the straight cut stays. Existing bakes are byte-identical (drift 1076/1076).
