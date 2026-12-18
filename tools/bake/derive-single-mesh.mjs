@@ -1,7 +1,7 @@
 // Splits one un-parted, UV-less garment mesh (e.g. a Meshy export) into named parts the baker can use.
 // Pure geometry, deterministic: parts are cut by plane (x sign, height band), normals come from the faces, UVs are a planar front/back layout.
 // Regions are APPROXIMATE (a straight plane cut, not a sewn seam). Nothing is invented: every output triangle is a source triangle, or the piece of one on one side of the cut.
-import { readGarmentGlb, axisTable } from './glbRead.mjs';
+import { readGarmentGlb, axisTable, axisTableRobust } from './glbRead.mjs';
 
 const apply = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
 
@@ -90,15 +90,21 @@ export async function deriveParts(file, spec) {
   for (const r of spec.rest) {
     if (r.tag) { regions.push({ name: r.name, tag: r.tag }); continue; }
     const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, r.xAt ?? 0, r.xSign]] : []), ...(r.cut ?? [])];
-    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]) });
+    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]), ...(r.robustAxis ? { robustAxis: true } : {}), ...(r.splitZ ? { splitZ: true } : {}) });
   }
   const parts = [], sourceTris = index.length / 3;
   for (const r of regions) {
     const polys = r.tag ? soup.filter(t => t.tag === r.tag) : r.any.flatMap(conj => plain.map(tri => conj.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3));
     if (!polys.length) throw new Error(`derive: ${r.name} has no triangles`);
-    const tris = polys.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
+    let tris = polys.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
+    // splitZ: cut every triangle on the plane z = the part's mid-range depth, so the front/back panel boundary is one straight line instead of a zig-zag of whole triangles.
+    let zc = null;
+    if (r.splitZ) {
+      const zs = tris.flat().map(v => v.p[2]).sort((a, b) => a - b); zc = (zs[Math.floor(zs.length * 0.05)] + zs[Math.floor(zs.length * 0.95)]) / 2;
+      tris = tris.flatMap(t => [1, -1].flatMap(keep => { const q = clip(t, 2, zc, keep); return q.length >= 3 ? q.slice(1, -1).map((_, k) => [q[0], q[k + 1], q[k + 2]]) : []; }));
+    }
     // Indexed copy only to find the per-height centre line that decides front/back.
-    const tmp = { position: Float32Array.from(tris.flat().flatMap(v => v.p)) }, axis = axisTable(tmp);
+    const tmp = { position: Float32Array.from(tris.flat().flatMap(v => v.p)) }, axis = zc !== null ? () => [0, zc] : r.robustAxis ? axisTableRobust(tmp) : axisTable(tmp);
     let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity]; for (const v of tris.flat()) { lo = [Math.min(lo[0], v.p[0]), Math.min(lo[1], v.p[1])]; hi = [Math.max(hi[0], v.p[0]), Math.max(hi[1], v.p[1])]; }
     const w = hi[0] - lo[0] || 1, h = hi[1] - lo[1] || 1, P = [], N = [], UV = [];
     for (const tri of tris) {

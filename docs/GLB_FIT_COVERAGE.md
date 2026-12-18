@@ -305,3 +305,13 @@ Each new GLB was baked and rendered beside the existing asset of the same garmen
 
 ## Dec 18 — armhole polyline (tool only)
 `meshyTop({ armhole: [[y, |x|], …] })` builds a convex max-of-lines armhole from silhouette armpit-gap centres. Tried on Barong Long: the hem flared and notched versus the straight cut, so it was NOT adopted; the straight cut stays. Existing bakes are byte-identical (drift 1076/1076).
+
+## Dec 18 — Barong sleeve artwork shards: root cause and fix
+**Cause (TEST-VERIFIED on the shipped GLB + manifest, sandbox render):** the baker picked front/back panel triangles with a per-height mean centre line, while `derive-single-mesh` had already laid the UVs out by its own (slightly different) centre line. Triangles near that line were in the front panel but sat in the back half of the UV atlas, so 7–9% of the Barong sleeve UV texels were claimed by both panels and the later bake overwrote the earlier one (red/blue interleaving). Whole coarse triangles (~230 per sleeve) also made the boundary zig-zag, and the drape fold-over put 8–13% of sleeve UV area in reversed projection.
+**Not the cause:** per-triangle distortion (sleeve UV→panel scale is uniform, no skewed triangles), the shader, or the 2D panel SVG.
+**Fix (source surface preserved, no shader/deformation):** opt-in `robustSleeves` in `meshyTop` → sleeves and body use a mid-range centre line and are cut once on the plane z = mid-depth (`splitZ`, same clip used for every other cut), and the baker assigns panels by the UV half (`splitByUv`) so selection and UV layout can never disagree.
+| asset | cross-panel UV overlap before → after | sleeve fold-over UV area before → after |
+|---|---|---|
+| Barong Short (men) | sleeves 7.6–9.3% → 0%; body 0.4% → 0% | 1.4–12.7% → 0.1–0.2% |
+| Mandarin Short, Round Neck Long, Mandarin Long, Collarless Blazer (Short, Long), Barong Long | → 0% | within 0–6% (Barong Long front sleeves 5% → 13%, visually clean in render) |
+Untouched (hashes identical, drift 1076/1076): every other asset. Collars are still folded geometry; collar shards are not fixed.

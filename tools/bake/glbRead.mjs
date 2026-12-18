@@ -68,3 +68,16 @@ export function axisTable(p, bins = 96) {
   for (let i = 0; i < p.position.length / 3; i++) { const b = at(p.position[i * 3 + 1]); sx[b] += p.position[i * 3]; sz[b] += p.position[i * 3 + 2]; n[b]++; }
   return y => { const b = at(y); return [sx[b] / (n[b] || 1), sz[b] / (n[b] || 1)]; };
 }
+
+// Density-independent centre line for a slanted sleeve: per height the mid-range of x and z (5th..95th percentile), smoothed over neighbouring heights. Opt-in; axisTable stays the default so existing bakes keep their hashes.
+export function axisTableRobust(p, bins = 48, win = 3) {
+  let lo = Infinity, hi = -Infinity; const N = p.position.length / 3;
+  for (let i = 0; i < N; i++) { lo = Math.min(lo, p.position[i * 3 + 1]); hi = Math.max(hi, p.position[i * 3 + 1]); }
+  const at = y => Math.min(bins - 1, Math.max(0, Math.floor(((y - lo) / (hi - lo || 1)) * bins))), bx = Array.from({ length: bins }, () => []), bz = Array.from({ length: bins }, () => []);
+  for (let i = 0; i < N; i++) { const b = at(p.position[i * 3 + 1]); bx[b].push(p.position[i * 3]); bz[b].push(p.position[i * 3 + 2]); }
+  const mid = a => { if (!a.length) return NaN; a.sort((u, v) => u - v); return (a[Math.floor(a.length * 0.05)] + a[Math.min(a.length - 1, Math.floor(a.length * 0.95))]) / 2; };
+  const rx = bx.map(mid), rz = bz.map(mid), fill = r => r.map((v, i) => { if (!Number.isNaN(v)) return v; let l = i, h = i; while (l >= 0 && Number.isNaN(r[l])) l--; while (h < bins && Number.isNaN(r[h])) h++; return l < 0 ? r[h] : h >= bins ? r[l] : (r[l] + r[h]) / 2; });
+  const sm = r => { const f = fill(r); return f.map((_, i) => { let t = 0, n = 0; for (let k = Math.max(0, i - win); k <= Math.min(bins - 1, i + win); k++) { t += f[k]; n++; } return t / n; }); };
+  const sx = sm(rx), sz = sm(rz);
+  return y => { const b = at(y); return [sx[b], sz[b]]; };
+}
