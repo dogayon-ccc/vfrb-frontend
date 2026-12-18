@@ -34,6 +34,32 @@ function clip(poly, axis, at, keep) {
   return out;
 }
 
+
+// Real button and pocket geometry: Tripo/Meshy meshes model buttons as clusters of tiny triangles. A cluster counts as a button when it is small, near the placket centre line and on the front.
+// trims = { buttons?: { f, xMax, zMin, minTris, maxSize, yMax }, pocket?: { box: [x0, x1, y0, y1], zMin, fill?, f } }. pocket takes the fine-detail triangles (welt, flap, stitching) inside the box, or every triangle in it with fill: true. Every tagged triangle is a source triangle; nothing is invented.
+function tagTrims(pos, index, soup, trims) {
+  const T = index.length / 3, el = (a, b) => Math.hypot(pos[3 * a] - pos[3 * b], pos[3 * a + 1] - pos[3 * b + 1], pos[3 * a + 2] - pos[3 * b + 2]), mx = new Float32Array(T);
+  for (let t = 0; t < T; t++) { const [a, b, c] = [index[3 * t], index[3 * t + 1], index[3 * t + 2]]; mx[t] = Math.max(el(a, b), el(b, c), el(a, c)); }
+  const med = [...mx].sort((p, q) => p - q)[T >> 1], c3 = t => [0, 1, 2].map(k => index[3 * t + k]), counts = { buttons: 0, pocket: 0 };
+  if (trims.buttons) {
+    const { f = 0.45, xMax = 0.06, zMin = 0.2, minTris = 12, maxSize = 0.08, yMax = 0.62 } = trims.buttons, small = new Uint8Array(T), vt = new Map(), comp = new Int32Array(T).fill(-1);
+    for (let t = 0; t < T; t++) { small[t] = mx[t] < med * f ? 1 : 0; if (small[t]) for (const v of c3(t)) { if (!vt.has(v)) vt.set(v, []); vt.get(v).push(t); } }
+    for (let t = 0; t < T; t++) {
+      if (!small[t] || comp[t] >= 0) continue;
+      const st = [t], tri = []; comp[t] = t;
+      while (st.length) { const u = st.pop(); tri.push(u); for (const v of c3(u)) for (const w of vt.get(v)) if (comp[w] < 0) { comp[w] = t; st.push(w); } }
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const u of tri) for (const v of c3(u)) { x0 = Math.min(x0, pos[3 * v]); x1 = Math.max(x1, pos[3 * v]); y0 = Math.min(y0, pos[3 * v + 1]); y1 = Math.max(y1, pos[3 * v + 1]); z0 = Math.min(z0, pos[3 * v + 2]); z1 = Math.max(z1, pos[3 * v + 2]); }
+      if (tri.length >= minTris && x1 - x0 <= maxSize && y1 - y0 <= maxSize && Math.abs((x0 + x1) / 2) <= xMax && (z0 + z1) / 2 >= zMin && y1 <= yMax) { for (const u of tri) soup[u].tag = 'buttons'; counts.buttons++; }
+    }
+  }
+  if (trims.pocket) {
+    const [x0, x1, y0, y1] = trims.pocket.box, zMin = trims.pocket.zMin ?? 0.1, detail = trims.pocket.fill !== true, f = trims.pocket.f ?? 0.45;
+    for (let t = 0; t < T; t++) { if (soup[t].tag || (detail && mx[t] >= med * f)) continue; const v = c3(t), cx = (pos[3 * v[0]] + pos[3 * v[1]] + pos[3 * v[2]]) / 3, cy = (pos[3 * v[0] + 1] + pos[3 * v[1] + 1] + pos[3 * v[2] + 1]) / 3, cz = (pos[3 * v[0] + 2] + pos[3 * v[1] + 2] + pos[3 * v[2] + 2]) / 3; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1 && cz >= zMin) { soup[t].tag = 'pocket'; counts.pocket++; } }
+  }
+  return counts;
+}
+
 // xAt: x of the leg split when the source is off-centre (default 0)
 // spec: { crop?: fraction, pair?: -1|1, band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
 // A cut is [axis, at, keep] (axis 0 = x, 1 = y, or [wx, wy] for a slanted plane; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
@@ -57,15 +83,18 @@ export async function deriveParts(file, spec) {
     const mid = (lo + hi) / 2; for (const t of keep) for (const v of t) v.p[0] -= mid;
     soup.length = 0; soup.push(...keep);
   }
-  const cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, regions = [];
+  let trimCounts = null;
+  if (spec.trims) { if (spec.crop || spec.pair) throw new Error('derive: trims cannot be combined with crop or pair'); trimCounts = tagTrims(pos, index, soup, spec.trims); }
+  const plain = soup.filter(t => !t.tag), cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, regions = [];
   if (spec.band) regions.push({ name: spec.band.name, any: [[[1, cutY, 1]]] });
   for (const r of spec.rest) {
+    if (r.tag) { regions.push({ name: r.name, tag: r.tag }); continue; }
     const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, r.xAt ?? 0, r.xSign]] : []), ...(r.cut ?? [])];
     regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]) });
   }
   const parts = [], sourceTris = index.length / 3;
   for (const r of regions) {
-    const polys = r.any.flatMap(conj => soup.map(tri => conj.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3));
+    const polys = r.tag ? soup.filter(t => t.tag === r.tag) : r.any.flatMap(conj => plain.map(tri => conj.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3));
     if (!polys.length) throw new Error(`derive: ${r.name} has no triangles`);
     const tris = polys.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
     // Indexed copy only to find the per-height centre line that decides front/back.
@@ -85,5 +114,5 @@ export async function deriveParts(file, spec) {
     }
     parts.push({ name: r.name, material: r.name, position: Float32Array.from(vp), normal: Float32Array.from(vn), uv: Float32Array.from(vu), index, matrix: s.matrix });
   }
-  return { json: { materials: parts.map(p => ({ name: p.name, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.85 } })) }, parts, derived: { sourceTris, flipped, heightRange: [y0, y1], bandTop: spec.band?.top ?? null } };
+  return { json: { materials: parts.map(p => ({ name: p.name, pbrMetallicRoughness: { baseColorFactor: [1, 1, 1, 1], metallicFactor: 0, roughnessFactor: 0.85 } })) }, parts, derived: { sourceTris, flipped, heightRange: [y0, y1], bandTop: spec.band?.top ?? null, ...(trimCounts ? { trims: trimCounts } : {}) } };
 }

@@ -22,7 +22,7 @@ const r5 = x => Number(x.toFixed(5)), r6 = x => Number(x.toFixed(6));
 // surface: a patch lying on the garment, belongs to the view its normal faces.
 export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line from the armpit (ax, ay) with slope k (x per y); the body keeps the shoulder slope.
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
-function meshyTop(name, { ax, ay, k, collar, vneck, out = 0.2, collarUp = 0.24 }) {
+function meshyTop(name, { ax, ay, k, collar, vneck, out = 0.2, collarUp = 0.24, trims }) {
   const R = [1, -k], L = [-1, -k], AT = +(ax - k * ay).toFixed(4), inB = [[R, AT, -1], [L, AT, -1]], P = { kind: 'tube', views: ['front', 'back'] };
   // vneck {x, top, y}: the opening runs from (±x, top) down to (0, y); it becomes the 'collar' piece, laid above the body in the flat view.
   const sv = vneck ? (vneck.top - vneck.y) / vneck.x : 0, A = [-sv, 1], B = [sv, 1];
@@ -30,11 +30,11 @@ function meshyTop(name, { ax, ay, k, collar, vneck, out = 0.2, collarUp = 0.24 }
     ? [[[1, ay, -1]], [[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
     : [[[1, ay, -1]], [[1, ay, 1], ...inB]];
   const rest = [...(vneck ? [{ name: 'collar', cut: [[A, vneck.y, 1], [B, vneck.y, 1]] }] : collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body },
-    { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }];
+    { name: 'sleeve_l', cut: [[L, AT, 1], [1, ay, 1]] }, { name: 'sleeve_r', cut: [[R, AT, 1], [1, ay, 1]] }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
   return {
-    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest },
+    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}) },
     layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar || vneck ? { collar: { up: collarUp } } : {}) },
-    parts: Object.fromEntries(rest.map(r => [r.name, P])),
+    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : P])),
   };
 }
 const GARMENTS = {
@@ -115,14 +115,14 @@ const GARMENTS = {
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
   'barong-long-male-meshy': meshyTop('barong-long-male', { ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { x: 0.2, y: 0.84 } }),
-  'barong-male-meshy': meshyTop('barong-male', { ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.2, y: 0.84 } }),
+  'barong-male-meshy': meshyTop('barong-male', { ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.2, y: 0.84 }, trims: { buttons: { xMax: 0.05 } } }),
   'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'jack-male-meshy': meshyTop('jack-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'notchjacket-female-meshy': meshyTop('notchjacket-female', { ax: 0.46, ay: -0.2, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'peplum-female-meshy': meshyTop('peplum-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
-  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 } }),
+  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 }, trims: { buttons: {} } }),
   'roundneck-long-meshy': meshyTop('roundneck-long', { ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.20, ay: 0.03, k: 0.30 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),

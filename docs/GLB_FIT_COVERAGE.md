@@ -295,3 +295,10 @@ Each new GLB was baked and rendered beside the existing asset of the same garmen
 | set-vest-blouse | KEPT existing Blouse | Different style (notched hem); existing is equally clean. |
 | dress-sheath-denim-blue, dress-shift-geometric | KEPT existing dresses | Sheath is a different style (no collar); shift has a ragged hem. A second Dress asset would need a free catalog slot. |
 | corporate-skirt-black-leather | KEPT existing Skirt | Short bubble skirt vs the catalog straight skirt; needs its own family (owner/Account 1). |
+
+## Dec 18: real buttons as their own panel
+- Tripo/Meshy meshes model buttons as clusters of tiny triangles. `derive-single-mesh.mjs` now has an opt-in `trims` step: small-triangle clusters that are button-sized, on the front and near the placket centre line become a `buttons` surface panel (own colour in 2D and 3D). Every triangle is a source triangle; the body keeps its shape because the button dome fills its own hole.
+- Applied to Mandarin Collar Short (men, 6 buttons) and Barong Shirt Short (men, 5 buttons); both clean in the render.
+- NOT applied: Mandarin Long (polka-dot, wrinkled mesh gives fragments), Barong Long (only 3 of the buttons are detectable). Incomplete buttons would be misleading, so those assets keep buttons inside the body panel.
+- Pocket: `trims.pocket` (box + fine-detail triangles) exists in the baker but no asset uses it; on the one candidate tried (polka-dot) it returned scribbles, not a pocket outline.
+- Status: GLB-VERIFIED (sandbox render), TEST-VERIFIED (633/633, 1076/1076); BROWSER-VERIFIED: no.
