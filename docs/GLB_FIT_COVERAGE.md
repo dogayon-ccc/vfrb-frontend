@@ -282,3 +282,16 @@ Dress (female, Short) is now baked from `dress-bir-green-yellow-collar.glb` (`vf
 - `roundneck-long-meshy` baked from `roundneck-long-blue.glb` (Tripo, normalised Draco). Armhole cut ax 0.5, ay -0.95, k -0.05; body + two sleeve panels; neckline stays in the body panel.
 - Registered ahead of the approved tee-long block, fits unisex/male/female. `uvBakedAssetFor` now skips assets the build may not show, so builds without VITE_STUDIO_PILOT still open the approved tee.
 - Status: TEST-VERIFIED (618/618, 1031/1031, 129/129); BROWSER-VERIFIED: no (needs Dave).
+
+## Dec 18: remaining-nine comparison (Account 7)
+Each new GLB was baked and rendered beside the existing asset of the same garment slot before anything was replaced.
+| GLB | Decision | Why |
+|---|---|---|
+| mandarin-short-male-beige | REPLACED Mandarin Collar Short (male) | Symmetric sleeves and smooth hem; the old source had an asymmetric, ragged edge. Cut ax .5, ay -.1, k .2, out .12, collar .26/.78. |
+| blazer-pinstripe-royal | REPLACED Collarless Blazer Short (female) | The gallery maps it to this slot; true centre-back slit and smoother hem. Cut ax .45, ay .05, k .2, out .12. |
+| barong-long-male-navy | ADDED Barong Shirt Long (male) | `Barong Shirt` already lists Short and Long in customGarment PARAM_FAMILIES, so no new family or backend name. Cut ax .5, ay -.95, k -.05, out .12, collar .2/.84. |
+| polo-red-claremont | KEPT existing polos | Cleaner hem than Polo (male), but its fit is not documented; owner decides. |
+| blazer-collarless-tan | KEPT existing | Comparable to Collarless Blazer Long (female); no clear gain. |
+| set-vest-blouse | KEPT existing Blouse | Different style (notched hem); existing is equally clean. |
+| dress-sheath-denim-blue, dress-shift-geometric | KEPT existing dresses | Sheath is a different style (no collar); shift has a ragged hem. A second Dress asset would need a free catalog slot. |
+| corporate-skirt-black-leather | KEPT existing Skirt | Short bubble skirt vs the catalog straight skirt; needs its own family (owner/Account 1). |
