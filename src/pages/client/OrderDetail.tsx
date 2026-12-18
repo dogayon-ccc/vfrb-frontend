@@ -660,6 +660,7 @@ export default function CustomerOrderDetail() {
                 return Object.keys(mats).length > 0 && (
                   <div className="od-gap-b">
                     <p className="od-label">{aiRec.source === 'catalog_default' ? STANDARD_OPTIONAL_LINE : AI_OPTIONAL_LINE}</p>
+                    <p className="od-rec-note">Where there is no photo, the picture is an illustration drawn from the material name.</p>
                     <div className="od-rec-grid">{Object.entries<Record<string, unknown>>(mats).map(([mat, info]) => <RecCard key={mat} rec={{ ...info, material_name: mat }}/>)}</div>
                   </div>
                 );

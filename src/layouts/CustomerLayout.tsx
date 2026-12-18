@@ -14,6 +14,8 @@ import { CustomerPageSkeleton, Late } from '../components/PageSkeletons';
 import { haptic } from '../utils/haptics';
 import NavBadge from '../components/ui/NavBadge';
 import useDisclosure from '../hooks/useDisclosure';
+import useActiveOrder from '../hooks/useActiveOrder';
+import { LIFECYCLE, lifecycleIndex, orderTitle, fmtDate } from '../components/customer/kit';
 import { Button } from '../components/ui';
 import { PageHelpContext } from '../components/ui/PageHelp';
 import { pageHelpFor } from '../pages/client/guides/pageHelp';
@@ -47,6 +49,8 @@ export default function CustomerLayout() {
   const [unread, setUnread] = useState(0);
   const [railOpen, setRailOpen] = useState(initialRail);
   const toggleRail = () => setRailOpen(o => { const next = !o; try { localStorage.setItem(RAIL_KEY, next ? 'open' : 'closed'); } catch { /* private mode */ } return next; });
+  const activeOrder = useActiveOrder();
+  const stage = activeOrder ? Math.min(lifecycleIndex(activeOrder.status), LIFECYCLE.length - 1) : 0;
   const bell = useDisclosure();
   const bellOpen = bell.open;
   const [notifs, setNotifs] = useState(null);
@@ -186,6 +190,16 @@ export default function CustomerLayout() {
             </NavLink>
           ))}
         </nav>
+        {activeOrder && (
+          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order"
+            aria-label={`Active order ${orderTitle(activeOrder)}, ${LIFECYCLE[stage]}, step ${stage + 1} of ${LIFECYCLE.length}. Open order.`}>
+            <span className="cx-ro-k">Active order</span>
+            <span className="cx-ro-t">{orderTitle(activeOrder)}</span>
+            <span className="cx-ro-dots" aria-hidden="true">{LIFECYCLE.map((s, i) => <i key={s} data-s={i < stage ? 'done' : i === stage ? 'now' : 'todo'} />)}</span>
+            <span className="cx-ro-s">{LIFECYCLE[stage]}{activeOrder.target_delivery_date ? ` · Due ${fmtDate(activeOrder.target_delivery_date, { month: 'short', day: 'numeric' })}` : ''}</span>
+            <span className="cx-ro-mini" aria-hidden="true">{stage + 1}/{LIFECYCLE.length}</span>
+          </Link>
+        )}
       </aside>
 
       <main id="cm-main" tabIndex={-1} className="cm-main">

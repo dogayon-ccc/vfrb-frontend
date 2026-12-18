@@ -46,7 +46,7 @@ function DesignCard({ img, garment, colors, title, meta, badge, tone, primary, s
         <div className="mx-txt"><span className="mx-badge-row"><Badge tone={tone}>{badge}</Badge></span><h2 title={title}>{title}</h2><p>{meta}</p></div>
         <div className="mx-acts">
           {primary && <Button variant="primary" className="mx-primary" onClick={primary.onClick} disabled={primary.disabled}>{primary.label}</Button>}
-          {secondary && <Button onClick={secondary.onClick} disabled={secondary.disabled} aria-label={secondary.ariaLabel}>{secondary.label}</Button>}
+          {secondary && <Button variant="ghost" onClick={secondary.onClick} disabled={secondary.disabled} aria-label={secondary.ariaLabel}>{secondary.label}</Button>}
           {more.length > 0 && <ActionMenu label={`More actions for ${title}`} items={more} />}
         </div>
       </div>

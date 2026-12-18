@@ -141,3 +141,37 @@
 @media (min-width: 1280px) { .gd-page .gd-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gd-page .gd-feedback { grid-column: auto; max-width: none; } }
 /* On wide screens the three bottom cards share a baseline, so the feedback heading is kept for screen readers only. */
 @media (min-width: 1280px) { .gd-page .gd-feedback .gd-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* ── Rail: "Active order" card, a fitting-book entry with a stitched progress line ── */
+.cx-rail-order { display: none; }
+@media (min-width: 768px) {
+  .cm-shell .cx-rail-order { display: grid; gap: 6px; margin: auto 12px 16px; padding: 12px; border: 1px dashed rgb(255 255 255 / .28); border-radius: var(--cx-r-md); background: rgb(255 255 255 / .06); color: var(--cx-ink); text-decoration: none; transition: background var(--cx-dur-2) var(--cx-ease); }
+  .cm-shell .cx-rail-order:hover { background: rgb(255 255 255 / .12); }
+  .cm-shell .cx-rail-order:focus-visible { outline: 3px solid var(--vf-mint-hi, #4fe0bc); outline-offset: 2px; }
+  .cx-ro-k { font: 700 11px/1 var(--cx-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--cx-ink-3); }
+  .cx-ro-t { font: 700 14px/1.25 var(--cx-sans); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+  .cx-ro-s { font: 500 12px/1.35 var(--cx-sans); color: var(--cx-ink-2); }
+  .cx-ro-dots { position: relative; display: flex; justify-content: space-between; align-items: center; height: 12px; margin-block: 2px; }
+  .cx-ro-dots::before { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; border-top: 1.5px dashed rgb(255 255 255 / .38); }
+  .cx-ro-dots i { position: relative; width: 10px; height: 10px; border-radius: 999px; background: var(--vf-chrome, #0b3b36); border: 1.5px solid rgb(255 255 255 / .55); }
+  .cx-ro-dots i[data-s=done] { background: var(--vf-mint-hi, #4fe0bc); border-color: var(--vf-mint-hi, #4fe0bc); }
+  .cx-ro-dots i[data-s=now] { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgb(79 224 188 / .4); }
+  .cx-ro-mini { display: none; }
+  .cm-shell[data-rail=closed] .cx-rail-order { width: 44px; height: 44px; margin: auto auto 16px; padding: 0; place-items: center; border-style: solid; border-radius: 999px; }
+  .cm-shell[data-rail=closed] .cx-ro-k, .cm-shell[data-rail=closed] .cx-ro-t, .cm-shell[data-rail=closed] .cx-ro-dots, .cm-shell[data-rail=closed] .cx-ro-s { display: none; }
+  .cm-shell[data-rail=closed] .cx-ro-mini { display: block; font: 700 12px/1 var(--cx-sans); }
+}
+
+/* ── My Designs: one clear action per card; the secondary action is a quiet text button ── */
+.mx-acts > .ui-btn[data-v=ghost] { flex: 1 1 auto; border: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); min-height: 44px; }
+.mx-acts > .ui-btn[data-v=ghost]:hover { background: var(--cx-hover); text-decoration-color: currentColor; }
+
+/* ── Order Detail AI cards: show the whole reason (a generic nowrap rule was cutting it off) and say "illustration" once ── */
+.od-rec-grid .aim-rec-b p.aimx-why-t, .od-rec-grid .aim-rec-b p.aimx-desc, .od-rec-grid .aim-rec-b p.aimx-why-none { white-space: normal; overflow: visible; text-overflow: clip; }
+.od-rec-grid .aimx-photo[data-kind=sketch] figcaption span { display: none; }
+.od-rec-note { margin: -4px 0 10px; font: 400 13px/1.4 var(--cx-sans); color: var(--cx-ink-3); }
+
+/* ── Atelier display type: old-style book serif for page titles. System fonts only (offline-safe, no CDN);
+      to use DM Serif Display later, put it first in --cx-display once its .woff2 is added to the repo. ── */
+.cm-shell { --cx-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.cm-shell .ui-title, .cm-shell .dx-title { font-family: var(--cx-display); font-weight: 700; letter-spacing: -.01em; }
