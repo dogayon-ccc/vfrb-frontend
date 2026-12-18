@@ -1,3 +1,4 @@
+import { MIN_ORDER_QTY } from '../../../utils/orderQuantity';
 // Customer tutorials. Each line mirrors what the order screens do today (wizard, My Designs, Order Detail); change both together.
 export interface GuideStep { title: string; body: string }
 export type GuideIcon = 'start' | 'designs' | 'upload' | 'sets' | 'track' | 'invoice' | 'chat';
@@ -54,8 +55,8 @@ export const GUIDES: Guide[] = [
     summary: 'What a set is and how the size grid is checked.',
     steps: [
       { title: 'A set is one top plus one bottom', body: 'You order sets. A dress is a single full-length garment and is not forced into a set.' },
-      { title: '100 sets are 200 physical pieces', body: 'You are billed by sets; production counts the physical pieces. Your order page shows both, for example 100 sets and 200 pieces.' },
-      { title: 'Fill the size grid', body: 'Tops and bottoms each have a row of sizes from XS to 3XL. Each piece needs at least 100, and tops and bottoms must match.' },
+      { title: `${MIN_ORDER_QTY} sets are ${MIN_ORDER_QTY * 2} physical pieces`, body: `You are billed by sets; production counts the physical pieces. Your order page shows both, for example ${MIN_ORDER_QTY} sets and ${MIN_ORDER_QTY * 2} pieces.` },
+      { title: 'Fill the size grid', body: `Tops and bottoms each have a row of sizes from XS to 3XL. Each piece needs at least ${MIN_ORDER_QTY}, and tops and bottoms must match.` },
       { title: 'Fix what the form points out', body: 'If a total is short or the two rows differ, the form says by how many. The server checks the same rules when you submit.' },
     ],
   },

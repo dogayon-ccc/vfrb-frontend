@@ -61,11 +61,11 @@ function Hub() {
             ))}
           </ul>
         </Card>
+        <section id="feedback" className="gd-feedback" aria-labelledby="gd-feedback-h">
+          <h2 id="gd-feedback-h" className="gd-h">Report a problem or suggest an idea</h2>
+          <FeedbackSection />
+        </section>
       </div>
-      <section id="feedback" className="gd-feedback" aria-labelledby="gd-feedback-h">
-        <h2 id="gd-feedback-h" className="gd-h">Report a problem or suggest an idea</h2>
-        <FeedbackSection />
-      </section>
     </div>
   );
 }

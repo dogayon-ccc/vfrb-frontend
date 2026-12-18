@@ -80,7 +80,7 @@ export function groupOrders(orders) {
   return out;
 }
 
-export const fmtDate = (d, o = { month: 'short', day: 'numeric', year: 'numeric' }) =>
+export const fmtDate = (d?: string | number | Date | null, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }) =>
   d ? new Date(d).toLocaleDateString('en-PH', o) : '—';
 // The customer's saved design name (studio_config.name; the order API has no separate name field), else the garment.
 export const orderTitle = (o) => garmentLabel(savedDesignName(o?.studio_config) || humanize(o?.garment_type)?.trim()) || 'Custom Order';
@@ -246,17 +246,19 @@ export function SwatchChip({ color, name, selected = false, onSelect, size = 'md
 // Staggered entrance for list items: spread onto an element; CSS disables it under reduced motion.
 export const rise = (i, className = '') => ({ className: `cx-rise ${className}`.trim(), style: { '--i': Math.min(i, 6) } });
 
+type ToastState = { msg: string; type: string } | null;
+
 export function useToast() {
-  const [t, setT] = useState(null);
+  const [t, setT] = useState<ToastState>(null);
   useEffect(() => { if (!t) return; const id = setTimeout(() => setT(null), t.type === 'error' ? 7000 : 3200); return () => clearTimeout(id); }, [t]);
-  const show = useCallback((msg, type = 'success') => setT({ msg, type }), []);
+  const show = useCallback((msg: string, type = 'success') => setT({ msg, type }), []);
   // Both live regions stay mounted so a message is announced when it appears; failures interrupt (alert), confirmations wait (status).
-  const bubble = (type) => t?.type === type && <div className="cx-toast" style={{ background: type === 'error' ? 'var(--danger)' : 'var(--teal)' }}>{t.msg}</div>;
+  const bubble = (type: string) => t?.type === type && <div className="cx-toast" style={{ background: type === 'error' ? 'var(--danger)' : 'var(--teal)' }}>{t.msg}</div>;
   const node = (
     <>
       <div role="status" aria-live="polite">{t && t.type !== 'error' && bubble(t.type)}</div>
       <div role="alert">{bubble('error')}</div>
     </>
   );
-  return [node, show];
+  return [node, show] as const;
 }

@@ -6,6 +6,8 @@ import Guides from './Guides';
 import AccountSettings from './AccountSettings';
 import PageHelp, { PageHelpContext } from '../../components/ui/PageHelp';
 import { pageHelpFor, PAGE_HELP_IDS } from './guides/pageHelp';
+import { GUIDES } from './guides/content';
+import { MIN_ORDER_QTY } from '../../utils/orderQuantity';
 
 vi.mock('axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: {} })), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn(), interceptors: { request: { use: vi.fn() }, response: { use: vi.fn() } }, defaults: { headers: { common: {} } } } }));
 
@@ -60,3 +62,25 @@ describe('PageHelp (the "?" beside a page title)', () => {
     expect(pageHelpFor('/dashboard')?.steps.length).toBeGreaterThan(0);
   });
 });
+
+describe('Help copy follows the single order-minimum constant', () => {
+  it('quotes MIN_ORDER_QTY in the guides and the order help, never a hard-coded number', () => {
+    const sets = JSON.stringify(GUIDES.find(g => g.slug === 'sizes-and-sets'));
+    expect(sets).toContain(`${MIN_ORDER_QTY} sets are ${MIN_ORDER_QTY * 2} physical pieces`);
+    expect(sets).toContain(`at least ${MIN_ORDER_QTY}`);
+    expect(JSON.stringify(pageHelpFor('/order/create'))).toContain(`at least ${MIN_ORDER_QTY}`);
+  });
+});
+
+describe('PageHelp placement', () => {
+  it('portals the panel out of its page header so overflow:hidden parents cannot clip it', () => {
+    render(
+      <MemoryRouter><div id="clip" style={{ overflow: 'hidden' }}>
+        <PageHelpContext.Provider value={pageHelpFor('/dashboard')}><PageHelp /></PageHelpContext.Provider>
+      </div></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /about this page/i }));
+    const panel = screen.getByRole('region', { name: /about /i });
+    expect(document.getElementById('clip')!.contains(panel)).toBe(false);
+  });
+});
+

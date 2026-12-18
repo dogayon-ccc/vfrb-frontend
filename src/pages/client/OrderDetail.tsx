@@ -124,7 +124,7 @@ const REPLACED_RE = /^Replaced (.+?): (.+?)\.?$/;
 const recMaterials = aiRec => { try { return (typeof aiRec.materials_json === 'string' ? JSON.parse(aiRec.materials_json) : aiRec.materials_json) ?? {}; } catch { return {}; } };
 function recNotes(aiRec) {
   const mats = recMaterials(aiRec);
-  const own = Object.values(mats).map(m => m?.note).filter(Boolean);
+  const own = Object.values<{ note?: string } | null>(mats).map(m => m?.note).filter(Boolean);
   const lines = (own.length ? own : (aiRec.notes ?? '').split(/(?<=\.)\s+/)).map(l => l.trim()).filter(Boolean);
   const changes = [], other = [];
   for (const l of lines) {
@@ -221,7 +221,7 @@ export default function CustomerOrderDetail() {
   const [toast,    setToast]    = useState(null);
   const [dlBusy,   setDlBusy]   = useState<string | false>(false); // filename being prepared
   const [reasons,  setReasons]  = useState([]);
-  const [secState, setSecState] = useState({}); // section id → 'loading' | 'error'
+  const [secState, setSecState] = useState<Record<string, 'loading' | 'error'>>({}); // section id → 'loading' | 'error'
   const siblings = useSiblingOrders(order);
 
   const CACHE_KEY = `order_detail_${orderId}`;
@@ -242,7 +242,7 @@ export default function CustomerOrderDetail() {
       if (api) blob = (await axios.get(url, { responseType: 'blob' })).data;
       else {
         const res = await fetch(url);
-        if (!res.ok) throw new Error(res.status);
+        if (!res.ok) throw new Error(String(res.status));
         blob = await res.blob();
       }
       const objUrl = URL.createObjectURL(blob);
@@ -320,7 +320,7 @@ export default function CustomerOrderDetail() {
 
   // Retries one failed section without reloading the whole page.
   const SET = { delivery: setDelivery, messages: setMessages, materials: setAiRec };
-  const retrySection = async (key) => {
+  const retrySection = async (key: string) => {
     setSecState(s => ({ ...s, [key]: 'loading' }));
     try {
       const r = await axios.get(SECTIONS[key].url(orderId));
@@ -660,7 +660,7 @@ export default function CustomerOrderDetail() {
                 return Object.keys(mats).length > 0 && (
                   <div className="od-gap-b">
                     <p className="od-label">{aiRec.source === 'catalog_default' ? STANDARD_OPTIONAL_LINE : AI_OPTIONAL_LINE}</p>
-                    <div className="od-rec-grid">{Object.entries(mats).map(([mat, info]) => <RecCard key={mat} rec={{ ...info, material_name: mat }}/>)}</div>
+                    <div className="od-rec-grid">{Object.entries<Record<string, unknown>>(mats).map(([mat, info]) => <RecCard key={mat} rec={{ ...info, material_name: mat }}/>)}</div>
                   </div>
                 );
               })()}

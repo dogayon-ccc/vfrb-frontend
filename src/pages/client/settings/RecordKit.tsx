@@ -27,20 +27,20 @@ export function Notice({ msg, type }: any) {
 // [message, show]: a success message that fades after a few seconds.
 export function useFlash(ms = 4000) {
   const [msg, setMsg] = useState('');
-  const t = useRef(null);
-  const show = useCallback((m) => { clearTimeout(t.current); setMsg(m); if (m) t.current = setTimeout(() => setMsg(''), ms); }, [ms]);
-  useEffect(() => () => clearTimeout(t.current), []);
-  return [msg, show];
+  const t = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const show = useCallback((m: string) => { if (t.current) clearTimeout(t.current); setMsg(m); if (m) t.current = setTimeout(() => setMsg(''), ms); }, [ms]);
+  useEffect(() => () => { if (t.current) clearTimeout(t.current); }, []);
+  return [msg, show] as const;
 }
 
 // GET a list endpoint the signed-in customer owns; the server already sorts the default first.
-export function useRecords(url) {
-  const [items, setItems] = useState([]);
+export function useRecords<T = any>(url: string) {
+  const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const load = useCallback(() => {
+  const load = useCallback((): Promise<void> => {
     setLoading(true); setFailed(false);
-    return axios.get(url).then((r) => setItems(Array.isArray(r.data) ? r.data : [])).catch(() => setFailed(true)).finally(() => setLoading(false));
+    return axios.get(url).then((r) => { setItems(Array.isArray(r.data) ? r.data : []); }).catch(() => { setFailed(true); }).finally(() => setLoading(false));
   }, [url]);
   useEffect(() => { load(); }, [load]);
   return { items, loading, failed, load };

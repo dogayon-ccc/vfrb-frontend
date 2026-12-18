@@ -119,7 +119,7 @@ export default function CustomerDashboard() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const sorted = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at ?? 0) - new Date(a.created_at ?? 0)), [orders]);
+  const sorted = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()), [orders]);
   const active = sorted.filter(o => !['completed', 'cancelled'].includes(o.status));
   const ordered = useMemo(() => inOrderRecents(orders, designRows, 5), [orders, designRows]);
   const total = orders.length;
@@ -154,7 +154,7 @@ export default function CustomerDashboard() {
             <button type="button" className="dx-discard" onClick={() => setAskDiscard(true)}>Discard draft</button></p>}
         </div>
         <div className="dx-stage">
-          <img src={heroPhoto} alt="Finished VFRB uniforms on the workshop table" className="dx-stage-photo" width="1600" height="720" fetchpriority="high" />
+          <img src={heroPhoto} alt="Finished VFRB uniforms on the workshop table" className="dx-stage-photo" width="1600" height="720" {...{ fetchpriority: 'high' } as Record<string, string>} />
         </div>
       </motion.section>
       {/* Outside the navy hero: it must not inherit the hero's light-on-dark colours or be clipped by it. */}

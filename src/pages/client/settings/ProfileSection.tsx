@@ -11,7 +11,7 @@ import { PASSWORD_RULE_TEXT, passwordOk, passwordLevel, levelLabel } from '../..
 
 
 export function ProfileSection() {
-  const [form, setForm] = useState({});
+  const [form, setForm] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);

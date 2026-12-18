@@ -19,9 +19,11 @@ const postalError = (v) => (v && !/^\d{4}$/.test(String(v).trim()) ? 'Use the 4-
 const addrBody = (a, over = {}) => ({ label: a.label.trim(), recipient_name: a.recipient_name.trim(), contact_number: compactPhone(a.contact_number),
   address_line: a.address_line.trim(), city: a.city.trim(), province: a.province.trim(), postal_code: a.postal_code?.trim() || null, is_default: !!a.is_default, ...over });
 
+type AddrFields = { shipping_id?: number | string; label?: string; recipient_name?: string; contact_number?: string; address_line?: string; city?: string; province?: string; postal_code?: string; [k: string]: unknown };
+
 function AddressForm({ initial, onCancel, onSaved }: any) {
-  const [form, setForm] = useState({ ...BLANK_ADDR, ...initial, postal_code: initial?.postal_code ?? '' });
-  const [errs, setErrs] = useState({});
+  const [form, setForm] = useState<AddrFields>({ ...BLANK_ADDR, ...initial, postal_code: initial?.postal_code ?? '' });
+  const [errs, setErrs] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrs(e => ({ ...e, [k]: undefined })); };

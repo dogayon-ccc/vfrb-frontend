@@ -95,7 +95,8 @@
 .ui-help-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 700 14px/1 var(--cx-sans); color: var(--cx-thread-ink); text-decoration: none; }
 .ui-help-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 768px) {
-  .ui-help-panel { position: absolute; left: 0; right: auto; bottom: auto; top: calc(100% + 10px); width: min(400px, calc(100vw - var(--cx-rail-w, 72px) - 64px)); }
+  /* top / left / width / max-height are set inline from the button's measured position (see PageHelp) */
+  .ui-help-panel { right: auto; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .ui-help-panel { animation: none; } }
 
@@ -118,5 +119,25 @@
 .gd-more small { font-size: var(--text-meta); color: var(--cx-ink-3); }
 .gd-feedback { max-width: 640px; scroll-margin-top: calc(var(--cx-bar-h) + 16px); }
 
-/* An open help panel must sit above the cards that follow the animated header (each header is its own stacking layer). */
-.ui-head:has(.ui-help-panel), .cust-msg-head:has(.ui-help-panel), .dx-hero:has(.ui-help-panel) { position: relative; z-index: 40; }
+/* ── Rail: tailor's tape-measure edge (decorative; the sticky rail is already a positioned box) ── */
+@media (min-width: 768px) {
+  .cm-shell .cx-rail::after {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: 12px; pointer-events: none; opacity: .38;
+    background:
+      repeating-linear-gradient(to bottom, rgb(255 255 255 / .9) 0 1px, transparent 1px 48px) right / 12px 100% no-repeat,
+      repeating-linear-gradient(to bottom, rgb(255 255 255 / .6) 0 1px, transparent 1px 12px) right / 6px 100% no-repeat;
+  }
+}
+
+/* ── Help & Support: 7 guides fill the grid without an orphan row; contact, policies and feedback share one row ── */
+.gd-page .gd-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .gd-page .gd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gd-page .gd-grid > li:first-child { grid-column: span 2; } }
+@media (min-width: 1100px) { .gd-page .gd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gd-page .gd-grid > li:first-child .gd-card { background: var(--vf-chrome, #0b3b36); border-color: transparent; color: var(--vf-on-chrome, #fff); --cx-ink: var(--vf-on-chrome, #fff); --cx-ink-2: var(--vf-on-chrome-2, rgb(255 255 255 / .82)); --cx-ink-3: var(--vf-on-chrome-3, rgb(255 255 255 / .7)); }
+.gd-page .gd-grid > li:first-child .gd-card strong { font-size: 20px; color: var(--cx-ink); }
+.gd-page .gd-grid > li:first-child .gd-sum, .gd-page .gd-grid > li:first-child .gd-meta { color: var(--cx-ink-2); }
+.gd-page .gd-grid > li:first-child .gd-ico { background: rgb(255 255 255 / .12); color: var(--vf-mint-hi, #4fe0bc); }
+@media (min-width: 900px) { .gd-page .gd-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gd-page .gd-feedback { grid-column: 1 / -1; max-width: 680px; } }
+@media (min-width: 1280px) { .gd-page .gd-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gd-page .gd-feedback { grid-column: auto; max-width: none; } }
+/* On wide screens the three bottom cards share a baseline, so the feedback heading is kept for screen readers only. */
+@media (min-width: 1280px) { .gd-page .gd-feedback .gd-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }

@@ -185,10 +185,10 @@ export default function MyDesigns() {
 
   const inOrderCards = groupSets(inOrder);
   const nDraft = (draft ? 1 : 0) + copies.length, nOrdered = past.length + inOrderCards.length, nInspo = tpl.length, total = nDraft + nOrdered;
-  const hit = (...v) => !q.trim() || v.filter(Boolean).join(' ').toLowerCase().includes(q.trim().toLowerCase());
+  const hit = (...v: unknown[]) => !q.trim() || v.filter(Boolean).join(' ').toLowerCase().includes(q.trim().toLowerCase());
   const cfg = draft?.studio_config ?? {};
   // Card title: the customer's design name when it has one (archived designs are labelled "<garment> — Order #n" by the backend).
-  const titleOf = (c, label, fallback) => garmentLabel(savedDesignName(c) || label || fallback);
+  const titleOf = (c: any, label?: string, fallback?: string) => garmentLabel(savedDesignName(c) || label || fallback);
   // A set is named for both garments, as the Orders list names it, unless the customer named the design.
   const setTitle = (c, names) => (savedDesignName(c) ? titleOf(c, null, '') : names.map(n => garmentLabel(n)).join(' + '));
   const draftTitle = draft ? titleOf(cfg, draft.label, cfg.garment || 'Untitled design') : '';

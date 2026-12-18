@@ -16,14 +16,14 @@ const body = (p, over = {}) => ({ billing_name: p.billing_name.trim(), tin: p.ti
   billing_email: p.billing_email?.trim() || null, is_default: !!p.is_default, ...over });
 
 function ProfileForm({ initial, onCancel, onSaved }: any) {
-  const [form, setForm] = useState({ ...BLANK, ...initial, tin: initial?.tin ?? '', billing_email: initial?.billing_email ?? '' });
-  const [errs, setErrs] = useState({});
+  const [form, setForm] = useState<Record<string, any>>({ ...BLANK, ...initial, tin: initial?.tin ?? '', billing_email: initial?.billing_email ?? '' });
+  const [errs, setErrs] = useState<Record<string, string | undefined>>({});
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const set = (k, v) => { setForm(f => ({ ...f, [k]: v })); setErrs(e => ({ ...e, [k]: undefined })); };
 
   const save = async () => {
-    const e = {};
+    const e: Record<string, string> = {};
     if (!form.billing_name.trim()) e.billing_name = 'Billing name is required.';
     if (!form.billing_address.trim()) e.billing_address = 'Billing address is required.';
     if (tinError(form.tin)) e.tin = tinError(form.tin);
