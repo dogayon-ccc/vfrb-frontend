@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { UV_BAKED_ASSETS, uvBakedAssetFor, bakedSleevesFor, bakedCombosFor } from './studioAssets';
 
-const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt'];
+const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt', 'Lab Coverall'];
 const nameOf = (a: any) => NAMES.find(n => a.garment.test(n))!;
 
 // With the pilot flag on, the baked Round Neck Long replaces the plain tee block; without it the tee still opens.

@@ -323,3 +323,8 @@ Still open: collars (folded geometry), Lab Coverall flat pattern (no garment-onl
 ## Dec 19 afternoon: side-view sleeves on seven more tops (SANDBOX/TEST-VERIFIED, not browser-verified)
 Round Neck Short, Blouse, Notch Jacket, Peplum, Asym Blouse, Mandarin Short Female and Jack Male now bake sleeves as outer/inner faces (`robustSleeves` + `sideSleeves`). Outer-face fold-over 0-1.1% on all; inner faces 28-63% (hidden against the torso, real geometry only, unchanged policy). Round Neck Short's triangular wedge sleeves become cap-shaped pieces. Collarless Blazer Long's narrow blue strip in 3D front view is real occlusion by the torso, not a bug. Inner-face holes (Round Neck Long) are source-mesh gaps where the sleeve is fused into the torso; they are not filled.
 Editor: the on-canvas rotate knob now clears the selection bar (`ROTATE_KNOB_CLEAR`) and snaps every 15 degrees.
+
+## Dec 20 (Batch 2: Lab Coverall)
+- Correction: `lab-coverall-garment.glb` is a garment-only coverall (point collar, centre placket, two chest flap pockets, cuffs, separate legs), not a fused figure; only `lab-coverall.glb` (hooded figure) stays rejected.
+- Baked `vfrb.lab-coverall-meshy.pilot01` (Unisex, Long): collar, body (to the crotch), two side-view sleeves, two legs. Chest flap pockets, zipper and waist seam stay in the body panel (printed Trims only; no pocket geometry claimed).
+- GLB-VERIFIED, TEST-VERIFIED (studio-assets 648/648, pants-bake 1134/1134). Sandbox headless run: per-panel colours and mid-sleeve rectangle land on the correct 3D surface (evidence in `docs/evidence/batch2/`). Not BROWSER-VERIFIED until Dave tests. rights_pending; 2D is not a manufacturing-accurate pattern.

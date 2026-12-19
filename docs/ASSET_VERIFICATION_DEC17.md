@@ -16,7 +16,7 @@ Jogger thumbnail: model-thumbs are made only for entries in the 3D model library
 - Garment-only, usable and baked: 35 sources (see `tools/pants-bake-checks.mjs` SRC).
 - Garment-only, needs rebake: none pending.
 - Duplicate or superseded: `pantsuit-trousers-gray`, `slacks-male-tailored` (two pairs), `pencil-skirt-navy`, `processed/pants-trousers`, `processed/skirt-pencil`, `processed/shorts-textured`.
-- Mannequin or human geometry: `lab-coverall-garment` (fused figure), `lab-coverall.glb`, Sapphire dress and tracksuit sets.
+- Mannequin or human geometry: `lab-coverall.glb` (`lab-coverall-garment` is garment-only, baked Dec 20), Sapphire dress and tracksuit sets.
 - Fused or unsuitable: Black Dress Pants with Belt (floating block), Black Leather Trousers (two flat pants), Open-Front Blazer (open front), Belted Shift Dress (belt notches).
 - No catalog family: Black Dress Pants (flared), Filipiniana Blouse, `shirt-mandarin-long-male`, `shirt-utility-beige-long`, `work-shirt` variants.
 - Rights: every Meshy asset is `rights_pending`; no licence is recorded.

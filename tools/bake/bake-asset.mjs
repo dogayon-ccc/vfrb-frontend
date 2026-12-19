@@ -41,6 +41,14 @@ function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp
     parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side' } : {}) } : P])),
   };
 }
+// Coverall = meshyTop (sleeves, collar) with the body cut at the crotch and a leg pair below it; crotchY is the silhouette crotch height.
+function coverall({ crotchY = -0.165, ax = 0.22, ay = 0.0 } = {}) {
+  const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ax, ay, k: 0, out: 0.2, collarUp: 0.03, collar: { x: 0.12, y: 0.8 } }), P = { kind: 'tube', views: ['front', 'back'] };
+  g.derive.rest.find(r => r.name === 'body').union.forEach(c => c.push([1, crotchY, 1]));
+  g.derive.rest.push({ name: 'leg_l', xSign: -1, xAt: 0.006, cut: [[1, crotchY, -1]] }, { name: 'leg_r', xSign: 1, xAt: 0.006, cut: [[1, crotchY, -1]] });
+  g.parts.leg_l = P; g.parts.leg_r = P; g.layout.leg_l = { out: 0.08 }; g.layout.leg_r = { out: 0.08 };
+  return g;
+}
 const GARMENTS = {
   'pants-straight': {
     id: 'vfrb.pants-straight.pilot01', dir: 'pants-straight-pilot01', glb: 'pants-straight-pilot01.glb',
@@ -128,6 +136,8 @@ const GARMENTS = {
   'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
   'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 }, trims: { buttons: {} } }),
   'roundneck-long-meshy': meshyTop('roundneck-long', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
+  // Garment-only Lab Coverall: arms hang beside the torso (vertical armhole), legs split at the crotch.
+  'lab-coverall-meshy': coverall(),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.20, ay: 0.03, k: 0.30, out: 0.15 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
   'blouse-meshy': meshyTop('blouse', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.05, k: 0.2 }),
