@@ -23,9 +23,12 @@ export function snapBox(box: Box, targets: Guides, tol: number): { dx: number; d
 // Offset that keeps the point under `anchor` (measured from the middle of the mat) fixed while the sheet scales by `k`.
 export const zoomAbout = (off: Pt, k: number, anchor: Pt): Pt => ({ x: anchor.x - (anchor.x - off.x) * k || 0, y: anchor.y - (anchor.y - off.y) * k || 0 });
 
+// Room above the box for the rotate knob (Fabric puts it 40px up) so the bar never covers it.
+export const ROTATE_KNOB_CLEAR = 36;
+
 // Where the selection bar sits, in sheet pixels: above the selection, flipped below when there is no room, always inside the sheet.
 export function barPlacement(box: Box, scale: number, sheet: { w: number; h: number }, bar: { w: number; h: number }, gap = 10): { left: number; top: number } {
-  const cx = ((box.l + box.r) / 2) * scale, above = box.t * scale - bar.h - gap, below = box.b * scale + gap;
+  const cx = ((box.l + box.r) / 2) * scale, above = box.t * scale - bar.h - gap - ROTATE_KNOB_CLEAR, below = box.b * scale + gap;
   const top = above >= 0 ? above : below + bar.h <= sheet.h ? below : Math.max(0, Math.min(sheet.h - bar.h, box.t * scale + gap));
   return { left: Math.max(0, Math.min(sheet.w - bar.w, cx - bar.w / 2)), top };
 }

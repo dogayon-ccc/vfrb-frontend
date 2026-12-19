@@ -16,7 +16,7 @@ export const isLocked = (o: unknown): boolean => (o as { locked?: boolean } | nu
 export const lockProps = (locked: boolean) => ({ selectable: !locked, evented: !locked, hasControls: !locked });
 export const PANEL_PROPS = ['locked', 'trim'];
 
-export const styleControls = (o: FabricObject) => { o.set({ transparentCorners: false, cornerColor: '#016a77', cornerStrokeColor: '#ffffff', cornerStyle: 'rect', cornerSize: 22, touchCornerSize: 44, borderColor: '#016a77', borderDashArray: [6, 4], padding: 4 }); o.set(lockProps(isLocked(o))); };
+export const styleControls = (o: FabricObject) => { o.set({ transparentCorners: false, cornerColor: '#016a77', cornerStrokeColor: '#ffffff', cornerStyle: 'rect', cornerSize: 22, touchCornerSize: 44, borderColor: '#016a77', borderDashArray: [6, 4], padding: 4, snapAngle: 15, snapThreshold: 4 }); o.set(lockProps(isLocked(o))); };
 
 export async function downscaleToDataUrl(file: File, max = 1024): Promise<string> {
   const url = URL.createObjectURL(file);
