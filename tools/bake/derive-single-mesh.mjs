@@ -90,7 +90,7 @@ export async function deriveParts(file, spec) {
   for (const r of spec.rest) {
     if (r.tag) { regions.push({ name: r.name, tag: r.tag }); continue; }
     const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, r.xAt ?? 0, r.xSign]] : []), ...(r.cut ?? [])];
-    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]), ...(r.robustAxis ? { robustAxis: true } : {}), ...(r.splitZ ? { splitZ: true } : {}) });
+    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]), ...(r.robustAxis ? { robustAxis: true } : {}), ...(r.splitZ ? { splitZ: true } : {}), ...(r.splitX ? { splitX: true } : {}) });
   }
   const parts = [], sourceTris = index.length / 3;
   for (const r of regions) {
@@ -103,13 +103,21 @@ export async function deriveParts(file, spec) {
       const zs = tris.flat().map(v => v.p[2]).sort((a, b) => a - b); zc = (zs[Math.floor(zs.length * 0.05)] + zs[Math.floor(zs.length * 0.95)]) / 2;
       tris = tris.flatMap(t => [1, -1].flatMap(keep => { const q = clip(t, 2, zc, keep); return q.length >= 3 ? q.slice(1, -1).map((_, k) => [q[0], q[k + 1], q[k + 2]]) : []; }));
     }
+    // splitX (sleeves): cut on the sleeve's own centre plane x = a + b*y so one half is the outer face (away from the body) and the other the inner face.
+    let xl = null;
+    if (r.splitX) {
+      let y0s = Infinity, y1s = -Infinity; for (const v of tris.flat()) { y0s = Math.min(y0s, v.p[1]); y1s = Math.max(y1s, v.p[1]); } const ax = axisTableRobust({ position: Float32Array.from(tris.flat().flatMap(v => v.p)) }), n = 24, pts = Array.from({ length: n }, (_, i) => { const y = y0s + ((i + 0.5) / n) * (y1s - y0s); return [y, ax(y)[0]]; }), my = pts.reduce((t, q) => t + q[0], 0) / n, mx = pts.reduce((t, q) => t + q[1], 0) / n, b = pts.reduce((t, q) => t + (q[0] - my) * (q[1] - mx), 0) / (pts.reduce((t, q) => t + (q[0] - my) ** 2, 0) || 1), a = mx - b * my;
+      xl = { a, b, sx: Math.sign(tris.flat().reduce((t, v) => t + v.p[0], 0)) || 1 };
+      tris = tris.flatMap(t => [1, -1].flatMap(keep => { const q = clip(t, [1, -xl.b], xl.a, keep); return q.length >= 3 ? q.slice(1, -1).map((_, k) => [q[0], q[k + 1], q[k + 2]]) : []; }));
+    }
     // Indexed copy only to find the per-height centre line that decides front/back.
     const tmp = { position: Float32Array.from(tris.flat().flatMap(v => v.p)) }, axis = zc !== null ? () => [0, zc] : r.robustAxis ? axisTableRobust(tmp) : axisTable(tmp);
     let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity]; for (const v of tris.flat()) { lo = [Math.min(lo[0], v.p[0]), Math.min(lo[1], v.p[1])]; hi = [Math.max(hi[0], v.p[0]), Math.max(hi[1], v.p[1])]; }
     const w = hi[0] - lo[0] || 1, h = hi[1] - lo[1] || 1, P = [], N = [], UV = [];
+    let zlo = Infinity, zhi = -Infinity; for (const v of tris.flat()) { zlo = Math.min(zlo, v.p[2]); zhi = Math.max(zhi, v.p[2]); } const wz = zhi - zlo || 1;
     for (const tri of tris) {
-      const cy = (tri[0].p[1] + tri[1].p[1] + tri[2].p[1]) / 3, cz = (tri[0].p[2] + tri[1].p[2] + tri[2].p[2]) / 3, front = cz > axis(cy)[1];
-      for (const v of tri) { P.push(...v.p); N.push(...v.n); UV.push(front ? 0.5 * (hi[0] - v.p[0]) / w : 0.5 + 0.5 * (v.p[0] - lo[0]) / w, (v.p[1] - lo[1]) / h); }
+      const cy = (tri[0].p[1] + tri[1].p[1] + tri[2].p[1]) / 3, cz = (tri[0].p[2] + tri[1].p[2] + tri[2].p[2]) / 3, cx = (tri[0].p[0] + tri[1].p[0] + tri[2].p[0]) / 3, front = xl ? (cx - (xl.a + xl.b * cy)) * xl.sx > 0 : cz > axis(cy)[1];
+      for (const v of tri) { P.push(...v.p); N.push(...v.n); UV.push(xl ? (front ? 0.5 * (zhi - v.p[2]) / wz : 0.5 + 0.5 * (v.p[2] - zlo) / wz) : front ? 0.5 * (hi[0] - v.p[0]) / w : 0.5 + 0.5 * (v.p[0] - lo[0]) / w, (v.p[1] - lo[1]) / h); }
     }
     // Share identical vertices (same position, normal and UV) so the GLB is about a quarter of the size; triangle order is unchanged.
     const seen = new Map(), vp = [], vn = [], vu = [], index = new Uint32Array(P.length / 3);

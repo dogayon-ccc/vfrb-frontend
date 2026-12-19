@@ -24,7 +24,7 @@ export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line 
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
 // armhole [[y, x], ...] (|x| of the silhouette armpit gap, y ascending): a convex polyline = max of its segment lines, so a sleeve is on the outer side of all of them and the body inside any.
 const armLines = pts => pts.slice(1).map(([y, x], i) => { const [y0, x0] = pts[i], s = (x - x0) / (y - y0); return { s, at: +(x0 - s * y0).toFixed(4) }; });
-function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.24, trims, robustSleeves }) {
+function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.24, trims, robustSleeves, sideSleeves }) {
   const AL = armhole ? armLines(armhole) : [{ s: k, at: +(ax - k * ay).toFixed(4) }], P = { kind: 'tube', views: ['front', 'back'] };
   if (AL.some((l, i) => i && l.s < AL[i - 1].s)) throw new Error(`${name}: armhole polyline must be convex`);
   const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]), inBs = sideR.flatMap(r => sideL.map(l => [[...r, -1], [...l, -1]]));
@@ -34,11 +34,11 @@ function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp
     ? [[[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
     : [[[1, ay, 1], ...inB]])];
   const rest = [...(vneck ? [{ name: 'collar', cut: [[A, vneck.y, 1], [B, vneck.y, 1]] }] : collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body, ...(robustSleeves ? { robustAxis: true, splitZ: true } : {}) },
-    { name: 'sleeve_l', cut: [...sideL.map(l => [...l, 1]), [1, ay, 1]], ...(robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, { name: 'sleeve_r', cut: [...sideR.map(r => [...r, 1]), [1, ay, 1]], ...(robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
+    { name: 'sleeve_l', cut: [...sideL.map(l => [...l, 1]), [1, ay, 1]], ...(sideSleeves ? { robustAxis: true, splitX: true } : robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, { name: 'sleeve_r', cut: [...sideR.map(r => [...r, 1]), [1, ay, 1]], ...(sideSleeves ? { robustAxis: true, splitX: true } : robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
   return {
     id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}) },
     layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar || vneck ? { collar: { up: collarUp } } : {}) },
-    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true } : P])),
+    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side' } : {}) } : P])),
   };
 }
 const GARMENTS = {
@@ -109,7 +109,7 @@ const GARMENTS = {
   'scrub-top-women-3q-meshy': meshyTop('scrub-top-women-3q', { ax: 0.52, ay: -0.78, k: -0.08, out: 0.15, vneck: { x: 0.23, top: 0.93, y: 0.55 } }),
   'blazer-long-meshy': meshyTop('blazer-long', { ax: 0.724, ay: -0.95, k: -0.225, out: 0.15 }),
   'blazer-3q-meshy': meshyTop('blazer-3q', { ax: 0.655, ay: -0.95, k: -0.1, out: 0.15 }),
-  'collarless-blazer-long-meshy': meshyTop('collarless-blazer-long', { robustSleeves: true, ax: 0.73, ay: -0.95, k: -0.2, out: 0.15 }),
+  'collarless-blazer-long-meshy': meshyTop('collarless-blazer-long', { robustSleeves: true, sideSleeves: true, ax: 0.73, ay: -0.95, k: -0.2, out: 0.15 }),
   'lab-coat-long-meshy': meshyTop('lab-coat-long', { ax: 0.3765, ay: -0.45, k: -0.03, out: 0.15 }),
   'scrub-top-men-meshy': meshyTop('scrub-top-men', { ax: 0.385, ay: 0, k: 0, vneck: { x: 0.18, top: 0.71, y: 0.42 } }),
   'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
@@ -118,16 +118,16 @@ const GARMENTS = {
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { ax: 0.27, ay: 0.02, k: 0.2 }),
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
-  'barong-long-male-meshy': meshyTop('barong-long-male', { robustSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { x: 0.2, y: 0.84 } }),
-  'barong-male-meshy': meshyTop('barong-male', { robustSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.2, y: 0.84 }, trims: { buttons: { xMax: 0.05 } } }),
+  'barong-long-male-meshy': meshyTop('barong-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { x: 0.2, y: 0.84 } }),
+  'barong-male-meshy': meshyTop('barong-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.2, y: 0.84 }, trims: { buttons: { xMax: 0.05 } } }),
   'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'jack-male-meshy': meshyTop('jack-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
   'notchjacket-female-meshy': meshyTop('notchjacket-female', { ax: 0.46, ay: -0.2, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
   'peplum-female-meshy': meshyTop('peplum-female', { ax: 0.46, ay: -0.12, k: 0.1 }),
-  'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { robustSleeves: true, ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
-  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { robustSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 }, trims: { buttons: {} } }),
-  'roundneck-long-meshy': meshyTop('roundneck-long', { robustSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
+  'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
+  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 }, trims: { buttons: {} } }),
+  'roundneck-long-meshy': meshyTop('roundneck-long', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { ax: 0.20, ay: 0.03, k: 0.30 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
   'blouse-meshy': meshyTop('blouse', { ax: 0.45, ay: 0.05, k: 0.2 }),
@@ -285,12 +285,21 @@ export async function bake(name, glbFile, spec = null) {
     for (const view of spec.views) {
       const { tris, projectedAreaRatio, grazingPct } = selectTriangles(p, spec, view), L = g.layout?.[node], base = mapXY(view);
       // layout moves a piece apart in the flat view only (out = away from the centre line, up = above the body); each triangle keeps its own xy-to-uv map, so 3D is unchanged
-      const cx = p.position.filter((_, i) => i % 3 === 0).reduce((t, v) => t + v, 0) / (p.position.length / 3), m = P => base([P[0] + Math.sign(cx) * (L?.out ?? 0), P[1] + (L?.up ?? 0), P[2]]);
+      const cx = p.position.filter((_, i) => i % 3 === 0).reduce((t, v) => t + v, 0) / (p.position.length / 3), sg = Math.sign(cx) || 1, cz0 = p.position.filter((_, i) => i % 3 === 2).reduce((t, v) => t + v, 0) / (p.position.length / 3), side = spec.project === 'side';
+      // a side-view sleeve is as wide as the arm is deep, so lay it beside the body: its inner edge clears the widest body point in its height range by a seam gap
+      let ox = cx + sg * (L?.out ?? 0);
+      if (side) {
+        let yl = Infinity, yh = -Infinity, zl = Infinity, zh = -Infinity; for (let i = 0; i < p.position.length; i += 3) { yl = Math.min(yl, p.position[i + 1]); yh = Math.max(yh, p.position[i + 1]); zl = Math.min(zl, p.position[i + 2]); zh = Math.max(zh, p.position[i + 2]); } const half = (zh - zl) / 2, bp = parts.find(x => x.name === 'body'); let edge = 0;
+        if (bp) for (let i = 0; i < bp.position.length; i += 3) if (bp.position[i + 1] >= yl && bp.position[i + 1] <= yh) edge = Math.max(edge, Math.abs(bp.position[i]));
+        ox = sg * Math.max(Math.abs(ox), edge + half + 0.03 * (1 + (L?.out ?? 0)));
+      }
+      // project 'side' (sleeves): the panel is the sleeve seen from its own side, front = outer face, back = inner face; the garment front edge points to the body centre.
+      const m = side ? P => [view === 'front' ? -ox + sg * (P[2] - cz0) : ox - sg * (P[2] - cz0), P[1] + (L?.up ?? 0)] : P => base([P[0] + sg * (L?.out ?? 0), P[1] + (L?.up ?? 0), P[2]]);
       if (!tris.length) throw new Error(`${node}.${view} selects no triangles`);
-      if (g.shade) shadeTris[view].push(...tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (view === 'front' ? q[2] : -q[2])),
-        n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) })));
+      if (g.shade) shadeTris[view].push(...tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (side ? (view === 'front' ? sg * q[0] : -sg * q[0]) : view === 'front' ? q[2] : -q[2])),
+        n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return side ? (view === 'front' ? [sg * nz, ny, sg * nx] : [-sg * nz, ny, -sg * nx]) : view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) })));
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
-      const outlineTris = spec.kind === 'tube' ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
+      const outlineTris = spec.kind === 'tube' && !side ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
       // dropSpecks: a plane cut can leave tiny stray loops; keep only loops of at least 2% of the largest (opt-in, so older assets keep their hashes)
       if (g.dropSpecks) { const big = Math.max(...loops.map(l => Math.abs(ringArea(l)))); loops.splice(0, loops.length, ...loops.filter(l => Math.abs(ringArea(l)) >= 0.02 * big)); }
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

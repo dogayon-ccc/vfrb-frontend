@@ -98,8 +98,8 @@ ok(M.bakedSleevesFor('Round Neck', false).join() === 'Long' && M.bakedSleevesFor
 const inside = ([x, y], ring) => ring.reduce((hit, [ax, ay], i) => { const [bx, by] = ring[(i + ring.length - 1) % ring.length]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !hit : hit; }, false);
 const shrink = r => { const cx = r.reduce((t, p) => t + p[0], 0) / r.length, cy = r.reduce((t, p) => t + p[1], 0) / r.length; return r.map(([x, y]) => [x + (cx - x) * 0.02, y + (cy - y) * 0.02]); }; // pieces may touch along a seam
 for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of ['front', 'back']) {
-  const rings = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/ d="M([^"]+)Z"/g)].map(m => m[1].split(' L').map(p => p.split(',').map(Number)));
-  const ids = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/<path[^>]*data-panel="([^"]+)"[^>]* d="M([^"]+)Z"/g)].map(m => m[1].split('.')[0]);
+  const rings = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/ d="M([^"Z]+)Z/g)].map(m => m[1].split(' L').map(p => p.split(',').map(Number)));
+  const ids = [...read('public' + a.panelSvg[v].url).toString('utf8').matchAll(/<path[^>]*data-panel="([^"]+)"[^>]* d="M([^"Z]+)Z/g)].map(m => m[1].split('.')[0]);
   const base = rings.map((r, i) => [r, ids[i]]).filter(([, n]) => !(a.parts.find(x => x.node === n)?.detail) && !['fly', 'drawstring', 'waistband', 'cuffs', 'collar', 'buttons', 'pocket'].includes(n)); // buttons and pocket overlay the body; collar sits in a notch of the body, so the shrink-to-centre test would hit the shared seam; pockets, fly, drawstring and the waistband/cuff bands sit on top of a base piece by construction
   // pieces sit side by side in the assembled view, so they may share a seam: they fail only when more than 3% of a piece lies inside another
   const share = (r, o) => { const xs = r.map(p => p[0]), ys = r.map(p => p[1]); let n = 0, hit = 0; for (let i = 0; i < 48; i++) for (let j = 0; j < 48; j++) { const q = [Math.min(...xs) + (i + 0.5) * (Math.max(...xs) - Math.min(...xs)) / 48, Math.min(...ys) + (j + 0.5) * (Math.max(...ys) - Math.min(...ys)) / 48]; if (inside(q, r)) { n++; if (inside(q, o)) hit++; } } return n ? hit / n : 0; };
@@ -107,7 +107,7 @@ for (const a of M.UV_BAKED_ASSETS.filter(x => x.exactOutline)) for (const v of [
 }
 
 // The _l part sits on the canvas left (the viewer's left = the wearer's right) exactly when lrSwap is set; xMirror flips the SVG x axis.
-const lrSide = a => { const svg = read('public' + a.panelSvg.front.url).toString('utf8'), xs = {}; for (const m of svg.matchAll(/data-panel="([a-z]+)_([lr])\.front"[^>]* d="M([^"]+)Z"/g)) { const v = m[3].split(' L').map(p => +p.split(',')[0]); (xs[m[2]] ??= []).push(v.reduce((t, x) => t + x, 0) / v.length); } return xs.l && xs.r ? (a.xMirror ? xs.l[0] > xs.r[0] : xs.l[0] < xs.r[0]) : null; };
+const lrSide = a => { const svg = read('public' + a.panelSvg.front.url).toString('utf8'), xs = {}; for (const m of svg.matchAll(/data-panel="([a-z]+)_([lr])\.front"[^>]* d="M([^"Z]+)Z/g)) { const v = m[3].split(' L').map(p => +p.split(',')[0]); (xs[m[2]] ??= []).push(v.reduce((t, x) => t + x, 0) / v.length); } return xs.l && xs.r ? (a.xMirror ? xs.l[0] > xs.r[0] : xs.l[0] < xs.r[0]) : null; };
 for (const a of M.UV_BAKED_ASSETS) { const left = lrSide(a); if (left !== null) ok(!!a.lrSwap === left, `${a.id}: lrSwap=${!!a.lrSwap} matches the canvas side of its _l part`); }
 ok(M.UV_BAKED_ASSETS.every(a => { const r = M.cleanAssetRef(JSON.parse(JSON.stringify(M.assetRefFor(a)))); return r && M.isAssetCurrent(r) && r.assetId === a.id; }), 'every asset ref survives save and restore and is current');
 ok(M.UV_BAKED_ASSETS.every(a => !a.shade || (a.shade.front.endsWith('shade_front.png') && fs.existsSync(new URL('public' + a.shade.front, root)) && fs.existsSync(new URL('public' + a.shade.back, root)))), 'every shade file the registry names exists');
