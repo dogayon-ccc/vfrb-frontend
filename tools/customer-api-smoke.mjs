@@ -31,22 +31,29 @@ try {
   const me = await call('GET', '/api/user');
   note('GET /api/user', me.status === 200 && !!me.data?.email, `status ${me.status}`);
 
+  const designs = await call('GET', '/api/customer/designs');
+  note('GET /api/customer/designs is a plain array (My Designs requires Array.isArray)', designs.status === 200 && Array.isArray(designs.data), `status ${designs.status}, ${Array.isArray(designs.data) ? designs.data.length + ' rows' : typeof designs.data}`);
+  if (Array.isArray(designs.data) && designs.data[0]) { const miss = has(designs.data[0], ['id', 'label', 'config', 'is_archived', 'is_copy']); note('design rows carry id, label, config, is_archived, is_copy', miss.length === 0, miss.join(', ')); }
+  const draft = await call('GET', '/api/customer/drafts/latest');
+  note('GET /api/customer/drafts/latest is { draft: … } (draft may be null)', draft.status === 200 && draft.data && 'draft' in draft.data, `status ${draft.status}`);
+
   for (const [path, label] of [
-    ['/api/customer/dashboard', 'dashboard stats'], ['/api/customer/designs', 'saved designs'], ['/api/customer/shipping-addresses', 'shipping addresses'],
-    ['/api/customer/notifications/summary', 'notification summary'], ['/api/customer/messages/unread-count', 'unread message count'], ['/api/customer/drafts/latest', 'latest Studio draft'],
+    ['/api/customer/dashboard', 'dashboard stats'], ['/api/customer/shipping-addresses', 'shipping addresses'],
+    ['/api/customer/notifications/summary', 'notification summary'], ['/api/customer/messages/unread-count', 'unread message count'],
   ]) { const r = await call('GET', path); note(`GET ${path} (${label})`, r.status === 200 && r.data !== null, `status ${r.status}`); }
 
   const orders = await call('GET', '/api/customer/orders');
   const rowsList = list(orders.data);
-  note('GET /api/customer/orders returns a list', orders.status === 200 && !!rowsList, `status ${orders.status}, ${rowsList?.length ?? '?'} orders`);
+  note('GET /api/customer/orders returns a list (plain array or Laravel paginator)', orders.status === 200 && !!rowsList, `status ${orders.status}, ${rowsList?.length ?? '?'} orders, ${Array.isArray(orders.data) ? 'plain array' : 'paginator object'}`);
   const first = rowsList?.[0];
   if (first) {
     const missing = has(first, ['order_id', 'status', 'created_at']);
     note('order rows carry the fields the portal reads (order_id, status, created_at)', missing.length === 0, missing.join(', '));
     const d = await call('GET', `/api/customer/orders/${first.order_id}`);
-    note(`GET /api/customer/orders/${first.order_id}`, d.status === 200 && d.data?.order_id === first.order_id, `status ${d.status}`);
+    const detail = d.data?.order ?? d.data; // the app unwraps { order: … } the same way
+    note(`GET /api/customer/orders/${first.order_id} (unwrapping { order } like the app)`, d.status === 200 && detail?.order_id === first.order_id, `status ${d.status}, ${d.data?.order ? 'wrapped in { order }' : 'unwrapped'}`);
     const m = await call('GET', `/api/customer/messages/${first.order_id}`);
-    note(`GET /api/customer/messages/${first.order_id}`, m.status === 200, `status ${m.status}`);
+    note(`GET /api/customer/messages/${first.order_id} returns { messages: [] }`, m.status === 200 && Array.isArray(m.data?.messages), `status ${m.status}`);
   } else note('order detail checks', true, 'skipped: this customer has no orders');
 
   const noAuth = await call('GET', '/api/customer/orders', null, false);
@@ -57,13 +64,19 @@ try {
   if (PROBE) {
     const empty = await call('POST', '/api/customer/orders', {});
     note('POST /api/customer/orders with an empty body is rejected (422) and creates nothing', empty.status === 422 && !!empty.data?.errors, `status ${empty.status}`);
-    for (const q of [99, 100, 299, 300]) {
-      const r = await call('POST', '/api/customer/orders', { quantity_ordered: q });
-      const msg = r.data?.errors?.quantity_ordered?.[0];
-      console.log(`      quantity_ordered=${q}: ${r.status} ${msg ? `quantity error: "${msg}"` : 'no quantity error (accepted as far as validation goes)'}`);
-      note(`probe quantity ${q} created no order`, r.status === 422, `status ${r.status}`);
+    // The server derives quantity from size_matrix (one matrix for the top, one for the bottom) and checks it before it looks the
+    // reference up. A reference id that cannot exist guarantees a 422 even when the quantities pass, so no order can be created.
+    let minSeen = null;
+    for (const n of [99, 100, 299, 300]) {
+      const body = { reference_validation_id: 999999999, delivery_method: 'pickup', size_matrix: JSON.stringify({ top: { M: n }, bottom: { M: n } }) };
+      const r = await call('POST', '/api/customer/orders', body);
+      const msg = r.data?.errors?.size_matrix?.[0] ?? '';
+      const rule = /at least (\d+)/.exec(msg);
+      if (rule && minSeen === null) minSeen = Number(rule[1]);
+      console.log(`      ${n} tops + ${n} bottoms: ${r.status} ${rule ? `REJECTED for quantity: "${msg}"` : 'quantity accepted (stopped later at the reference lookup)'}`);
+      note(`probe ${n} per piece: rejected (422) and no order created`, r.status === 422, `status ${r.status}${r.status < 300 ? '  <-- AN ORDER MAY HAVE BEEN CREATED, check the Orders table' : ''}`);
     }
-    console.log('      Read the four lines above: the first quantity WITHOUT a quantity error is the server\'s real minimum.');
+    console.log(minSeen ? `      Server minimum per piece (from its own message): ${minSeen}` : '      No quantity rejection seen for 99..300: the server may enforce no minimum, or the matrix format differs. Do not assume.');
   } else console.log('      (skipped write probes; add --probe to see the server\'s real minimum quantity)');
 
   const out = await call('POST', '/api/logout', {});

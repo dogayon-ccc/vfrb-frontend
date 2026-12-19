@@ -191,13 +191,13 @@ export default function CustomerLayout() {
           ))}
         </nav>
         {activeOrder && (
-          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order"
-            aria-label={`Active order ${orderTitle(activeOrder)}, ${LIFECYCLE[stage]}, step ${stage + 1} of ${LIFECYCLE.length}. Open order.`}>
+          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order">
             <span className="cx-ro-k">Active order</span>
             <span className="cx-ro-t">{orderTitle(activeOrder)}</span>
             <span className="cx-ro-dots" aria-hidden="true">{LIFECYCLE.map((s, i) => <i key={s} data-s={i < stage ? 'done' : i === stage ? 'now' : 'todo'} />)}</span>
             <span className="cx-ro-s">{LIFECYCLE[stage]}{activeOrder.target_delivery_date ? ` · Due ${fmtDate(activeOrder.target_delivery_date, { month: 'short', day: 'numeric' })}` : ''}</span>
             <span className="cx-ro-mini" aria-hidden="true">{stage + 1}/{LIFECYCLE.length}</span>
+            <span className="sr-only">. Step {stage + 1} of {LIFECYCLE.length}. Open order.</span>
           </Link>
         )}
       </aside>
