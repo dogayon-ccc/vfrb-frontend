@@ -81,7 +81,7 @@
 .ds.ds .ds-pick .ds-pick-grid:not([data-layout="list"]) .ds-pick-card strong { min-height: 0; }
 
 /* Step 2 (fit and style): the garment large on the cutting mat, the choices beside it. */
-.ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { width: 100%; max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: stretch; text-align: left; }
+.ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { width: 100%; max-width: 1560px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: stretch; text-align: left; }
 .ds.ds .ds-pick .ds-fam-stage { display: grid; place-items: center; min-width: 0; background: var(--pk-mat); border-radius: 3px; padding: 12px; }
 .ds.ds .ds-pick .ds-fam-stage .ds-pick-img { position: relative; width: 100%; height: min(42dvh, 360px); aspect-ratio: auto; }
 .ds.ds .ds-pick .ds-fam-stage .ds-pick-img :is(svg, img) { width: 100%; height: 100%; object-fit: contain; }
@@ -94,9 +94,13 @@
 .ds.ds .ds-pick .ds-pick-foot .ds-btn:not(.ds-btn--primary) { background: transparent; color: var(--cx-ink); border-color: var(--cx-line-strong); text-decoration: none; }
 .ds.ds .ds-pick .ds-pick-foot .ds-btn--primary { background: var(--pk-mint); color: #041518; border-color: var(--pk-mint); }
 @media (min-width: 1024px) {
-  .ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr); gap: 28px; align-items: start; padding-top: 16px; margin: 0 auto; }
-  .ds.ds .ds-pick .ds-fam-stage .ds-pick-img { height: calc(100dvh - 150px); max-height: 720px; }
+  .ds.ds .ds-pick .ds-pick-preview.ds-fam-steps { grid-template-columns: minmax(0, 1.6fr) minmax(340px, 1fr); gap: 32px; align-items: start; padding-top: 16px; margin: 0 auto; }
+  .ds.ds .ds-pick .ds-fam-stage .ds-pick-img { height: calc(100dvh - 130px); max-height: 940px; }
+  .ds.ds .ds-pick .ds-fam-stage { padding: 16px; }
+  .ds.ds .ds-pick .ds-fam-side :is(.ds-pick-sum, .ds-fam-editor) { max-width: none; }
 }
+
+@media (max-width: 767px) { .ds.ds .ds-pick .ds-fam-stage { padding: 6px; } .ds.ds .ds-pick .ds-fam-stage .ds-pick-img { height: min(52dvh, 440px); } .ds.ds .ds-pick .ds-fam-side h3 { font-size: 22px; } }
 
 /* Phones: each filter row scrolls sideways, so the first templates are on screen without scrolling. */
 @media (max-width: 767px) {

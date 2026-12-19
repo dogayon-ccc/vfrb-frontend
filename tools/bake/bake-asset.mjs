@@ -24,7 +24,7 @@ export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line 
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
 // armhole [[y, x], ...] (|x| of the silhouette armpit gap, y ascending): a convex polyline = max of its segment lines, so a sleeve is on the outer side of all of them and the body inside any.
 const armLines = pts => pts.slice(1).map(([y, x], i) => { const [y0, x0] = pts[i], s = (x - x0) / (y - y0); return { s, at: +(x0 - s * y0).toFixed(4) }; });
-function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.24, trims, robustSleeves, sideSleeves }) {
+function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.34, trims, robustSleeves, sideSleeves }) {
   const AL = armhole ? armLines(armhole) : [{ s: k, at: +(ax - k * ay).toFixed(4) }], P = { kind: 'tube', views: ['front', 'back'] };
   if (AL.some((l, i) => i && l.s < AL[i - 1].s)) throw new Error(`${name}: armhole polyline must be convex`);
   const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]), inBs = sideR.flatMap(r => sideL.map(l => [[...r, -1], [...l, -1]]));
@@ -38,12 +38,12 @@ function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp
   return {
     id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}) },
     layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar || vneck ? { collar: { up: collarUp } } : {}) },
-    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side' } : {}) } : P])),
+    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side', views: ['front'] } : {}) } : P])),
   };
 }
 // Coverall = meshyTop (sleeves, collar) with the body cut at the crotch and a leg pair below it; crotchY is the silhouette crotch height.
 function coverall({ crotchY = -0.165, ax = 0.22, ay = 0.0 } = {}) {
-  const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ax, ay, k: 0, out: 0.2, collarUp: 0.03, collar: { x: 0.12, y: 0.8 } }), P = { kind: 'tube', views: ['front', 'back'] };
+  const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ax, ay, k: 0, out: 0.2, collar: { x: 0.12, y: 0.8 } }), P = { kind: 'tube', views: ['front', 'back'] };
   g.derive.rest.find(r => r.name === 'body').union.forEach(c => c.push([1, crotchY, 1]));
   g.derive.rest.push({ name: 'leg_l', xSign: -1, xAt: 0.006, cut: [[1, crotchY, -1]] }, { name: 'leg_r', xSign: 1, xAt: 0.006, cut: [[1, crotchY, -1]] });
   g.parts.leg_l = P; g.parts.leg_r = P; g.layout.leg_l = { out: 0.08 }; g.layout.leg_r = { out: 0.08 };
