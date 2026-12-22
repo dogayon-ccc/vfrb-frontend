@@ -65,22 +65,22 @@ const SLEEVES: UvBakedPart[] = [{ node: 'sleeve_l', colorKey: 'sleeve' }, { node
 const POLO_PILOT = authored({
   shade: true, id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['unisex'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: '73b343f94a4b444b4820da463fc3f96d584d145ddb9a5cc8b81e569246a476b7', manifest: 'aef95f51627e74cd9abbe4fef53240049bf07f11d0551c014a27e6d5b3ce28c4', front: '73b9e68a27ff99f203cf45d8b75701d29f1908e821a9368968d7ba7804e32e51', back: '519b34daaedc69f90be898231d0f1ae4069d2b4a4d5756fb239b2c3190829675' },
-  frames: { front: { x0: -0.79996, x1: 0.80359, y0: -0.95, y1: 1.18944 }, back: { x0: -0.80359, x1: 0.8, y0: -0.95067, y1: 1.18944 } }, scale: 0.509, y: -0.05,
+  sha: { glb: 'd94def7047b9490e538a0025d4c50595b05f0499ae7942aa200a96b84586b96c', manifest: '72bb52cf8ab8564334dbbeffea1a4ffbfde1e9d19aec68b1e17a935855c2baba', front: '2ad9f469675229caa85029e0725711c5ddb8250ddcf240a24927760372abcbf9', back: 'b551740160ab684e8673fc4f770b06129d2fbcee0e26aec3e686edb73a8d99d7' },
+  frames: { front: { x0: -0.94609, x1: 0.95106, y0: -0.95, y1: 1.18944 }, back: { x0: -0.55074, x1: 0.55024, y0: -0.95067, y1: 1.18944 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const POLO_MALE_PILOT = authored({
   shade: true, id: 'vfrb.polo-male-meshy.pilot01', dir: 'polo-male-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: 'ca93d0164270e3aec18be046f37b03632e540be0d202c9a342a386d382f514c2', manifest: 'f69294490dac2690ff2438fe17f0a77f46534edec22474546743961e42d417d5', front: 'e2bb82a6fa907f531f4a0d5b2048d59c2e00d4ff9d0fc50005b24b80109ffe8d', back: '33e0671b6dfd741b2b353c34adf1d5620efd1dc1420ed1d178b411de9ac26625' },
-  frames: { front: { x0: -0.77616, x1: 0.78158, y0: -0.94963, y1: 1.13986 }, back: { x0: -0.78158, x1: 0.77616, y0: -0.94933, y1: 1.13986 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '22a78859abc40b6b0d01a901b1d373f8f482f8ac661812363ad2b2fcf669382b', manifest: '5afec511e73cdb518d4b62c14655d41a3f928ad31c9147a754e6859801a8d6e7', front: '3dad63af746db4c8280f429d84781d484903c5a07ccb12708956889539cec479', back: 'b8c57ffe619c4c1556529d6052abfcb91a02c18a3dcdff778b7028c800d6ea22' },
+  frames: { front: { x0: -1.01909, x1: 1.03486, y0: -0.94933, y1: 1.13986 }, back: { x0: -0.59715, x1: 0.59885, y0: -0.94963, y1: 1.13986 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const POLO_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.polo-female-meshy.pilot01', dir: 'polo-female-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: '312fb69334b8076c42055419c7ada26c0c74c733dce9e0af50dd3a951e476e4b', manifest: '9b92a39c943232c4d224b1e663674bd7aba0a8e0a027f710c8056641c0d7b5c8', front: '51a3f9382041df1e57b8793175d41f95bb1f249d1457a968c49e244e1a9387d5', back: '6d5deb0acb2688727d1ee57d4e4d992c2a2d5ee14cc87a350bb3e41d3634bb23' },
-  frames: { front: { x0: -0.79807, x1: 0.80389, y0: -0.93993, y1: 1.22017 }, back: { x0: -0.80361, x1: 0.79807, y0: -0.93967, y1: 1.22017 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '19bdc60a1eaac30b8fdfd5f1f1dc3e0ed3c0a95c68dcdc40445bc866b96b836c', manifest: '13e4835c0bc1e326990d88d1a1e209656198bfc134df4ea9451196ca59914a87', front: '5053fe551c452c862cc5eb70507dd811ef2e811896da248ea70ccf2f7cb01296', back: 'a642d1d658cdf243940c2097616c26a1bb65b08eb9ebe093081574232df68d92' },
+  frames: { front: { x0: -0.8624, x1: 0.86739, y0: -0.93993, y1: 1.22017 }, back: { x0: -0.50023, x1: 0.51977, y0: -0.93967, y1: 1.22017 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const MANDARIN_SHORT_FEMALE_PILOT = authored({
