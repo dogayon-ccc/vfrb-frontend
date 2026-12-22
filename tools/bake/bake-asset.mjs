@@ -24,27 +24,27 @@ export // Meshy short-sleeve top: sleeves are cut off by a slanted armhole line 
 // collar = optional neck-area piece (|x| < x, y > y). Sleeves lie out and the collar above the body in the flat view only (the GLB keeps its shape).
 // armhole [[y, x], ...] (|x| of the silhouette armpit gap, y ascending): a convex polyline = max of its segment lines, so a sleeve is on the outer side of all of them and the body inside any.
 const armLines = pts => pts.slice(1).map(([y, x], i) => { const [y0, x0] = pts[i], s = (x - x0) / (y - y0); return { s, at: +(x0 - s * y0).toFixed(4) }; });
-function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, collarUp = 0.34, trims, robustSleeves, sideSleeves }) {
+function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, trims, robustSleeves, sideSleeves }) {
   const AL = armhole ? armLines(armhole) : [{ s: k, at: +(ax - k * ay).toFixed(4) }], P = { kind: 'tube', views: ['front', 'back'] };
   if (AL.some((l, i) => i && l.s < AL[i - 1].s)) throw new Error(`${name}: armhole polyline must be convex`);
   const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]), inBs = sideR.flatMap(r => sideL.map(l => [[...r, -1], [...l, -1]]));
   // vneck {x, top, y}: the opening runs from (±x, top) down to (0, y); it becomes the 'collar' piece, laid above the body in the flat view.
   const sv = vneck ? (vneck.top - vneck.y) / vneck.x : 0, A = [-sv, 1], B = [sv, 1];
-  const body = [[[1, ay, -1]], ...inBs.flatMap(inB => vneck ? [[[1, ay, 1], [A, vneck.y, -1], ...inB], [[1, ay, 1], [B, vneck.y, -1], ...inB]] : collar
-    ? [[[1, ay, 1], [1, collar.y, -1], ...inB], [[1, collar.y, 1], [0, -collar.x, -1], ...inB], [[1, collar.y, 1], [0, collar.x, 1], ...inB]]
-    : [[[1, ay, 1], ...inB]])];
-  const rest = [...(vneck ? [{ name: 'collar', cut: [[A, vneck.y, 1], [B, vneck.y, 1]] }] : collar ? [{ name: 'collar', cut: [[0, -collar.x, 1], [0, collar.x, -1], [1, collar.y, 1]] }] : []), { name: 'body', union: body, ...(robustSleeves ? { robustAxis: true, splitZ: true } : {}) },
+  const body = [[[1, ay, -1]], ...inBs.flatMap(inB => vneck ? [[[1, ay, 1], [A, vneck.y, -1], ...inB], [[1, ay, 1], [B, vneck.y, -1], ...inB]]  : [[[1, ay, 1], ...inB]])];
+  const rest = [...(vneck ? [{ name: 'neck_inside', cut: [[A, vneck.y, 1], [B, vneck.y, 1]] }] : []), { name: 'body', union: body, ...(robustSleeves ? { robustAxis: true, splitZ: true } : {}) },
     { name: 'sleeve_l', cut: [...sideL.map(l => [...l, 1]), [1, ay, 1]], ...(sideSleeves ? { robustAxis: true, splitX: true } : robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, { name: 'sleeve_r', cut: [...sideR.map(r => [...r, 1]), [1, ay, 1]], ...(sideSleeves ? { robustAxis: true, splitX: true } : robustSleeves ? { robustAxis: true, splitZ: true } : {}) }, ...(trims?.buttons ? [{ name: 'buttons', tag: 'buttons' }] : []), ...(trims?.pocket ? [{ name: 'pocket', tag: 'pocket' }] : [])];
   return {
-    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}) },
-    layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar || vneck ? { collar: { up: collarUp } } : {}) },
-    parts: Object.fromEntries(rest.map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side', views: ['front'] } : {}) } : P])),
+    id: `vfrb.${name}-meshy.pilot01`, dir: `${name}-meshy-pilot01`, glb: `${name}-meshy-pilot01.glb`, dropSpecks: true, shade: true, derive: { rest, ...(trims ? { trims } : {}), ...(collar ? { outline: { name: 'collar', from: 'body', ...collar } } : {}) },
+    layout: { sleeve_l: { out }, sleeve_r: { out }, ...(collar ? { collar: { up: 'clear' } } : {}), ...(vneck ? { neck_inside: { up: 0.34 } } : {}) },
+    parts: Object.fromEntries([...(collar ? [{ name: 'collar' }] : []), ...rest].map(r => [r.name, r.tag ? { kind: 'surface', views: ['front'] } : robustSleeves && (r.name.startsWith('sleeve') || r.name === 'body') ? { ...P, robustAxis: true, splitByUv: true, ...(sideSleeves && r.name.startsWith('sleeve') ? { project: 'side', views: ['front'] } : {}) } : P])),
   };
 }
 // Coverall = meshyTop (sleeves, collar) with the body cut at the crotch and a leg pair below it; crotchY is the silhouette crotch height.
-function coverall({ crotchY = -0.165, ax = 0.22, ay = 0.0 } = {}) {
-  const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ax, ay, k: 0, out: 0.2, collar: { x: 0.12, y: 0.8 } }), P = { kind: 'tube', views: ['front', 'back'] };
+function coverall({ crotchY = -0.165, ay = 0.02, armhole = [[0.02, 0.245], [0.3, 0.21], [0.75, 0.22]] } = {}) {
+  const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ay, armhole, out: 0.2, collar: { front: [[0, 0.745], [0.131, 0.782], [0.1, 0.91]], back: 0.89 } }), P = { kind: 'tube', views: ['front', 'back'] };
   g.derive.rest.find(r => r.name === 'body').union.forEach(c => c.push([1, crotchY, 1]));
+  // Arms hang free of the torso here, so the inner face is real surface: keep the Back view of both sleeves.
+  for (const k of ['sleeve_l', 'sleeve_r']) g.parts[k].views = ['front', 'back'];
   g.derive.rest.push({ name: 'leg_l', xSign: -1, xAt: 0.006, cut: [[1, crotchY, -1]] }, { name: 'leg_r', xSign: 1, xAt: 0.006, cut: [[1, crotchY, -1]] });
   g.parts.leg_l = P; g.parts.leg_r = P; g.layout.leg_l = { out: 0.08 }; g.layout.leg_r = { out: 0.08 };
   return g;
@@ -114,34 +114,34 @@ const GARMENTS = {
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
   },
   'scrub-top-women-meshy': meshyTop('scrub-top-women', { ax: 0.345, ay: 0, k: 0, vneck: { x: 0.17, top: 0.68, y: 0.4 } }),
-  'scrub-top-women-3q-meshy': meshyTop('scrub-top-women-3q', { ax: 0.52, ay: -0.78, k: -0.08, out: 0.15, vneck: { x: 0.23, top: 0.93, y: 0.55 } }),
+  'scrub-top-women-3q-meshy': meshyTop('scrub-top-women-3q', { ay: -0.78, armhole: [[-0.8, 0.545], [0.1, 0.41], [0.75, 0.43]], out: 0.15, vneck: { x: 0.23, top: 0.93, y: 0.55 } }),
   'blazer-long-meshy': meshyTop('blazer-long', { ax: 0.724, ay: -0.95, k: -0.225, out: 0.15 }),
   'blazer-3q-meshy': meshyTop('blazer-3q', { ax: 0.655, ay: -0.95, k: -0.1, out: 0.15 }),
-  'collarless-blazer-long-meshy': meshyTop('collarless-blazer-long', { robustSleeves: true, sideSleeves: true, ax: 0.73, ay: -0.95, k: -0.2, out: 0.15 }),
+  'collarless-blazer-long-meshy': meshyTop('collarless-blazer-long', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.525], [0, 0.39], [0.75, 0.43]], out: 0.15 }),
   'lab-coat-long-meshy': meshyTop('lab-coat-long', { ax: 0.3765, ay: -0.45, k: -0.03, out: 0.15 }),
   'scrub-top-men-meshy': meshyTop('scrub-top-men', { ax: 0.385, ay: 0, k: 0, vneck: { x: 0.18, top: 0.71, y: 0.42 } }),
-  'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
-  'polo-male-meshy': meshyTop('polo-male', { ax: 0.45, ay: 0.07, k: 0.25, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
-  'polo-female-meshy': meshyTop('polo-female', { ax: 0.44, ay: 0.11, k: 0.10, collar: { x: 0.3, y: 0.756 }, collarUp: 0.1 }),
-  'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2 }),
+  'polo-meshy': meshyTop('polo', { ax: 0.43, ay: 0.04, k: 0.19, collar: { front: [[0, 0.672], [0.207, 0.645], [0.245, 0.825]], back: 0.848 } }),
+  'polo-male-meshy': meshyTop('polo-male', { ax: 0.45, ay: 0.07, k: 0.25, collar: { front: [[0, 0.8], [0.235, 0.698], [0.228, 0.84]], back: 0.85 } }),
+  'polo-female-meshy': meshyTop('polo-female', { ax: 0.44, ay: 0.11, k: 0.10, collar: { front: [[0, 0.668], [0.148, 0.582], [0.2, 0.695], [0.24, 0.81]], back: 0.815 } }),
+  'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2, collar: { front: [[0, 0.448], [0.04, 0.47], [0.128, 0.54], [0.14, 0.562]], back: 0.555 } }),
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
-  'barong-long-male-meshy': meshyTop('barong-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { x: 0.2, y: 0.84 } }),
-  'barong-male-meshy': meshyTop('barong-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.2, y: 0.84 }, trims: { buttons: { xMax: 0.05 } } }),
-  'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
-  'jack-male-meshy': meshyTop('jack-male', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
+  'barong-long-male-meshy': meshyTop('barong-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { front: [[0, 0.765], [0.09, 0.655], [0.205, 0.808]], back: 0.856 } }),
+  'barong-male-meshy': meshyTop('barong-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { front: [[0, 0.673], [0.1, 0.553], [0.17, 0.672], [0.217, 0.775], [0.22, 0.81]], back: 0.845 }, trims: { buttons: { xMax: 0.05 } } }),
+  'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { front: [[0, 0.74], [0.158, 0.62], [0.235, 0.795]], back: 0.815 } }),
+  'jack-male-meshy': meshyTop('jack-male', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1, collar: { front: [[0, 0.8], [0.245, 0.598], [0.24, 0.845]], back: 0.845 } }),
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1 }),
-  'notchjacket-female-meshy': meshyTop('notchjacket-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.2, k: 0.1, collar: { x: 0.3, y: 0.75 } }),
+  'notchjacket-female-meshy': meshyTop('notchjacket-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.2, k: 0.1, collar: { front: [[0, 0.41], [0.258, 0.55], [0.218, 0.625], [0.368, 0.607], [0.342, 0.74], [0.3, 0.812]], back: 0.815 } }),
   'peplum-female-meshy': meshyTop('peplum-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1 }),
-  'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.62, ay: -0.95, k: -0.1, out: 0.15, collar: { x: 0.2, y: 0.78 } }),
-  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { x: 0.26, y: 0.78 }, trims: { buttons: {} } }),
+  'mandarin-long-male-meshy': meshyTop('mandarin-long-male', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.495], [0, 0.39], [0.75, 0.425]], out: 0.15, collar: { front: [[0, 0.715], [0.11, 0.737], [0.175, 0.785], [0.205, 0.845]], back: 0.856 } }),
+  'mandarin-short-male-meshy': meshyTop('mandarin-short-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { front: [[0, 0.675], [0.1, 0.72], [0.2, 0.81], [0.237, 0.88]], back: 0.883 }, trims: { buttons: {} } }),
   'roundneck-long-meshy': meshyTop('roundneck-long', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.15 }),
   // Garment-only Lab Coverall: arms hang beside the torso (vertical armhole), legs split at the crotch.
   'lab-coverall-meshy': coverall(),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.20, ay: 0.03, k: 0.30, out: 0.15 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
   'blouse-meshy': meshyTop('blouse', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.05, k: 0.2 }),
-  'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, ax: 0.45, ay: 0.05, k: 0.2, out: 0.12 }),
+  'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, ax: 0.465, ay: 0, k: 0.2, out: 0.12 }),
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
@@ -283,11 +283,17 @@ export async function bake(name, glbFile, spec = null) {
   let g = spec ?? GARMENTS[name]; if (!g) throw new Error(`unknown garment ${name}`);
   if (process.env.VFRB_EXPLODED !== "1" && g.layout) { // assembled flat view: pieces sit where they are sewn, each parted by a thin seam gap so the cuts are visible
     const f = +(process.env.VFRB_SEAM ?? 0.18);
-    g = { ...g, layout: Object.fromEntries(Object.entries(g.layout).map(([n, l]) => [n, Object.fromEntries(Object.entries(l).map(([k, v]) => [k, +(v * f).toFixed(4)]))])) };
+    g = { ...g, layout: Object.fromEntries(Object.entries(g.layout).map(([n, l]) => [n, Object.fromEntries(Object.entries(l).map(([k, v]) => [k, typeof v === 'number' ? +(v * f).toFixed(4) : v]))])) };
     if (!f) { const { layout, ...rest } = g; g = rest; }
   }
   const srcSha = sha(fs.readFileSync(glbFile)), { json: srcJson, parts: srcParts, derived } = g.derive ? await deriveParts(glbFile, g.derive) : await readGarmentGlb(glbFile);
   const { parts, fixed } = repairInsideOut(srcParts, g), bytes = writeGlb(parts, srcJson), glbSha = sha(bytes);
+  if (g.layout?.collar?.up === 'clear') { // lift the collar just far enough to clear the body below it in the flat view
+    const col = parts.find(p => p.name === 'collar').position, body = parts.find(p => p.name === 'body').position;
+    let xm = 0, low = Infinity, top = -Infinity; for (let i = 0; i < col.length; i += 3) { xm = Math.max(xm, Math.abs(col[i])); low = Math.min(low, col[i + 1]); }
+    for (let i = 0; i < body.length; i += 3) if (Math.abs(body[i]) <= xm) top = Math.max(top, body[i + 1]);
+    g = { ...g, layout: { ...g.layout, collar: { up: +Math.max(0.04, top - low + 0.04).toFixed(4) } } };
+  }
   const panels = [], shadeTris = { front: [], back: [] }, svgPaths = { front: [], back: [] }, mapXY = view => P => [view === 'front' ? -P[0] : P[0], P[1]]; // front panel is the mirror image of the garment seen from outside
   for (const [node, spec] of Object.entries(g.parts)) {
     const p = parts.find(x => x.name === node); if (!p) throw new Error(`${node} is not in the GLB`);

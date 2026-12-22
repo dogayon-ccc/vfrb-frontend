@@ -73,7 +73,7 @@ const C = await bundle('panelCaptions.ts'), X = await bundle('exportChecks.ts');
   ok(caps.every(c => c.fx > 0 && c.fx < 1 && c.fy > 0 && c.fy <= 1.001), 'captions sit inside the frame');
   ok(['Front', 'Left sleeve', 'Right sleeve'].every(t => caps.some(c => c.text === t)), 'captions name the body and both sleeves');
   ok(caps.find(c => c.text === 'Left sleeve').fx > caps.find(c => c.text === 'Right sleeve').fx, 'the wearer\'s left sleeve caption sits on the viewer right');
-  ok(ps.some(p => p.part === 'collar'), 'the V-neck scrub bakes a neck (collar) piece');
+  ok(ps.some(p => p.part === 'neck_inside') && !ps.some(p => p.part === 'collar'), 'the V-neck scrub has an inside-neck piece and no collar');
 }
 {
   const asset = { parts: [{ node: 'body' }, { node: 'sleeve_l' }, { node: 'chest_pocket', detail: 'pocket' }], lrSwap: true };

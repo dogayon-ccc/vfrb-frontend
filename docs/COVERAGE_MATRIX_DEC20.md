@@ -45,5 +45,13 @@ Polo Shirt Long (male/female/unisex), Button-Down Short (unisex/female) and Long
 - Rejected sources: Open-Front Blazer (open front), Belted Shift Dress (belt notches).
 - Fix path: provide a garment-only GLB per gap (owner approval needed for any new Meshy generation), or approve a design-only panel tier (see `docs/ADR_DESIGN_ONLY_PANELS.md`).
 
-## Collars
-Only garments with a real collar get a Collar panel (Polo, Mandarin stand, Barong, Jack, Notch, Two-Tone, Lab Coverall, Collarless Blazer neckline strip). Round Neck, T-Shirt, Blouse, Peplum, Dress have none. The collar is cut from the one fused mesh at the stand plane, so it is a real colourable surface but its folded points stay attached to the body shell; it is laid out as a separate piece (gap 0.34) so it is visible as its own part.
+## Collars (recut Dec 22)
+- Collar panel + swatch: Polo (unisex/male/female), Mandarin (male short/long, female short), Barong (short/long), Jack, Two-Tone, Notch Jacket (collar and lapel as one piece), Lab Coverall.
+- No collar: Round Neck, T-Shirt, Blouse, Peplum, Dress, Collarless Blazer. V-neck scrubs have an "Inside neck" piece, not a collar.
+- Method: a per-garment front outline and back seam height in `tools/bake/bake-asset.mjs`; triangles are split along the outline, so the edge is straight and nothing is invented. In 3D the collar sits on the garment; in the flat view it is laid above the body.
+- Limits: the cut comes from one fused AI mesh, so it is not a manufacturing pattern. Outlines are mirrored; Polo male has slightly uneven leaves, so its right tip can be a little short.
+
+## Sleeves
+- Lab Coverall: Front and Back sleeve panels (arms hang free). Other tops: outer face only.
+- Lab Coverall, Mandarin long, Collarless Blazer long and Scrub Top 3/4 are cut along the arm-torso gap.
+- Limits: the sleeve edge can look ragged from the side (seen on Polo female and Mandarin long); inside a short sleeve opening the body colour is visible.

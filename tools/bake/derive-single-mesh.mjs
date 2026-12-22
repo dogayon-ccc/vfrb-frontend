@@ -60,6 +60,25 @@ function tagTrims(pos, index, soup, trims) {
   return counts;
 }
 
+// outline = { name, from, front, back }: region `name` is cut out of region `from` along a garment feature read off the source (a collar).
+// front = [[x, y], ...] half outline from the centre-front bottom to the top of one side (mirrored by |x|); back = the back seam height.
+// Triangles are first split along every outline edge, so the boundary is the outline itself and not a saw-tooth of whole triangles.
+export function outlineRegions(soup, { name, from, front, back }, rest) {
+  const xm = Math.max(...front.map(p => p[0]));
+  let z0 = Infinity, z1 = -Infinity; for (const t of soup) for (const v of t) if (v.p[1] > back && Math.abs(v.p[0]) <= xm) { z0 = Math.min(z0, v.p[2]); z1 = Math.max(z1, v.p[2]); }
+  if (z0 === Infinity) throw new Error(`derive: nothing above the ${name} back seam`);
+  const zc = (z0 + z1) / 2, lines = [[2, zc], [1, back], [0, 0], [0, xm], [0, -xm]];
+  for (let i = 1; i < front.length; i++) { const [[ax, ay], [bx, by]] = [front[i - 1], front[i]], wx = ay - by, wy = bx - ax, at = wx * ax + wy * ay; lines.push([[wx, wy], at], [[-wx, wy], at]); }
+  for (const [axis, at] of lines) {
+    const next = soup.flatMap(t => [1, -1].flatMap(side => { const q = clip(t, axis, at, side); return q.slice(1, -1).map((_, k) => Object.assign([q[0], q[k + 1], q[k + 2]], t.tag ? { tag: t.tag } : {})); }));
+    soup.length = 0; for (const t of next) soup.push(t);
+  }
+  const poly = [...front, [front.at(-1)[0], 9], [0, 9]];
+  const within = (x, y) => poly.reduce((hit, [ax, ay], i) => { const [bx, by] = poly[(i + 1) % poly.length]; return (ay > y) !== (by > y) && x < ax + (y - ay) * (bx - ax) / (by - ay) ? !hit : hit; }, false);
+  const test = (x, y, z) => (z >= zc ? within(Math.abs(x), y) : y >= back && Math.abs(x) <= xm);
+  return [{ name, keep: test }, ...rest.map(r => (r.name === from ? { ...r, drop: test } : r))];
+}
+
 // xAt: x of the leg split when the source is off-centre (default 0)
 // spec: { crop?: fraction, pair?: -1|1, band?: { name, top }, rest: [{ name, xSign?, cut?, union? }] }. band = the top fraction of the height; rest = what is below it.
 // A cut is [axis, at, keep] (axis 0 = x, 1 = y, or [wx, wy] for a slanted plane; keep +1 = coordinate >= at, -1 = <= at). cut = all must hold; union = several such lists, any may hold.
@@ -85,18 +104,22 @@ export async function deriveParts(file, spec) {
   }
   let trimCounts = null;
   if (spec.trims) { if (spec.crop || spec.pair) throw new Error('derive: trims cannot be combined with crop or pair'); trimCounts = tagTrims(pos, index, soup, spec.trims); }
+  const rest = spec.outline ? outlineRegions(soup, spec.outline, spec.rest) : spec.rest;
   const plain = soup.filter(t => !t.tag), cutY = spec.band ? y1 - (y1 - y0) * spec.band.top : -Infinity, regions = [];
   if (spec.band) regions.push({ name: spec.band.name, any: [[[1, cutY, 1]]] });
-  for (const r of spec.rest) {
+  for (const r of rest) {
     if (r.tag) { regions.push({ name: r.name, tag: r.tag }); continue; }
     const base = [...(spec.band ? [[1, cutY, -1]] : []), ...(r.xSign ? [[0, r.xAt ?? 0, r.xSign]] : []), ...(r.cut ?? [])];
-    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]), ...(r.robustAxis ? { robustAxis: true } : {}), ...(r.splitZ ? { splitZ: true } : {}), ...(r.splitX ? { splitX: true } : {}) });
+    regions.push({ name: r.name, any: (r.union ?? [[]]).map(u => [...base, ...u]), ...(r.robustAxis ? { robustAxis: true } : {}), ...(r.splitZ ? { splitZ: true } : {}), ...(r.splitX ? { splitX: true } : {}), ...(r.keep ? { keep: r.keep } : {}), ...(r.drop ? { drop: r.drop } : {}) });
   }
   const parts = [], sourceTris = index.length / 3;
   for (const r of regions) {
     const polys = r.tag ? soup.filter(t => t.tag === r.tag) : r.any.flatMap(conj => plain.map(tri => conj.reduce((p, [axis, at, keep]) => (p.length >= 3 ? clip(p, axis, at, keep) : p), tri)).filter(p => p.length >= 3));
-    if (!polys.length) throw new Error(`derive: ${r.name} has no triangles`);
-    let tris = polys.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
+    // keep / drop: centroid tests, so whole source triangles go to exactly one region (a feature such as a collar follows the mesh edges, no clipped slivers).
+    const cen = p => [0, 1, 2].map(k => p.reduce((a, v) => a + v.p[k], 0) / p.length);
+    const picked = r.tag ? polys : polys.filter(p => (!r.keep || r.keep(...cen(p))) && (!r.drop || !r.drop(...cen(p))));
+    if (!picked.length) throw new Error(`derive: ${r.name} has no triangles`);
+    let tris = picked.flatMap(p => p.slice(1, -1).map((_, k) => [p[0], p[k + 1], p[k + 2]]));
     // splitZ: cut every triangle on the plane z = the part's mid-range depth, so the front/back panel boundary is one straight line instead of a zig-zag of whole triangles.
     let zc = null;
     if (r.splitZ) {

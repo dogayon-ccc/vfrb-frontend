@@ -7,3 +7,7 @@ Owned by Account 1: `PanelWorkspace.tsx`, `PanelCanvasBar.tsx`, `pilotStudio.css
 3. Sleeve model: sleeves now expose the outer face only (Front tab). The Back tab shows body and collar. Do not add a sleeve placeholder on Back.
 4. Design-only tier: see `ADR_DESIGN_ONLY_PANELS.md`.
 Account 7 changed only `studioPickerRog.css` (picker preview layout), a non-listed file.
+
+## Dec 22
+- New panel part `neck_inside` ("Inside neck", colour key `neckInside`) on V-neck scrubs replaces their `collar`.
+- Mandarin female short now has a `collar` part.
