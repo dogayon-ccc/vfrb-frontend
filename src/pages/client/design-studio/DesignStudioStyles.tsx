@@ -1463,6 +1463,12 @@ export default function DesignStudioStyles() {
       @media (min-width:1024px) and (max-width:1279px){
         .ds-bar-title,.ds-bar-back span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
         .ds-bar-name{flex:1 1 0;width:auto;min-width:120px;}
+        /* The stage already says "3D preview, approximate"; keep the editor chip (Panel editor / Standard editor) and drop the duplicate so Review & order is never clipped. */
+        .ds-bar .ds-view-chip:not([data-cap="verified"]):not([data-cap="classic"]):not([data-cap="dev"]){display:none;}
+      }
+      /* Below 1180px even the editor chip does not fit; the stage labels the mode (the notice pill, "3D preview, approximate"), and the chip's tooltip text lives on the stage too. */
+      @media (min-width:1024px) and (max-width:1179px){
+        .ds-bar .ds-view-chip{display:none;}
       }
       @media (max-width:767px){
         .ds-bar-primary{padding:0 12px;}

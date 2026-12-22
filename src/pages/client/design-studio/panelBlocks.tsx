@@ -95,11 +95,13 @@ export function PanelExport({ side, hasCanvas, count, confirmClear, setConfirmCl
     <section>
       <h2>Panel</h2>
       <div className="ps-row">
-        <button type="button" className="ps-btn" onClick={onDownload} disabled={!hasCanvas || count === 0}>Download {side} artwork (PNG)</button>
+        <button type="button" className="ps-btn" onClick={onDownload} disabled={!hasCanvas || count === 0} aria-describedby={count === 0 ? 'ps-export-hint' : undefined}
+          title={count === 0 ? `Add text, a logo or a shape to the ${side} first` : `Download the artwork on the ${side} as a PNG`}>Download {side} artwork (PNG)</button>
         {!confirmClear
           ? <button type="button" className="ps-btn ps-btn--quiet" onClick={() => setConfirmClear(true)} disabled={count === 0}>Clear {side} artwork</button>
           : <button type="button" className="ps-btn ps-btn--danger" onClick={onClear} onBlur={() => setConfirmClear(false)}>Confirm: clear {side} artwork</button>}
       </div>
+      {count === 0 && <p id="ps-export-hint" className="ps-note">Add text, a logo or a shape to the {side} to download or clear it.</p>}
       <p className="ps-note">Sizes are shown against the panel, not in millimetres. This garment has no measured calibration yet, so no real-world size is claimed.</p>
     </section>
   );

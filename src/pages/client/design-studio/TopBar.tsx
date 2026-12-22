@@ -57,7 +57,7 @@ export function ViewToggle({ cfg, viewMode, setViewMode, setHas3DLoaded, panels 
       </div>
       {cfg.garment && !panels && <span className="ds-cap3d ds-view-chip" data-cap="classic" title="This design uses the standard editor, with an approximate 3D preview. The panel editor, with matching 3D, is for garments started with Build from scratch."><span>Standard editor</span></span>}
       {import.meta.env.DEV && <span className="ds-cap3d ds-view-chip" data-cap="dev" title="VITE_STUDIO_PILOT in this dev server"><span>Pilot {pilotEnabled() ? 'on' : 'off'}</span></span>}
-      {cfg.garment && (panels ? <span className="ds-cap3d ds-view-chip" data-cap="verified" title={PANEL_3D_NOTE}><Layers size={13} strokeWidth={2.2} aria-hidden="true"/><span>Flat panels</span></span> : <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={view3DTitle(cfg, no3D)}/>)}
+      {cfg.garment && (panels ? <span className="ds-cap3d ds-view-chip" data-cap="verified" title={PANEL_3D_NOTE}><Layers size={13} strokeWidth={2.2} aria-hidden="true"/><span>Panel editor</span></span> : <Capability3D short kind={kind} className={`ds-view-chip${no3D ? ' is-off' : ''}`} title={view3DTitle(cfg, no3D)}/>)}
     </div>
   );
 }
