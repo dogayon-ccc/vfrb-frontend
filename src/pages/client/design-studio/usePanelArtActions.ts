@@ -3,7 +3,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { ActiveSelection, FabricImage, FabricText, Point, type FabricObject } from 'fabric';
 import { PANEL_ART_MAX_OBJECTS } from './studioAssets';
 import { spotScale, type PanelSpot } from './panelSpots';
-import { BASE_FONTS, makeShape, type ShapeKind } from './panelArtOps';
+import { BASE_FONTS, makeShape, kindOf, applyAdjust, type ShapeKind, type ImageAdjust } from './panelArtOps';
 import type { AlignEdge } from './PanelArtInspector';
 import { MAX_UPLOAD, UPLOAD_TYPES, styleControls, downscaleToDataUrl, isLocked, lockProps, PANEL_PROPS } from './panelCommon';
 import { makeTrim, type TrimKind } from './panelTrims';
@@ -46,6 +46,12 @@ export function usePanelArtActions({ fcs, side, readOnly, tool, setProblem, setA
   const patch = (props: Record<string, unknown>) => {
     const c = canvas(), o = c?.getActiveObject(); if (!c || !o) return;
     o.set(props); (o as any).initDimensions?.(); o.dirty = true; o.setCoords(); touched(); syncSelection(side);
+  };
+
+  // The selected image gets these adjustments (a Fabric filter list). Anything that is not an image is left alone.
+  const adjust = (vals: ImageAdjust) => {
+    const c = canvas(), o = c?.getActiveObject() as any; if (!c || !o || kindOf(o) !== 'image') return;
+    applyAdjust(o, vals); touched(); syncSelection(side);
   };
 
   const setWidthPct = (pct: number) => {
@@ -127,5 +133,5 @@ export function usePanelArtActions({ fcs, side, readOnly, tool, setProblem, setA
     const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (d[e.key]) { e.preventDefault(); o.set({ left: (o.left ?? 0) + d[e.key][0], top: (o.top ?? 0) + d[e.key][1] }); o.setCoords(); touched(); }
   };
-  return { addShape, addTrim, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked, selectAll };
+  return { addShape, addTrim, addText, addLogo, patch, adjust, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked, selectAll };
 }

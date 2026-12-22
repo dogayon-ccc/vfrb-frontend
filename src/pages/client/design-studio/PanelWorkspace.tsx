@@ -226,7 +226,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   const active = fcs.current[side];
   const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W, !!asset.lrSwap) : []), [svg, side, frames, asset.lrSwap]);
   const art = usePanelArtActions({ fcs, side, readOnly, tool: setTool, spots, setProblem, setArtTick, syncSelection, setConfirmClear });
-  const { addShape, addTrim, addText, addLogo, patch, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
+  const { addShape, addTrim, addText, addLogo, patch, adjust, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
   const applyPicked = (target: 'part' | 'text', hex: string) => {
     const h = hex.toUpperCase();
     if (target === 'part') { setColor(selPart, h); return; }
@@ -305,7 +305,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
 
   const artBlock = (
     <PanelArtInspector side={side} sel={sel} count={counts[side]} palette={PALETTE} spots={spots} readOnly={readOnly} textEyedropper={eyedrop('text')}
-      patch={patch} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} onLock={toggleLock} onArrange={arrange} setCentre={setCentre} />
+      patch={patch} adjust={adjust} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} onLock={toggleLock} onArrange={arrange} setCentre={setCentre} />
   );
 
   const panelBlock = <PanelExport side={side} hasCanvas={!!active} count={counts[side]} confirmClear={confirmClear} setConfirmClear={setConfirmClear} onDownload={downloadPanel} onClear={clearSide} />;

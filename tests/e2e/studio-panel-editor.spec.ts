@@ -130,3 +130,43 @@ test('the tool rail is one Tab stop; arrows rove inside it and focus stays visib
   expect((await stops()).filter(s => s.i === 0).map(s => s.t)).toEqual(['Select']);
   await expect(page.locator('.ps-rail > button', { hasText: 'Select' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Adjust image really changes the pixels of an uploaded logo, and Reset puts them back', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPanelEditor(page);
+  // a pure red 120x120 logo, made in the page so the test needs no fixture file
+  const b64 = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 120; const x = c.getContext('2d')!; x.fillStyle = '#ff0000'; x.fillRect(0, 0, 120, 120); return c.toDataURL('image/png').split(',')[1]; });
+  await page.locator('input[type="file"]').first().setInputFiles({ name: 'red.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') });
+  const group = page.getByRole('group', { name: 'Adjust image' });
+  await expect(group).toBeVisible({ timeout: 15000 }); // an uploaded image is selected, so its controls appear
+
+  // Scan the front artwork canvas once for red pixels (the logo is placed slightly translucent, so alpha is not 255), then watch a small patch at the logo's centre.
+  const scan = () => page.evaluate(() => {
+    const cv = document.querySelector('.ps-panel:not([hidden]) .ps-fabric canvas.lower-canvas') as HTMLCanvasElement, d = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 150 && d[i] > 200 && d[i + 1] < 40 && d[i + 2] < 40) { const px = (i / 4) % cv.width, py = Math.floor(i / 4 / cv.width); n++; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
+    return { n, cx: Math.round((x0 + x1) / 2), cy: Math.round((y0 + y1) / 2) };
+  });
+  // the inspector appears when the image is selected, a moment before it is painted: wait for the red logo to show up
+  await expect.poll(async () => (await scan()).n, { timeout: 15000, intervals: [300, 600, 1000] }).toBeGreaterThan(500);
+  const find = await scan();
+  const patch = () => page.evaluate(([cx, cy]) => {
+    const cv = document.querySelector('.ps-panel:not([hidden]) .ps-fabric canvas.lower-canvas') as HTMLCanvasElement, d = cv.getContext('2d')!.getImageData(cx - 8, cy - 8, 16, 16).data;
+    let r = 0, g = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const n = d.length / 4;
+    return { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) };
+  }, [find.cx, find.cy]);
+  const opt = { timeout: 20000, intervals: [300, 500, 1000] };
+  const start = await patch();
+  expect(start.r).toBeGreaterThan(200); expect(start.g).toBeLessThan(40);
+
+  await group.getByRole('button', { name: 'Greyscale' }).click();
+  await expect(group.getByRole('button', { name: 'Greyscale' })).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => { const c = await patch(); return Math.abs(c.r - c.g) + Math.abs(c.g - c.b); }, opt).toBeLessThan(12); // red became grey
+  const grey = await patch();
+  expect(grey.r).toBeGreaterThan(60); expect(grey.r).toBeLessThan(110); // Fabric's Greyscale averages 255,0,0 to about 85, so it is grey and not transparent
+
+  await group.getByRole('button', { name: 'Reset adjustments' }).click();
+  await expect.poll(async () => (await patch()).r, opt).toBeGreaterThan(200); // red again
+  await expect(group.getByRole('button', { name: 'Reset adjustments' })).toBeDisabled();
+});

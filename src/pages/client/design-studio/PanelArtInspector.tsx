@@ -1,6 +1,6 @@
 // Controls for the selected piece of panel artwork: content and style first, then placement, then order.
 import type { ReactNode } from 'react';
-import { ALL_FONTS, fontProps, weightsFor, gradientFill, type ArtInfo, type PanelGradient } from './panelArtOps';
+import { ALL_FONTS, fontProps, weightsFor, gradientFill, isAdjusted, NO_ADJUST, type ArtInfo, type ImageAdjust, type PanelGradient } from './panelArtOps';
 import type { PanelSpot } from './panelSpots';
 import type { Arrange } from './usePanelArtActions';
 import type { PanelSide } from './pilotPanels';
@@ -10,13 +10,14 @@ const WEIGHT_NAMES: Record<number, string> = { 400: 'Regular', 700: 'Bold', 800:
 
 export interface PanelArtInspectorProps {
   side: PanelSide; sel: ArtInfo | null; count: number; palette: [string, string][]; spots: PanelSpot[]; readOnly: boolean; textEyedropper: ReactNode;
-  patch: (p: Record<string, unknown>) => void; setWidthPct: (v: number) => void; placeAt: (s: PanelSpot) => void; alignTo: (e: AlignEdge) => void;
+  patch: (p: Record<string, unknown>) => void; adjust: (v: ImageAdjust) => void; setWidthPct: (v: number) => void; placeAt: (s: PanelSpot) => void; alignTo: (e: AlignEdge) => void;
   onCopy: () => void; onMirror: () => void; onOrder: (up: boolean) => void; onDelete: () => void;
   onLock: () => void; onArrange: (how: Arrange) => void; setCentre: (pct: { x?: number; y?: number }) => void;
 }
 
 const ALIGN: [AlignEdge, string][] = [['left', 'Left'], ['centerX', 'Centre'], ['right', 'Right'], ['top', 'Top'], ['centerY', 'Middle'], ['bottom', 'Bottom']];
 const pct = (v: string) => Math.min(100, Math.max(0, Number(v)));
+const ADJUST_ROWS: ['b' | 'c' | 's' | 'blur', string, number, number][] = [['b', 'Brightness', -100, 100], ['c', 'Contrast', -100, 100], ['s', 'Saturation', -100, 100], ['blur', 'Blur', 0, 100]];
 
 export default function PanelArtInspector(p: PanelArtInspectorProps) {
   const { side, sel, patch, readOnly } = p;
@@ -119,6 +120,22 @@ export default function PanelArtInspector(p: PanelArtInspectorProps) {
             <input type="range" min={10} max={100} value={Math.round(sel.opacity * 100)} onChange={e => patch({ opacity: Number(e.target.value) / 100 })} />
             <output>{Math.round(sel.opacity * 100)}%</output>
           </label>
+          {sel.kind === 'image' && sel.adjust && (
+            <div role="group" aria-label="Adjust image" className="ps-adjust">
+              <h3 className="ps-sub">Adjust image</h3>
+              {ADJUST_ROWS.map(([key, label, min, max]) => (
+                <label className="ps-field" key={key}>{label}
+                  <input type="range" min={min} max={max} value={sel.adjust![key]} onChange={e => p.adjust({ ...sel.adjust!, [key]: Number(e.target.value) })} />
+                  <output>{sel.adjust![key]}</output>
+                </label>
+              ))}
+              <div className="ps-row">
+                <button type="button" className="ps-btn ps-btn--quiet" aria-pressed={sel.adjust.grey} onClick={() => p.adjust({ ...sel.adjust!, grey: !sel.adjust!.grey })}>Greyscale</button>
+                <button type="button" className="ps-btn ps-btn--quiet" disabled={!isAdjusted(sel.adjust)} onClick={() => p.adjust(NO_ADJUST)}>Reset adjustments</button>
+              </div>
+              <p className="ps-note">Changes the picture itself, so it looks the same on any fabric colour.</p>
+            </div>
+          )}
           <div className="ps-xy" role="group" aria-label="Position, centre of the artwork as a percentage of the panel">
             <label className="ps-field">Across, %<input type="number" min={0} max={100} step={1} inputMode="numeric" value={sel.cx} onChange={e => e.target.value !== '' && p.setCentre({ x: pct(e.target.value) })} /></label>
             <label className="ps-field">Down, %<input type="number" min={0} max={100} step={1} inputMode="numeric" value={sel.cy} onChange={e => e.target.value !== '' && p.setCentre({ y: pct(e.target.value) })} /></label>

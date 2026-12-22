@@ -21,3 +21,20 @@ Select, Pan, Image/logo, Text, Shapes, Trims, per-part colour, front/back, layer
 
 ## What cannot be flat panels
 Garments with no registered panel asset keep the classic editor. Panels come only from real source-mesh geometry; no parametric or placeholder panels are generated.
+
+## Status after Account 1's image-adjust batch (2026-12-22)
+
+Checked in code; "browser" means a Chromium test on a pilot build with a mocked API.
+
+| Item | State |
+|---|---|
+| Opacity, rotation, gradient, lock, arrange, centre | Already in the panel art inspector |
+| Adjust image: brightness, contrast, saturation, blur, greyscale, reset | **Added** (selected images only). Unit tests; Greyscale and Reset verified on real pixels in the browser |
+| Blend modes | **Not possible per item as the editor is built.** The artwork is its own Fabric canvas (`.ps-fabric`) above the garment SVG (`PanelOutline`), so a blend mode can only mix artwork with artwork, never with the fabric colour. A control would look broken. It needs the garment fill drawn on the same canvas, or a layer-wide CSS blend, which is a different feature |
+| Line, dashed line | Already available under Shapes |
+| Brush, eraser, pen | Missing. `PanelTool` is only `select` or `pan`; needs a drawing mode, history and save support on the panel canvases |
+| Fabric looks / textile patterns | Missing. Panel colour is stored per part as one colour; a pattern needs a new saved field (check the save payload with its owner) and an SVG pattern fill. "Trims (print)" are printed strips, not fabric looks |
+| Layout templates on panel faces | Missing. Needs a placement table per panel face |
+| Print files | Front/back artwork PNG download exists. Size proportions are not handled |
+
+The 2D panels are a design reference. They are not calibrated sewing patterns.

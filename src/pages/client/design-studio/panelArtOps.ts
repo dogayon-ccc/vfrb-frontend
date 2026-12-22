@@ -1,5 +1,6 @@
 // Artwork objects for the flat panels: shapes, font choices and what the inspector reads from a selected object.
-import { Gradient, Circle, Line, Polygon, Rect, Triangle, type FabricObject } from 'fabric';
+import { Gradient, Circle, Line, Polygon, Rect, Triangle, filters as fabricFilters, type FabricObject } from 'fabric';
+import { readAdjust, adjustFilters } from './overlayTools';
 import { isLocked } from './panelCommon';
 import { trimLabel } from './panelTrims';
 import { toBox, centrePct, type Box } from './panelGeometry';
@@ -30,9 +31,20 @@ export function makeShape(kind: ShapeKind, cx: number, cy: number, fill = '#FFFF
 }
 
 export type ArtKind = 'text' | 'image' | 'shape' | 'line' | 'multi';
+// Image adjustments, in the units the sliders use: b, c and s run -100..100, blur 0..100.
+export interface ImageAdjust { b: number; c: number; s: number; blur: number; grey: boolean }
+export const NO_ADJUST: ImageAdjust = { b: 0, c: 0, s: 0, blur: 0, grey: false };
+export const isAdjusted = (a: ImageAdjust | null | undefined) => !!a && (a.b !== 0 || a.c !== 0 || a.s !== 0 || a.blur !== 0 || a.grey);
+// Swaps the image's Fabric filters for the ones these values describe and re-renders its pixels. The filters are saved with the image,
+// so a saved design comes back adjusted. They change the image's own pixels, so they work on any garment colour behind it.
+export function applyAdjust(o: any, vals: ImageAdjust) {
+  o.filters = adjustFilters({ filters: fabricFilters }, vals);
+  o.applyFilters();
+  o.dirty = true;
+}
 export interface ArtInfo {
   kind: ArtKind; text: string; fill: string; font: string; weight: number; italic: boolean; align: string; lineHeight: number; spacing: number;
-  gradient: PanelGradient | null; outline: string; outlineWidth: number; angle: number; opacity: number; widthPct: number;
+  gradient: PanelGradient | null; adjust: ImageAdjust | null; outline: string; outlineWidth: number; angle: number; opacity: number; widthPct: number;
   locked: boolean; count: number; cx: number; cy: number; box: Box | null; // box and centre are in panel units and percent of the panel
 }
 
@@ -56,7 +68,7 @@ export function readArt(o: FabricObject | undefined, panelW: number, panelH = pa
   const t = o as any, kind = kindOf(t), paint = kind === 'line' ? t.stroke : t.fill;
   const gradient = kind === 'line' ? null : readGradient(t.fill);
   return {
-    gradient, kind, text: kind === 'text' ? String(t.text) : '', fill: gradient?.from ?? (typeof paint === 'string' && paint ? paint : '#000000'), font: String(t.fontFamily ?? ''),
+    gradient, adjust: kind === 'image' ? (readAdjust(t) as ImageAdjust) : null, kind, text: kind === 'text' ? String(t.text) : '', fill: gradient?.from ?? (typeof paint === 'string' && paint ? paint : '#000000'), font: String(t.fontFamily ?? ''),
     weight: numericWeight(t.fontWeight), italic: t.fontStyle === 'italic', align: String(t.textAlign ?? 'left'), lineHeight: t.lineHeight ?? 1.16, spacing: t.charSpacing ?? 0,
     outline: kind !== 'line' && typeof t.stroke === 'string' && t.stroke ? t.stroke : '#111111', outlineWidth: kind !== 'line' && t.stroke ? t.strokeWidth ?? 0 : 0,
     angle: Math.round(((o.angle ?? 0) % 360 + 360) % 360), opacity: o.opacity ?? 1, widthPct: Math.round((o.getScaledWidth() / panelW) * 100),
