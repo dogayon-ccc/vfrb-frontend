@@ -1,7 +1,6 @@
 // The four Order Wizard steps. Styles: .wz-* in styles/customer.css.
 import { REFERENCE_NOT_STORED } from './studioSetOrder';
 import { useEffect, useRef, useState } from 'react';
-import axios from 'axios';
 import DesignPreview from '../../../components/DesignPreview';
 import SizeChartTable from '../../../components/SizeChartTable';
 import SizeProportions from '../design-studio/SizeProportions';
@@ -14,6 +13,7 @@ import { useObjectUrl } from '../../../hooks/useObjectUrl';
 import { STD_SIZES, MIN_ORDER_QTY, orderQty, qtyShort } from '../../../utils/orderQuantity';
 import { FABRIC_TYPES, GARMENTS, MEASURES, garmentOf, minDeadline } from './orderForm';
 import { garmentLabel } from '../../../utils/designName';
+import SavedAddressPicker from '../../../components/customer/SavedAddressPicker';
 
 const isImage = f => !!f?.type?.startsWith('image/');
 const Err = ({ id, children }: any) => (children ? <p id={id} className="wz-error" role="alert"><NavIcon name="warning" size={13}/> {children}</p> : null);
@@ -208,18 +208,7 @@ export function StepSizes({ form, set, errors, studio, kind, title, uid, allowCu
   );
 }
 
-const addrText = (a: any) => [a.address_line, a.city, a.province].filter(Boolean).join(', ') + (a.postal_code ? ` ${a.postal_code}` : '');
-
 export function StepDelivery({ form, set, errors }: any) {
-  const [saved, setSaved] = useState<any[]>([]);
-  useEffect(() => {
-    axios.get('/api/customer/shipping-addresses').then(r => {
-      const list = Array.isArray(r.data) ? r.data : (r.data?.data ?? []);
-      setSaved(list);
-      const d = list.find((a: any) => a.is_default);
-      if (d && !form.delivery_address.trim()) set('delivery_address', addrText(d));
-    }).catch(() => {});
-  }, []); // eslint-disable-line
   return (
     <div className="wz-stack">
       <p className="wz-lead">Orders take at least a week. VFRB reviews your order and confirms the delivery date.</p>
@@ -239,9 +228,7 @@ export function StepDelivery({ form, set, errors }: any) {
       {form.delivery_method === 'pickup'
         ? <p className="wz-lead">VFRB tells you when your order is packed and ready to collect.</p>
         : <>
-          {saved.length > 0 && <div className="wz-seg" role="group" aria-label="Saved addresses">
-            {saved.map((a: any) => <button key={a.shipping_id} type="button" aria-pressed={form.delivery_address === addrText(a)} onClick={() => set('delivery_address', addrText(a))}>{a.label}</button>)}
-          </div>}
+          <SavedAddressPicker value={form.delivery_address} onPick={(t) => set('delivery_address', t)} />
           <Field as="textarea" rows={3} label="Delivery address" value={form.delivery_address} error={errors.delivery_address}
             onChange={e => set('delivery_address', e.target.value)} placeholder="Street, barangay, city, province"/></>}
       <div className="wz-grid2">

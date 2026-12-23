@@ -20,7 +20,7 @@ const garmentName = v => garmentLabel(humanize(v));
 import { useState, useEffect, useCallback } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
 import DesignPreview from '../../components/DesignPreview';
-import OrderBilling from '../../components/OrderBilling';
+import CustomerInvoicePanel from '../../components/customer/CustomerInvoicePanel';
 import { useParams, useNavigate }            from 'react-router-dom';
 import { motion, AnimatePresence }           from 'framer-motion';
 import axios                                 from 'axios';
@@ -554,7 +554,7 @@ export default function CustomerOrderDetail() {
         {/* Billing reads its own endpoint; an empty bill collapses to one quiet line (CSS). */}
         <div className="od-col od-bill">
           <Card className="od-card od-billing" title="Billing &amp; invoice">
-            <OrderBilling orderId={order.order_id ?? orderId} mode="customer" />
+            <CustomerInvoicePanel order={{ id: order.order_id ?? orderId, garment: orderTitle(order), isSet, quantity: Number(order.quantity_ordered), pieces: pieceCount(order) }} />
           </Card>
 
           {secState.delivery ? <SectionState id="delivery" state={secState.delivery} onRetry={() => retrySection('delivery')}/>

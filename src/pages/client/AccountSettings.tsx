@@ -11,6 +11,7 @@ import BillingSection from './settings/BillingSection';
 import LoadError from './settings/LoadError';
 import { Notice as Toast, useFlash, useRecords, fieldErrors, RecordRow, DefaultToggle, Skeletons } from './settings/RecordKit';
 import { phPhoneError, compactPhone, formatPhMobile, isPhMobile } from '../../utils/phPhone';
+import { NotificationsSection } from './settings/NotificationsSection';
 
 // ── Shipping Addresses ───────────────────────────────────────────────────
 const BLANK_ADDR = { label: '', recipient_name: '', contact_number: '', address_line: '', city: '', province: '', postal_code: '', is_default: false };
@@ -228,11 +229,12 @@ const SECTIONS = [
   { id: 'shipping',      label: 'Shipping addresses',   hint: 'Where your orders are delivered', icon: 'delivery' },
   { id: 'fabrics',       label: 'Preferred fabrics',    hint: 'Fabrics the VFRB team should know about', icon: 'package' },
   { id: 'billing',       label: 'Invoice details',      hint: 'Billing name, company, billing address', icon: 'invoice' },
+  { id: 'notifications', label: 'Notifications',        hint: 'Order update emails', icon: 'notifications' },
   { id: 'password',      label: 'Password and security', hint: 'Change or recover your password', icon: 'lock' },
 ];
 const PANELS = {
   profile: ProfileSection, shipping: ShippingSection,
-  fabrics: FabricsSection, billing: BillingSection, password: PasswordSection,
+  fabrics: FabricsSection, billing: BillingSection, notifications: NotificationsSection, password: PasswordSection,
 };
 
 function AccountSettingsInner() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Customer API smoke test. Zero dependencies (Node 18+). Run it against YOUR local backend with a disposable test customer.
 //   VFRB_API=http://localhost:8000 VFRB_EMAIL=testcustomer@example.com VFRB_PASSWORD=... node tools/customer-api-smoke.mjs
-// Default mode is read-only (GET requests plus login/logout). Add --probe to also POST deliberately incomplete orders:
+// Default mode is read-only (GET requests plus login/logout). --write adds reversible Settings checks on localhost / *.test only. Add --probe to also POST deliberately incomplete orders:
 // they are rejected by validation (422) so nothing is created, and the replies show the server's real minimum quantity.
 const API = (process.env.VFRB_API || 'http://localhost:8000').replace(/\/$/, '');
 const EMAIL = process.env.VFRB_EMAIL, PASSWORD = process.env.VFRB_PASSWORD;
@@ -55,6 +55,49 @@ try {
     const m = await call('GET', `/api/customer/messages/${first.order_id}`);
     note(`GET /api/customer/messages/${first.order_id} returns { messages: [] }`, m.status === 200 && Array.isArray(m.data?.messages), `status ${m.status}`);
   } else note('order detail checks', true, 'skipped: this customer has no orders');
+
+  // ---- Settings and billing contracts (read-only)
+  const pref = await call('GET', '/api/customer/notification-preferences');
+  note('GET notification-preferences returns a boolean email_enabled', pref.status === 200 && typeof pref.data?.email_enabled === 'boolean', `status ${pref.status}`);
+  for (const path of ['/api/customer/profile', '/api/customer/billing-profiles', '/api/customer/fabric-preferences']) {
+    const r = await call('GET', path); note(`GET ${path}`, r.status === 200 && r.data !== null, `status ${r.status}`);
+  }
+  const addr = await call('GET', '/api/customer/shipping-addresses');
+  const addrRows = list(addr.data);
+  note('shipping addresses: a list with at most one default', !!addrRows && addrRows.filter((a) => a.is_default).length <= 1, `${addrRows?.length ?? '?'} saved`);
+  let invoiceSeen = false;
+  for (const o of (rowsList ?? []).slice(0, 8)) {
+    const b = await call('GET', `/api/customer/orders/${o.order_id}/billing`);
+    if (b.status !== 200 || !b.data || !('invoice' in b.data) || !Array.isArray(b.data.receipts)) { note(`GET orders/${o.order_id}/billing returns { invoice, receipts }`, false, `status ${b.status}`); continue; }
+    const money = ['total', 'balance', 'paid_to_date', 'amount'].filter((k) => k in b.data || (b.data.invoice && k in b.data.invoice));
+    if (money.length) note(`billing for order ${o.order_id} exposes no money fields to customers`, false, money.join(', '));
+    if (b.data.invoice && !invoiceSeen) {
+      invoiceSeen = true;
+      const res = await fetch(`${API}/api/customer/invoices/${b.data.invoice.invoice_id}/document?format=pdf`, { headers: { Authorization: `Bearer ${token}` } });
+      note(`invoice ${b.data.invoice.invoice_number} downloads as a PDF`, res.status === 200 && (res.headers.get('content-type') || '').includes('pdf'), `status ${res.status}, ${res.headers.get('content-type')}`);
+    }
+  }
+  note('order billing responses checked', true, invoiceSeen ? 'an invoice PDF was checked' : 'no order has an invoice yet: PDF not checked');
+
+  // ---- Reversible write checks: only with --write, and only against a local host. Everything changed is put back.
+  if (process.argv.includes('--write')) {
+    const host = new URL(API).hostname;
+    if (!(host === 'localhost' || host === '127.0.0.1' || host.endsWith('.test'))) note('--write refused: not a local host', false, host);
+    else if (typeof pref.data?.email_enabled === 'boolean') {
+      const was = pref.data.email_enabled;
+      const flip = await call('PUT', '/api/customer/notification-preferences', { email_enabled: !was });
+      const back = await call('PUT', '/api/customer/notification-preferences', { email_enabled: was });
+      note('PUT notification-preferences saves and is restored', flip.status === 200 && flip.data?.email_enabled === !was && back.data?.email_enabled === was, `${flip.status}/${back.status}`);
+      const made = await call('POST', '/api/customer/shipping-addresses', { label: 'SMOKE TEST (delete me)', recipient_name: 'Smoke Test', contact_number: '09170000000', address_line: '1 Test Street', city: 'Calamba', province: 'Laguna', postal_code: '4027', is_default: false });
+      const id = made.data?.shipping_id ?? made.data?.data?.shipping_id;
+      note('POST shipping-addresses creates a temporary address', [200, 201].includes(made.status) && !!id, `status ${made.status}${made.data?.errors ? ' ' + JSON.stringify(Object.keys(made.data.errors)) : ''}`);
+      if (id) {
+        const del = await call('DELETE', `/api/customer/shipping-addresses/${id}`);
+        const left = list((await call('GET', '/api/customer/shipping-addresses')).data) ?? [];
+        note('DELETE removes the temporary address again', del.status < 300 && !left.some((a) => a.shipping_id === id), `status ${del.status}`);
+      }
+    }
+  }
 
   const noAuth = await call('GET', '/api/customer/orders', null, false);
   note('orders without a token are refused (401)', noAuth.status === 401, `status ${noAuth.status}`);

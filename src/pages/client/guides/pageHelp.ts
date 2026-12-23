@@ -25,7 +25,7 @@ const ENTRIES: { id: string; test: (p: string) => boolean; help: Omit<PageHelpEn
     steps: ['Choose the order you are asking about.', 'Write your message and send it.', 'A count on Messages shows replies you have not read yet.'], guide: 'messages-and-contact' } },
   { id: 'settings', test: p => p.startsWith('/settings'), help: {
     title: 'Account settings', what: 'Your profile, delivery, invoice and security details.',
-    steps: ['Choose a section from the list.', 'Shipping addresses: your default is filled in when you place an order.', 'Invoice details: your billing name, company and address.', 'Password and security: change or recover your password. For guides, contact details and feedback, use Help & Support in the menu.'],
+    steps: ['Choose a section from the list.', 'Shipping addresses: your default is filled in when you place an order.', 'Invoice details sets your billing name; Notifications turns order emails on or off.', 'Password and security: change or recover your password. For guides, contact details and feedback, use Help & Support in the menu.'],
     guide: 'invoices-and-payments' } },
   { id: 'new-order', test: p => p === '/new-order', help: {
     title: 'Create an order', what: 'Choose how to start. Both ways finish with the same steps: sizes, delivery and submit.',

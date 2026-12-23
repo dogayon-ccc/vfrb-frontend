@@ -175,3 +175,76 @@
       to use DM Serif Display later, put it first in --cx-display once its .woff2 is added to the repo. ── */
 .cm-shell { --cx-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
 .cm-shell .ui-title, .cm-shell .dx-title { font-family: var(--cx-display); font-weight: 700; letter-spacing: -.01em; }
+
+/* ── Settings: notification switch ── */
+.ns-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; }
+.ns-text { display: grid; gap: 4px; min-width: 0; }
+.ns-text b { font: 700 15px/1.3 var(--cx-sans); color: var(--cx-ink); }
+.ns-text small { font: 400 13px/1.45 var(--cx-sans); color: var(--cx-ink-2); overflow-wrap: anywhere; }
+.ns-switch { appearance: none; flex: none; position: relative; width: 52px; height: 44px; margin: 0; background: none; cursor: pointer; }
+.ns-switch::before { content: ""; position: absolute; inset: 7px 0; border-radius: 999px; background: color-mix(in srgb, var(--cx-ink) 38%, var(--cx-card)); transition: background var(--cx-dur-2) var(--cx-ease); }
+.ns-switch::after { content: ""; position: absolute; top: 10px; left: 3px; width: 24px; height: 24px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform var(--cx-dur-2) var(--cx-ease); }
+.ns-switch:checked::before { background: var(--cx-thread-ink); }
+.ns-switch:checked::after { transform: translateX(22px); }
+.ns-switch:disabled { cursor: progress; opacity: .6; }
+.ns-switch:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; border-radius: 999px; }
+.ns-status { margin: 4px 0 0; font: 600 12px/1.3 var(--cx-sans); color: var(--cx-ink-3); text-align: right; }
+
+/* ── Order wizard: saved delivery addresses ── */
+.sa { display: grid; gap: 8px; }
+.sa-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.sa-card { display: grid; gap: 4px; align-content: start; min-height: 88px; padding: 14px; text-align: left; background: var(--cx-card); border: 1.5px solid var(--cx-line); border-radius: var(--cx-r-md); color: var(--cx-ink); font-family: var(--cx-sans); cursor: pointer; }
+.sa-card:hover { border-color: var(--cx-line-strong); }
+.sa-card[aria-pressed=true] { border-color: var(--cx-thread-ink); background: var(--cx-thread-tint); box-shadow: inset 0 0 0 1px var(--cx-thread-ink); }
+.sa-card:focus-visible, .sa-link:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.sa-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sa-top b { font-size: 14px; overflow-wrap: anywhere; }
+.sa-badge { font: 700 11px/1 var(--cx-sans); padding: 4px 8px; border-radius: 999px; background: var(--cx-hover); color: var(--cx-ink-2); }
+.sa-who { font-size: 13px; color: var(--cx-ink-2); }
+.sa-addr { font-size: 13px; line-height: 1.45; color: var(--cx-ink-2); overflow-wrap: anywhere; }
+.sa-note { margin: 0; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.sa-error { color: var(--danger-text); }
+.sa-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; font: 700 14px/1 var(--cx-sans); color: var(--cx-thread-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sa-note .sa-link { display: inline; min-height: 0; font-size: inherit; }
+.sa-manage { justify-self: start; }
+
+/* ── Order Detail: customer invoice, laid out like a paper slip ── */
+.inv { display: grid; gap: 16px; }
+.inv-empty { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.inv-doc { display: grid; gap: 14px; padding: 16px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-md); border-top: 3px solid var(--cx-thread-ink); }
+.inv-doc header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.inv-kicker { display: block; font: 700 11px/1.2 var(--cx-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--cx-ink-3); }
+.inv-no { font: 700 20px/1.3 var(--cx-display, var(--cx-sans)); color: var(--cx-ink); overflow-wrap: anywhere; }
+.inv-status { padding: 6px 12px; border-radius: 999px; font: 700 12px/1 var(--cx-sans); background: color-mix(in srgb, var(--warning, #b45309) 14%, var(--cx-card)); color: var(--cx-ink); }
+.inv-status[data-s=paid] { background: color-mix(in srgb, var(--success, #15803d) 16%, var(--cx-card)); }
+.inv-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 16px; margin: 0; }
+.inv-meta dt { font: 600 12px/1.2 var(--cx-sans); color: var(--cx-ink-3); }
+.inv-meta dd { margin: 2px 0 0; font: 600 14px/1.35 var(--cx-sans); color: var(--cx-ink); overflow-wrap: anywhere; }
+.inv-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-block: 1px dashed var(--cx-line-strong); }
+.inv-line b, .inv-list b { display: block; font: 700 14px/1.35 var(--cx-sans); color: var(--cx-ink); }
+.inv-line small, .inv-list small { display: block; font: 400 12px/1.45 var(--cx-sans); color: var(--cx-ink-3); }
+.inv-qty { text-align: right; }
+.inv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-md); background: var(--cx-card); color: var(--cx-ink); font: 700 13px/1 var(--cx-sans); cursor: pointer; }
+.inv-btn:hover:not(:disabled) { background: var(--cx-hover); }
+.inv-btn:disabled { opacity: .6; cursor: progress; }
+.inv-btn:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.inv-h { margin: 0 0 8px; font: 700 13px/1.3 var(--cx-sans); color: var(--cx-ink-2); }
+.inv-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.inv-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--cx-line); }
+.inv-err { margin: 0; color: var(--danger-text); font: 600 13px/1.4 var(--cx-sans); }
+
+/* ── Editorial finish: dashboard and order history (references: clean fashion-retail order lists and tracking) ── */
+.cm-shell .dx-board > .dx-order:only-child { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .cm-shell .dx-hero .dx-hero-acts .ui-btn { flex: 0 0 auto; width: auto; min-width: 240px; }
+}
+@media (min-width: 1280px) { .cm-shell .dx-hero .dx-title { font-size: clamp(2.6rem, 3vw, 3.4rem); line-height: 1.05; } }
+
+/* Order history: larger garment preview, so a customer recognises the order by sight; the row lifts on hover. */
+.cm-shell .ox-card { transition: box-shadow var(--cx-dur-2) var(--cx-ease), border-color var(--cx-dur-2) var(--cx-ease); }
+.cm-shell .ox-card:hover { border-color: var(--cx-line-strong); box-shadow: var(--cx-elev-2); }
+.cm-shell .ox-thumb { width: 80px; height: 96px; border-radius: var(--cx-r-md); overflow: hidden; }
+.cm-shell .ox-thumb > * { width: 100%; height: 100%; }
+@media (min-width: 768px) { .cm-shell .ox-thumb { width: 112px; height: 136px; } }
+@media (prefers-reduced-motion: reduce) { .cm-shell .ox-card { transition: none; } }
