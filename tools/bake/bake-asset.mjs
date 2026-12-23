@@ -43,8 +43,6 @@ function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, trims, r
 function coverall({ crotchY = -0.165, ay = 0.02, armhole = [[0.02, 0.245], [0.3, 0.21], [0.75, 0.22]] } = {}) {
   const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ay, armhole, out: 0.2, collar: { front: [[0, 0.745], [0.131, 0.782], [0.1, 0.91]], back: 0.89 } }), P = { kind: 'tube', views: ['front', 'back'] };
   g.derive.rest.find(r => r.name === 'body').union.forEach(c => c.push([1, crotchY, 1]));
-  // Arms hang free of the torso here, so the inner face is real surface: keep the Back view of both sleeves.
-  for (const k of ['sleeve_l', 'sleeve_r']) g.parts[k].views = ['front', 'back'];
   g.derive.rest.push({ name: 'leg_l', xSign: -1, xAt: 0.006, cut: [[1, crotchY, -1]] }, { name: 'leg_r', xSign: 1, xAt: 0.006, cut: [[1, crotchY, -1]] });
   g.parts.leg_l = P; g.parts.leg_r = P; g.layout.leg_l = { out: 0.08 }; g.layout.leg_r = { out: 0.08 };
   return g;
@@ -139,7 +137,7 @@ const GARMENTS = {
   // Garment-only Lab Coverall: arms hang beside the torso (vertical armhole), legs split at the crotch.
   'lab-coverall-meshy': coverall(),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.20, ay: 0.03, k: 0.30, out: 0.15 }),
-  'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { ax: 0.15, ay: -0.41, k: 0, out: 0.3 }),
+  'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { robustSleeves: true, sideSleeves: true, ay: -0.45, armhole: [[-0.45, 0.28], [-0.3, 0.237], [-0.1, 0.18], [0.07, 0.172], [0.31, 0.218]], out: 0.3, collar: { front: [[0, 0.284], [0.103, 0.248], [0.098, 0.325], [0.087, 0.362]], back: 0.362 } }),
   'blouse-meshy': meshyTop('blouse', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.05, k: 0.2 }),
   'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, ax: 0.465, ay: 0, k: 0.2, out: 0.12 }),
   'skirt-pencil': {
@@ -204,12 +202,20 @@ function selectTriangles(p, spec, view) {
 
 // Outline of a triangle set projected to the panel: rasterise the triangles, fill enclosed gaps, trace the outer boundary of the mask.
 // Used for the SVG only; the 2D-to-3D mapping always uses the exact triangles. 1 px = 1/PX_PER_UNIT panel units, flattened by simplify().
-const PX_PER_UNIT = 1500;
-function silhouetteLoops(tris, mapXY) {
-  const T = tris.map(({ P }) => P.map(mapXY));
+const PX_PER_UNIT = 1500, SLEEVE_CLOSE = 0.06; // panel units
+// Morphological closing (grow r px, then shrink r px): fills notches and slits narrower than 2r, leaves the outer boundary in place.
+function closeMask(m, W, H, r) {
+  const step = (src, v) => src.map((c, i) => (c === v || (i % W && src[i - 1] === v) || (i % W < W - 1 && src[i + 1] === v) || src[i - W] === v || src[i + W] === v ? v : c));
+  for (let i = 0; i < r; i++) m = step(m, 1);
+  for (let i = 0; i < r; i++) m = step(m, 0);
+  return m;
+}
+function silhouetteLoops(tris, mapXY, close = 0) {
+  const T = tris.map(({ P }) => P.map(mapXY)), r = Math.round(close * PX_PER_UNIT), pad = r + 2;
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const t of T) for (const [x, y] of t) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const W = Math.ceil((x1 - x0) * PX_PER_UNIT) + 4, H = Math.ceil((y1 - y0) * PX_PER_UNIT) + 4, m = new Uint8Array(W * H), px = ([x, y]) => [(x - x0) * PX_PER_UNIT + 2, (y1 - y) * PX_PER_UNIT + 2];
+  const W = Math.ceil((x1 - x0) * PX_PER_UNIT) + 2 * pad, H = Math.ceil((y1 - y0) * PX_PER_UNIT) + 2 * pad, px = ([x, y]) => [(x - x0) * PX_PER_UNIT + pad, (y1 - y) * PX_PER_UNIT + pad];
+  let m = new Uint8Array(W * H);
   for (const t of T) {
     const [a, b, c] = t.map(px), d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue;
     for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= Math.min(H - 1, Math.ceil(Math.max(a[1], b[1], c[1]))); y++) for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= Math.min(W - 1, Math.ceil(Math.max(a[0], b[0], c[0]))); x++) {
@@ -217,6 +223,7 @@ function silhouetteLoops(tris, mapXY) {
       if (l1 >= -1e-9 && l2 >= -1e-9 && l3 >= -1e-9) m[y * W + x] = 1;
     }
   }
+  if (r) m = closeMask(m, W, H, r);
   // fill every gap the outside cannot reach, so the outline has no holes
   const out = new Uint8Array(W * H), stack = [0];
   out[0] = 1;
@@ -236,7 +243,7 @@ function silhouetteLoops(tris, mapXY) {
       const pts = []; let cur = start;
       do { pts.push(cur); const outs = next.get(cur); cur = outs.shift(); } while (cur !== start && next.get(cur)?.length);
       if (cur !== start) continue;
-      loops.push(pts.map(v => [x0 + ((v % V) - 2) / PX_PER_UNIT, y1 - (Math.floor(v / V) - 2) / PX_PER_UNIT]));
+      loops.push(pts.map(v => [x0 + ((v % V) - pad) / PX_PER_UNIT, y1 - (Math.floor(v / V) - pad) / PX_PER_UNIT]));
     }
   }
   return loops;
@@ -315,7 +322,7 @@ export async function bake(name, glbFile, spec = null) {
       if (g.shade) shadeTris[view].push(...tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (side ? (view === 'front' ? sg * q[0] : -sg * q[0]) : view === 'front' ? q[2] : -q[2])),
         n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return side ? (view === 'front' ? [sg * nz, ny, sg * nx] : [-sg * nz, ny, -sg * nx]) : view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) })));
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
-      const outlineTris = spec.kind === 'tube' && !side ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
+      const outlineTris = spec.kind === 'tube' && !side ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m, side ? SLEEVE_CLOSE : 0).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
       // dropSpecks: a plane cut can leave tiny stray loops; keep only loops of at least 2% of the largest (opt-in, so older assets keep their hashes)
       if (g.dropSpecks) { const big = Math.max(...loops.map(l => Math.abs(ringArea(l)))); loops.splice(0, loops.length, ...loops.filter(l => Math.abs(ringArea(l)) >= 0.02 * big)); }
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

@@ -65,44 +65,44 @@ const SLEEVES: UvBakedPart[] = [{ node: 'sleeve_l', colorKey: 'sleeve' }, { node
 const POLO_PILOT = authored({
   shade: true, id: 'vfrb.polo-meshy.pilot01', dir: 'polo-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt', sleeve: 'Short', fits: ['unisex'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: 'd94def7047b9490e538a0025d4c50595b05f0499ae7942aa200a96b84586b96c', manifest: '72bb52cf8ab8564334dbbeffea1a4ffbfde1e9d19aec68b1e17a935855c2baba', front: '2ad9f469675229caa85029e0725711c5ddb8250ddcf240a24927760372abcbf9', back: 'b551740160ab684e8673fc4f770b06129d2fbcee0e26aec3e686edb73a8d99d7' },
+  sha: { glb: 'd94def7047b9490e538a0025d4c50595b05f0499ae7942aa200a96b84586b96c', manifest: 'e4fbf19d69a87f03f95d6a6ca3e839b1100046f42a453f6774a663d493f95c85', front: '65decae8bdc0098b8b9056bfa3555f37b9a1d5356db859ab971d4f6e12b493e4', back: 'b551740160ab684e8673fc4f770b06129d2fbcee0e26aec3e686edb73a8d99d7' },
   frames: { front: { x0: -0.94609, x1: 0.95106, y0: -0.95, y1: 1.18944 }, back: { x0: -0.55074, x1: 0.55024, y0: -0.95067, y1: 1.18944 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const POLO_MALE_PILOT = authored({
   shade: true, id: 'vfrb.polo-male-meshy.pilot01', dir: 'polo-male-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: '22a78859abc40b6b0d01a901b1d373f8f482f8ac661812363ad2b2fcf669382b', manifest: '5afec511e73cdb518d4b62c14655d41a3f928ad31c9147a754e6859801a8d6e7', front: '3dad63af746db4c8280f429d84781d484903c5a07ccb12708956889539cec479', back: 'b8c57ffe619c4c1556529d6052abfcb91a02c18a3dcdff778b7028c800d6ea22' },
+  sha: { glb: '22a78859abc40b6b0d01a901b1d373f8f482f8ac661812363ad2b2fcf669382b', manifest: 'ae6483f7fbdcc5cac2a67d69288583be1a28380892299affadc97d5163ef5ca1', front: 'e539b6d3f2fdaac6e2493cb9cd3aca6fc4568d3ec686b8a28d6e5dbba6419a0a', back: 'b8c57ffe619c4c1556529d6052abfcb91a02c18a3dcdff778b7028c800d6ea22' },
   frames: { front: { x0: -1.01909, x1: 1.03486, y0: -0.94933, y1: 1.13986 }, back: { x0: -0.59715, x1: 0.59885, y0: -0.94963, y1: 1.13986 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const POLO_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.polo-female-meshy.pilot01', dir: 'polo-female-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut: no fold, placket or button geometry'],
-  sha: { glb: '19bdc60a1eaac30b8fdfd5f1f1dc3e0ed3c0a95c68dcdc40445bc866b96b836c', manifest: '13e4835c0bc1e326990d88d1a1e209656198bfc134df4ea9451196ca59914a87', front: '5053fe551c452c862cc5eb70507dd811ef2e811896da248ea70ccf2f7cb01296', back: 'a642d1d658cdf243940c2097616c26a1bb65b08eb9ebe093081574232df68d92' },
+  sha: { glb: '19bdc60a1eaac30b8fdfd5f1f1dc3e0ed3c0a95c68dcdc40445bc866b96b836c', manifest: '1737186d48f243162ef14b9c71d3a468301300ba0a1f5cd536e70c706b96e276', front: '9dbbef089995a4d79e4082814353188b660be854c970a993fa86f8911b6cd270', back: 'a642d1d658cdf243940c2097616c26a1bb65b08eb9ebe093081574232df68d92' },
   frames: { front: { x0: -0.8624, x1: 0.86739, y0: -0.93993, y1: 1.22017 }, back: { x0: -0.50023, x1: 0.51977, y0: -0.93967, y1: 1.22017 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const MANDARIN_SHORT_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.mandarin-short-female-meshy.pilot01', dir: 'mandarin-short-female-meshy-pilot01', garment: /^mandarin collar$/i, slug: 'mandarin-collar-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the cap sleeve is short; the band collar is cut from the same mesh at its seam'],
-  sha: { glb: 'bb3ee6a48c56e856bc1a261917d64d240ad090af4fedc83e5d2407e576db3579', manifest: '401d5bf9dff7e119ee73aabc1abce050b51cb366806fa1e82d731ad1b22f2881', front: '18f3ab09e1762a22225678e0c7fc4b9bcd4b60249f5265d6c50b8430af444f87', back: 'f552a21c56fb4de0e3bcaf1e9a5fef97490eb886f1933f28f8f9eecca07ea8df' },
+  sha: { glb: 'bb3ee6a48c56e856bc1a261917d64d240ad090af4fedc83e5d2407e576db3579', manifest: '552fcde05d5bf482961e8a54b53ecfda9044d555e5d5cf5b7f2fd84db5156e6c', front: 'd1350cc8ab4955d3cab030ad1852ba421c8c5c3b0e1a4f8b5bc4e0851bc8ed9f', back: 'f552a21c56fb4de0e3bcaf1e9a5fef97490eb886f1933f28f8f9eecca07ea8df' },
   frames: { front: { x0: -0.62701, x1: 0.61433, y0: -0.61954, y1: 0.80266 }, back: { x0: -0.35863, x1: 0.36148, y0: -0.61951, y1: 0.80266 } }, scale: 0.8, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const ROUNDNECK_SHORT_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.roundneck-short-female-meshy.pilot01', dir: 'roundneck-short-female-meshy-pilot01', garment: /^round.?neck$/i, slug: 'round-neck-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: '4726ea84e94dd82eff0224c5883f85c5f93a6524b2460d208c3327e09a4e8e2c', manifest: '0aea042675154ceef50829b0a6b42a2e26110b09c37bc1b51620ab008f97f8df', front: '9dfa3a03021ddc82070b7db17fdebacd3098341944f6bc64db2d9661a4354622', back: 'd2ae5386ba199f10fc7e950dd8b7e2ba522ea4a4916c4f8c6f7622aebdd45e22' },
+  sha: { glb: '4726ea84e94dd82eff0224c5883f85c5f93a6524b2460d208c3327e09a4e8e2c', manifest: '1277b01912e18dc18ded127c6837d34aaed025f33c5b45b5392c78213b373f93', front: '71d608d0604a96286623a134bcb12c680dce7c5f5618c5615524b8d28021fc7f', back: 'd2ae5386ba199f10fc7e950dd8b7e2ba522ea4a4916c4f8c6f7622aebdd45e22' },
   frames: { front: { x0: -0.48224, x1: 0.48208, y0: -0.38882, y1: 0.38852 }, back: { x0: -0.28641, x1: 0.28632, y0: -0.38882, y1: 0.38852 } }, scale: 1.29, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const BUTTONDOWN_LONG_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.buttondown-long-female-meshy.pilot01', dir: 'buttondown-long-female-meshy-pilot01', garment: /^button.?down$/i, slug: 'button-down-female', sleeve: 'Long', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: '5110d6be40e80fa489935f896b6f11654b604829773b9effd7cae1fc54691dd5', manifest: '60bb2cb55318d9fd459412e48b5a32694dfe14dd02e53951747124a91d2f5c3a', front: '05d3265ffc719f42bf8ab64f61709b1298a4f09ace67c003db1211236693aa5d', back: '1b5be5d34addc60ec1aa8fdae78ae4dc9736adbc7943eb5d235e30aad220e92d' },
-  frames: { front: { x0: -0.4019, x1: 0.402, y0: -0.41391, y1: 0.4138 }, back: { x0: -0.40189, x1: 0.402, y0: -0.41391, y1: 0.4138 } }, scale: 1.2, y: -0.05,
-  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+  sha: { glb: 'fedfefb214c8ecf8b03688db55b1b737b0af85db57bb28799ca441daf804763a', manifest: '6ba45db13adf4e5ca0da11a491c58cec09286dffd839cb54593fc9b8f6ea1163', front: '2058c94e7cb8114cd100dae7100fb7ef2b2cd1d332ab64c103c602bf99fac7c6', back: '58dbee78bc6b92bfe9899a85165626be5259afef5a3fc95490a76df9fe45c8d2' },
+  frames: { front: { x0: -0.48247, x1: 0.48497, y0: -0.41398, y1: 0.5964 }, back: { x0: -0.23496, x1: 0.23504, y0: -0.40005, y1: 0.5964 } }, scale: 1.2, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const DRESS_BIR_PILOT = authored({
   shade: true, id: 'vfrb.dress-bir-meshy.pilot01', dir: 'dress-bir-meshy-pilot01', garment: /^dress$/i, slug: 'dress-female', sleeve: 'Short', fits: ['female'],
@@ -114,8 +114,8 @@ const DRESS_BIR_PILOT = authored({
 const LABCOVERALL_PILOT = authored({
   shade: true, id: 'vfrb.lab-coverall-meshy.pilot01', dir: 'lab-coverall-meshy-pilot01', garment: /^lab coverall$/i, slug: 'lab-coverall', sleeve: 'Long', fits: ['unisex'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'garment-only coverall: collar, body, two sleeves and two legs are cut from the one mesh at the crotch and armhole; chest flap pockets, zipper and waist seam stay part of the body panel (printed Trims only)'],
-  sha: { glb: 'b0fc1c851eae062bda41457cad207c1aabc94b156641ec5f0b79d61673c97f9b', manifest: 'baef80c591b975e24e755c52461fbfbe6394107723ce0e3e78fb880e32757088', front: 'f9049fb2e90487eeef8b4b98b4281140410ecd8e5a34236b60bc974194f2a9b3', back: 'd31959c50d81c3351d524e79a69201ffa88b52c9ddd4f21c341859366b9b0d8f' },
-  frames: { front: { x0: -0.51376, x1: 0.52353, y0: -0.95167, y1: 1.13242 }, back: { x0: -0.54199, x1: 0.53512, y0: -0.95167, y1: 1.13242 } }, scale: 0.52, y: -0.05,
+  sha: { glb: 'b0fc1c851eae062bda41457cad207c1aabc94b156641ec5f0b79d61673c97f9b', manifest: 'abef7b86a3428143409e6957800f70ca37805f67924bba81d2b514ac52de7130', front: '256077463089fa71f443a7bfe8372d9fcf2192a2d63bd3db308e07a896f210b4', back: '6f015ab12d0cad7bb22611b2ccf31d9fa7901d7b86b3c127c26f129f5583a289' },
+  frames: { front: { x0: -0.51376, x1: 0.52353, y0: -0.95167, y1: 1.13242 }, back: { x0: -0.24354, x1: 0.23809, y0: -0.95167, y1: 1.13242 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, ...SLEEVES],
 });
 const DRESS_MATERNITY_PILOT = authored({
@@ -128,7 +128,7 @@ const DRESS_MATERNITY_PILOT = authored({
 const BARONG_MALE_PILOT = authored({
   shade: true, id: 'vfrb.barong-male-meshy.pilot01', dir: 'barong-male-meshy-pilot01', garment: /^barong shirt$/i, slug: 'barong-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve shirt: collar is a separate panel, buttons are real button geometry (own colour), placket and embroidery stay part of the body panel; Tripo source'],
-  sha: { glb: 'db973c3e0060322fae49d4de841cabfe6d2fc41a88bc7d2d3df053af5b955b40', manifest: '991e0de28cf8b1215cd9a74dd9fee887d1a672547611e57ab3a53b42f3bfe950', front: '7a2692a27ab1cd44513bc7496a6ea1727434650e9ce1f7fb8d7af3e2bfdbc096', back: 'fcf711e752d171beb01c6396b3913ec3451473f21f0bd0cf5679adf6e8910b00' },
+  sha: { glb: 'db973c3e0060322fae49d4de841cabfe6d2fc41a88bc7d2d3df053af5b955b40', manifest: '64765cb5aaaf6ffef486b0baf84c95c86b32b0ca27fe147a32191000db6303d6', front: '5a978f0b5324a73b04497e93253a5257c359bec14a28e948ad33fa9ddc1add63', back: 'fcf711e752d171beb01c6396b3913ec3451473f21f0bd0cf5679adf6e8910b00' },
   frames: { front: { x0: -1.06815, x1: 1.06952, y0: -0.95, y1: 1.282 }, back: { x0: -0.63712, x1: 0.63688, y0: -0.94967, y1: 1.282 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'buttons', colorKey: 'buttons', fallbackKey: 'body' }, ...SLEEVES],
 });
@@ -149,28 +149,28 @@ const SLACKS_MALE_PILOT = authored({
 const JACK_MALE_PILOT = authored({
   shade: true, id: 'vfrb.jack-male-meshy.pilot01', dir: 'jack-male-meshy-pilot01', garment: /^jack shirt$/i, slug: 'jack-male', sleeve: '', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve work shirt: the collar is its own panel; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '3ca21144be63c2f931fb3efb245380f11b2669fc888d1d44b44da813a713913f', manifest: '5897a6ef38bf4bd1a53d1ddf3e4ab5909f618589b6092d388bf6d3ec3d169a5b', front: '2855b4d2a7272d29d9e641102566af37b7502d0eda61f243f22aca812b6bf477', back: '69c6812990af0691aa323d09d9c483fdfb64cfec3c67747e0d27f7017f12ca9c' },
+  sha: { glb: '3ca21144be63c2f931fb3efb245380f11b2669fc888d1d44b44da813a713913f', manifest: '09bd73284f44500adb433ab5703224085172da8f109f877f7ed9b052991b90fb', front: '4b1a1c91f56aad18529e76b4e7ec55d9d5340c8157fa1adc25c1b612a20af846', back: '69c6812990af0691aa323d09d9c483fdfb64cfec3c67747e0d27f7017f12ca9c' },
   frames: { front: { x0: -0.97181, x1: 0.9725, y0: -0.94967, y1: 1.237 }, back: { x0: -0.54278, x1: 0.54277, y0: -0.95, y1: 1.237 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const ASYMBLOUSE_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.asymblouse-female-meshy.pilot01', dir: 'asymblouse-female-meshy-pilot01', garment: /^asymmetric collar blouse$/i, slug: 'asymblouse-female', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve blouse: asymmetric collar stays part of the body panel; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: 'f0a23a3614ceccb5d0bd269ecc5fbab4af85e94c8a97437469cc9c9c1426791a', manifest: 'de2980cb6c732ae9d8ec21909c2fb928945ddd89af1839653d6fecca415c4f55', front: '482d3d5c3e717726f2de350f67e58171402a2fd9a0fb5f14c3ffb2f216d669ad', back: 'ada47c8ea69b4c1558963493da7bbac8f0aa1847ff50a50f1d61c92d9e84b5fc' },
+  sha: { glb: 'f0a23a3614ceccb5d0bd269ecc5fbab4af85e94c8a97437469cc9c9c1426791a', manifest: 'b56970e4dc21c81c3494a407c5f31835ab861bdea770efee55c5dacfb1ea5094', front: 'd69330f2db4c98e9af9a9329fe0225be43d2ff1630ef073db4bac0573bb5e4ca', back: 'ada47c8ea69b4c1558963493da7bbac8f0aa1847ff50a50f1d61c92d9e84b5fc' },
   frames: { front: { x0: -0.98562, x1: 0.99566, y0: -0.95017, y1: 0.95001 }, back: { x0: -0.57389, x1: 0.57345, y0: -0.94999, y1: 0.95001 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const NOTCHJACKET_PILOT = authored({
   shade: true, id: 'vfrb.notchjacket-female-meshy.pilot01', dir: 'notchjacket-female-meshy-pilot01', garment: /^short-sleeve notch jacket$/i, slug: 'notchjacket-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve notch jacket: the collar is its own panel; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: 'b8a868782c1f0013ffa0d1f836175abd02296de23393b1d8ae20a03912564502', manifest: '31713211c155b2483a42f728da3f89cfda5178bb9abb4f08df35e73922d6222c', front: '34ba8bbd71139c94f430ce8c3786c99816d04ef5467efebbf86b8bec597c6d51', back: '7b0e6d47f90c1af88d414eea505fc81f2a31a4c6958c936f524255297584c870' },
+  sha: { glb: 'b8a868782c1f0013ffa0d1f836175abd02296de23393b1d8ae20a03912564502', manifest: '320d58eba2832103395ca52528eed770840b28a3c01e9e3b02bde996a1394ad3', front: '10e71d015141d77a9ea06f954d197a1c70c54c8cd548957037452d100ea473eb', back: '7b0e6d47f90c1af88d414eea505fc81f2a31a4c6958c936f524255297584c870' },
   frames: { front: { x0: -0.93581, x1: 0.93895, y0: -0.95, y1: 1.395 }, back: { x0: -0.60023, x1: 0.61911, y0: -0.95, y1: 1.395 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const PEPLUM_PILOT = authored({
   shade: true, id: 'vfrb.peplum-female-meshy.pilot01', dir: 'peplum-female-meshy-pilot01', garment: /^peplum top$/i, slug: 'peplum-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve peplum top: the peplum stays part of the body panel; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: 'f128c58747cdce06e475cdb9a589a50ca84fd3394fa132c6eabe79d8fa028723', manifest: '788064ca093ad403fcf0897cf8789d886b3ee2387f64201e23396b975c05aea6', front: 'ea6c0f9d2eed182a3418a8a71a0ef1bdeb1cc5cd41c65c1e5ea83875674e2578', back: '076556571efcc359f742cf5c98fed771f4c01918aaca255c56edd17d2b0acb9c' },
+  sha: { glb: 'f128c58747cdce06e475cdb9a589a50ca84fd3394fa132c6eabe79d8fa028723', manifest: '8c8b9da858fc9b08476741beeb06e0ade28a9ef48c8362055c9e23e4f903587c', front: '6165083a6cfbfa68987d0d3a267b39ddd178079b0cf4c0f2abe7ccc8ba4b428d', back: '076556571efcc359f742cf5c98fed771f4c01918aaca255c56edd17d2b0acb9c' },
   frames: { front: { x0: -1.64096, x1: 1.64366, y0: -0.95002, y1: 0.94998 }, back: { x0: -0.94933, x1: 0.95018, y0: -0.95002, y1: 0.94998 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
@@ -198,35 +198,35 @@ const PENCILSKIRT_PILOT = authored({
 const MANDARIN_SHORT_MALE_PILOT = authored({
   shade: true, id: 'vfrb.mandarin-short-male-meshy.pilot01', dir: 'mandarin-short-male-meshy-pilot01', garment: /^mandarin collar$/i, slug: 'mandarin-collar-male', sleeve: 'Short', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the stand collar is its own panel; sleeves are separate panels'],
-  sha: { glb: 'caf001c420cdc819015c76ca9d1e163aad76b52ac56bc3857b522d80e5bc4422', manifest: '05765b5663b0f94b546e6426d230d927ec1dfbaa0188fb4e86805b3dec696a6d', front: '4941efca512479b077a1e0ddf3db4384d8e420a39ae97d8e9d238202786e304f', back: '5f151827e41ec64a1a38ecfaaea043a0a37e91281efdeb8851b58e83712e7545' },
+  sha: { glb: 'caf001c420cdc819015c76ca9d1e163aad76b52ac56bc3857b522d80e5bc4422', manifest: 'dfa9dc5e487f779f875301e3c03edd3e636d28a0220b71bb2f5c42b93570f11d', front: '3a555e7aa6545026c35de431365c8f23fcb7cd5bbe28a3be22060cb6aa4f0423', back: '5f151827e41ec64a1a38ecfaaea043a0a37e91281efdeb8851b58e83712e7545' },
   frames: { front: { x0: -1.01919, x1: 1.01204, y0: -0.94989, y1: 1.2058 }, back: { x0: -0.64622, x1: 0.64711, y0: -0.95, y1: 1.2058 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, { node: 'buttons', colorKey: 'buttons', fallbackKey: 'body' }, ...SLEEVES],
 });
 const MANDARIN_LONG_MALE_PILOT = authored({
   shade: true, id: 'vfrb.mandarin-long-male-meshy.pilot01', dir: 'mandarin-long-male-meshy-pilot01', garment: /^mandarin collar$/i, slug: 'mandarin-collar-male-long', sleeve: 'Long', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'long-sleeve shirt: collar and placket stay part of the body panel; sleeves are separate panels'],
-  sha: { glb: 'e9056d3904da7099907d569c3f648dab7abac698141a44f840dc549dbd0cb022', manifest: '6caf781ebbb8d428f46742430a91bb647b3e0f793d2bab8b9a36b8644144670c', front: '8d363720840c835c875cb519aebfd273a68f83b094b45f7593c3ee280c2b2072', back: '1e5a0aca86d87ce058e53f124564e960c9ced0c91bfbf881462ac04443a4b35d' },
+  sha: { glb: 'e9056d3904da7099907d569c3f648dab7abac698141a44f840dc549dbd0cb022', manifest: 'dbb36cbe12910094e309c60dad35b2375caa94d54a52372d5ff352a3eb017a2a', front: '82358cef2b68ae2de77a55faa468913600c238e1b89689dfcb72c4a704b4afd6', back: '1e5a0aca86d87ce058e53f124564e960c9ced0c91bfbf881462ac04443a4b35d' },
   frames: { front: { x0: -0.90164, x1: 0.89889, y0: -0.95, y1: 1.131 }, back: { x0: -0.46147, x1: 0.46053, y0: -0.95, y1: 1.131 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const ROUNDNECK_LONG_PILOT = authored({
   shade: true, id: 'vfrb.roundneck-long-meshy.pilot01', dir: 'roundneck-long-meshy-pilot01', garment: /^round.?neck$/i, slug: 'round-neck-long', sleeve: 'Long', fits: ['unisex', 'male', 'female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'crew-neck long-sleeve shirt: neckline stays part of the body panel; sleeves are separate panels'],
-  sha: { glb: '92504d799c165bd118b626c80c2982b785501d8a67d10893b4e5c154cb206976', manifest: 'c328ccae2cb2b2ca6d90c8c5f87a749f4081cb3da33e1b4ce5f003f1369a127c', front: '043a00b6017eaeb06bf050196b99481afbe19124024fee021f0c9413129f1ab7', back: '3605fcd721d7bb2e6d4426abc394a5b94ec7f42dd50277ad98265a2645b78b30' },
+  sha: { glb: '92504d799c165bd118b626c80c2982b785501d8a67d10893b4e5c154cb206976', manifest: '0d1124b7787b265cd125d39eaf2178203ef8885953923d17233e92c163ae90aa', front: '59d1286053b978c264fc4d77c542fb1f6c22a51f97dafb4785b7901c1f430b77', back: '3605fcd721d7bb2e6d4426abc394a5b94ec7f42dd50277ad98265a2645b78b30' },
   frames: { front: { x0: -0.99323, x1: 0.99525, y0: -0.95, y1: 0.95 }, back: { x0: -0.48332, x1: 0.48601, y0: -0.79733, y1: 0.95 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const BARONG_LONG_MALE_PILOT = authored({
   shade: true, id: 'vfrb.barong-long-male-meshy.pilot01', dir: 'barong-long-male-meshy-pilot01', garment: /^barong shirt$/i, slug: 'barong-shirt-male-long', sleeve: 'Long', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'long-sleeve shirt: collar is a separate panel, placket and embroidery stay part of the body panel; Tripo source'],
-  sha: { glb: '4ae5afee93fe31faba3ebbc04171ae75b5e66743e0c9067269ca613a9e94075b', manifest: '57933b5ba4b76f8862d006f8cd3e5fb72b18d5feab488762d960cf70c42c70c4', front: '81f8535b438b228f8a11892c1163e947b6e71773afdc7e342bbe8db60db3ce36', back: '352324223d559e624ad5dccdb0d79c9f04031b57495c9b427059eae22d06cf81' },
+  sha: { glb: '4ae5afee93fe31faba3ebbc04171ae75b5e66743e0c9067269ca613a9e94075b', manifest: '8d4a07bdedffd5126097ef1b3ee28815ccc1dc950f1cbd7ffdc2b73d9142eb38', front: 'b06b6acab9c3a890cebafd208e68d18032ae429096a7e4cb956bf762a6bd5973', back: '352324223d559e624ad5dccdb0d79c9f04031b57495c9b427059eae22d06cf81' },
   frames: { front: { x0: -1.06083, x1: 1.0649, y0: -0.95, y1: 1.191 }, back: { x0: -0.49821, x1: 0.49845, y0: -0.95, y1: 1.191 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.blouse-meshy.pilot01', dir: 'blouse-meshy-pilot01', garment: /^blouse$/i, slug: 'blouse', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: '433e6474a2b2a20ff1064d0295438cac097fce8350e2dd7e4db5610b730519e1', manifest: '2ab66de7f810fc521ebdf549320015a09d014339fde4f2b922a8e44580d15f51', front: '75a92028b781f98ea5d91e6da51e2ab123a9d3b75c64c67cef8717338d1614c1', back: '55265b4c4ac6d87ebf6fa27f40b9ac121f03fa9d0d140cdeab60751b97724293' },
+  sha: { glb: '433e6474a2b2a20ff1064d0295438cac097fce8350e2dd7e4db5610b730519e1', manifest: '3dc4000893d1b0c8a4f4dd7d0b0d8d005ab10fc7dc3a796e72655b91b3036996', front: '502f796596106c708c1b586041840b51fc7f71bb38d2fe168ed43073252f903c', back: '55265b4c4ac6d87ebf6fa27f40b9ac121f03fa9d0d140cdeab60751b97724293' },
   frames: { front: { x0: -1.06967, x1: 1.06937, y0: -0.95056, y1: 0.94677 }, back: { x0: -0.58326, x1: 0.58341, y0: -0.95056, y1: 0.94677 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
@@ -269,7 +269,7 @@ const BLAZER_3Q_PILOT = authored({
 const COLLARLESS_LONG_PILOT = authored({
   shade: true, id: 'vfrb.collarless-blazer-long-meshy.pilot01', dir: 'collarless-blazer-long-meshy-pilot01', garment: /^collarless blazer$/i, slug: 'collarless-blazer-long', sleeve: 'Long', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: '0d1d25c7cbdc9b2df54bef0ca97a6e8400d333e5d2be1eeff18afb8129493849', manifest: 'ec57210239874244dfc052e60868dec32c2ccce5e5dd9bc3282d3ed9a99e946b', front: 'd6819fb7649b2921ab231e130e97def54d90e76bcd52a3875434641169984230', back: '33462a115230c90cb5c34f8a6cdf8752f79b4701168347023b4d9f605f1dd480' },
+  sha: { glb: '0d1d25c7cbdc9b2df54bef0ca97a6e8400d333e5d2be1eeff18afb8129493849', manifest: '54fade8723b902323b6063abe702908bbc144503a011c241c93db0bfd29c8e9b', front: '2e1bef29674c04682e5cf08ac0c537d3b6172ec2795b6e27b990de189abd52c3', back: '33462a115230c90cb5c34f8a6cdf8752f79b4701168347023b4d9f605f1dd480' },
   frames: { front: { x0: -0.94229, x1: 0.94548, y0: -0.95071, y1: 0.94689 }, back: { x0: -0.49562, x1: 0.49657, y0: -0.95045, y1: 0.94689 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
