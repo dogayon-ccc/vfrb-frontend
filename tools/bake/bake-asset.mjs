@@ -121,6 +121,7 @@ const GARMENTS = {
   'polo-meshy': meshyTop('polo', { robustSleeves: true, sideSleeves: true, ax: 0.43, ay: 0.04, k: 0.19, collar: { front: [[0, 0.672], [0.207, 0.645], [0.245, 0.825]], back: 0.848 } }),
   'polo-male-meshy': meshyTop('polo-male', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.07, k: 0.25, collar: { front: [[0, 0.8], [0.235, 0.698], [0.228, 0.84]], back: 0.85 } }),
   'polo-female-meshy': meshyTop('polo-female', { robustSleeves: true, sideSleeves: true, ax: 0.44, ay: 0.11, k: 0.10, collar: { front: [[0, 0.668], [0.148, 0.582], [0.2, 0.695], [0.24, 0.81]], back: 0.815 } }),
+  'polo-female-long-meshy': meshyTop('polo-female-long', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.584], [-0.2, 0.43], [0.2, 0.437], [0.4, 0.46], [0.6, 0.5], [0.75, 0.54]], out: 0.15, collar: { front: [[0, 0.705], [0.07, 0.7], [0.212, 0.6], [0.255, 0.69], [0.302, 0.805]], back: 0.825 } }),
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2, collar: { front: [[0, 0.448], [0.04, 0.47], [0.128, 0.54], [0.14, 0.562]], back: 0.555 } }),
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
