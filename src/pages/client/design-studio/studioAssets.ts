@@ -234,15 +234,15 @@ const SCRUB_LIMITS = [...MESHY_LIMITS, ...TOP_LIMITS, 'the V-neck is the mesh\'s
 const SCRUB_WOMEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-women-meshy.pilot01', dir: 'scrub-top-women-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-women', sleeve: 'Short', fits: ['female'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: 'ef20faa7ed0b8a23e8d6096db7d33601f37e70c3fddf7cc3f85ebdf17d1d9d7a', manifest: 'ae318f48e03d4f196492bf92336ca6a6a6b3a1bbf2fa473c90645a15b9d149be', front: '222c744b8e835d7d63290703aef5aa39bea30330344232f30d13e970e627c4b6', back: '8d0e15625a8c4080a3d0cedb64b36917b38f3f64008b3644987ffa213b23c846' },
-  frames: { front: { x0: -0.63017, x1: 0.63033, y0: -0.69564, y1: 0.75705 }, back: { x0: -0.63017, x1: 0.63033, y0: -0.69568, y1: 0.75705 } }, scale: 0.7, y: -0.054,
+  sha: { glb: 'f0d4566081f26ed1a487a26f6067e20c5c15ac18d874ea8c872db59226d7926c', manifest: 'c97f2d97a6311d180a158d7bb29aadb7e51daf819d3605df04141e51a1292e46', front: '3d70a5bf6d696c0b17c6535b74be4fee4fa05541fde335afe2da09e762e60b99', back: '092d5879bfc840d4e0c33a55cbc8cd19b3a29bba11dcd12ef8068bab1edef31c' },
+  frames: { front: { x0: -0.72279, x1: 0.67367, y0: -0.69564, y1: 0.75705 }, back: { x0: -0.40923, x1: 0.41284, y0: -0.69568, y1: 0.75705 } }, scale: 0.7, y: -0.054,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'neck_inside', colorKey: 'neckInside', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_MEN_PILOT = authored({
   shade: true, id: 'vfrb.scrub-top-men-meshy.pilot01', dir: 'scrub-top-men-meshy-pilot01', garment: /^scrub top$/i, slug: 'scrub-top-men', sleeve: 'Short', fits: ['male'],
   limitations: SCRUB_LIMITS,
-  sha: { glb: '5998c78d6f9acfde5fc61eb5d2939e5d197f24e724d77faecb7ed35667a680df', manifest: '51a7b85f02899664a306013a2708e8c39263b173f4fa878c1725b8ed26383059', front: 'e8faf03182166dc253eca52d03401542dcc0624b91c795650e6a8f3d09ade786', back: '13b42e104e32df580bb3fd7dd753eaf746f6861309e795f9b22c25f964c159d7' },
-  frames: { front: { x0: -0.65461, x1: 0.65455, y0: -0.72725, y1: 0.78845 }, back: { x0: -0.65455, x1: 0.65461, y0: -0.72698, y1: 0.78845 } }, scale: 0.7, y: -0.054,
+  sha: { glb: 'e821ecaf3de772246487d9bd28658710fe648feae23463c13ff68d7152e5618c', manifest: 'e4a516d5440374c7318a521b121908707438781f96f7d34a56f4ab7a99f40330', front: '448588f6dd5a8ef9f11a0ada8b11079172992ae388d4ae75eb1e945b140e15d0', back: 'b9ae1d7c9379279567a1d6871044303e61b6ef299fbce76cd8d9b5e72a4825db' },
+  frames: { front: { x0: -0.71483, x1: 0.74412, y0: -0.72725, y1: 0.78845 }, back: { x0: -0.4203, x1: 0.41929, y0: -0.72698, y1: 0.78845 } }, scale: 0.7, y: -0.054,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'neck_inside', colorKey: 'neckInside', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCRUB_3Q_PILOT = authored({
@@ -276,8 +276,8 @@ const COLLARLESS_LONG_PILOT = authored({
 const LABCOAT_PILOT = authored({
   shade: true, id: 'vfrb.lab-coat-long-meshy.pilot01', dir: 'lab-coat-long-meshy-pilot01', garment: /^lab coat$/i, slug: 'lab-coat-long', sleeve: 'Long', fits: ['unisex'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: 'd88bbd38f7e0e68c892426ad01fbf0bb8d85669db1371b2644eff2cdc3940a0b', manifest: '29b33017499e443462aea8a5d88bb5b25ec14f7aa693a32d490987e3a6f355ad', front: '9c8ccb936a348987fb810a2dc00022798999dfb2b99f2b518eabd82e6764457e', back: 'f22578a64de16b5bf7f8418b431b7edf6452deb755d933802ae88c728b65ee7d' },
-  frames: { front: { x0: -0.57826, x1: 0.58397, y0: -0.95117, y1: 0.9475 }, back: { x0: -0.58366, x1: 0.57826, y0: -0.95117, y1: 0.9475 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '36bcfa2ab51e59fb52c0426bc0df084e8f7a1c0d4b920cf61cc562da727912a5', manifest: 'dac742a823105792f2d00fb9f78e43aec83a1b80be3ac5ba55efcd21cb99730b', front: '7325d22abc4ce38b9660aaaa86cffed0e53106382c4f2f7eb62d3d2d2f87c58f', back: '6374705c752dbb4cf7c83023c586ca35bbd3b8823edecbd4be7fb75691eb07ba' },
+  frames: { front: { x0: -0.6715, x1: 0.63604, y0: -0.95117, y1: 0.9475 }, back: { x0: -0.38064, x1: 0.3767, y0: -0.95117, y1: 0.9475 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const COLLARLESS_PILOT = authored({
