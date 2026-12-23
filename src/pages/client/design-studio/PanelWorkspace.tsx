@@ -13,7 +13,7 @@ import {
 import { panelSpots } from './panelSpots';
 import { panelZones, layoutObjects, layoutFonts, inkFor } from './panelLayouts';
 import { layoutsFor, type OfferedLayout } from './layoutLibrary';
-import PanelLayouts from './PanelLayouts';
+import LayoutPicker from './LayoutPicker';
 import { readArt, type ArtInfo } from './panelArtOps';
 import { ensureFonts } from './studioFonts';
 import PanelArtInspector from './PanelArtInspector';
@@ -323,7 +323,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
       patch={patch} adjust={adjust} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} onLock={toggleLock} onArrange={arrange} setCentre={setCentre} />
   );
 
-  const layoutsBlock = <PanelLayouts layouts={layouts} side={side} disabled={readOnly || svg.state !== 'ready'} onPick={l => void addLayout(l)} />;
+  const layoutsBlock = <LayoutPicker layouts={layouts} side={side} disabled={readOnly || svg.state !== 'ready'} onPick={l => void addLayout(l)} />;
 
   const panelBlock = <PanelExport side={side} hasCanvas={!!active} count={counts[side]} confirmClear={confirmClear} setConfirmClear={setConfirmClear} onDownload={downloadPanel} onClear={clearSide} />;
 
