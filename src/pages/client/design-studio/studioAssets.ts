@@ -255,15 +255,15 @@ const SCRUB_3Q_PILOT = authored({
 const BLAZER_LONG_PILOT = authored({
   shade: true, id: 'vfrb.blazer-long-meshy.pilot01', dir: 'blazer-long-meshy-pilot01', garment: /^blazer$/i, slug: 'blazer-long', sleeve: 'Long', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: '7bfd93c1dc4b67726afc5fdc995e788500b81467e097e3e4beb3fd39b88ef5d0', manifest: '72ee13de453c9a7d45b179f590eb2684edeba04e01d16800c552d315b6132ae1', front: '3ff2c3ec0bfd043a5054ba99b2c2012235d9b380cdf6277ff929f4d0e7adc982', back: '074cdb0a2bb89a5d878d446469016cc0b8c39772d87b4e5f35e6311b3c050922' },
-  frames: { front: { x0: -0.81875, x1: 0.82248, y0: -0.95119, y1: 0.94814 }, back: { x0: -0.82256, x1: 0.81897, y0: -0.95119, y1: 0.94814 } }, scale: 0.509, y: -0.05,
+  sha: { glb: 'b5ddac1ed02dc41926dc774404920a0d1d8e1186fe6ae7d9151072dab9b6a8c7', manifest: '0d898254a36507ac172e631799f81e088a61ea436b29e30efd101441a34a16b5', front: '3d155b629ff2eb7c323f0aa82933206a209fcdb235f1a021a83e964bb8c91510', back: '6c097fadf70453a9fe328f77d304896f8f4329197dac762b0d1beba5b3d39983' },
+  frames: { front: { x0: -1.08667, x1: 1.0892, y0: -0.95033, y1: 0.94814 }, back: { x0: -0.64777, x1: 0.64692, y0: -0.951, y1: 0.94814 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const BLAZER_3Q_PILOT = authored({
   shade: true, id: 'vfrb.blazer-3q-meshy.pilot01', dir: 'blazer-3q-meshy-pilot01', garment: /^blazer$/i, slug: 'blazer-3q', sleeve: '3/4', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS],
-  sha: { glb: 'aebebf86d08c09013488f1c71332964ebf350886b7c6e94c1fc3b0beb9c4c961', manifest: '0029c01f322723af125ef25e68bdb7bad99774becb282bc5eb83337ac6506ee6', front: '4daf54f805d61f7111bd0aac1396cd3d3670054909330cd6c8750959cb89359a', back: '221f7f145cfb45799632a0af28dcedf28ff1f95a081077970f2bdd7068b69fcf' },
-  frames: { front: { x0: -0.9167, x1: 0.92138, y0: -0.9506, y1: 0.9414 }, back: { x0: -0.92138, x1: 0.91677, y0: -0.9506, y1: 0.9414 } }, scale: 0.509, y: -0.05,
+  sha: { glb: 'c5783ac9bb412959da2cb6f50a3dab361afe63cbead5940fa89b2323440a3c0a', manifest: '6bbee438691ea738a1e3b3a5ad9bbd057ac88849ed7ab9e593a4437770a154ac', front: 'd3c5d172a0968b2f1e60702738955f7915eff68edc94064d8149a061fdb24bc7', back: 'ef39098d160e6b979ee32bc78bbd0ac3f68db5c9313e18a8e7341570b7108ef3' },
+  frames: { front: { x0: -1.05743, x1: 1.06193, y0: -0.9506, y1: 0.9414 }, back: { x0: -0.60281, x1: 0.59882, y0: -0.9506, y1: 0.9414 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const COLLARLESS_LONG_PILOT = authored({
