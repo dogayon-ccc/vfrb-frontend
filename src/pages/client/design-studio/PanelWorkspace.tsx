@@ -5,12 +5,15 @@ import { hasScreenEyedropper, pickScreenColour } from './eyedropper';
 import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { ActiveSelection, Canvas as FabricCanvas, type FabricObject } from 'fabric';
-import { type UvBakedAsset, type PanelArt } from './studioAssets';
+import { PANEL_ART_MAX_OBJECTS, type UvBakedAsset, type PanelArt } from './studioAssets';
 import {
   canvasSize, frameSize, partLabel,
   type PanelSide, type SvgPanel,
 } from './pilotPanels';
 import { panelSpots } from './panelSpots';
+import { panelZones, layoutObjects, layoutFonts, inkFor } from './panelLayouts';
+import { layoutsFor, type OfferedLayout } from './layoutLibrary';
+import PanelLayouts from './PanelLayouts';
 import { readArt, type ArtInfo } from './panelArtOps';
 import { ensureFonts } from './studioFonts';
 import PanelArtInspector from './PanelArtInspector';
@@ -227,6 +230,18 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
   const spots = useMemo(() => (svg.state === 'ready' ? panelSpots(svg.panels[side], side, frames[side], TEX_W, !!asset.lrSwap) : []), [svg, side, frames, asset.lrSwap]);
   const art = usePanelArtActions({ fcs, side, readOnly, tool: setTool, spots, setProblem, setArtTick, syncSelection, setConfirmClear });
   const { addShape, addTrim, addText, addLogo, patch, adjust, setWidthPct, removeActive, removePieces, reorder, arrange, duplicate, mirror, alignTo, setCentre, placeAt, clearSide, onStageKey, toggleLock, setLocked } = art;
+  const layouts = useMemo(() => (svg.state === 'ready' ? layoutsFor(panelZones(svg.panels[side], side, frames[side], TEX_W, !!asset.lrSwap), side) : []), [svg, side, frames, asset.lrSwap]);
+  // Every part of a layout lands as its own layer, selected together so the whole set can be dragged at once.
+  const addLayout = async (l: OfferedLayout) => {
+    const c = fcs.current[side]; if (!c || readOnly) return;
+    setProblem(null);
+    if (c.getObjects().length + l.view.items.length > PANEL_ART_MAX_OBJECTS) return setProblem(`The ${side} holds at most ${PANEL_ART_MAX_OBJECTS} pieces of artwork. Delete one to add another.`);
+    await ensureFonts(layoutFonts(l.view.items));
+    const part = asset.parts.find(p => p.node === (l.zone === 'sleeveL' ? (asset.lrSwap ? 'sleeve_r' : 'sleeve_l') : l.zone === 'sleeveR' ? (asset.lrSwap ? 'sleeve_l' : 'sleeve_r') : l.zone));
+    const made = layoutObjects(l.name, part ? inkFor(l.view.items, partColor(part.node)) : l.view.items);
+    c.discardActiveObject(); made.forEach(o => { styleControls(o); c.add(o); });
+    c.setActiveObject(made.length > 1 ? new ActiveSelection(made, { canvas: c }) : made[0]); c.requestRenderAll(); setTool('select'); syncSelection(side);
+  };
   const applyPicked = (target: 'part' | 'text', hex: string) => {
     const h = hex.toUpperCase();
     if (target === 'part') { setColor(selPart, h); return; }
@@ -308,12 +323,14 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
       patch={patch} adjust={adjust} setWidthPct={setWidthPct} placeAt={placeAt} alignTo={alignTo} onCopy={() => void duplicate()} onMirror={mirror} onOrder={reorder} onDelete={removeActive} onLock={toggleLock} onArrange={arrange} setCentre={setCentre} />
   );
 
+  const layoutsBlock = <PanelLayouts layouts={layouts} side={side} disabled={readOnly || svg.state !== 'ready'} onPick={l => void addLayout(l)} />;
+
   const panelBlock = <PanelExport side={side} hasCanvas={!!active} count={counts[side]} confirmClear={confirmClear} setConfirmClear={setConfirmClear} onDownload={downloadPanel} onClear={clearSide} />;
 
   const mobileTabs: [typeof mtab, string][] = [['parts', 'Parts'], ['colour', 'Colour'], ['add', 'Add'], ['layers', 'Layers'], ['edit', 'Edit'], ['scene', 'Scene']];
   // The desktop panel follows the selection: a selected piece of artwork brings its own controls to the top.
   const fabricGroup = <section className="ps-group" key="fabric"><h2>Fabric</h2><div className="ps-partgrid">{partsBlock}</div>{colourBlock}</section>;
-  const artGroup = <div className="ps-group" key="art">{!sel && <section><h2>Add to the {side}</h2>{addBlock}</section>}{sel && artBlock}</div>;
+  const artGroup = <div className="ps-group" key="art">{!sel && <section><h2>Add to the {side}</h2>{addBlock}{layoutsBlock}</section>}{sel && artBlock}</div>;
   const layerGroup = <section className="ps-group" key="layers"><h2>Layers, {side}</h2>{layersBlock}</section>;
   const scenePanel = (
     <PreviewControls asset={asset} colors={colors} details={details} art={() => ({ front: objectsOf(fcs.current.front), back: objectsOf(fcs.current.back) })}
@@ -419,7 +436,7 @@ export function PanelWorkspace({ trace = null, setTrace, asset, colors, setColor
         {narrow && mtab === 'scene' && scenePanel}
         {narrow && mtab === 'parts' && <section><h2>Parts</h2>{partsBlock}</section>}
         {narrow && mtab === 'colour' && colourBlock}
-        {narrow && mtab === 'add' && <section><h2>{`Add to the ${side}`}</h2>{addBlock}</section>}
+        {narrow && mtab === 'add' && <section><h2>{`Add to the ${side}`}</h2>{addBlock}{layoutsBlock}</section>}
         {narrow && mtab === 'layers' && <section><h2>{`Layers, ${side}`}</h2>{layersBlock}</section>}
         {narrow && mtab === 'edit' && (<>{artBlock}{panelBlock}</>)}
         {notice && <p className="ps-note ps-note--notice" role="status">{notice}</p>}

@@ -76,12 +76,12 @@ export function readArt(o: FabricObject | undefined, panelW: number, panelH = pa
   };
 }
 
-const SHAPE_NAMES: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', triangle: 'Triangle', polygon: 'Star or diamond', line: 'Line' };
+const SHAPE_NAMES: Record<string, string> = { rect: 'Rectangle', circle: 'Circle', triangle: 'Triangle', polygon: 'Star or diamond', line: 'Line', ellipse: 'Ellipse', path: 'Shape' };
 // One stable key per piece, so a layer row keeps its identity while the list reorders.
 const keys = new WeakMap<object, number>(); let nextKey = 1;
 export const layerKey = (o: object): number => { let k = keys.get(o); if (!k) keys.set(o, (k = nextKey++)); return k; };
 export const layerKind = (o: any): 'text' | 'image' | 'shape' => (typeof o.text === 'string' ? 'text' : /^image$/i.test(o.type) ? 'image' : 'shape');
-export const layerName = (o: any): string => (o.trim && trimLabel(o.trim) ? `${trimLabel(o.trim)} (print)` : typeof o.text === 'string' && o.text ? o.text.replace(/\s+/g, ' ').slice(0, 24) : SHAPE_NAMES[String(o.type).toLowerCase()] ?? 'Logo image');
+export const layerName = (o: any): string => (o.layerName ? o.layerName : o.trim && trimLabel(o.trim) ? `${trimLabel(o.trim)} (print)` : typeof o.text === 'string' && o.text ? o.text.replace(/\s+/g, ' ').slice(0, 24) : SHAPE_NAMES[String(o.type).toLowerCase()] ?? 'Logo image');
 
 // Loads the face first so the text is measured with it, and snaps to a weight the face really has.
 export async function fontProps(css: string, weight: number): Promise<{ fontFamily: string; fontWeight: number }> {
