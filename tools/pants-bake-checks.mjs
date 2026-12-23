@@ -76,6 +76,11 @@ function drift(id) {
   catch (e) { ok(false, `${id}: bake --check ${e.stdout?.toString().slice(0, 200)}`); }
 }
 for (const id of IDS) { await checkAsset(id); drift(id); }
+// notch closing for sleeve outlines: a narrow slit is filled, a wide one stays, the outer edge does not grow
+{ const { closeMask } = await import('./bake/bake-asset.mjs'), W = 40, H = 20, m = new Uint8Array(W * H);
+  for (let y = 4; y < 16; y++) for (let x = 4; x < 36; x++) if (x !== 10 && !(x >= 20 && x < 30)) m[y * W + x] = 1;
+  const c = closeMask(m, W, H, 3), at = (x, y) => c[y * W + x];
+  ok(at(10, 10) === 1, 'closeMask fills a narrow slit'); ok(at(25, 10) === 0, 'closeMask keeps a wide gap'); ok(at(3, 10) === 0 && at(36, 10) === 0, 'closeMask keeps the outer edge'); }
 if (!dir) console.log('(AUTHORED_DIR not set: bake drift check skipped)');
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

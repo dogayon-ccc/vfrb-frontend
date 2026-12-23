@@ -40,7 +40,7 @@ function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, trims, r
   };
 }
 // Coverall = meshyTop (sleeves, collar) with the body cut at the crotch and a leg pair below it; crotchY is the silhouette crotch height.
-function coverall({ crotchY = -0.165, ay = 0.02, armhole = [[0.02, 0.245], [0.3, 0.21], [0.75, 0.22]] } = {}) {
+function coverall({ crotchY = -0.165, ay = 0.02, armhole = [[0.02, 0.245], [0.3, 0.215], [0.55, 0.225], [0.79, 0.285]] } = {}) {
   const g = meshyTop('lab-coverall', { robustSleeves: true, sideSleeves: true, ay, armhole, out: 0.2, collar: { front: [[0, 0.745], [0.131, 0.782], [0.1, 0.91]], back: 0.89 } }), P = { kind: 'tube', views: ['front', 'back'] };
   g.derive.rest.find(r => r.name === 'body').union.forEach(c => c.push([1, crotchY, 1]));
   g.derive.rest.push({ name: 'leg_l', xSign: -1, xAt: 0.006, cut: [[1, crotchY, -1]] }, { name: 'leg_r', xSign: 1, xAt: 0.006, cut: [[1, crotchY, -1]] });
@@ -137,7 +137,7 @@ const GARMENTS = {
   // Garment-only Lab Coverall: arms hang beside the torso (vertical armhole), legs split at the crotch.
   'lab-coverall-meshy': coverall(),
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.20, ay: 0.03, k: 0.30, out: 0.15 }),
-  'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { robustSleeves: true, sideSleeves: true, ay: -0.45, armhole: [[-0.45, 0.28], [-0.3, 0.237], [-0.1, 0.18], [0.07, 0.172], [0.31, 0.218]], out: 0.3, collar: { front: [[0, 0.284], [0.103, 0.248], [0.098, 0.325], [0.087, 0.362]], back: 0.362 } }),
+  'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { robustSleeves: true, sideSleeves: true, ay: -0.45, armhole: [[-0.45, 0.28], [-0.3, 0.237], [-0.1, 0.18], [0.08, 0.18], [0.2, 0.2], [0.31, 0.236]], out: 0.3, collar: { front: [[0, 0.284], [0.103, 0.248], [0.116, 0.33], [0.102, 0.372]], back: 0.362 } }),
   'blouse-meshy': meshyTop('blouse', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.05, k: 0.2 }),
   'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, ax: 0.465, ay: 0, k: 0.2, out: 0.12 }),
   'skirt-pencil': {
@@ -204,7 +204,7 @@ function selectTriangles(p, spec, view) {
 // Used for the SVG only; the 2D-to-3D mapping always uses the exact triangles. 1 px = 1/PX_PER_UNIT panel units, flattened by simplify().
 const PX_PER_UNIT = 1500, SLEEVE_CLOSE = 0.06; // panel units
 // Morphological closing (grow r px, then shrink r px): fills notches and slits narrower than 2r, leaves the outer boundary in place.
-function closeMask(m, W, H, r) {
+export function closeMask(m, W, H, r) {
   const step = (src, v) => src.map((c, i) => (c === v || (i % W && src[i - 1] === v) || (i % W < W - 1 && src[i + 1] === v) || src[i - W] === v || src[i + W] === v ? v : c));
   for (let i = 0; i < r; i++) m = step(m, 1);
   for (let i = 0; i < r; i++) m = step(m, 0);
@@ -319,8 +319,8 @@ export async function bake(name, glbFile, spec = null) {
       // project 'side' (sleeves): the panel is the sleeve seen from its own side, front = outer face, back = inner face; the garment front edge points to the body centre.
       const m = side ? P => [view === 'front' ? -ox + sg * (P[2] - cz0) : ox - sg * (P[2] - cz0), P[1] + (L?.up ?? 0)] : P => base([P[0] + sg * (L?.out ?? 0), P[1] + (L?.up ?? 0), P[2]]);
       if (!tris.length) throw new Error(`${node}.${view} selects no triangles`);
-      if (g.shade) shadeTris[view].push(...tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (side ? (view === 'front' ? sg * q[0] : -sg * q[0]) : view === 'front' ? q[2] : -q[2])),
-        n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return side ? (view === 'front' ? [sg * nz, ny, sg * nx] : [-sg * nz, ny, -sg * nx]) : view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) })));
+      if (g.shade) for (const t of tris.map(({ ids, P }) => ({ xy: P.map(q => m(q)), z: P.map(q => (side ? (view === 'front' ? sg * q[0] : -sg * q[0]) : view === 'front' ? q[2] : -q[2])),
+        n: ids.map(i => { const [nx, ny, nz] = vtx({ position: p.normal }, i); return side ? (view === 'front' ? [sg * nz, ny, sg * nx] : [-sg * nz, ny, -sg * nx]) : view === 'front' ? [nx, ny, nz] : [-nx, ny, -nz]; }) }))) shadeTris[view].push(t); // loop, not spread: large pieces overflow the call stack
       const xy = tris.map(({ ids, P }) => ids.map((_, k) => m(P[k]).map(r5))), uv = tris.map(({ ids }) => ids.map(i => [r6(p.uv[i * 2]), r6(p.uv[i * 2 + 1])]));
       const outlineTris = spec.kind === 'tube' && !side ? allTriangles(p) : tris, loops = silhouetteLoops(outlineTris, m, side ? SLEEVE_CLOSE : 0).filter(l => l.length >= 3 && Math.abs(ringArea(l)) > 2e-5).map(l => simplify(l, 0.0007));
       // dropSpecks: a plane cut can leave tiny stray loops; keep only loops of at least 2% of the largest (opt-in, so older assets keep their hashes)
