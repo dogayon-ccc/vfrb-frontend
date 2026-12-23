@@ -368,7 +368,7 @@ function Choice({ label, items, value, set, text }: any) {
 // Step 2 of "Build from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
 // Every fit that has its own flat-panel asset is offered even without a vector template, so Women and Men never collapse onto one sketch.
 export const stepCombos = (fam: any, flat = bakedCombosFor(fam.id)) => {
-  const base = combosFor(fam, VECTOR), has = (c: any) => base.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve);
+  const base = combosFor(fam, VECTOR).filter(k => k.fit != null || !flat.some(c => (c.sleeve ?? null) === (k.sleeve ?? null))), has = (c: any) => base.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve);
   return [...base, ...flat.filter(c => !has(c)).map(c => ({ ...c, status: '2d-3d-approx' }))];
 };
 function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' }: any) {
@@ -379,9 +379,12 @@ function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' 
   const styles = combos.filter(c => c.fit === fit);
   const [sleeve, setSleeve] = useState(firstOf(fit));
   const chosen = styles.find(c => c.sleeve === sleeve) ?? styles[0];
+  // The grid's scroll position must not carry into the preview.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { (top.current?.closest('.ds-modal') ?? top.current?.closest('.ds-pick'))?.scrollTo({ top: 0 }); }, []);
   return (
     <>
-      <div className="ds-pick-preview ds-pick-steps ds-fam-steps">
+      <div ref={top} className="ds-pick-preview ds-pick-steps ds-fam-steps">
         <div className="ds-fam-stage">
           <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={{ fit: chosen?.fit, sleeve: chosen?.sleeve }}/></span>
         </div>
