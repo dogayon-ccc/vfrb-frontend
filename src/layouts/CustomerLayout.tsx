@@ -200,6 +200,7 @@ export default function CustomerLayout() {
             <span className="sr-only">. Step {stage + 1} of {LIFECYCLE.length}. Open order.</span>
           </Link>
         )}
+        <ProfileMenu placement="rail" name={name} email={me.email} initials={initials} avatar={me.avatar} onSignOut={logout} />
       </aside>
 
       <main id="cm-main" tabIndex={-1} className="cm-main">

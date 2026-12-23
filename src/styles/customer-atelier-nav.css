@@ -248,3 +248,38 @@
 .cm-shell .ox-thumb > * { width: 100%; height: 100%; }
 @media (min-width: 768px) { .cm-shell .ox-thumb { width: 112px; height: 136px; } }
 @media (prefers-reduced-motion: reduce) { .cm-shell .ox-card { transition: none; } }
+
+/* ── Account area: foot of the sidebar on wider screens, header on phones and touch tablets (never both) ── */
+.cx-pm-rail { display: none; }
+@media (min-width: 768px) {
+  .cm-shell .cx-bar .cx-pm { display: none; }
+  .cm-shell .cx-rail .cx-pm-rail { display: flex; flex: none; margin: auto 12px 12px; padding-top: 10px; border-top: 1px dashed rgb(255 255 255 / .28); }
+  .cm-shell .cx-rail .cx-rail-order ~ .cx-pm-rail { margin-top: 0; }
+  .cm-shell .cx-pm-rail .cx-user { width: 100%; justify-content: flex-start; gap: 10px; min-height: 48px; color: var(--cx-ink); border-radius: var(--cx-r-md); }
+  .cm-shell .cx-pm-rail .cx-user:hover { background: rgb(255 255 255 / .1); }
+  .cm-shell .cx-pm-rail .cx-user-n { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .cm-shell[data-rail=closed] .cx-pm-rail .cx-user { justify-content: center; }
+  .cm-shell[data-rail=closed] .cx-pm-rail .cx-user-n, .cm-shell[data-rail=closed] .cx-pm-rail .cx-pm-chev { display: none; }
+  .cm-shell .cx-pm-panel.cx-pm-panel-rail { position: fixed; top: auto; right: auto; left: calc(var(--cx-rail-w) + 8px); bottom: 12px; width: 288px; max-height: min(70dvh, 520px); transform-origin: bottom left; }
+  .cm-shell .cx-pm-panel-rail :focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .cm-shell .cx-bar .cx-pm { display: flex; }
+}
+
+/* ── Atelier header band: the same tailored panel on every top-level page (detail pages keep their own hero) ── */
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) {
+  position: relative; padding: 22px 20px; margin-bottom: 20px; border: 0; border-radius: var(--cx-r-lg);
+  background: radial-gradient(120% 140% at 100% 0%, rgb(79 224 188 / .2), transparent 55%), var(--vf-chrome, #0b3b36);
+  --cx-ink: #fff; --cx-ink-2: rgb(255 255 255 / .84); --cx-ink-3: rgb(255 255 255 / .74); color: #fff;
+}
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back))::after { content: ""; position: absolute; inset: 7px; height: auto; width: auto; background: none; border: 1px dashed rgb(255 255 255 / .24); border-radius: calc(var(--cx-r-lg) - 6px); pointer-events: none; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back))::before { content: none; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-title { color: #fff; font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3rem); line-height: 1.08; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) :is(.ui-sub, .ui-head-eyebrow, .ui-head-meta) { color: var(--cx-ink-2); }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-help-btn { color: rgb(255 255 255 / .85); }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-help-btn:hover { background: rgb(255 255 255 / .14); color: #fff; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-head-actions { position: relative; z-index: 1; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-head-actions .ui-btn { background: var(--vf-mint-hi, #4fe0bc); border-color: transparent; color: #06302b; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (min-width: 768px) { .cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) { padding: 30px 32px; } }
