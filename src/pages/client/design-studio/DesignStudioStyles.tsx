@@ -456,9 +456,12 @@ export default function DesignStudioStyles() {
       .ds-trace--panel{z-index:3;}
       .ds-trace-ctl{display:grid;gap:8px;}
       .ds-byo{display:grid;gap:8px;width:100%;}
+      /* Adapter over pilotStudio.css: hover must not erase the pressed button (dark text on a dark bar). */
+      .ds .ps[data-embedded="1"] :is(.ps-rail,.ps-zoom,.ps-views,.ps-bar-pop) button[aria-pressed="true"]:hover{background:var(--vf-mint,#02c39a);color:#072226;}
       .ds-byo-range{padding:4px 16px;}
       .ds-byo-range output{margin-left:4px;color:var(--cx-ink);font-variant-numeric:tabular-nums;}
-      .ds-byo-ends{display:flex;justify-content:space-between;font-weight:600;color:var(--cx-ink-3);}
+      .ds-byo-ends{display:flex;justify-content:space-between;font-weight:600;color:var(--cx-ink-2);}
+      .ds-byo-range>span:first-child{color:var(--cx-ink-2);}
       .ds-byo-check{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;font-size:13px;font-weight:600;cursor:pointer;}
       .ds-byo-check input{width:18px;height:18px;accent-color:var(--teal);}
       .ds-byo-note{margin:8px 16px 0;}

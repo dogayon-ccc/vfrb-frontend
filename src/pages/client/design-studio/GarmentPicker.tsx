@@ -445,11 +445,13 @@ function BuildYourOwnSteps({ cfg, pieceRole, onBack, onOpen }: any) {
   );
 }
 
-function BuildYourOwnCard({ onPick }: any) {
+// The card draws what the choices can make: a collared top with buttons and a pocket.
+const BYO_SAMPLE = { ...DEFAULT_CUSTOM.top, neckline: 'polo', closure: '3', pocket: 'chest' };
+function BuildYourOwnCard({ onPick, colors }: any) {
   return (
     <li style={{ '--i': 0 }}>
       <button type="button" className="ds-pick-card ds-byo-card" onClick={onPick} aria-label={`Build your own: a top, trousers or skirt you shape yourself. ${CUSTOM_BADGE}, 2D only`}>
-        <span className="ds-pick-img"><PencilRuler size={40} strokeWidth={1.6} aria-hidden="true"/></span>
+        <span className="ds-pick-img"><GarmentThumb paths={customPaths(CUSTOM_TOP, BYO_SAMPLE, 'Short')} colors={colors} size={170}/></span>
         <strong>Build your own</strong>
         <span className="ds-sketch">{CUSTOM_BADGE} · 2D only</span>
       </button>
@@ -542,7 +544,7 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
           isDisabled={f => !fitsRole(f)} onChoose={setFam}/>
       ) : (
         <ul className="ds-pick-grid" data-layout={view}>
-          <BuildYourOwnCard onPick={() => setByo(true)}/>
+          <BuildYourOwnCard onPick={() => setByo(true)} colors={cfg.colors}/>
           {families.map((f, i) => card(f, i + 1))}
         </ul>
       )}

@@ -21,6 +21,7 @@ export default function GarmentThumb({ paths, colors, size = 56, box = null }: a
       {paths.sleeveR && <path d={paths.sleeveR} fill={sleeveR} stroke={sketchInk(sleeveR)} strokeWidth="1.5"/>}
       {paths.pocket  && <path d={paths.pocket}  fill={pocket} stroke={sketchInk(pocket)} strokeWidth="1.2" strokeDasharray="3 2"/>}
       {line(true)}
+      {(paths.details ?? []).filter(d => d.kind === 'button').map((d, i) => <path key={`b${i}`} d={d.d} fill="rgba(255,255,255,.9)" stroke="rgba(0,0,0,.35)" strokeWidth="0.8"/>)}
     </svg>
   );
 }

@@ -15,7 +15,9 @@ async function openPanelEditor(page: Page, garment = /Scrub Top/i, fit = /^Unise
   await page.goto('/design-studio');
   await page.getByText('Build from scratch').first().click();
   await page.locator('button:visible', { hasText: garment }).first().click();
-  await page.locator('button:visible', { hasText: fit }).first().click();
+  const cut = page.locator('button:visible', { hasText: fit }); // a one-fit family asks nothing
+  await page.locator('button:visible', { hasText: 'Open in Studio' }).first().waitFor();
+  if (await cut.count()) await cut.first().click();
   await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();
   await expect(page.locator('.ds-tour')).toHaveCount(0);
   await expect(page.locator('.ps[data-embedded="1"]')).toBeVisible({ timeout: 15000 });
@@ -168,4 +170,15 @@ test('Adjust image really changes the pixels of an uploaded logo, and Reset puts
   await group.getByRole('button', { name: 'Reset adjustments' }).click();
   await expect.poll(async () => (await patch()).r, opt).toBeGreaterThan(200); // red again
   await expect(group.getByRole('button', { name: 'Reset adjustments' })).toBeDisabled();
+});
+
+test('a dress is one complete garment, and the pressed 3D view stays readable under the pointer', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPanelEditor(page, /Notched Sheath Dress/i, /^Women/);
+  await expect(page.getByText('Complete outfit').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /add a matching/i })).toHaveCount(0);
+  const back = page.locator('.ps-views').getByRole('button', { name: 'Back', exact: true });
+  await back.click(); // the pointer stays on it
+  await expect(back).toHaveAttribute('aria-pressed', 'true');
+  await expect(back).toHaveCSS('background-color', 'rgb(2, 195, 154)');
 });
