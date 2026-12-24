@@ -9,19 +9,19 @@ afterEach(cleanup);
 
 describe('panel editor sleeve pills', () => {
   it('tag the sleeve that has no flat panels for this fit, and only that one', () => {
-    render(<PanelSleeveSwitch garment="Scrub Top" sleeve="Short" fit="male" onPick={() => {}}/>);
+    render(<PanelSleeveSwitch garment="Mandarin Collar" sleeve="Short" fit="female" onPick={() => {}}/>);
     const short = screen.getByRole('button', { name: /^Short sleeve$/ });
     expect(short.textContent).toBe('Short sleeve');
     expect(short.getAttribute('title')).toBeNull();
-    const three = screen.getByRole('button', { name: /^3\/4 sleeve Standard$/ });
-    expect(three.getAttribute('title')).toMatch(/opens in the standard editor/);
+    const long = screen.getByRole('button', { name: /^Long sleeve Standard$/ });
+    expect(long.getAttribute('title')).toMatch(/opens in the standard editor/);
   });
   it('picks another sleeve on a tap and ignores a tap on the current one', () => {
     const onPick = vi.fn();
-    render(<PanelSleeveSwitch garment="Scrub Top" sleeve="Short" fit="male" onPick={onPick}/>);
+    render(<PanelSleeveSwitch garment="Mandarin Collar" sleeve="Short" fit="female" onPick={onPick}/>);
     screen.getByRole('button', { name: /^Short sleeve$/ }).click();
     expect(onPick).not.toHaveBeenCalled();
-    screen.getByRole('button', { name: /3\/4 sleeve/ }).click();
-    expect(onPick).toHaveBeenCalledWith('3/4');
+    screen.getByRole('button', { name: /Long sleeve/ }).click();
+    expect(onPick).toHaveBeenCalledWith('Long');
   });
 });

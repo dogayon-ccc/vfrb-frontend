@@ -19,6 +19,7 @@ import { glbSlotFor, slotLive, slotEditable3D, CAP3D } from './glbSlots';
 import { BASE_PATHS, getGarmentPaths } from './garmentPaths';
 import { get3DCapabilities, fitsFor, sleeves3DFor, has3DModel, has3DFor } from './garmentCapabilities';
 import { realTrimFor, colorsForGarment } from './colorRules';
+import { bakedCombosFor } from './studioAssets';
 import { DERIVED_FAMILIES, DERIVED_BY_NAME, REMOVED_GARMENT, SUPERSEDED_DERIVED } from './derivedFamilies';
 import { CUSTOM_GARMENTS, CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, PARAM_FAMILIES, isParametric, normalizeCustom } from './customGarment';
 
@@ -47,16 +48,16 @@ const SLEEVE_OPTS = {
   'Round Neck': ['Short', 'Long'],
   'Mandarin Collar': ['Short', 'Long'],
   'Button-Down': ['Short', 'Long'],
-  'Scrub Top': ['Short', '3/4'],
+  'Scrub Top': ['Short'],
   'Lab Coat': ['Long'],
   'Lab Coverall': ['Long'],
-  'Blazer': ['Long', '3/4'],
+  'Blazer': ['Long'],
   'Collarless Blazer': ['Long', 'Short'],
   'Blouse': ['Short'],
   'Dress': ['Short'],
   'Pants': [], 'Shorts': [], 'Skirt': [], 'Pleated Skirt': [], 'Jogger Scrub Pants': [],
   // Build your own (customGarment.js): the top offers every sleeve the generator draws, including none.
-  [CUSTOM_TOP]: ['Short', 'Sleeveless', '3/4', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
+  [CUSTOM_TOP]: ['Short', 'Sleeveless', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
   // A derived template is one traced outline: its sleeve is part of the shape, not a style choice.
   ...Object.fromEntries(DERIVED_FAMILIES.map(d => [d.name, []])),
   ...Object.fromEntries(Object.entries(PARAM_FAMILIES).map(([name, f]) => [name, f.sleeves ?? []])),
@@ -82,7 +83,8 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
   // an approximate/incomplete region mapping (Polo, per garmentCapabilities.js's own
   // `regionAccuracy: 'approximate'`). none: no real GLB — 2D-only, honestly labelled as such,
   // never a fake preview.
-  const status3D = !cap.supported ? 'none' : cap.regionAccuracy?.startsWith('approx') ? 'partial' : 'supported';
+  const baked = bakedCombosFor(name); // flat panels with matching 3D: such a family is always offered, even if traced or 2D-only otherwise
+  const status3D = !cap.supported ? (baked.length ? 'partial' : 'none') : cap.regionAccuracy?.startsWith('approx') ? 'partial' : 'supported';
   // A family's supported zones, at its default (first) style — the real per-style zone set
   // (zonesFor(name, sleeve) in dsShared.js) can differ by sleeve length for a couple of
   // garments; this is the catalog-level summary, not a replacement for that per-style check.
@@ -94,7 +96,7 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
     displayName: name,
     has2D,
     // A fit with a registered vector template (Scrub Top unisex) is offered too: it is the sketch "Start from scratch" opens.
-    fits: [...new Set([...(cap.supported ? fitsFor(name) : photoFits(name)), ...vectorFits(name)])],
+    fits: [...new Set([...(cap.supported ? fitsFor(name) : photoFits(name)), ...vectorFits(name), ...baked.map(c => c.fit)])],
     styles,
     defaultStyle: styles[0] ?? null,
     sleeves3D: cap.supported ? sleeves3DFor(name) : [], // styles any 3D model of this family has (any fit); per-selection checks use sleeves3DFor(name, fit)
@@ -107,7 +109,7 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
     supportsText: cap.supported ? !!cap.text : null,
     supportsLogo: cap.supported ? !!cap.logo : null,
     frontBack: cap.supported ? !!cap.frontBack : null,
-    derived: !!DERIVED_BY_NAME[name], // traced from a reference model, pending VFRB confirmation
+    derived: !!DERIVED_BY_NAME[name] && !baked.length, // outline traced from a reference model and no panel editor
   }];
 }));
 

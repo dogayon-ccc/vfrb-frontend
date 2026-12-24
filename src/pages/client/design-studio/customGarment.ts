@@ -54,7 +54,7 @@ export const CUSTOM_BADGE = 'Custom sketch';
 export const CUSTOM_3D_NOTE = 'Custom sketch: 2D only. No 3D model is built for a shape you design.';
 
 export const NECKLINES = [['v', 'V-neck'], ['round', 'Round'], ['polo', 'Polo'], ['point', 'Point collar'], ['mandarin', 'Mandarin'], ['notch', 'Notch']];
-export const CUSTOM_SLEEVES = [['Sleeveless', 'None'], ['Short', 'Short'], ['3/4', '3/4'], ['Long', 'Long']];
+export const CUSTOM_SLEEVES = [['Sleeveless', 'None'], ['Short', 'Short'], ['Long', 'Long']];
 export const HEMS = [['straight', 'Straight'], ['curved', 'Curved'], ['vents', 'Side vents']];
 export const BOTTOM_STYLES = [['straight', 'Straight'], ['jogger', 'Jogger']];
 

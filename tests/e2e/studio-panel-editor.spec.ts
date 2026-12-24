@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 // and is skipped otherwise. The API is mocked; there is no backend.
 test.skip(!process.env.STUDIO_PILOT, 'needs a pilot build (VITE_STUDIO_PILOT=1) and STUDIO_PILOT=1');
 
-async function openPanelEditor(page: Page) {
+async function openPanelEditor(page: Page, garment = /Scrub Top/i, fit = /^Unisex$/) {
   await page.addInitScript(() => {
     localStorage.setItem('vfrb_token', 't');
     localStorage.setItem('ds_tour_v1', '1'); // a returning customer: the first-run tour has been seen
@@ -14,9 +14,8 @@ async function openPanelEditor(page: Page) {
   await page.route('**/api/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: /drafts|designs|orders|notifications|messages/.test(r.request().url()) ? '[]' : '{}' }));
   await page.goto('/design-studio');
   await page.getByText('Build from scratch').first().click();
-  await page.locator('button:visible', { hasText: /medical/i }).first().click();
-  await page.locator('button', { hasText: /Scrub Top/i }).first().click();
-  await page.locator('button:visible', { hasText: /^Unisex$/ }).first().click();
+  await page.locator('button:visible', { hasText: garment }).first().click();
+  await page.locator('button:visible', { hasText: fit }).first().click();
   await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();
   await expect(page.locator('.ds-tour')).toHaveCount(0);
   await expect(page.locator('.ps[data-embedded="1"]')).toBeVisible({ timeout: 15000 });
@@ -76,10 +75,10 @@ test('the inspector tabs are one line each and the tool rail is a keyboard toolb
 
 test('the sleeve pill that opens the standard editor says so, and export explains itself until there is artwork', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openPanelEditor(page);
-  const three = page.locator('.ps-stagebar .ps-seg button', { hasText: /3\/4 sleeve/ });
-  await expect(three).toContainText(/standard/i);
-  await expect(three).toHaveAttribute('title', /opens in the standard editor/);
+  await openPanelEditor(page, /Mandarin Collar/i, /^Women$/); // women's cut: panels for Short only
+  const long = page.locator('.ps-stagebar .ps-seg button', { hasText: /Long sleeve/ });
+  await expect(long).toContainText(/standard/i);
+  await expect(long).toHaveAttribute('title', /opens in the standard editor/);
   const download = page.getByRole('button', { name: /Download front artwork/ });
   await expect(download).toBeDisabled();
   await expect(page.locator('#ps-export-hint')).toContainText(/Add text, a logo or a shape to the front/);

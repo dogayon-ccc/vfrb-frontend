@@ -6,24 +6,15 @@ Nadagdag 2026-12-23: Polo Shirt, Women, Long sleeve (model mula sa may-ari; pina
 
 ## Wala pa (kailangan ng bagong source model)
 
-| # | Garment | Fit | Sleeve | Hanapan ng reference |
-|---|---|---|---|---|
-| 1 | Polo Shirt | Men | Long sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=men%20long%20sleeve%20polo%20shirt%20ghost%20mannequin%20front%20back) |
-| 2 | Polo Shirt | Unisex | Long sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=plain%20long%20sleeve%20polo%20shirt%20flat%20lay%20front%20back) |
-| 3 | Button-Down | Unisex | Short sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=short%20sleeve%20button%20down%20uniform%20shirt%20ghost%20mannequin%20front%20back) |
-| 4 | Button-Down | Unisex | Long sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=long%20sleeve%20button%20down%20uniform%20shirt%20ghost%20mannequin%20front%20back) |
-| 5 | Button-Down | Women | Short sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=women%20short%20sleeve%20button%20down%20blouse%20uniform%20ghost%20mannequin) |
-| 6 | Scrub Top | Men | 3/4 sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=men%203/4%20sleeve%20scrub%20top%20ghost%20mannequin%20front%20back) |
-| 7 | Scrub Top | Unisex | 3/4 sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=unisex%203/4%20sleeve%20scrub%20top%20flat%20lay%20front%20back) |
-| 8 | Mandarin Blouse | - | Short sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=mandarin%20collar%20blouse%20uniform%20short%20sleeve%20ghost%20mannequin) |
-| 9 | Mandarin Blouse | - | Long sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=mandarin%20collar%20blouse%20uniform%20long%20sleeve%20ghost%20mannequin) |
-| 10 | Open-Front Blazer | - | - | [Pinterest search](https://www.pinterest.com/search/pins/?q=women%20open%20front%20blazer%20uniform%20ghost%20mannequin%20front%20back) |
-| 11 | Belted Tunic Blouse | - | - | [Pinterest search](https://www.pinterest.com/search/pins/?q=belted%20tunic%20blouse%20uniform%20ghost%20mannequin%20front%20back) |
-| 12 | Belted Shift Dress | - | - | [Pinterest search](https://www.pinterest.com/search/pins/?q=belted%20shift%20dress%20uniform%20ghost%20mannequin%20front%20back) |
+Sinuri sa browser-independent audit ng `stepCombos` (pilot on), 2026-12-24.
 
-Search links lang ito; hindi pa nabubuksan o nasusuri ang mga resulta.
+| # | Garment | Fit / sleeve | Hanapan ng reference |
+|---|---|---|---|
+| 1 | Open-Front Blazer | Women | [Pinterest search](https://www.pinterest.com/search/pins/?q=women%20open%20front%20blazer%20uniform%20ghost%20mannequin%20front%20back) |
+| 2 | Belted Tunic Blouse | Women | [Pinterest search](https://www.pinterest.com/search/pins/?q=belted%20tunic%20blouse%20uniform%20ghost%20mannequin%20front%20back) |
+| 3 | Round Neck | Men, Unisex short sleeve | [Pinterest search](https://www.pinterest.com/search/pins/?q=plain%20round%20neck%20shirt%20ghost%20mannequin%20front%20back) |
 
-Kung papayag ang VFRB na iisang model ang Men at Unisex (Polo long, Button-Down, Scrub 3/4), mababawasan ang gagawing model. Desisyon iyon ng owner.
+Inalis na ang lahat ng 3/4 sleeve sa mapagpipilian. Search links lang ito; hindi pa nabubuksan ang mga resulta.
 
 ## Dapat sa picture bago i-convert sa 3D
 - Damit lang: walang tao, mukha, o leeg/katawan ng mannequin (ghost mannequin o flat lay).

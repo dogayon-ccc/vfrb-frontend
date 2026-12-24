@@ -1,7 +1,7 @@
 // Closest-match suggestions for the reference-image start path. The customer answers three plain questions about the garment in their
 // picture; this ranks the garments VFRB really has by those answers. It never reads the image and never invents a garment.
 export type Piece = 'top' | 'bottom' | 'skirt' | 'onepiece' | 'coat';
-export type SleeveAnswer = 'Short' | 'Long' | '3/4' | 'None';
+export type SleeveAnswer = 'Short' | 'Long' | 'None';
 export type NeckAnswer = 'collar' | 'mandarin' | 'round' | 'vneck' | 'lapel' | 'none';
 export interface Answers { piece: Piece; sleeve: SleeveAnswer; neck: NeckAnswer }
 export interface Match { garment: string; score: number; why: string[] }
@@ -15,8 +15,8 @@ const FEATURES: Record<string, Feature> = {
   'Mandarin Collar': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['mandarin'] },
   'Button-Down': { piece: 'top', sleeves: ['Short', 'Long'], necks: ['collar'] },
   'Blouse': { piece: 'top', sleeves: ['Short'], necks: ['collar', 'round'] },
-  'Scrub Top': { piece: 'top', sleeves: ['Short', '3/4'], necks: ['vneck'] },
-  'Blazer': { piece: 'coat', sleeves: ['Long', '3/4'], necks: ['lapel'] },
+  'Scrub Top': { piece: 'top', sleeves: ['Short'], necks: ['vneck'] },
+  'Blazer': { piece: 'coat', sleeves: ['Long'], necks: ['lapel'] },
   'Collarless Blazer': { piece: 'coat', sleeves: ['Long', 'Short'], necks: ['none', 'round'] },
   'Lab Coat': { piece: 'coat', sleeves: ['Long'], necks: ['collar', 'lapel'] },
   'Lab Coverall': { piece: 'onepiece', sleeves: ['Long'], necks: ['collar'] },
@@ -31,7 +31,7 @@ const WORD: Record<NeckAnswer, string> = { collar: 'a collar', mandarin: 'a mand
 
 export const hasOwnFeatures = (garment: string) => garment in FEATURES;
 export const PIECE_QUESTION: [Piece, string][] = [['top', 'Shirt or top'], ['coat', 'Jacket or coat'], ['onepiece', 'Dress or coverall'], ['bottom', 'Pants or shorts'], ['skirt', 'Skirt']];
-export const SLEEVE_QUESTION: [SleeveAnswer, string][] = [['Short', 'Short'], ['3/4', 'Three-quarter'], ['Long', 'Long'], ['None', 'None']];
+export const SLEEVE_QUESTION: [SleeveAnswer, string][] = [['Short', 'Short'], ['Long', 'Long'], ['None', 'None']];
 export const NECK_QUESTION: [NeckAnswer, string][] = [['collar', 'Folded collar'], ['mandarin', 'Mandarin (stand-up)'], ['round', 'Round neck'], ['vneck', 'V-neck'], ['lapel', 'Lapels'], ['none', 'No collar']];
 // Garments with no sleeve or collar need no such question.
 export const needsSleeve = (p: Piece) => p === 'top' || p === 'coat' || p === 'onepiece';
