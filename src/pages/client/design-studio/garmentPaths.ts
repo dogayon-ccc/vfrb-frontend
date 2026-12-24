@@ -141,7 +141,11 @@ function top(o) {
 
   // Front-only details: neck opening, placket and buttons.
   if (collar !== 'notch') frontDetails.push({ d: opening, kind: 'shade' });
-  if (placket) {
+  if (placket?.zip) {
+    const { top: py0 = frontY, bottom: py1 } = placket;
+    frontDetails.push({ d: `M ${pt(cx, py0)} L ${pt(cx, py1)}`, kind: 'line', part: 'closure' },
+      { d: roundRect(cx - 3, py0 + 2, 6, 14, 2), kind: 'line', over: true, part: 'closure' });
+  } else if (placket) {
     const { top: py0 = frontY, bottom: py1, buttons = 3, width = 8 } = placket;
     frontDetails.push({ d: `M ${pt(cx - width, py0)} L ${pt(cx - width, py1)} L ${pt(cx + width, py1)} L ${pt(cx + width, py0)}`, kind: 'line', part: 'closure' });
     const step = (py1 - py0 - 14) / Math.max(1, buttons - 1);

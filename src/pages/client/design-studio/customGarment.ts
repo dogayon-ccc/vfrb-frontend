@@ -56,6 +56,9 @@ export const CUSTOM_3D_NOTE = 'Custom sketch: 2D only. No 3D model is built for 
 export const NECKLINES = [['v', 'V-neck'], ['round', 'Round'], ['polo', 'Polo'], ['point', 'Point collar'], ['mandarin', 'Mandarin'], ['notch', 'Notch']];
 export const CUSTOM_SLEEVES = [['Sleeveless', 'None'], ['Short', 'Short'], ['Long', 'Long']];
 export const HEMS = [['straight', 'Straight'], ['curved', 'Curved'], ['vents', 'Side vents']];
+// Build-your-own top extras; absent from a spec = the neckline's own closure and no pocket.
+export const CLOSURES = [['none', 'None'], ['1', '1 button'], ['2', '2 buttons'], ['3', '3 buttons'], ['zip', 'Zipper']];
+export const POCKETS = [['chest', 'Chest'], ['lower', 'Two lower']];
 export const BOTTOM_STYLES = [['straight', 'Straight'], ['jogger', 'Jogger']];
 
 // Slider ranges (whole numbers): length and fit are 0-100 % of the generator's range; rise is low (0) to high (100).
@@ -87,8 +90,13 @@ export function normalizeCustom(raw, garment) {
   const r = raw && typeof raw === 'object' ? raw : {}, d = defaultsFor(garment), s = SLIDERS[kind];
   if (kind === 'top') {
     const fam = PARAM_FAMILIES[garment];
-    const out = { neckline: pick(r.neckline, NECKLINES, d.neckline), length: clampPct(r.length, s.length, d.length), fit: clampPct(r.fit, s.fit, d.fit), hem: pick(r.hem, HEMS, d.hem) };
+    const out: any = { neckline: pick(r.neckline, NECKLINES, d.neckline), length: clampPct(r.length, s.length, d.length), fit: clampPct(r.fit, s.fit, d.fit), hem: pick(r.hem, HEMS, d.hem) };
     for (const [k, x] of Object.entries(fam?.extra ?? {})) out[k] = clampPct(r[k], x.range, d[k]);
+    // Notch has its own coat front, so it takes button counts but no 'none' or zip.
+    if (!fam) {
+      if (CLOSURES.some(([id]) => id === r.closure) && !(out.neckline === 'notch' && !Number(r.closure))) out.closure = r.closure;
+      if (POCKETS.some(([id]) => id === r.pocket)) out.pocket = r.pocket;
+    }
     return { ...out, ...(fam?.fixed ?? {}) };
   }
   if (kind === 'skirt') return { length: clampPct(r.length, s.length, d.length) };
@@ -147,7 +155,17 @@ export function topOptions(spec) {
     point: { collar: 'point', frontDrop: 16, neckW: 26, placket: { top: 62, bottom: hemY - 4, buttons: Math.max(4, Math.round((hemY - 70) / 44)), width: 7 } },
     mandarin: { collar: 'mandarin', frontDrop: 14, neckW: 26, placket: { top: 58, bottom: hemY - 6, buttons: Math.max(3, Math.round((hemY - 70) / 48)), width: 7 } },
     notch: { collar: 'notch', neckW: 26, hpsY: 40, lapel: 60, coat: { buttons: Math.max(2, Math.round((hemY - 120) / 60)), step: 52 } } }[s.neckline];
-  return { h: hemY + 40, ...neck, sh: [Math.round(lerp(84, 94, f)), 64], arm: [arm, 128], hem: [half, hemY], hemCurve: s.hem === 'curved' ? 10 : 2, vents: s.hem === 'vents', waist: Math.round(lerp(10, 0, f)) };
+  return { h: hemY + 40, ...neck, ...extrasOptions(s, neck, hemY), sh: [Math.round(lerp(84, 94, f)), 64], arm: [arm, 128], hem: [half, hemY], hemCurve: s.hem === 'curved' ? 10 : 2, vents: s.hem === 'vents', waist: Math.round(lerp(10, 0, f)) };
+}
+function extrasOptions(s, neck, hemY) {
+  const out: any = {}, n = Number(s.closure), top = 44 + neck.frontDrop;   // 44 = generator's default shoulder height
+  if (s.neckline === 'notch') { if (n) out.coat = { ...neck.coat, buttons: n }; }
+  else if (n) out.placket = { bottom: top + 14 + 22 * n, buttons: n, width: 7 };
+  else if (s.closure === 'zip') out.placket = { bottom: top + 90, zip: true };
+  else if (s.closure === 'none') out.placket = null;
+  if (s.pocket === 'chest') out.pocket = { x: 92, y: 130, w: 34, h: 38 };
+  if (s.pocket === 'lower') out.lowerPockets = { x0: 28, w: 48, y: hemY - 84, h: 52 };
+  return out;
 }
 // Top options for any top: build-your-own, or a family with its own construction added (PARAM_FAMILIES opts).
 export function topOptionsFor(spec, garment = CUSTOM_TOP) {
@@ -180,7 +198,7 @@ export function describeCustom(garment, spec) {
   const s = normalizeCustom(spec, garment);
   if (!s) return [];
   const label = (list, v) => list.find(([id]) => id === v)?.[1] ?? v;
-  if (kindOf(garment) === 'top') return [`Neckline: ${label(NECKLINES, s.neckline)}`, `Length: ${s.length}%`, `Fit: ${s.fit}% (0 slim, 100 loose)`, `Hem: ${label(HEMS, s.hem)}`,
+  if (kindOf(garment) === 'top') return [...(s.closure ? [`Closure: ${label(CLOSURES, s.closure)}`] : []), ...(s.pocket ? [`Pockets: ${label(POCKETS, s.pocket)}`] : []), `Neckline: ${label(NECKLINES, s.neckline)}`, `Length: ${s.length}%`, `Fit: ${s.fit}% (0 slim, 100 loose)`, `Hem: ${label(HEMS, s.hem)}`,
     ...Object.entries(PARAM_FAMILIES[garment]?.extra ?? {}).map(([k, x]) => `${x.label}: ${s[k]}% (0 ${x.ends[0].toLowerCase()}, 100 ${x.ends[1].toLowerCase()})`)];
   if (kindOf(garment) === 'skirt') return [`Length: ${s.length}%`];
   if (kindOf(garment) === 'tailored') return [`Length: ${s.length}% (0 ankle, 100 full)`, `Rise: ${s.rise}% (0 low, 100 high)`, `Leg opening: ${s.width}% (0 slim, 100 wide)`,

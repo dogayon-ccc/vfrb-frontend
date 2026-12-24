@@ -1,6 +1,6 @@
 // Build-your-own controls: the shape choices for a custom top, trousers or skirt (customGarment.js). Used by the picker's first
 // Scratch card and by the Garment panel once the custom garment is open, so a saved design can be reopened and refined.
-import { kindOf, normalizeCustom, NECKLINES, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, SLIDERS, CUSTOM_3D_NOTE, PARAM_FAMILIES } from './customGarment';
+import { kindOf, normalizeCustom, NECKLINES, CLOSURES, POCKETS, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, SLIDERS, CUSTOM_3D_NOTE, PARAM_FAMILIES } from './customGarment';
 
 function Seg({ label, items, value, onPick }: any) {
   return (
@@ -44,6 +44,10 @@ export function CustomControls({ garment, spec, sleeve, onSpec, onSleeve }: any)
     <div className="ds-byo">
       {kind === 'top' && (<>
         {!fam?.fixed?.neckline && <Seg label="Neckline" items={NECKLINES} value={s.neckline} onPick={v => set({ neckline: v })}/>}
+        {!fam && (<>
+          <Seg label="Front closure" items={[['', 'Auto'], ...(s.neckline === 'notch' ? CLOSURES.filter(([id]) => Number(id)) : CLOSURES)]} value={s.closure ?? ''} onPick={v => set({ closure: v })}/>
+          <Seg label="Pockets" items={[['', 'None'], ...POCKETS]} value={s.pocket ?? ''} onPick={v => set({ pocket: v })}/>
+        </>)}
         {sleeves.length > 1 && <Seg label="Sleeve" items={sleeves} value={sleeve} onPick={onSleeve}/>}
         <Slider label="Length" value={s.length} range={sl.length} ends={['Cropped', 'Long']} onPick={v => set({ length: v })}/>
         <Slider label="Fit" value={s.fit} range={sl.fit} ends={['Slim', 'Loose']} onPick={v => set({ fit: v })}/>
