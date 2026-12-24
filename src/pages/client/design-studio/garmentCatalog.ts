@@ -31,7 +31,7 @@ import { CUSTOM_GARMENTS, CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, PARAM_FAMILIE
 // dropped from the catalog along with it rather than invented a new home to keep it visible.
 const BASE_CATEGORY_DEFS = [
   { id: 'School Uniform',      icon: 'school',      garments: ['Polo Shirt', 'Round Neck', 'Pants', 'Shorts', 'Skirt', 'Pleated Skirt'] },
-  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Pants', 'Skirt'] },
+  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Notched Sheath Dress', 'Pants', 'Skirt'] },
   { id: 'Medical / Scrubs',    icon: 'medical',     garments: ['Scrub Top', 'Jogger Scrub Pants', 'Lab Coat', 'Lab Coverall', 'Pants'] },
   { id: 'Hospitality / Service', icon: 'hospitality', garments: ['Mandarin Collar', 'Button-Down', 'Polo Shirt', 'Blouse', 'Dress', 'Pants', 'Skirt'] },
   { id: 'Industrial / Work',   icon: 'industrial',  garments: ['Button-Down', 'Polo Shirt', 'T-Shirt', 'Lab Coverall', 'Pants', 'Shorts'] },
@@ -55,6 +55,7 @@ const SLEEVE_OPTS = {
   'Collarless Blazer': ['Long', 'Short'],
   'Blouse': ['Short'],
   'Dress': ['Short'],
+  'Notched Sheath Dress': [],
   'Pants': [], 'Shorts': [], 'Skirt': [], 'Pleated Skirt': [], 'Jogger Scrub Pants': [],
   // Build your own (customGarment.js): the top offers every sleeve the generator draws, including none.
   [CUSTOM_TOP]: ['Short', 'Sleeveless', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
