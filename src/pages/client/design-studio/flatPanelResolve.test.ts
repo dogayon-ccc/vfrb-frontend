@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { UV_BAKED_ASSETS, uvBakedAssetFor, bakedSleevesFor, bakedCombosFor } from './studioAssets';
 
-const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt', 'Lab Coverall'];
+const NAMES = ['Scrub Top', 'T-Shirt', 'Round Neck', 'Button-Down', 'Polo Shirt', 'Mandarin Collar', 'Blouse', 'Collarless Blazer', 'Blazer', 'Lab Coat', 'Pants', 'Shorts', 'Pleated Skirt', 'Jogger Scrub Pants', 'Skirt', 'Dress', 'Maternity Tunic Dress', 'Barong Shirt', 'Two-Tone Shirt', "Men's Slacks", 'Jack Shirt', 'Asymmetric Collar Blouse', 'Short-Sleeve Notch Jacket', 'Peplum Top', 'Pantsuit Trousers', 'Creased Trousers', 'Midi Pencil Skirt', 'Lab Coverall', 'Mandarin Blouse', 'Belted Shift Dress'];
 const nameOf = (a: any) => NAMES.find(n => a.garment.test(n))!;
 
 // With the pilot flag on, the baked Round Neck Long replaces the plain tee block; without it the tee still opens.
@@ -33,7 +33,7 @@ describe('flat-panel resolution (saved designs reopen on the same asset)', () =>
 import { flatPanelNote } from './studioAssets';
 describe('flat-panel note', () => {
   it('names every covered fit, not just the first registered one', () => {
-    const n = flatPanelNote({ garment: 'Polo Shirt', sleeve: 'Long', fit: 'male' }, undefined, true)!;
+    const n = flatPanelNote({ garment: 'Polo Shirt', sleeve: 'Sleeveless', fit: 'male' }, undefined, true)!;
     expect(n).toContain('Men'); expect(n).toContain('Women'); expect(n).toContain('Unisex'); expect(n).toContain('Short sleeve');
   });
   it('is silent for a garment with no panel editor', () => { expect(flatPanelNote({ garment: 'Jack Shirt', sleeve: null, fit: 'male' }, undefined, true)).toBeNull(); });

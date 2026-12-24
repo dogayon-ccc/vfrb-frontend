@@ -20,7 +20,7 @@ describe('pants pilot asset', () => {
   it('opens Polo Shirt (short sleeve) in flat panels in the pilot build only', () => {
     expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', false)).toBeNull();
     expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.id).toBe('vfrb.polo-meshy.pilot01');
-    expect(uvBakedAssetFor('Polo Shirt', 'Long', 'unisex', true)).toBeNull();
+    expect(uvBakedAssetFor('Polo Shirt', 'Long', 'unisex', true)?.id).toBe('vfrb.polo-unisex-long-meshy.pilot01');
     expect(uvBakedAssetFor('Polo Shirt', 'Short', 'unisex', true)?.parts.map(p => p.node)).toEqual(['body', 'collar', 'sleeve_l', 'sleeve_r']);
   });
 

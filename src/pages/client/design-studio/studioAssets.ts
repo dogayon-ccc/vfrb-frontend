@@ -90,6 +90,62 @@ const POLO_FEMALE_LONG_PILOT = authored({
   frames: { front: { x0: -0.89348, x1: 0.90044, y0: -0.95005, y1: 1.22037 }, back: { x0: -0.53829, x1: 0.53807, y0: -0.89807, y1: 1.22037 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
+const POLO_MALE_LONG_PILOT = authored({
+  shade: true, id: 'vfrb.polo-male-long-meshy.pilot01', dir: 'polo-male-long-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-male-long', sleeve: 'Long', fits: ['male'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: 'b9ffdb41954308d63aeb40dc3a4fc7f8be4b4bc70372b8d5f714734b93ed91d3', manifest: '99b8cf57e6fbf9bbd9e07bd3e277753713f42f6bbaf3eb6af0149299949f2641', front: '5d2b488603822a4691ecf871267b13d2279ba268c6e9f03a9f6e62cda2785c36', back: '2c1c7a438ada7e300638e85cf8d63f4cca0a31af4cdcb9a57a1314f8424bb296' },
+  frames: { front: { x0: -1.0598, x1: 1.04724, y0: -0.94933, y1: 1.23 }, back: { x0: -0.59839, x1: 0.59895, y0: -0.94933, y1: 1.23 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const POLO_UNISEX_LONG_PILOT = authored({
+  shade: true, id: 'vfrb.polo-unisex-long-meshy.pilot01', dir: 'polo-unisex-long-meshy-pilot01', garment: /^polo shirt$/i, slug: 'polo-shirt-unisex-long', sleeve: 'Long', fits: ['unisex'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: '44d945bee431f63769f2325e7c358934b6d6d152128e961a7b57a24ab1a956c9', manifest: '897665afa8c32a9b69fc02c159fc3982a4f615d7ea9b3a41b0d42af03e21b230', front: 'e0fc90ef36f46b61f497db1930e1587b4babd7b59f9cf934f5e08ac48505c8b6', back: 'a457a85b52b798dabad2b46b850e137b6c98e136dc98c859ce7cfe3b008bea60' },
+  frames: { front: { x0: -0.99158, x1: 0.96706, y0: -0.95, y1: 1.19965 }, back: { x0: -0.5803, x1: 0.59303, y0: -0.95, y1: 1.19965 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const BUTTONDOWN_UNISEX_SHORT_PILOT = authored({
+  shade: true, id: 'vfrb.buttondown-unisex-short-meshy.pilot01', dir: 'buttondown-unisex-short-meshy-pilot01', garment: /^button.?down$/i, slug: 'button-down-unisex-short', sleeve: 'Short', fits: ['unisex'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: '365b4ffe7fc7013f03b8c89c7f127d4841ea0b39f9b676b6fe7f2acf98b18d6c', manifest: 'df717098361cb50766da90e2145ec0dd66dae0d51c85c0eef2c63b93be3e15a8', front: '79fe88b7f98409beb4a332a74c25f959ca1e68c560d6937168452483c008295a', back: '378a2f357f3573654dbae2fc0facfa4c7f4f90bd90552b58b409df8f10d355e0' },
+  frames: { front: { x0: -1.06523, x1: 1.02011, y0: -0.95, y1: 1.25965 }, back: { x0: -0.58764, x1: 0.60129, y0: -0.95, y1: 1.25965 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const BUTTONDOWN_UNISEX_LONG_PILOT = authored({
+  shade: true, id: 'vfrb.buttondown-unisex-long-meshy.pilot01', dir: 'buttondown-unisex-long-meshy-pilot01', garment: /^button.?down$/i, slug: 'button-down-unisex-long', sleeve: 'Long', fits: ['unisex'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: 'b3aba067153b76062f8595a498bf60fabf327b7d7f871b2a9d9778c9b93f0289', manifest: '0d2d095cf6c8e908383beb13b0117b24b017d92be45781a438fd22affcdf7ec7', front: 'f0e0df313d34c86bb310e0607d6f5603ff1375d86f0a12a0f1961525e9c45b46', back: 'b6c45ce318130e08e770e44d4c744c6e69212bce8c66ad52c468de733ceb52ef' },
+  frames: { front: { x0: -1.03906, x1: 1.01042, y0: -0.94959, y1: 1.15 }, back: { x0: -0.57045, x1: 0.57288, y0: -0.94933, y1: 1.15 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const BUTTONDOWN_FEMALE_SHORT_PILOT = authored({
+  shade: true, id: 'vfrb.buttondown-female-short-meshy.pilot01', dir: 'buttondown-female-short-meshy-pilot01', garment: /^button.?down$/i, slug: 'button-down-female-short', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: '5adc9772cd93a9be205951695affaa961f96d3329d8627e97f26018d16241792', manifest: '17cd969bb1dfdd37d02a8ab21b345cd6bccede48ec076575095d7c0bc15186ef', front: '4bdb22c0940bf16b57d1b78df55d7b9f3e2bb81abc7ab69500ee07486b31a3e9', back: '1b6ada2c144b8cc3dcb9b97d84c6e79c1cec292e10e470dc497dd8c310bb1382' },
+  frames: { front: { x0: -1.05584, x1: 1.05159, y0: -0.95, y1: 1.285 }, back: { x0: -0.57467, x1: 0.57533, y0: -0.95, y1: 1.285 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const MANDARIN_BLOUSE_SHORT_PILOT = authored({
+  shade: true, id: 'vfrb.mandarin-blouse-short-meshy.pilot01', dir: 'mandarin-blouse-short-meshy-pilot01', garment: /^mandarin blouse$/i, slug: 'mandarin-blouse-short', sleeve: 'Short', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: '8e4539bcfafbf0afc495d09d27fbb72a89bf4f88d71bbab1e481601b3b39234b', manifest: '373ca1cb4bcde406bedcf1310e1edcc3769d2a40e0960ee5df77ba7ba587d781', front: '42d2aadacfa4cff40b815c1574d5357416eac4c21ac6fdd78303b5ede0ae98f5', back: '464c505cc33a24551944b92856b3c134c07039ac5f0bca4f1f85ea510947e9e3' },
+  frames: { front: { x0: -1.09329, x1: 1.08946, y0: -0.95, y1: 1.17977 }, back: { x0: -0.63276, x1: 0.63272, y0: -0.95, y1: 1.17977 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const MANDARIN_BLOUSE_LONG_PILOT = authored({
+  shade: true, id: 'vfrb.mandarin-blouse-long-meshy.pilot01', dir: 'mandarin-blouse-long-meshy-pilot01', garment: /^mandarin blouse$/i, slug: 'mandarin-blouse-long', sleeve: 'Long', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'collar is a neck-area cut; buttons and closures stay part of the body'],
+  sha: { glb: 'aad0ef8f605e22844a9baad7aa8d0ab216fb6c0a56a904ce21c1771c9f3a7748', manifest: '306f0b7499140dec4b290fbb7d37cf3d5c1df43c90a60ea2cfe1e23483683570', front: '839211d0b25db4d6cdd41126e1053ae570a75a35ada65a0bfe68436fd37b9cb2', back: '992ab877d373517b04c7f6ae9634c8a6818e7b500003a1f27b7fe7bfe0082cd0' },
+  frames: { front: { x0: -0.99785, x1: 0.99998, y0: -0.94956, y1: 1.14493 }, back: { x0: -0.61714, x1: 0.61699, y0: -0.94995, y1: 1.14493 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const SHIFT_DRESS_PILOT = authored({
+  shade: true, id: 'vfrb.shift-dress-belted-meshy.pilot01', dir: 'shift-dress-belted-meshy-pilot01', garment: /^belted shift dress$/i, slug: 'belted-shift-dress', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'belt, neckline and flower detail stay part of the body'],
+  sha: { glb: 'bbe03573cffeb43e407124aa9462849c8eaf28c1033d7e69809ad395e32d0286', manifest: 'eb5912b5b1c60d724c56e477b7024e5338e2b4ee3d4974300658aea064691da2', front: 'd9eb8243949bac15319b760cbafb2de07599f3f0d923f81e40964ad5219c647d', back: 'ac8b2d7202766a8be579e1e072d88646fd0f5defb1c6525f1e4999f787eda8b6' },
+  frames: { front: { x0: -0.69198, x1: 0.59499, y0: -0.95014, y1: 0.94986 }, back: { x0: -0.35548, x1: 0.35719, y0: -0.95014, y1: 0.94986 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
 const MANDARIN_SHORT_FEMALE_PILOT = authored({
   shade: true, id: 'vfrb.mandarin-short-female-meshy.pilot01', dir: 'mandarin-short-female-meshy-pilot01', garment: /^mandarin collar$/i, slug: 'mandarin-collar-female', sleeve: 'Short', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the cap sleeve is short; the band collar is cut from the same mesh at its seam'],
@@ -356,7 +412,7 @@ export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_
 { ...tee('long', ['unisex', 'male', 'female'], {
   glb: '3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc', manifest: '4aa1720376908447e47413312ea95f545a6fa340f8412c146f8b57a67a621624',
   front: '55a495e34b17abe620a3d0b5f929cd515c7c02375082f35ec90f07db27a8d0f8', back: '0ecd56b6fb45feb15fdb4dc5fe365a9c4d6012a7caaef99205d82fd97b620210',
-}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, POLO_FEMALE_LONG_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, LABCOVERALL_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, NOTCHJACKET_PILOT, PEPLUM_PILOT, PANTSUIT_PILOT, CREASED_PILOT, PENCILSKIRT_PILOT, MANDARIN_SHORT_MALE_PILOT, MANDARIN_LONG_MALE_PILOT, BARONG_LONG_MALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
+}, 1.2545, [1.912, 1.644, 0.471]), slug: 'round-neck', garment: /^round.?neck$/i, sleeve: 'Long' }, POLO_PILOT, POLO_MALE_PILOT, POLO_FEMALE_PILOT, POLO_FEMALE_LONG_PILOT, POLO_MALE_LONG_PILOT, POLO_UNISEX_LONG_PILOT, BUTTONDOWN_UNISEX_SHORT_PILOT, BUTTONDOWN_UNISEX_LONG_PILOT, BUTTONDOWN_FEMALE_SHORT_PILOT, MANDARIN_BLOUSE_SHORT_PILOT, MANDARIN_BLOUSE_LONG_PILOT, SHIFT_DRESS_PILOT, MANDARIN_SHORT_FEMALE_PILOT, ROUNDNECK_SHORT_FEMALE_PILOT, BUTTONDOWN_LONG_FEMALE_PILOT, DRESS_BIR_PILOT, LABCOVERALL_PILOT, DRESS_MATERNITY_PILOT, BARONG_MALE_PILOT, TWOTONE_MALE_PILOT, SLACKS_MALE_PILOT, JACK_MALE_PILOT, ASYMBLOUSE_FEMALE_PILOT, NOTCHJACKET_PILOT, PEPLUM_PILOT, PANTSUIT_PILOT, CREASED_PILOT, PENCILSKIRT_PILOT, MANDARIN_SHORT_MALE_PILOT, MANDARIN_LONG_MALE_PILOT, BARONG_LONG_MALE_PILOT, BLOUSE_PILOT, COLLARLESS_PILOT, SCRUB_3Q_PILOT, BLAZER_LONG_PILOT, BLAZER_3Q_PILOT, COLLARLESS_LONG_PILOT, LABCOAT_PILOT, PANTS_PILOT, SHORTS_PILOT, SKIRT_SCHOOL_PILOT, JOGGER_PILOT, SKIRT_PILOT];
 
 // Sleeve styles that open the flat-panel editor with matching 3D for this garment.
 export const bakedSleevesFor = (garment: string, allowPending = pilotEnabled()): string[] =>
