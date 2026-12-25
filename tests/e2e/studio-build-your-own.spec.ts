@@ -51,3 +51,46 @@ for (const [closure, pocket, sent] of [['None', 'None', 'none'], ['1 button', 'C
     await page.screenshot({ path: `test-results/byo-${sent}.png` });
   });
 }
+
+test('reset returns the shape to its starting choices', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBuilder(page);
+  const front = page.getByRole('radiogroup', { name: 'Front closure' }), reset = page.getByRole('button', { name: 'Reset shape' });
+  await expect(reset).toBeDisabled();
+  await front.getByRole('radio', { name: 'Zipper', exact: true }).click();
+  await reset.click();
+  await expect(front.getByRole('radio', { checked: true })).toHaveText('Auto');
+  await expect(reset).toBeDisabled();
+});
+
+test('every part colour on the custom top comes back after reopening', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const colors = { body: '#aa0000', collar: '#00aa00', sleeve: '#0000aa', pocket: '#aaaa00', tipping: '#00aaaa' };
+  await page.addInitScript(c => localStorage.setItem('ds_themes:1', JSON.stringify([{ id: 'a', name: 'Five', garment: 'Custom Top', colors: c }])), colors);
+  const saved = await openBuilder(page);
+  await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();
+  await page.getByRole('button', { name: 'Uniform themes' }).first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Apply colours' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /^Save/ }).first().click();
+  await expect.poll(() => saved.length).toBeGreaterThan(0);
+  expect(saved.at(-1).studio_config.colors).toMatchObject(colors);
+  await page.route('**/api/customer/drafts/latest', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ draft: { draft_id: 1, ...saved.at(-1) } }) }));
+  await page.reload();
+  await page.getByRole('button', { name: /resume|continue|restore/i }).first().click({ timeout: 5000 }).catch(() => {});
+  await expect(page.getByText('Custom Top').first()).toBeVisible();
+  const before = saved.length;
+  await page.getByRole('button', { name: /^Save/ }).first().click();
+  await expect.poll(() => saved.length).toBeGreaterThan(before);
+  expect(saved.at(-1).studio_config.colors).toMatchObject(colors);
+});
+
+for (const [w, h] of [[1024, 768], [820, 1100], [390, 844]]) {
+  test(`build-your-own controls fit at ${w}px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await openBuilder(page);
+    await expect(page.getByRole('radiogroup', { name: 'Front closure' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: `test-results/byo-${w}.png` });
+  });
+}

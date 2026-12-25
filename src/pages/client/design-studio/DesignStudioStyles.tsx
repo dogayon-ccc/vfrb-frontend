@@ -120,6 +120,18 @@ export default function DesignStudioStyles() {
       .ds-rail-txt strong{font-size:15px;font-weight:700;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:break-word;}
       .ds-rail-acts{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
       .ds-rail-acts .ds-btn{width:100%;min-height:44px;justify-content:center;}
+      .ds-theme-save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;}
+      .ds-theme-save label{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;}
+      .ds-theme-save input{min-height:44px;padding:0 12px;border:1px solid var(--cx-line-strong);border-radius:8px;font:400 16px var(--cx-sans);background:var(--cx-card);color:var(--cx-ink);}
+      .ds-theme-save .ds-btn,.ds-theme-acts .ds-btn{min-height:44px;}
+      .ds-theme-note{margin:8px 0;font-size:13px;color:var(--cx-ink-2);}
+      .ds-theme-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
+      .ds-theme-list li{padding-top:12px;border-top:1px solid var(--cx-line);}
+      .ds-theme-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;}
+      .ds-theme-head strong{font-size:15px;overflow-wrap:anywhere;}
+      .ds-theme-dots{display:flex;gap:4px;margin-left:auto;}
+      .ds-theme-dots i{width:18px;height:18px;border-radius:50%;border:1px solid var(--cx-line-strong);}
+      .ds-theme-acts{display:flex;flex-wrap:wrap;gap:8px;}
       .ds-rail-note{margin:0;font-size:13px;line-height:1.4;color:var(--cx-ink-2);}
       .ds-rail-note[data-sheet]{padding:12px 16px 0;}
       /* Docked layers (desktop): fills the column under the pieces and scrolls on its own; the shortcut card sits at the foot */
@@ -450,6 +462,7 @@ export default function DesignStudioStyles() {
       .ds-pick-pair h3,.ds-pick-subh{margin:0 0 4px;font-size:13px;font-weight:800;}
       .ds-pick-subh{margin:8px 0 8px;}
       .ds-pick-pairnote{margin:4px 0 12px;}
+      .ds-modal .ds-pick-pair .ds-note{color:var(--cx-ink);}
       .ds-trace-slot{position:absolute;inset:0;pointer-events:none;}
       .ds-trace{position:absolute;max-width:none;pointer-events:none;user-select:none;object-fit:contain;}
       .ds-trace[data-over]{z-index:3;mix-blend-mode:multiply;}
@@ -465,6 +478,8 @@ export default function DesignStudioStyles() {
       .ds-byo-check{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;font-size:13px;font-weight:600;cursor:pointer;}
       .ds-byo-check input{width:18px;height:18px;accent-color:var(--teal);}
       .ds-byo-note{margin:8px 16px 0;}
+      .ds-byo .ds-byo-reset{justify-self:start;min-height:44px;}
+      .ds-byo .ds-byo-reset:disabled{opacity:.5;cursor:default;}
       .ds-byo-stage,.ds-byo-side{display:grid;justify-items:center;gap:8px;width:100%;min-width:0;}
       .ds-byo-stage .ds-pick-img{width:min(260px,64vw);}
       .ds-byo-stage .ds-pick-img svg{width:100%;height:auto;max-height:100%;}
@@ -1537,6 +1552,7 @@ export default function DesignStudioStyles() {
         .ds-rail-acts .ds-btn:not(.ds-piece-add):not([aria-pressed]),.ds-rail-note{display:none;}
         .ds-rail .ds-rail-acts .ds-btn[aria-pressed]{padding:6px 2px;min-height:44px;font-size:12px;line-height:1.2;white-space:normal;text-align:center;}
         .ds-rail .ds-rail-acts .ds-switch{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;font-size:12px;line-height:1.2;text-align:center;}
+        .ds-rail .ds-rail-acts .ds-btn.ds-theme-open{display:flex;justify-content:center;width:100%;min-height:44px;padding:6px 2px;font-size:12px;}
         .ds-rail .ds-piece-add{width:44px;min-height:44px;padding:0;justify-content:center;}
         .ds-rail .ds-piece-add>span:not(.ds-piece-add-plus){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
         .ds-rail-acts{align-items:center;}

@@ -15,11 +15,8 @@ async function openScrubTop(page: Page) {
   await page.getByText('Build from scratch').first().click();
   await page.locator('button:visible', { hasText: /medical/i }).first().click();
   await page.locator('button', { hasText: /Scrub Top/i }).first().click();
-  await page.locator('button:visible', { hasText: /^Women$/ }).first().click(); // Women 3/4 has a 3D model, so Split view is available
-  await page.waitForTimeout(400);
-  const sw = page.locator('button:visible', { hasText: 'Switch to it' }); // only in a pilot build, where the panel editor owns this fit
-  if (await sw.count()) { await sw.first().click(); await page.waitForTimeout(2500); }
-  const three4 = page.locator('button:visible', { hasText: '3/4 sleeve' }); if (await three4.count()) await three4.first().click();
+  const women = page.locator('button:visible', { hasText: /^Women$/ }); // the picker asks only when the build offers a choice of fit
+  if (await women.count()) await women.first().click();
   await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();
   await page.getByRole('button', { name: /Skip tour/ }).click({ timeout: 5000 }).catch(() => {});
   await expect(page.locator('canvas.lower-canvas')).toBeVisible();

@@ -531,11 +531,11 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
   );
   return (
     <>
-      {head(legend, side)}
+      {head(legend, pairing ? null : side)}
       <div className="ds-pick-main">
       {extra}
-      {pairing && <PairSection cfg={cfg} onPair={setPairFam}/>}
-      {pairing && <h3 className="ds-pick-subh">Or replace your garment</h3>}
+      {/* Pairing leads: the filters narrow the replace list only, so they sit under it instead of pushing it off screen. */}
+      {pairing && <><PairSection cfg={cfg} onPair={setPairFam}/><h3 className="ds-pick-subh">Or replace your garment</h3>{side}</>}
       <ResultsBar count={families.length} noun="template" layout={view} setLayout={setView} modes={[['grid', 'Grid'], ['list', 'List'], ['carousel', 'Carousel']]}/>
       {view === 'carousel' && families.length > 0 ? (
         <GarmentCarousel families={families} index={carIdx} setIndex={setCarIdx} colour={colour} setColour={setColour}

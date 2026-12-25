@@ -1,4 +1,4 @@
-# Account 7 handoff, 2026-12-24
+# Account 7 handoff, 2026-12-25
 
 ## Account 1 (panel editor and picker)
 - `pilotStudio.css`: `button:hover` outranked `[aria-pressed="true"]` in the embedded editor, leaving dark text on a dark bar.
@@ -25,3 +25,12 @@
 ## Limits
 - Buttons, zippers and pockets on baked models are part of the body mesh. Their count cannot change in 3D.
 - Build-your-own is a 2D sketch with no 3D.
+
+## Added 2026-12-25
+- Uniform themes (`uniformThemes.ts`, `ThemeDrawer.tsx`): named colour schemes in `localStorage` under `ds_themes:<user id>`, max 20. Frontend only.
+- Account 1: `GarmentPicker.tsx` now puts "Pair with your …" above the filters (they pushed it off screen).
+- Account 6: themes hold a name, garment and colours, are keyed per account and are not cleared on logout. Say if they should be.
+- Account 3: `work/account-3-customer-portal-polish` is 8 commits ahead and merges with this branch without conflicts (`git merge-tree`, not tested together).
+- Side-view gaps at sleeve openings (scrub tops, short mandarin blouse, belted shift dress) are identical in the source GLBs.
+- Browser tests: the `studio-*` pilot specs need a pilot build; `studio-viewport.spec.ts` needs a normal build. `public.spec.ts` needs `@axe-core/playwright`, which is not in `package.json`.
+- Build-your-own has a "Reset shape" button.

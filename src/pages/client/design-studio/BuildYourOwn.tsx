@@ -40,6 +40,7 @@ export function CustomControls({ garment, spec, sleeve, onSpec, onSleeve }: any)
   const set = patch => onSpec(normalizeCustom({ ...s, ...patch }, garment));
   // A rebuilt family keeps its own construction (fixed keys) and offers only the sleeves it is made with.
   const fam = PARAM_FAMILIES[garment], sleeves = fam?.sleeves ? CUSTOM_SLEEVES.filter(([id]) => fam.sleeves.includes(id)) : CUSTOM_SLEEVES;
+  const start = normalizeCustom(null, garment), changed = JSON.stringify(s) !== JSON.stringify(start);
   return (
     <div className="ds-byo">
       {kind === 'top' && (<>
@@ -80,6 +81,7 @@ export function CustomControls({ garment, spec, sleeve, onSpec, onSleeve }: any)
         </div>
       </>)}
       {kind === 'skirt' && <Slider label="Length" value={s.length} range={sl.length} ends={['Mini', 'Maxi']} onPick={v => set({ length: v })}/>}
+      <button type="button" className="ds-chip ds-byo-reset" disabled={!changed} onClick={() => onSpec(start)}>Reset shape</button>
     </div>
   );
 }

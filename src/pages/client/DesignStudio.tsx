@@ -68,6 +68,8 @@ import { describeDetails } from './design-studio/garmentDetails';
 import { describePockets } from './design-studio/pocketTools';
 import { describeCustom, isCustom, isParametric, CUSTOM_TOP } from './design-studio/customGarment';
 import { readTrace, writeTrace, normalizeTrace } from './design-studio/traceGuide';
+import ThemeDrawer from './design-studio/ThemeDrawer';
+import { themeColors } from './design-studio/uniformThemes';
 import { DEFAULT_PIECE, ROLE_LABEL, otherRole, normalizeSet, withSet, mirrorStyle, mirrorOverlay, orderQueue, remainingPiece } from './design-studio/uniformSet';
 import PiecesRail, { PieceActions, addPieceLabel } from './design-studio/PiecesRail';
 import StudioHelp from './design-studio/StudioHelp';
@@ -761,7 +763,23 @@ export default function DesignStudio() {
   // StudioHelp: null | 'tour' | 'keys' | 'howto' | 'tut:<id>'; ?help=howto (Settings > Help) opens the guide list.
   const [help, setHelp] = useState(() => (new URLSearchParams(location.search).get('help') === 'howto' ? 'howto' : null));
 
-  const pieceProps = { cfg: railCfg, uset, onSwitch: switchPiece, onStart: startSet, applyBoth, onApplyBoth: setApplyBoth,
+  // Uniform themes: colours go onto mapped zones only; opening a garment is refused while flat-panel artwork would be stranded.
+  const [themesOpen, setThemesOpen] = useState(false);
+  const themeOnto = (snap, theme) => ({ ...mirrorStyle(snap, { ...theme, colors: {} }, zonesFor(snap.garment, snap.sleeve ?? null, snap.fit ?? null), !assetFor(snap.garment, snap.sleeve, 'front', snap.fit)),
+    colors: themeColors(snap.colors, theme.colors) });
+  const applyTheme = (theme) => setCfg(c => themeOnto(c, theme));
+  const applyThemeBoth = (theme) => {
+    const other = uset && otherRole(uset.active), snap = uset?.pieces[other];
+    mirrorKey.current = null; // the colour change below is this action, not an edit to mirror a second time
+    applyTheme(theme);
+    if (snap?.garment) setUset(u => (u ? { ...u, pieces: { ...u.pieces, [other]: themeOnto(snap, theme) } } : u));
+  };
+  const openTheme = (theme) => {
+    if (theme.garment !== cfg.garment && panelArtRef.current) { flashError('Delete the text and logos on the flat pieces first. They cannot move to another garment.'); return false; }
+    setCfg(c => themeOnto(applyGarment(c, theme.garment, { ...(theme.category ? { category: theme.category } : {}), sleeve: theme.sleeve, fit: theme.fit, ...(theme.custom ? { custom: theme.custom } : {}) }), theme));
+    return true;
+  };
+  const pieceProps = { onThemes: locked || colorOnly ? null : () => setThemesOpen(true), cfg: railCfg, uset, onSwitch: switchPiece, onStart: startSet, applyBoth, onApplyBoth: setApplyBoth,
     canSet: !!railCompanion, setView: viewMode === '2d', showSet: showSet && viewMode === '2d', onShowSet: setShowSet };
   // Phones: stage actions that left the stage go in the top bar's ⋯ menu.
   const fullRef = useRef(null);
@@ -771,6 +789,7 @@ export default function DesignStudio() {
       disabled: face !== 'back' && !hasBackView(cfg.garment, cfg.sleeve, cfg.fit) },
     { label: 'Full screen', onClick: () => fullRef.current?.() },
     addLabel && { label: addLabel, onClick: startSet },
+    cfg.garment && !locked && !colorOnly && { label: 'Uniform themes', onClick: () => setThemesOpen(true) },
   ];
 
   // ── Account draft write — the one payload for manual Save, autosave and Order ──
@@ -1292,6 +1311,8 @@ export default function DesignStudio() {
                   artRefused={artRefused} artChecking={artChecking}
                   artScope={artScope} onArtScope={uset ? null : setArtScope}/>}/>} setViewMode={setViewMode}
               viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>)}/>
+
+        {themesOpen && <ThemeDrawer cfg={cfg} uset={uset} onApply={applyTheme} onApplyBoth={applyThemeBoth} onOpen={openTheme} onClose={() => setThemesOpen(false)}/>}
 
         <StudioHelp mode={help} setMode={setHelp} ready={!!cfg.garment && !locked && !initFailed && !showInspo && !showShowcase}/>
 
