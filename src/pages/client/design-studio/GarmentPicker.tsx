@@ -311,8 +311,8 @@ function TemplateImage({ fam, cfg, pick = {} }: any) {
   const r = applyGarment(cfg, fam.id, pick);
   const base = BASE_PATHS[fam.id] ?? BASE_PATHS['Polo Shirt'];
   const sketch = <><GarmentThumb paths={getGarmentPaths(fam.id, r.sleeve ?? 'Short')} colors={cfg.colors} size={96}/><span className="ds-sketch">Sketch</span></>;
-  if (base.shade) return <><img src={base.shade.front} alt="" decoding="async" draggable={false}/><span className="ds-sketch">From model</span></>;
   const asset = uvBakedAssetFor(fam.id, r.sleeve ?? null, r.fit ?? pick.fit ?? null);
+  if (!asset && base.shade) return <><img src={base.shade.front} alt="" decoding="async" draggable={false}/><span className="ds-sketch">From model</span></>;
   return asset ? <><PanelThumb asset={asset} colors={cfg.colors} fallback={sketch}/><span className="ds-sketch">Flat panels</span></> : sketch;
 }
 // A card opens the first style that has a flat-panel editor, so its thumbnail shows that one.

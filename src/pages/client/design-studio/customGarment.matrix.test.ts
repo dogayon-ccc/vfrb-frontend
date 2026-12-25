@@ -1,6 +1,6 @@
 // Every build-your-own top choice, at both slider ends: the sketch draws, and pockets and buttons stay on the garment.
 import { describe, expect, it } from 'vitest';
-import { CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, NECKLINES, CLOSURES, POCKETS, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, normalizeCustom, topOptions } from './customGarment';
+import { CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, NECKLINES, CLOSURES, POCKETS, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, WAISTS, FLIES, BOTTOM_POCKETS, SKIRT_CLOSURES, SKIRT_POCKETS, describeCustom, normalizeCustom, topOptions } from './customGarment';
 import { customPaths } from './garmentPaths';
 
 const ends = [0, 100];
@@ -27,5 +27,14 @@ describe('build-your-own matrix', () => {
     for (const [style] of BOTTOM_STYLES) for (const length of ends) for (const rise of ends)
       expect(drawn(customPaths(CUSTOM_BOTTOM, { style, length, rise, cuffs: true, drawstring: true }))).not.toMatch(/NaN|undefined|^$/);
     for (const length of ends) expect(drawn(customPaths(CUSTOM_SKIRT, { length }))).not.toMatch(/NaN|undefined|^$/);
+  });
+  it('draws every waist, closure and pocket choice on trousers and skirts, and keeps it in the summary', () => {
+    const opt = (l: any[]) => ['', ...l.map(([id]) => id)];
+    for (const [style] of BOTTOM_STYLES) for (const waist of opt(WAISTS)) for (const closure of opt(FLIES)) for (const pocket of opt(BOTTOM_POCKETS)) for (const length of ends)
+      expect(drawn(customPaths(CUSTOM_BOTTOM, { style, waist, closure, pocket, length }))).not.toMatch(/NaN|undefined|Infinity/);
+    for (const waist of opt(WAISTS)) for (const closure of opt(SKIRT_CLOSURES)) for (const pocket of opt(SKIRT_POCKETS)) for (const length of ends)
+      expect(drawn(customPaths(CUSTOM_SKIRT, { waist, closure, pocket, length }))).not.toMatch(/NaN|undefined|Infinity/);
+    expect(describeCustom(CUSTOM_BOTTOM, { waist: 'garter', pocket: 'cargo' })).toEqual(expect.arrayContaining(['Waist: Garter (elastic)', 'Pockets: Cargo']));
+    expect(normalizeCustom({ length: 50 }, CUSTOM_SKIRT)).toEqual({ length: 50 });
   });
 });

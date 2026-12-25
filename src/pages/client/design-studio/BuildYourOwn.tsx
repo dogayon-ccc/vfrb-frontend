@@ -1,6 +1,6 @@
 // Build-your-own controls: the shape choices for a custom top, trousers or skirt (customGarment.js). Used by the picker's first
 // Scratch card and by the Garment panel once the custom garment is open, so a saved design can be reopened and refined.
-import { kindOf, normalizeCustom, NECKLINES, CLOSURES, POCKETS, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, SLIDERS, CUSTOM_3D_NOTE, PARAM_FAMILIES } from './customGarment';
+import { kindOf, normalizeCustom, NECKLINES, CLOSURES, POCKETS, CUSTOM_SLEEVES, HEMS, BOTTOM_STYLES, WAISTS, FLIES, BOTTOM_POCKETS, SKIRT_CLOSURES, SKIRT_POCKETS, SLIDERS, CUSTOM_3D_NOTE, PARAM_FAMILIES } from './customGarment';
 
 function Seg({ label, items, value, onPick }: any) {
   return (
@@ -68,6 +68,9 @@ export function CustomControls({ garment, spec, sleeve, onSpec, onSleeve }: any)
             <Check label="Drawstring" checked={s.drawstring} onPick={v => set({ drawstring: v })}/>
           </div>
         )}
+        <Seg label="Waist" items={[['', 'Band'], ...WAISTS]} value={s.waist ?? ''} onPick={v => set({ waist: v })}/>
+        <Seg label="Front closure" items={[['', 'Auto'], ...FLIES]} value={s.closure ?? ''} onPick={v => set({ closure: v })}/>
+        <Seg label="Pockets" items={[['', 'Auto'], ...BOTTOM_POCKETS]} value={s.pocket ?? ''} onPick={v => set({ pocket: v })}/>
       </>)}
       {kind === 'tailored' && (<>
         <Slider label="Length" value={s.length} range={sl.length} ends={['Ankle', 'Full length']} onPick={v => set({ length: v })}/>
@@ -81,6 +84,11 @@ export function CustomControls({ garment, spec, sleeve, onSpec, onSleeve }: any)
         </div>
       </>)}
       {kind === 'skirt' && <Slider label="Length" value={s.length} range={sl.length} ends={['Mini', 'Maxi']} onPick={v => set({ length: v })}/>}
+      {kind === 'skirt' && !fam && (<>
+        <Seg label="Waist" items={[['', 'Band'], ...WAISTS]} value={s.waist ?? ''} onPick={v => set({ waist: v })}/>
+        <Seg label="Front closure" items={[['', 'Back zip'], ...SKIRT_CLOSURES]} value={s.closure ?? ''} onPick={v => set({ closure: v })}/>
+        <Seg label="Pockets" items={[['', 'None'], ...SKIRT_POCKETS]} value={s.pocket ?? ''} onPick={v => set({ pocket: v })}/>
+      </>)}
       <button type="button" className="ds-chip ds-byo-reset" disabled={!changed} onClick={() => onSpec(start)}>Reset shape</button>
     </div>
   );

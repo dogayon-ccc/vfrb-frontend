@@ -55,10 +55,17 @@ export const CUSTOM_3D_NOTE = 'Custom sketch: 2D only. No 3D model is built for 
 
 export const NECKLINES = [['v', 'V-neck'], ['round', 'Round'], ['polo', 'Polo'], ['point', 'Point collar'], ['mandarin', 'Mandarin'], ['notch', 'Notch']];
 export const CUSTOM_SLEEVES = [['Sleeveless', 'None'], ['Short', 'Short'], ['Long', 'Long']];
-export const HEMS = [['straight', 'Straight'], ['curved', 'Curved'], ['vents', 'Side vents']];
+export const HEMS = [['straight', 'Straight'], ['curved', 'Curved'], ['vents', 'Side vents'], ['garter', 'Garter']];
 // Build-your-own top extras; absent from a spec = the neckline's own closure and no pocket.
 export const CLOSURES = [['none', 'None'], ['1', '1 button'], ['2', '2 buttons'], ['3', '3 buttons'], ['zip', 'Zipper']];
-export const POCKETS = [['chest', 'Chest'], ['lower', 'Two lower']];
+export const POCKETS = [['chest', 'Chest'], ['lower', 'Two lower'], ['both', 'Chest + lower']];
+// Trouser and skirt extras; absent from a spec = the style's own waist, front and pockets.
+export const WAISTS = [['garter', 'Garter (elastic)']];
+export const FLIES = [['none', 'Pull-on'], ['zip', 'Zipper'], ['buttons', 'Buttons']];
+export const BOTTOM_POCKETS = [['none', 'None'], ['side', 'Side'], ['sideback', 'Side + back'], ['cargo', 'Cargo']];
+export const SKIRT_CLOSURES = [['buttons', 'Front buttons']];
+export const SKIRT_POCKETS = [['side', 'Side']];
+const extras = (r, lists) => Object.fromEntries(Object.entries(lists).filter(([k, list]: any) => list.some(([id]) => id === r[k])).map(([k]) => [k, r[k]]));
 export const BOTTOM_STYLES = [['straight', 'Straight'], ['jogger', 'Jogger']];
 
 // Slider ranges (whole numbers): length and fit are 0-100 % of the generator's range; rise is low (0) to high (100).
@@ -99,11 +106,12 @@ export function normalizeCustom(raw, garment) {
     }
     return { ...out, ...(fam?.fixed ?? {}) };
   }
-  if (kind === 'skirt') return { length: clampPct(r.length, s.length, d.length) };
+  if (kind === 'skirt') return { length: clampPct(r.length, s.length, d.length), ...(PARAM_FAMILIES[garment] ? {} : extras(r, { waist: WAISTS, closure: SKIRT_CLOSURES, pocket: SKIRT_POCKETS })) };
   if (kind === 'tailored') return { length: clampPct(r.length, s.length, d.length), rise: clampPct(r.rise, s.rise, d.rise), width: clampPct(r.width, s.width, d.width),
     crease: bool(r.crease, d.crease), beltLoops: bool(r.beltLoops, d.beltLoops), turnUp: bool(r.turnUp, d.turnUp) };
   const style = pick(r.style, BOTTOM_STYLES, d.style), jogger = style === 'jogger';
-  return { style, length: clampPct(r.length, s.length, d.length), rise: clampPct(r.rise, s.rise, d.rise), cuffs: jogger && r.cuffs === true, drawstring: jogger && r.drawstring === true };
+  return { style, length: clampPct(r.length, s.length, d.length), rise: clampPct(r.rise, s.rise, d.rise), cuffs: jogger && r.cuffs === true, drawstring: jogger && r.drawstring === true,
+    ...extras(r, { waist: WAISTS, closure: FLIES, pocket: BOTTOM_POCKETS }) };
 }
 
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -155,7 +163,7 @@ export function topOptions(spec) {
     point: { collar: 'point', frontDrop: 16, neckW: 26, placket: { top: 62, bottom: hemY - 4, buttons: Math.max(4, Math.round((hemY - 70) / 44)), width: 7 } },
     mandarin: { collar: 'mandarin', frontDrop: 14, neckW: 26, placket: { top: 58, bottom: hemY - 6, buttons: Math.max(3, Math.round((hemY - 70) / 48)), width: 7 } },
     notch: { collar: 'notch', neckW: 26, hpsY: 40, lapel: 60, coat: { buttons: Math.max(2, Math.round((hemY - 120) / 60)), step: 52 } } }[s.neckline];
-  return { h: hemY + 40, ...neck, ...extrasOptions(s, neck, hemY), sh: [Math.round(lerp(84, 94, f)), 64], arm: [arm, 128], hem: [half, hemY], hemCurve: s.hem === 'curved' ? 10 : 2, vents: s.hem === 'vents', waist: Math.round(lerp(10, 0, f)) };
+  return { h: hemY + 40, ...neck, ...extrasOptions(s, neck, hemY), sh: [Math.round(lerp(84, 94, f)), 64], arm: [arm, 128], hem: [half, hemY], hemCurve: s.hem === 'curved' ? 10 : 2, vents: s.hem === 'vents', garterHem: s.hem === 'garter', waist: Math.round(lerp(10, 0, f)) };
 }
 function extrasOptions(s, neck, hemY) {
   const out: any = {}, n = Number(s.closure), top = 44 + neck.frontDrop;   // 44 = generator's default shoulder height
@@ -163,8 +171,8 @@ function extrasOptions(s, neck, hemY) {
   else if (n) out.placket = { bottom: top + 14 + 22 * n, buttons: n, width: 7 };
   else if (s.closure === 'zip') out.placket = { bottom: top + 90, zip: true };
   else if (s.closure === 'none') out.placket = null;
-  if (s.pocket === 'chest') out.pocket = { x: 92, y: 130, w: 34, h: 38 };
-  if (s.pocket === 'lower') out.lowerPockets = { x0: 28, w: 48, y: hemY - 84, h: 52 };
+  if (s.pocket === 'chest' || s.pocket === 'both') out.pocket = { x: 92, y: 130, w: 34, h: 38 };
+  if (s.pocket === 'lower' || s.pocket === 'both') out.lowerPockets = { x0: 28, w: 48, y: hemY - 84, h: 52 };
   return out;
 }
 // Top options for any top: build-your-own, or a family with its own construction added (PARAM_FAMILIES opts).
@@ -175,8 +183,10 @@ export function topOptionsFor(spec, garment = CUSTOM_TOP) {
 export function bottomOptions(spec) {
   const s = normalizeCustom(spec, CUSTOM_BOTTOM), jogger = s.style === 'jogger', t = s.length / 100;
   const waistY = 28, crotchY = Math.round(lerp(150, 200, s.rise / 100)), hemY = Math.round(lerp(crotchY + 70, 400, t)), hemOut = Math.round(lerp(84, jogger ? 50 : 64, t));
-  return { h: hemY + 30, waistY, crotchY, hipY: Math.round(crotchY - 40), hemY, hemOut, hemIn: jogger ? 10 : 7, fly: !jogger, crease: !jogger, slantPockets: true,
-    cuffs: jogger && s.cuffs, drawstring: jogger && s.drawstring };
+  const garter = s.waist === 'garter', fly = s.closure ? s.closure !== 'none' : !jogger && !garter, p = s.pocket;
+  return { h: hemY + 30, waistY, crotchY, hipY: Math.round(crotchY - 40), hemY, hemOut, hemIn: jogger ? 10 : 7, fly, crease: !jogger, slantPockets: p !== 'none',
+    cuffs: jogger && s.cuffs, drawstring: jogger && s.drawstring, garter, beltLoops: !garter, zipPull: s.closure === 'zip', flyButtons: s.closure === 'buttons',
+    backPockets: p ? p === 'sideback' : fly, cargo: p === 'cargo' };
 }
 // Tailored trousers: full-length by default (length 0 = ankle), leg opening from slim to wide, always a fly, waistband button,
 // slant front pockets, back welts and back darts; crease, belt loops and turn-ups are choices.
@@ -190,7 +200,8 @@ export function tailoredOptions(spec, garment = PANTSUIT_TROUSERS) {
 export function skirtOptions(spec) {
   const s = normalizeCustom(spec, CUSTOM_SKIRT), t = s.length / 100;
   const hemY = Math.round(lerp(200, 400, t));
-  return { h: hemY + 26, hemY, hipY: Math.min(128, Math.round(hemY * 0.45)), hemX: Math.round(lerp(76, 62, t)) };
+  return { h: hemY + 26, hemY, hipY: Math.min(128, Math.round(hemY * 0.45)), hemX: Math.round(lerp(76, 62, t)),
+    garter: s.waist === 'garter', frontButtons: s.closure === 'buttons', sidePockets: s.pocket === 'side' };
 }
 
 // Customer-facing summary lines (spec sheet, admin order view).
@@ -200,8 +211,10 @@ export function describeCustom(garment, spec) {
   const label = (list, v) => list.find(([id]) => id === v)?.[1] ?? v;
   if (kindOf(garment) === 'top') return [...(s.closure ? [`Closure: ${label(CLOSURES, s.closure)}`] : []), ...(s.pocket ? [`Pockets: ${label(POCKETS, s.pocket)}`] : []), `Neckline: ${label(NECKLINES, s.neckline)}`, `Length: ${s.length}%`, `Fit: ${s.fit}% (0 slim, 100 loose)`, `Hem: ${label(HEMS, s.hem)}`,
     ...Object.entries(PARAM_FAMILIES[garment]?.extra ?? {}).map(([k, x]) => `${x.label}: ${s[k]}% (0 ${x.ends[0].toLowerCase()}, 100 ${x.ends[1].toLowerCase()})`)];
-  if (kindOf(garment) === 'skirt') return [`Length: ${s.length}%`];
+  const chosen = lists => Object.entries(lists).flatMap(([k, [name, list]]: any) => (s[k] ? [`${name}: ${label(list, s[k])}`] : []));
+  if (kindOf(garment) === 'skirt') return [`Length: ${s.length}%`, ...chosen({ waist: ['Waist', WAISTS], closure: ['Closure', SKIRT_CLOSURES], pocket: ['Pockets', SKIRT_POCKETS] })];
   if (kindOf(garment) === 'tailored') return [`Length: ${s.length}% (0 ankle, 100 full)`, `Rise: ${s.rise}% (0 low, 100 high)`, `Leg opening: ${s.width}% (0 slim, 100 wide)`,
     `Crease: ${s.crease ? 'yes' : 'no'}`, `Belt loops: ${s.beltLoops ? 'yes' : 'no'}`, `Turn-ups: ${s.turnUp ? 'yes' : 'no'}`];
-  return [`Style: ${label(BOTTOM_STYLES, s.style)}`, `Length: ${s.length}%`, `Rise: ${s.rise}% (0 low, 100 high)`, ...(s.style === 'jogger' ? [`Cuffs: ${s.cuffs ? 'yes' : 'no'}`, `Drawstring: ${s.drawstring ? 'yes' : 'no'}`] : [])];
+  return [`Style: ${label(BOTTOM_STYLES, s.style)}`, `Length: ${s.length}%`, `Rise: ${s.rise}% (0 low, 100 high)`, ...(s.style === 'jogger' ? [`Cuffs: ${s.cuffs ? 'yes' : 'no'}`, `Drawstring: ${s.drawstring ? 'yes' : 'no'}`] : []),
+    ...chosen({ waist: ['Waist', WAISTS], closure: ['Closure', FLIES], pocket: ['Pockets', BOTTOM_POCKETS] })];
 }

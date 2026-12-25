@@ -108,3 +108,25 @@
   .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-pick-frow > span:first-child { flex: 0 0 40px; }
   .ds.ds .ds-pick[data-inline] .ds-pick-facets .ds-note { display: none; }
 }
+
+/* List rows: the thumbnail stays clean; capability and kind chips sit at the row's right edge, never over the picture. */
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-img { position: static; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-card { padding-right: 148px; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-img > :is(.ds-pick-tier, .ds-sketch) { position: absolute; inset: auto 12px auto auto; max-width: 132px; border-radius: 8px; font-size: 11px; line-height: 16px; text-align: right; white-space: normal; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-img > .ds-pick-tier { top: calc(50% - 22px); }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-img > .ds-sketch { top: calc(50% + 2px); }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-byo-card .ds-pick-img svg { width: 100%; height: 100%; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-img > :is(img, svg) { position: static; inset: auto; width: 100%; height: 100%; object-fit: contain; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-panels { position: static; margin: 0; flex: none; }
+.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-card strong { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 640px) {
+  .ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-card { padding-right: 118px; gap: 10px; }
+  .ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-panels { display: none; }
+  .ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-byo-card { padding-right: 12px; }
+}
+/* Build your own: the two actions share one row, labels centred. */
+.ds.ds .ds-byo-steps ~ .ds-pick-foot { flex-direction: row; align-items: stretch; }
+.ds.ds .ds-byo-steps ~ .ds-pick-foot .ds-btn { flex: 1 1 0; width: auto; max-width: 260px; justify-content: center; text-align: center; }
+/* Carousel captions were too dim on the dark stage. */
+.ds.ds .ds-pick :is(.ds-car-colour > span, .ds-car-hero figcaption, .ds-car-hero figcaption :not(strong)) { color: var(--cx-ink-2); opacity: 1; }
+.ds.ds.ds.ds .ds-pick .ds-pick-grid[data-layout="list"] .ds-pick-panels { position: static; inset: auto; transform: none; align-self: center; }

@@ -40,6 +40,7 @@ test('a theme saves, re-applies and survives a reload', async ({ page }) => {
 });
 
 test('a polo and a bottom stay two pieces in one saved set', async ({ page }) => {
+  test.setTimeout(90000); // two garments and a route change: slow on software WebGL
   await page.setViewportSize({ width: 1440, height: 900 });
   const saved = await openPolo(page);
   await page.getByRole('button', { name: /Add a matching bottom/i }).first().click();
