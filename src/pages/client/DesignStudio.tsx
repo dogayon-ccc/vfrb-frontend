@@ -69,7 +69,7 @@ import { describePockets } from './design-studio/pocketTools';
 import { describeCustom, isCustom, isParametric, CUSTOM_TOP } from './design-studio/customGarment';
 import { readTrace, writeTrace, normalizeTrace } from './design-studio/traceGuide';
 import ThemeDrawer from './design-studio/ThemeDrawer';
-import { themeColors } from './design-studio/uniformThemes';
+import { themeColors, variantColors } from './design-studio/uniformThemes';
 import { DEFAULT_PIECE, ROLE_LABEL, otherRole, normalizeSet, withSet, mirrorStyle, mirrorOverlay, orderQueue, remainingPiece } from './design-studio/uniformSet';
 import PiecesRail, { PieceActions, addPieceLabel } from './design-studio/PiecesRail';
 import StudioHelp from './design-studio/StudioHelp';
@@ -774,6 +774,12 @@ export default function DesignStudio() {
     applyTheme(theme);
     if (snap?.garment) setUset(u => (u ? { ...u, pieces: { ...u.pieces, [other]: themeOnto(snap, theme) } } : u));
   };
+  // Design variants recolour parts of the current garment; "both" repeats it on the set's other piece with that piece's own main colour.
+  const applyVariant = (keys, accent, both) => {
+    const recolour = (s) => ({ ...s, colors: variantColors(s.colors, keys, accent) });
+    if (both && uset) { mirrorKey.current = null; setUset(u => { const o = u && otherRole(u.active), snap = u?.pieces[o]; return snap?.garment ? { ...u, pieces: { ...u.pieces, [o]: recolour(snap) } } : u; }); }
+    setCfg(recolour);
+  };
   const openTheme = (theme) => {
     if (theme.garment !== cfg.garment && panelArtRef.current) { flashError('Delete the text and logos on the flat pieces first. They cannot move to another garment.'); return false; }
     setCfg(c => themeOnto(applyGarment(c, theme.garment, { ...(theme.category ? { category: theme.category } : {}), sleeve: theme.sleeve, fit: theme.fit, ...(theme.custom ? { custom: theme.custom } : {}) }), theme));
@@ -1312,7 +1318,7 @@ export default function DesignStudio() {
                   artScope={artScope} onArtScope={uset ? null : setArtScope}/>}/>} setViewMode={setViewMode}
               viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>)}/>
 
-        {themesOpen && <ThemeDrawer cfg={cfg} uset={uset} onApply={applyTheme} onApplyBoth={applyThemeBoth} onOpen={openTheme} onClose={() => setThemesOpen(false)}/>}
+        {themesOpen && <ThemeDrawer cfg={cfg} uset={uset} onVariant={applyVariant} onApply={applyTheme} onApplyBoth={applyThemeBoth} onOpen={openTheme} onClose={() => setThemesOpen(false)}/>}
 
         <StudioHelp mode={help} setMode={setHelp} ready={!!cfg.garment && !locked && !initFailed && !showInspo && !showShowcase}/>
 

@@ -120,6 +120,20 @@ export default function DesignStudioStyles() {
       .ds-rail-txt strong{font-size:15px;font-weight:700;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:break-word;}
       .ds-rail-acts{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
       .ds-rail-acts .ds-btn{width:100%;min-height:44px;justify-content:center;}
+      .ds-variants h3,.ds-variant-saved{margin:0 0 4px;font-size:15px;}
+      .ds-variant-saved{margin:16px 0 8px;}
+      .ds-variants h4{margin:12px 0 6px;font-size:13px;color:var(--cx-ink-2);}
+      .ds-variant-accents{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+      .ds-variant-accents button,.ds-variant-accents input{width:44px;height:44px;padding:0;border:1px solid var(--cx-line-strong);border-radius:50%;cursor:pointer;}
+      .ds-variant-accents button[aria-pressed="true"]{outline:3px solid var(--cx-ink);outline-offset:2px;}
+      .ds-variant-accents input{border-radius:8px;}
+      .ds-variant-both{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;}
+      .ds-variant-groups{display:flex;flex-wrap:wrap;gap:0 16px;}
+      .ds-variant-grid{display:flex;flex-wrap:wrap;gap:8px;}
+      .ds-variant-grid button{width:112px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid var(--cx-line);border-radius:8px;background:var(--cx-card);color:var(--cx-ink);font:600 12px var(--cx-sans);cursor:pointer;}
+      .ds-variant-grid button:hover{border-color:var(--cx-ink);}
+      .ds-variant-img{display:grid;place-items:center;width:100%;height:110px;background:#eef1f0;border-radius:6px;overflow:hidden;}
+      .ds-variant-img>*{max-width:100%;max-height:100%;object-fit:contain;}
       .ds-theme-save{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;}
       .ds-theme-save label{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;}
       .ds-theme-save input{min-height:44px;padding:0 12px;border:1px solid var(--cx-line-strong);border-radius:8px;font:400 16px var(--cx-sans);background:var(--cx-card);color:var(--cx-ink);}

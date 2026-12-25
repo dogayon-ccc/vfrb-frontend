@@ -22,7 +22,8 @@ export function encodePng(W, H, ga) {
 }
 
 // tris: [{ xy: [[x,y]x3] (panel-mapped), n: [[nx,ny,nz]x3] (viewer frame), z: [d,d,d] (towards the viewer) }]; frame: { x0, x1, y0, y1 }.
-export function shadePng(tris, frame, width = 1024) {
+// soft: per-garment gain/blur for smooth fabrics whose source mesh is crinkled.
+export function shadePng(tris, frame, width = 1024, { gain = GAIN, blur = BLUR } = {}) {
   const w = frame.x1 - frame.x0, h = frame.y1 - frame.y0, W = width, H = Math.round((width * h) / w), k = W / w;
   const depth = new Float32Array(W * H).fill(-Infinity), val = new Float32Array(W * H);
   for (const { xy, n, z } of tris) {
@@ -40,7 +41,7 @@ export function shadePng(tris, frame, width = 1024) {
       const nv = [0, 1, 2].map(j => a * n[0][j] + b * n[1][j] + c * n[2][j]), nl = Math.hypot(...nv) || 1;
       const lit = (nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]) / nl;
       const face = Math.min(1, Math.max(0, (nv[2] / nl - EDGE[0]) / (EDGE[1] - EDGE[0]))), w = face * face * (3 - 2 * face);
-      depth[i] = zz; val[i] = 1 - w * (1 - Math.min(1, Math.max(FLOOR, 1 - GAIN * (FLAT - lit))));
+      depth[i] = zz; val[i] = 1 - w * (1 - Math.min(1, Math.max(FLOOR, 1 - gain * (FLAT - lit))));
     }
   }
   // Gaps the viewer-side cut skipped (sawtooth edges) are grown over from their neighbours, up to GROW px; the app clips the image to the pieces, so overshoot never shows.
@@ -62,7 +63,7 @@ export function shadePng(tris, frame, width = 1024) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x; if (cov[i] === -Infinity) continue;
       let s = 0, c = 0;
-      for (let d = -BLUR; d <= BLUR; d++) {
+      for (let d = -blur; d <= blur; d++) {
         const xx = horizontal ? x + d : x, yy = horizontal ? y : y + d; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
         const j = yy * W + xx; if (cov[j] !== -Infinity) { s += src[j]; c++; }
       }

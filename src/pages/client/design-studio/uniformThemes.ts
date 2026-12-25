@@ -63,5 +63,26 @@ export function removeTheme(id: string, key = themeKey()) {
   return all;
 }
 
+// Built-in design variants: the listed parts take the accent colour, the rest take the main colour. No new 3D model needed.
+export const VARIANTS = [
+  { id: 'solid', group: 'Plain', name: 'One colour', accent: [] as string[] },
+  { id: 'collar', group: 'Contrast trim', name: 'Contrast collar', accent: ['collar'] },
+  { id: 'collar-pocket', group: 'Contrast trim', name: 'Collar and pocket', accent: ['collar', 'pocket'] },
+  { id: 'buttons', group: 'Contrast trim', name: 'Contrast buttons', accent: ['buttons'] },
+  { id: 'waistband', group: 'Contrast trim', name: 'Contrast waistband', accent: ['waistband'] },
+  { id: 'sleeves', group: 'Colour block', name: 'Contrast sleeves', accent: ['sleeve'] },
+  { id: 'collar-sleeves', group: 'Colour block', name: 'Collar and sleeves', accent: ['collar', 'sleeve'] },
+];
+// Only variants whose accent parts the garment really has.
+export const variantsFor = (zones: string[]) => VARIANTS.filter(v => v.accent.every(k => zones.includes(k)));
+export function variantColors(current: any, keys: string[], accent: string) {
+  const body = current.body ?? '#1e3a5f';
+  const next = { ...current, body };
+  for (const k of ['collar', 'sleeve', 'pocket']) next[k] = keys.includes(k) ? accent : body;
+  for (const k of [...OVERRIDES, 'buttons']) delete next[k];
+  for (const k of ['waistband', 'buttons']) if (keys.includes(k)) next[k] = accent;
+  return next;
+}
+
 // A theme's garment can replace the piece on screen: always for one garment, only the same top/bottom role inside a set.
 export const canOpenTheme = (theme: any, uset: any) => !uset || pieceOf(theme.garment) === uset.active;

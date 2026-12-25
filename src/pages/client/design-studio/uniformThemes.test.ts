@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { THEME_LIMIT, canOpenTheme, cleanTheme, listThemes, removeTheme, saveTheme, themeColors, themeKey } from './uniformThemes';
+import { THEME_LIMIT, canOpenTheme, cleanTheme, listThemes, removeTheme, saveTheme, themeColors, themeKey, variantColors, variantsFor } from './uniformThemes';
 
 const cfg = { garment: 'Polo Shirt', category: 'School Uniform', fit: 'male', sleeve: 'Short', colors: { body: '#112233', collar: '#ffffff' } };
 
@@ -40,5 +40,16 @@ describe('uniform themes', () => {
   it('opens only the same role inside a set', () => {
     expect(canOpenTheme({ garment: 'Pants' }, { active: 'top' })).toBe(false);
     expect(canOpenTheme({ garment: 'Pants' }, null)).toBe(true);
+  });
+});
+
+describe('design variants', () => {
+  const now = { body: '#112233', collar: '#ffffff', sleeveR: '#ff0000', buttons: '#00ff00' };
+  it('offers only variants whose parts the garment has', () => {
+    expect(variantsFor(['body', 'sleeve']).map(v => v.id)).toEqual(['solid', 'sleeves']);
+  });
+  it('puts the accent on the listed parts and the main colour everywhere else', () => {
+    expect(variantColors(now, ['sleeve'], '#000000')).toEqual({ body: '#112233', collar: '#112233', sleeve: '#000000', pocket: '#112233' });
+    expect(variantColors(now, ['buttons'], '#000000').buttons).toBe('#000000');
   });
 });

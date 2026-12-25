@@ -47,6 +47,7 @@ function coverall({ crotchY = -0.165, ay = 0.02, armhole = [[0.02, 0.245], [0.3,
   g.parts.leg_l = P; g.parts.leg_r = P; g.layout.leg_l = { out: 0.08 }; g.layout.leg_r = { out: 0.08 };
   return g;
 }
+const SOFT = { gain: 0.55, blur: 11 };
 const GARMENTS = {
   'pants-straight': {
     id: 'vfrb.pants-straight.pilot01', dir: 'pants-straight-pilot01', glb: 'pants-straight-pilot01.glb',
@@ -127,8 +128,8 @@ const GARMENTS = {
   'buttondown-female-short-meshy': meshyTop('buttondown-female-short', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.75], [0.07, 0.46], [0.4, 0.475], [0.74, 0.505]], out: 0.15, collar: { front: [[0, 0.69], [0.03, 0.68], [0.175, 0.565], [0.235, 0.7], [0.29, 0.83]], back: 0.86 } }),
   'mandarin-blouse-short-meshy': meshyTop('mandarin-blouse-short', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.75], [0.2, 0.5], [0.4, 0.545], [0.66, 0.63]], out: 0.15, collar: { front: [[0, 0.67], [0.06, 0.7], [0.18, 0.76], [0.235, 0.82]], back: 0.86 } }),
   'mandarin-blouse-long-meshy': meshyTop('mandarin-blouse-long', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.62], [-0.68, 0.49], [-0.2, 0.36], [0.1, 0.38], [0.4, 0.44], [0.71, 0.525]], out: 0.15, collar: { front: [[0, 0.71], [0.07, 0.73], [0.17, 0.775], [0.215, 0.83]], back: 0.865 } }),
-  'shift-dress-belted-meshy': meshyTop('shift-dress-belted', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.6], [0.45, 0.268], [0.6, 0.27], [0.75, 0.283], [0.92, 0.315]], out: 0.15 }),
-  'notch-sheath-dress-meshy': meshyTop('notch-sheath-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.2, 0.285], [0.45, 0.292], [0.65, 0.322], [0.88, 0.4]], out: 0.15 }),
+  'shift-dress-belted-meshy': { ...meshyTop('shift-dress-belted', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.6], [0.45, 0.268], [0.6, 0.27], [0.75, 0.283], [0.92, 0.315]], out: 0.15 }), soft: SOFT },
+  'notch-sheath-dress-meshy': { ...meshyTop('notch-sheath-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.2, 0.285], [0.45, 0.292], [0.65, 0.322], [0.88, 0.4]], out: 0.15 }), soft: SOFT },
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2, collar: { front: [[0, 0.448], [0.04, 0.47], [0.128, 0.54], [0.14, 0.562]], back: 0.555 } }),
   'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
@@ -365,7 +366,7 @@ export async function bake(name, glbFile, spec = null) {
     const f = frames[view], vb = [f.x0, -f.y1, f.x1 - f.x0, f.y1 - f.y0].map(v => v.toFixed(5)).join(' ');
     svg[view] = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">\n${svgPaths[view].map(p => `<path id="clip-${p.node}-${view}" data-panel="${p.id}" d="${p.d}" fill="#3d5a80" fill-opacity=".35" stroke="#0b3c42" stroke-width=".002"/>`).join('\n')}\n</svg>\n`);
   }
-  const shade = g.shade ? { 'shade_front.png': shadePng(shadeTris.front, frames.front), 'shade_back.png': shadePng(shadeTris.back, frames.back) } : {};
+  const shade = g.shade ? { 'shade_front.png': shadePng(shadeTris.front, frames.front, undefined, g.soft), 'shade_back.png': shadePng(shadeTris.back, frames.back, undefined, g.soft) } : {};
   return { files: { [g.glb]: bytes, 'mapping_manifest.json': manifestBytes, 'panels_front.svg': svg.front, 'panels_back.svg': svg.back, ...shade },
     registry: { ...(g.shade ? { shadeSha256: { front: sha(shade['shade_front.png']), back: sha(shade['shade_back.png']) } } : {}), sourceSha256: srcSha, glbSha256: glbSha, fixed, mappingSha256: sha(manifestBytes), panelSvg: { front: sha(svg.front), back: sha(svg.back) }, frames: Object.fromEntries(Object.entries(frames).map(([k, f]) => [k, Object.fromEntries(Object.entries(f).map(([a, b]) => [a, r5(b)]))])) },
     summary: panels.map(p => `${p.id.padEnd(18)} tris ${String(p.tri_count).padStart(6)}  loops ${String(p.loops ?? '').padStart(2)}  areaRatio ${p.projected_area_ratio}  grazing ${p.grazing_pct}%`), dir: g.dir };

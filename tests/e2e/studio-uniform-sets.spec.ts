@@ -39,6 +39,20 @@ test('a theme saves, re-applies and survives a reload', async ({ page }) => {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ds_themes:1') || '[]').map((t: any) => t.name))).toEqual(['Company navy']);
 });
 
+test('a design variant recolours only the accent parts', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openPolo(page);
+  await page.getByRole('button', { name: 'Uniform themes' }).first().click();
+  const box = page.getByRole('dialog', { name: 'Uniform themes' });
+  await box.getByRole('button', { name: 'Gold', exact: true }).click();
+  await box.getByRole('button', { name: 'Collar and sleeves' }).click();
+  await expect(box.getByRole('status')).toHaveText('Collar and sleeves applied.');
+  await expect(box.locator('.ds-variant-img img').first()).toBeVisible({ timeout: 15000 });
+  await page.screenshot({ path: 'test-results/variants-1440.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: 'test-results/variants-390.png' });
+});
+
 test('a polo and a bottom stay two pieces in one saved set', async ({ page }) => {
   test.setTimeout(90000); // two garments and a route change: slow on software WebGL
   await page.setViewportSize({ width: 1440, height: 900 });
