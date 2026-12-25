@@ -34,3 +34,9 @@
 - Side-view gaps at sleeve openings (scrub tops, short mandarin blouse, belted shift dress) are identical in the source GLBs.
 - Browser tests: the `studio-*` pilot specs need a pilot build; `studio-viewport.spec.ts` needs a normal build. `public.spec.ts` needs `@axe-core/playwright`, which is not in `package.json`.
 - Build-your-own has a "Reset shape" button.
+
+## 2026-12-25 (later): custom bottoms, list view, integration branch
+- Build your own: trousers and skirts take optional `waist`, `closure`, `pocket`; tops add garter hem and chest + lower pockets. Absent keys draw as before (ADR: optional keys, no migration). 2D only.
+- `GarmentPicker.tsx` (Account 1): template cards now prefer flat-panel thumbnails over the model render. Three-line change.
+- `integration/all-20261225` = this branch + `work/account-3-customer-portal-polish` (which contains `feat/customer-portal-ux-20261206`). Not main.
+- Not merged, conflicts need the owner: `work/account-2-admin-final` (OrderPicker, PageHeader, Invoice, OrderDetail, admin.css), `feat/admin-qc-output-payment-proposal-20261208` (OrderDetail).
