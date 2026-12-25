@@ -3,6 +3,7 @@
 // AdminUI.PageHeader and kit.PageHeader render this. Styles: .ui-head in styles/theme.css.
 import { Link } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
+import PageHelp from './PageHelp';
 
 export default function PageHeader({ title, eyebrow, subtitle, meta, actions, back, stitched = false, className = '', children }: any) {
   const act = actions ?? children;
@@ -13,6 +14,7 @@ export default function PageHeader({ title, eyebrow, subtitle, meta, actions, ba
         <div className="ui-head-row">
           {back && <Link className="ui-head-back" to={back.to} aria-label={`Back to ${back.label}`} title={`Back to ${back.label}`}><ChevronLeft size={16} strokeWidth={2.2} aria-hidden="true" /></Link>}
           <h1 className="ui-title">{title}</h1>
+          <PageHelp />
         </div>
         {subtitle && <p className="ui-sub">{subtitle}</p>}
         {meta && <div className="ui-head-meta">{meta}</div>}

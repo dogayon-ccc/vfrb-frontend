@@ -618,3 +618,18 @@ button.adm-row:focus-visible,.adm-order-card:focus-visible{outline:2px solid var
 
 /* WCAG 1.4.3: small teal link text uses the darker teal */
 .adm-link-btn,.adm-order-link,.adm-tab.on{color:var(--teal-dark)}
+
+/* Order picker (invoice page) */
+.op{position:relative;min-width:0}
+.op-in{padding-right:38px}
+.op-list{position:absolute;z-index:30;inset:calc(100% + 4px) 0 auto 0;max-height:min(340px,50vh);overflow:auto;margin:0;padding:6px;list-style:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-md)}
+.op-opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.op-opt:hover,.op-opt[data-active]{background:var(--bg-surface);outline:1px solid var(--teal);outline-offset:-1px}
+.op-id{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.op-main{min-width:0;display:flex;flex-direction:column}
+.op-main strong,.op-main small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.op-main strong{font-size:14px;color:var(--ink)}
+.op-main small{font-size:12px;color:var(--text-subtle)}
+.op-st{font-size:12px;font-weight:700;color:var(--text-subtle);white-space:nowrap}
+.op-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px;font-size:13px;color:var(--text-subtle)}
+@media(prefers-reduced-motion:reduce){.op-list{transition:none}}

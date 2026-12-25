@@ -1,0 +1,79 @@
+/* Create order hub, Guides & Help, and the shared "What happens next" panel. Atelier tokens with fallbacks so dark theme still reads. */
+
+/* Set card: one shared note when both halves show colours only */
+.mx-set-all { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / .9); color: var(--cx-ink-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* What happens next (wizard side panel and hub footer) */
+.wz-after { border: 1px solid var(--cx-line); border-radius: 14px; background: var(--cx-card, #fff); padding: 16px 18px; box-shadow: var(--atl-shadow, none); margin-top: 14px; }
+.wz-after h2 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+.wz-after ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: s; }
+.wz-after li { position: relative; padding-left: 30px; font-size: 13.5px; line-height: 1.5; color: var(--cx-ink-2); counter-increment: s; }
+.wz-after li strong { color: var(--cx-ink); display: block; }
+.wz-after li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 11px/1 var(--font-mono, monospace); background: var(--cx-paper-2, #efede6); color: var(--atl-emerald-ink, #0b6657); border: 1px solid var(--cx-line); }
+.wz-after li:not(:last-child)::after { content: ""; position: absolute; left: 9.5px; top: 24px; bottom: -10px; border-left: 2px dashed var(--cx-line-strong); }
+.wz-after-note { margin: 12px 0 0; font-size: 12.5px; color: var(--cx-ink-3); }
+
+/* Create order */
+.co-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.co-card { position: relative; padding: 0; }
+.co-card > .ui-card-body { display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 22px; }
+.co-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--cx-paper-2, #efede6); color: var(--atl-emerald-ink, #0b6657); border: 1px solid var(--cx-line); }
+.co-tag { position: absolute; top: 22px; right: 22px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--atl-forest, #0b3b36); color: #fff; }
+.co-tag-soft { background: var(--cx-paper-2, #efede6); color: var(--cx-ink-2); border: 1px solid var(--cx-line); }
+.co-card h2 { font-size: 20px; font-weight: 700; margin: 2px 0 0; }
+.co-lead { margin: 0; color: var(--cx-ink-2); line-height: 1.55; }
+.co-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+.co-list li { padding-left: 22px; position: relative; }
+.co-list li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 10px; height: 6px; border-left: 2px solid var(--atl-emerald, #0e7c6b); border-bottom: 2px solid var(--atl-emerald, #0e7c6b); transform: rotate(-45deg); }
+.co-note { margin: 0; padding: 10px 12px; border-left: 3px solid var(--atl-emerald, #0e7c6b); background: var(--cx-paper-2, #efede6); border-radius: 0 10px 10px 0; font-size: 13px; line-height: 1.5; color: var(--cx-ink-2); }
+.co-cta { margin-top: auto; justify-content: center; gap: 8px; }
+.co-foot { display: grid; gap: 16px; margin-top: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .co-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .co-foot .wz-after { margin-top: 0; } }
+.co-links h2 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+.co-links ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.co-links li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--cx-line); border-radius: 12px; background: var(--cx-card, #fff); }
+.co-links a { font-weight: 700; color: var(--atl-emerald-ink, var(--cx-thread-ink)); }
+.co-links span { font-size: 13px; color: var(--cx-ink-3); }
+
+/* Guides & Help */
+.gd-grid { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.gd-card { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 18px; border: 1px solid var(--cx-line); border-radius: 14px; background: var(--cx-card, #fff); box-shadow: var(--atl-shadow, none); color: inherit; text-decoration: none; transition: border-color .18s, box-shadow .18s, transform .18s; }
+.gd-card:hover { border-color: var(--atl-emerald, var(--cx-line-strong)); box-shadow: var(--atl-lift, none); transform: translateY(-2px); }
+.gd-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--cx-paper-2, #efede6); color: var(--atl-emerald-ink, #0b6657); border: 1px solid var(--cx-line); }
+.gd-card strong { font-size: 16px; }
+.gd-sum { color: var(--cx-ink-2); font-size: 14px; line-height: 1.5; }
+.gd-meta { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--cx-ink-3); }
+.gd-bottom { display: grid; gap: 16px; margin-top: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .gd-bottom { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+.gd-contact-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.gd-contact-list li { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; align-items: center; }
+.gd-contact-list li > span { grid-column: 2; font-size: 12px; color: var(--cx-ink-3); margin-top: -2px; }
+.gd-contact-list address { font-style: normal; }
+.gd-contact-list a { font-weight: 600; overflow-wrap: anywhere; }
+.gd-contact-more { font-size: 13.5px; color: var(--cx-ink-2); margin: 14px 0 0; }
+.gd-extra p { margin: 0 0 12px; color: var(--cx-ink-2); }
+.gd-article { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 960px) { .gd-article { grid-template-columns: minmax(0, 1fr) 320px; } .gd-side { position: sticky; top: 84px; } }
+.gd-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.gd-steps li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding-bottom: 22px; }
+.gd-steps li:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 38px; bottom: 2px; border-left: 2px dashed var(--cx-line-strong); }
+.gd-n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--font-mono, monospace); background: var(--atl-forest, #0b3b36); color: #fff; }
+.gd-steps h2 { font-size: 17px; font-weight: 700; margin: 5px 0 4px; }
+.gd-steps p { margin: 0; line-height: 1.6; color: var(--cx-ink-2); max-width: 62ch; }
+.gd-side { display: grid; gap: 14px; }
+.gd-side .ui-btn { justify-content: center; gap: 8px; }
+.gd-tip { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--cx-paper-2, #efede6); border: 1px solid var(--cx-line); font-size: 13.5px; line-height: 1.5; }
+.gd-next { display: grid; gap: 8px; }
+.gd-next a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--cx-line); border-radius: 12px; background: var(--cx-card, #fff); color: inherit; text-decoration: none; }
+.gd-next a:hover { border-color: var(--atl-emerald, var(--cx-line-strong)); }
+.gd-next span { font-size: 12px; color: var(--cx-ink-3); }
+.gd-next a:last-child { text-align: center; font-weight: 600; }
+
+/* Entrance: steps and hub cards settle in one after another (off under reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .gd-steps li { animation: pg-settle .38s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .co-card { animation: pg-settle .4s cubic-bezier(.4, 0, .2, 1) both; } .co-card:nth-child(2) { animation-delay: .08s; }
+  .gd-grid > li { animation: pg-settle .36s cubic-bezier(.4, 0, .2, 1) both; } .gd-grid > li:nth-child(2) { animation-delay: .04s; } .gd-grid > li:nth-child(3) { animation-delay: .08s; } .gd-grid > li:nth-child(n+4) { animation-delay: .12s; }
+}
+@keyframes pg-settle { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

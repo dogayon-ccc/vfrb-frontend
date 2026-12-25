@@ -1,7 +1,6 @@
 // src/layouts/CustomerLayout.jsx — customer shell: top bar + bell + rail (desktop), collapsing header + bottom nav (mobile), Studio FAB.
 import { useState, useEffect, useLayoutEffect, useRef, Suspense } from 'react';
 import { Outlet, NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import axios from 'axios';
 import { useVisiblePoll } from '../hooks/useVisiblePoll';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
@@ -14,10 +13,16 @@ import { useUnreadMessages } from '../hooks/useUnreadMessages';
 import { CustomerPageSkeleton, Late } from '../components/PageSkeletons';
 import { haptic } from '../utils/haptics';
 import NavBadge from '../components/ui/NavBadge';
-import useDialogFocus from '../hooks/useDialogFocus';
+import useDisclosure from '../hooks/useDisclosure';
+import useActiveOrder from '../hooks/useActiveOrder';
+import { LIFECYCLE, lifecycleIndex, orderTitle, fmtDate } from '../components/customer/kit';
 import { Button } from '../components/ui';
+import { PageHelpContext } from '../components/ui/PageHelp';
+import { pageHelpFor } from '../pages/client/guides/pageHelp';
+import ProfileMenu from '../components/customer/ProfileMenu';
 import '../styles/customer-shell.css';
-import { LayoutDashboard, ClipboardList, MessageSquare, Settings, Palette, LogOut, Shirt, MoreHorizontal, Bell, Megaphone, FilePlus2 } from 'lucide-react';
+import '../styles/customer-atelier-nav.css';
+import { LayoutDashboard, ClipboardList, MessageSquare, Shirt, Bell, Plus, LifeBuoy, PanelLeftOpen, PanelLeftClose } from 'lucide-react';
 
 const NAV = [
   { to:'/dashboard',  icon:LayoutDashboard, label:'Dashboard',  short:'Home',    end:true  },
@@ -25,27 +30,31 @@ const NAV = [
   { to:'/orders',     icon:ClipboardList,   label:'My Orders',  short:'Orders',  end:false },
   // AI Materials has no nav entry — it's the blocking MaterialsReveal screen after order submit, not a standalone page.
   { to:'/messages',   icon:MessageSquare,   label:'Messages',   short:'Messages', end:false },
-  { to:'/settings',   icon:Settings,        label:'Settings',   short:'Settings', end:false },
+  { to:'/guides',     icon:LifeBuoy,        label:'Help & Support', short:'Help', end:false },
 ];
-// Bottom nav: Home, Designs, Orders, Messages + More.
-const MOB_NAV = NAV.slice(0, 4);
-// Studio entry: rail on desktop, this FAB on phones (main tabs only, so it never covers a composer or action bar).
+// Bottom nav shows the same five destinations as the rail. Settings and Sign out live in the account menu only.
+const MOB_NAV = NAV;
+
+// Rail state is remembered per device; with no saved choice it starts open on wide screens and collapsed elsewhere.
+const RAIL_KEY = 'vfrb_cx_rail';
+const initialRail = () => { try { const v = localStorage.getItem(RAIL_KEY); if (v) return v === 'open'; } catch { /* private mode */ } return typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1280px)').matches; };
+// One Create order entry (Studio or an uploaded reference): rail on desktop, this FAB on phones (main tabs only, so it never covers a composer or action bar).
 const FAB_ROUTES = ['/dashboard', '/my-designs', '/orders'];
 const readUser = () => { try { return JSON.parse(localStorage.getItem('vfrb_user') || '{}'); } catch { return {}; } };
 
 export default function CustomerLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const still = useReducedMotion();
   const [name, setName] = useState('Customer');
   const [unread, setUnread] = useState(0);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const moreRef = useRef(null);
-  useDialogFocus(moreRef, { active: moreOpen, onClose: () => setMoreOpen(false) });
-  const [bellOpen, setBellOpen] = useState(false);
+  const [railOpen, setRailOpen] = useState(initialRail);
+  const toggleRail = () => setRailOpen(o => { const next = !o; try { localStorage.setItem(RAIL_KEY, next ? 'open' : 'closed'); } catch { /* private mode */ } return next; });
+  const activeOrder = useActiveOrder();
+  const stage = activeOrder ? Math.min(lifecycleIndex(activeOrder.status), LIFECYCLE.length - 1) : 0;
+  const bell = useDisclosure();
+  const bellOpen = bell.open;
   const [notifs, setNotifs] = useState(null);
   const [notifsErr, setNotifsErr] = useState(false);
-  const bellRef = useRef(null);
   const [me, setMe] = useState(readUser);
   useAppearance(me.user_id);
   const barHidden = useHideOnScroll(location.pathname);
@@ -73,23 +82,13 @@ export default function CustomerLayout() {
     window.addEventListener(USER_CHANGE_EVENT, onUser);
     return () => window.removeEventListener(USER_CHANGE_EVENT, onUser);
   }, []);
-  useEffect(() => { setName(readUser().name || 'Customer'); setMoreOpen(false); setBellOpen(false); }, [location.pathname]);
+  useEffect(() => { setName(readUser().name || 'Customer'); }, [location.pathname]);
 
   // Visibility-aware, non-overlapping poll — no request stacking when the tab is hidden or the server is slow.
   useVisiblePoll(async () => {
     const r = await axios.get('/api/customer/notifications/summary');
     setUnread(r.data?.unread_count ?? 0);
   }, 60000);
-
-  // Bell closes on outside click or Escape.
-  useEffect(() => {
-    if (!bellOpen) return;
-    const away = e => { if (!bellRef.current?.contains(e.target)) setBellOpen(false); };
-    const esc = e => { if (e.key === 'Escape') setBellOpen(false); };
-    document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
-  }, [bellOpen]);
 
   const loadNotifs = async () => {
     setNotifsErr(false);
@@ -98,7 +97,7 @@ export default function CustomerLayout() {
       setNotifs(l); setUnread(l.filter(n => !n.is_read).length);
     } catch { setNotifsErr(true); }
   };
-  const toggleBell = () => { if (!bellOpen) loadNotifs(); setBellOpen(o => !o); };
+  const toggleBell = () => { if (!bellOpen) loadNotifs(); bell.setOpen(o => !o); };
   const markRead = async (id) => {
     setNotifs(p => p.map(n => (n.notif_id ?? n.id) === id ? { ...n, is_read: 1 } : n));
     setUnread(u => Math.max(0, u - 1));
@@ -111,7 +110,7 @@ export default function CustomerLayout() {
   };
 
   const logout = () => { signOut(); navigate('/login', { replace: true }); };
-  const openStudio = () => navigate('/design-studio');
+  const createOrder = () => navigate('/new-order');
   const initials = name ? name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() : 'C';
   const bellLabel = unread > 0 ? `Notifications, ${unread} unread` : 'Notifications';
   const fab = FAB_ROUTES.includes(location.pathname);
@@ -124,7 +123,7 @@ export default function CustomerLayout() {
   };
 
   return (
-    <div className="cm-shell" onPointerDown={onTap}>
+    <div className="cm-shell" data-rail={railOpen ? 'open' : 'closed'} onPointerDown={onTap}>
       <a href="#cm-main" className="skip-link" onClick={e => { e.preventDefault(); document.getElementById('cm-main')?.focus(); }}>Skip to content</a>
       <header className="cx-bar" data-hidden={barHidden}>
         <Link to="/dashboard" className="cx-brand" title="Back to dashboard">
@@ -132,14 +131,14 @@ export default function CustomerLayout() {
           <span><b>VFRB</b>{' '}<small>Customer portal</small></span>
         </Link>
         <div className="cx-bar-sp" />
-        <div className="cx-bell" ref={bellRef}>
-          <button type="button" className="cx-icon-btn" onClick={toggleBell} aria-label={bellLabel}
+        <div className="cx-bell" ref={bell.root}>
+          <button ref={bell.trigger} type="button" className="cx-icon-btn" onClick={toggleBell} aria-label={bellLabel}
             aria-expanded={bellOpen} aria-controls="cx-bell-panel">
             <Bell size={19} strokeWidth={1.9} aria-hidden="true" />
             {unread > 0 && <b className="cx-bell-n" aria-hidden="true">{unread > 9 ? '9+' : unread}</b>}
           </button>
           {bellOpen && (
-            <div className="cx-bell-panel" id="cx-bell-panel" role="region" aria-label="Notifications">
+            <div ref={bell.panel} className="cx-bell-panel" id="cx-bell-panel" role="region" aria-label="Notifications">
               <div className="cx-bell-h">
                 <b>Notifications</b>
                 {unread > 0 && <button type="button" className="cx-link" onClick={markAllRead}>Mark all read</button>}
@@ -167,15 +166,20 @@ export default function CustomerLayout() {
             </div>
           )}
         </div>
-        <NavLink to="/settings" className="cx-user" title="Account settings">
-          <span className="cx-av" aria-hidden="true">{me.avatar ? <img src={me.avatar} alt="" /> : initials}</span>
-          <span className="cx-user-n">{name}</span><span className="sr-only">, account settings</span>
-        </NavLink>
+        <ProfileMenu name={name} email={me.email} initials={initials} avatar={me.avatar} onSignOut={logout} />
       </header>
 
-      {/* Full rail on desktop; tablet shows icons only (labels stay for screen readers, title gives a tooltip). */}
+      {/* Collapsed icon rail by default; the toggle pins it open and pushes the page over, so it never covers content. Hidden on phones. */}
       <aside className="cx-rail" aria-label="Main navigation">
-        <nav>
+        <button type="button" className="cx-rail-link cx-rail-toggle" onClick={toggleRail} aria-expanded={railOpen} aria-controls="cx-rail-nav"
+          title={railOpen ? 'Collapse menu' : 'Expand menu'}>
+          {railOpen ? <PanelLeftClose size={18} strokeWidth={1.9} aria-hidden="true" /> : <PanelLeftOpen size={18} strokeWidth={1.9} aria-hidden="true" />}
+          <span className="cx-rail-label">{railOpen ? 'Collapse menu' : 'Expand menu'}</span>
+        </button>
+        <nav id="cx-rail-nav" aria-label="Customer pages">
+          <Link to="/new-order" className="cx-rail-link cx-rail-create" title="Create order">
+            <Plus size={18} strokeWidth={2.2} aria-hidden="true" /><span className="cx-rail-label">Create order</span>
+          </Link>
           {NAV.map(item => (
             <NavLink key={item.to} to={item.to} end={item.end} className="cx-rail-link" title={item.label}>
               <span className="nav-ico-wrap">
@@ -185,22 +189,18 @@ export default function CustomerLayout() {
               <span className="cx-rail-label">{item.label}</span>
             </NavLink>
           ))}
-          <div className="cx-rail-sep" />
-          <Link to="/order/create" className="cx-rail-link" title="New order">
-            <FilePlus2 size={18} strokeWidth={1.9} aria-hidden="true" /><span className="cx-rail-label">New order</span>
-          </Link>
-          <button type="button" className="cx-rail-link cx-rail-studio" onClick={openStudio} title="Design Studio">
-            <Palette size={18} strokeWidth={1.9} aria-hidden="true" /><span className="cx-rail-label">Design Studio</span>
-          </button>
         </nav>
-        <div className="cx-rail-foot">
-          <Link to="/settings?tab=feedback" className="cx-rail-link" title="Send feedback">
-            <Megaphone size={18} strokeWidth={1.9} aria-hidden="true" /><span className="cx-rail-label">Send feedback</span>
+        {activeOrder && (
+          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order">
+            <span className="cx-ro-k">Active order</span>
+            <span className="cx-ro-t">{orderTitle(activeOrder)}</span>
+            <span className="cx-ro-dots" aria-hidden="true">{LIFECYCLE.map((s, i) => <i key={s} data-s={i < stage ? 'done' : i === stage ? 'now' : 'todo'} />)}</span>
+            <span className="cx-ro-s">{LIFECYCLE[stage]}{activeOrder.target_delivery_date ? ` · Due ${fmtDate(activeOrder.target_delivery_date, { month: 'short', day: 'numeric' })}` : ''}</span>
+            <span className="cx-ro-mini" aria-hidden="true">{stage + 1}/{LIFECYCLE.length}</span>
+            <span className="sr-only">. Step {stage + 1} of {LIFECYCLE.length}. Open order.</span>
           </Link>
-          <button type="button" className="cx-rail-link cx-rail-out" onClick={logout} title="Sign out">
-            <LogOut size={18} strokeWidth={1.9} aria-hidden="true" /><span className="cx-rail-label">Sign out</span>
-          </button>
-        </div>
+        )}
+        <ProfileMenu placement="rail" name={name} email={me.email} initials={initials} avatar={me.avatar} onSignOut={logout} />
       </aside>
 
       <main id="cm-main" tabIndex={-1} className="cm-main">
@@ -208,32 +208,16 @@ export default function CustomerLayout() {
           <div key={location.pathname} className="vfrb-page thread-page">
               {/* Keyed on pathname, so a page crash resets with navigation and never takes the shell down. */}
               <PageErrorBoundary resetKey={location.pathname}>
-                <Suspense fallback={<Late><CustomerPageSkeleton/></Late>}><Outlet/></Suspense>
+                <PageHelpContext.Provider value={pageHelpFor(location.pathname)}>
+                  <Suspense fallback={<Late><CustomerPageSkeleton/></Late>}><Outlet/></Suspense>
+                </PageHelpContext.Provider>
               </PageErrorBoundary>
           </div>
         </div>
       </main>
 
       {/* Tucks away while scrolling down (same signal as the header), so it never sits on a card's buttons mid-scroll. */}
-      {fab && <button type="button" className="cm-studio-fab" data-hidden={barHidden || !pastTop} onClick={openStudio} aria-label="Design Studio"><Palette size={24} strokeWidth={2} aria-hidden="true" /></button>}
-
-      <AnimatePresence>
-        {moreOpen && (
-          <>
-            <motion.div className="cx-scrim" onClick={() => setMoreOpen(false)}
-              initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} transition={{ duration: still ? 0 : .2 }} />
-            <motion.div ref={moreRef} className="cx-sheet" id="cx-more" role="dialog" aria-modal="true" aria-label="More"
-              initial={still ? false : { y:40, opacity:0 }} animate={{ y:0, opacity:1 }} exit={still ? { opacity:0 } : { y:40, opacity:0 }}
-              transition={{ duration: still ? 0 : .3, ease:[.22, 1, .36, 1] }}>
-              <h2>More</h2>
-              <NavLink to="/settings" end className="cx-rail-link" onClick={() => setMoreOpen(false)}><Settings size={20} strokeWidth={1.9} aria-hidden="true" /><span>Settings</span></NavLink>
-              <NavLink to="/settings?tab=feedback" className="cx-rail-link" onClick={() => setMoreOpen(false)}><Megaphone size={20} strokeWidth={1.9} aria-hidden="true" /><span>Send feedback</span></NavLink>
-              <div className="cx-rail-sep" />
-              <button type="button" className="cx-rail-link cx-rail-out" onClick={logout}><LogOut size={20} strokeWidth={1.9} aria-hidden="true" /><span>Sign out</span></button>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {fab && <button type="button" className="cm-studio-fab" data-hidden={barHidden || !pastTop} onClick={createOrder} aria-label="Create order"><Plus size={26} strokeWidth={2.2} aria-hidden="true" /></button>}
 
       <nav className="cx-nav" aria-label="Mobile navigation">
         {MOB_NAV.map(item => (
@@ -242,10 +226,6 @@ export default function CustomerLayout() {
             {item.short}
           </NavLink>
         ))}
-        <button type="button" className="cx-nav-item" onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen} aria-controls="cx-more">
-          <span className="cx-nav-ico"><MoreHorizontal size={21} strokeWidth={1.9} aria-hidden="true" /></span>
-          More
-        </button>
       </nav>
     </div>
   );

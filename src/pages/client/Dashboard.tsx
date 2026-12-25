@@ -11,10 +11,11 @@ import { fetchAllPages } from '../../utils/fetchAllPages';
 import { cacheGet, cacheSet, cacheClear, TTL } from '../../utils/cache';
 import { Button, Stepper, Skeleton, EmptyState, AlertBanner, ConfirmDialog, AttentionStrip } from '../../components/ui';
 import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
+import PageHelp from '../../components/ui/PageHelp';
 import { savedDesignName, garmentLabel } from '../../utils/designName';
 import { openDesign } from '../../utils/designActions';
 import { startBlankStudio } from '../../utils/designEntry';
-import { recentOwnDesigns, editedLine } from '../../utils/designList';
+import { recentOwnDesigns, inOrderRecents, editedLine } from '../../utils/designList';
 import { attentionItems } from '../../utils/orderAttention';
 import '../../styles/customer-home.css';
 import '../../styles/customer-entry.css';
@@ -83,6 +84,7 @@ export default function CustomerDashboard() {
   const openStudio = () => { try { if (draft?.studio_config) sessionStorage.setItem('studio_config', JSON.stringify(draft.studio_config)); else sessionStorage.removeItem('studio_config'); } catch { /* private mode */ } nav('/design-studio'); };
   const startNew = () => startBlankStudio(nav);
   const [designs, setDesigns] = useState<any[]>([]);
+  const [designRows, setDesignRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [confetti, setConfetti] = useState(false);
@@ -112,13 +114,14 @@ export default function CustomerDashboard() {
     if (o.status === 'fulfilled' && o.value) { const l = o.value; setOrders(l); cacheSet('orders_list', l, TTL.ORDERS); }
     else if (o.status === 'rejected' && !co) setError(true);
     if (d.status === 'fulfilled' && d.value.data?.draft?.studio_config?.garment) setDraft(d.value.data.draft);
-    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) setDesigns(recentOwnDesigns(g.value.data, 5));
+    if (g.status === 'fulfilled' && Array.isArray(g.value.data)) { setDesigns(recentOwnDesigns(g.value.data, 5)); setDesignRows(g.value.data); }
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  const sorted = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at ?? 0) - new Date(a.created_at ?? 0)), [orders]);
+  const sorted = useMemo(() => [...orders].sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()), [orders]);
   const active = sorted.filter(o => !['completed', 'cancelled'].includes(o.status));
+  const ordered = useMemo(() => inOrderRecents(orders, designRows, 5), [orders, designRows]);
   const total = orders.length;
   // Same title as My Designs: the customer's design name, else the draft label, else the garment.
   const draftTitle = draft ? garmentLabel(savedDesignName(draft.studio_config) || draft.label || humanize(draft.studio_config.garment)) : '';
@@ -137,21 +140,21 @@ export default function CustomerDashboard() {
 
       <motion.section initial={still ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .2 }}
         className="dx-hero cx-navy" aria-labelledby="dash-hero-t">
-        {/* Primary action: order a complete uniform set from an uploaded reference. Design Studio stays a separate, secondary entry. */}
+        {/* One Create order action. The Studio and an uploaded reference are chosen on that page, so nothing here competes with it. */}
         <div className="dx-hero-txt">
-          <h1 className="dx-hello">{greeting(user.name)}</h1>
+          <div className="dx-hello-row"><h1 className="dx-hello">{greeting(user.name)}</h1><PageHelp onDark /></div>
           <p className="dx-kicker">New uniform-set order</p>
-          <h2 id="dash-hero-t" className="dx-title">Order a complete uniform</h2>
-          <p className="dx-hero-sub">Upload a picture or drawing of the top and the bottom. VFRB checks the file, then you enter sizes for each piece.</p>
+          <h2 id="dash-hero-t" className="dx-title">Create an order</h2>
+          <p className="dx-hero-sub">Design your uniform in the Studio, or upload a picture or drawing for VFRB to check. Sizes and delivery come next.</p>
           <div className="dx-hero-acts">
-            <Button variant="primary" size="lg" icon="add" className="dx-cta" onClick={() => nav('/order/create')}>Upload uniform reference</Button>
-            <Button size="lg" icon="designStudio" onClick={draft ? openStudio : startNew}>{draft ? 'Continue my design draft' : 'Open Design Studio'}</Button>
+            <Button variant="primary" size="lg" icon="add" className="dx-cta" onClick={() => nav('/new-order')}>Create order</Button>
           </div>
-          {draft && <p className="dx-draft-line">Draft: <b>{draftTitle}</b> · edited {reltime(draft.updated_at)}
+          {draft && <p className="dx-draft-line">Unfinished design: <b>{draftTitle}</b> · edited {reltime(draft.updated_at)}
+            <button type="button" className="dx-continue" onClick={openStudio}>Continue design</button>
             <button type="button" className="dx-discard" onClick={() => setAskDiscard(true)}>Discard draft</button></p>}
         </div>
         <div className="dx-stage">
-          <img src={heroPhoto} alt="Finished VFRB uniforms on the workshop table" className="dx-stage-photo" width="1600" height="720" fetchpriority="high" />
+          <img src={heroPhoto} alt="Finished VFRB uniforms on the workshop table" className="dx-stage-photo" width="1600" height="720" {...{ fetchpriority: 'high' } as Record<string, string>} />
         </div>
       </motion.section>
       {/* Outside the navy hero: it must not inherit the hero's light-on-dark colours or be clipped by it. */}
@@ -221,8 +224,14 @@ export default function CustomerDashboard() {
                 </button></li>
               );
             })}
+            {ordered.slice(0, Math.max(0, 5 - (draft ? 1 : 0) - designs.length)).map((o: any) => (
+              <li key={`o${o.order_id}`}><button type="button" className="dz-tile" onClick={() => nav(`/orders/${o.order_id}`)}>
+                <span className="dz-art" aria-hidden="true"><OrderThumb order={o} size={190} /></span>
+                <strong>{orderTitle(o)}</strong><small>In an order · #{o.order_id}</small>
+              </button></li>
+            ))}
           </ul>
-          {!draft && designs.length === 0 && <p className="mx-count">Designs you save in the Studio appear here, ready to continue or order.</p>}
+          {!draft && designs.length === 0 && ordered.length === 0 && <p className="mx-count">Designs you save in the Studio appear here, ready to continue or order.</p>}
         </section>
       )}
     </div>

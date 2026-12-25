@@ -128,19 +128,7 @@
 .ds .ds-pick[data-inline] .ds-pick-head h2{color:var(--vf-navy)}
 @media (max-width:767px){.ds .ds-pick[data-inline] .ds-pick-head .ds-pick-titlebar h2{color:var(--vf-on-chrome)}}
 
-/* ── Customer shell: slim icon rail that opens over the page on hover or focus (tablet and small laptops) ── */
-@media(min-width:768px) and (max-width:1279px){
-  html[data-cx] .cm-shell{--cx-rail-w:76px}
-  .cm-shell .cx-rail{justify-self:start;width:var(--cx-rail-w);z-index:150;overflow-x:hidden;transition:width .2s var(--cx-ease,ease),box-shadow .2s}
-  .cm-shell .cx-rail:is(:hover,:focus-within){width:232px;box-shadow:8px 0 24px rgb(var(--vf-navy-rgb) / .14)}
-  .cm-shell .cx-rail:not(:hover):not(:focus-within) .cx-rail-link{justify-content:center;padding:0}
-  .cm-shell .cx-rail:not(:hover):not(:focus-within) .cx-rail-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
-/* Wide screens: labelled rail stays open and owns its column, so it never covers page content */
-@media(min-width:1280px){
-  html[data-cx] .cm-shell{--cx-rail-w:232px}
-  .cm-shell .cx-rail{justify-self:start;width:var(--cx-rail-w);z-index:150;overflow-x:hidden}
-}
+/* Customer rail width and labels: see customer-atelier-nav.css */
 @media(prefers-reduced-motion:reduce){.cm-shell .cx-rail{transition:none}}
 
 /* ── Home: big visual design tiles (Canva-style), one tap opens the design ── */

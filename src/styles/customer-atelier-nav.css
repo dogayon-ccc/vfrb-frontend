@@ -1,0 +1,285 @@
+/* Customer bar: account menu + touch-tablet navigation. Scoped to .cm-shell so Admin is untouched. */
+
+/* ── Account menu (ProfileMenu) ── */
+.cm-shell .cx-pm { position: relative; display: flex; }
+.cm-shell button.cx-user { border: 0; background: none; font: inherit; cursor: pointer; }
+.cm-shell .cx-user[data-active] .cx-av, .cm-shell .cx-user[aria-expanded=true] .cx-av { box-shadow: 0 0 0 2px var(--cx-card), 0 0 0 4px var(--cx-thread-ink); }
+.cx-pm-chev { display: none; color: var(--cx-ink-3); transition: transform var(--cx-dur-1) var(--cx-ease); }
+.cx-user[aria-expanded=true] .cx-pm-chev { transform: rotate(180deg); }
+.cx-pm-panel {
+  position: fixed; z-index: 330;
+  top: calc(var(--cx-bar-h) + env(safe-area-inset-top, 0px) + 6px);
+  left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right));
+  max-height: calc(100dvh - var(--cx-bar-h) - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-lg); box-shadow: var(--cx-elev-2);
+  /* The bar is dark chrome and redefines the ink tokens; the panel is a light surface, so reset them (same as .cx-bell-panel). */
+  --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink);
+  --cx-thread-ink: var(--teal-dark); --cx-thread-tint: color-mix(in srgb, var(--teal) 10%, var(--cx-card)); 
+  --cx-line: color-mix(in srgb, var(--color-ink) 12%, transparent); --cx-line-strong: color-mix(in srgb, var(--color-ink) 24%, transparent);
+  --cx-hover: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  transform-origin: top right; animation: cx-pm-in var(--cx-dur-2) var(--cx-ease) both;
+}
+.cx-pm-head { display: flex; align-items: center; gap: 12px; padding: 12px 12px 14px; margin-bottom: 4px; border-bottom: 1px dashed var(--cx-line-strong); }
+.cx-pm-head .cx-av { width: 40px; height: 40px; }
+.cx-pm-head span:last-child { min-width: 0; display: grid; gap: 2px; }
+.cx-pm-head b { font: 700 15px/1.2 var(--cx-sans); color: var(--cx-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-pm-head small { font-size: var(--text-meta); color: var(--cx-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-pm-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--cx-r-md); background: none; color: var(--cx-ink-2); font: 600 14px/1.2 var(--cx-sans); text-align: left; text-decoration: none; cursor: pointer; }
+.cx-pm-item svg { flex-shrink: 0; color: var(--cx-ink-3); }
+.cx-pm-item:hover { background: var(--cx-hover); color: var(--cx-ink); }
+.cx-pm-item[aria-current=page] { background: var(--cx-thread-tint); color: var(--cx-thread-ink); font-weight: 700; }
+.cx-pm-sep { margin: 6px 8px; border-top: 1px dashed var(--cx-line-strong); }
+.cx-pm-out, .cx-pm-out svg { color: var(--danger-text); }
+.cx-pm-out:hover { background: color-mix(in srgb, var(--danger-text) 10%, transparent); color: var(--danger-text); }
+.cm-shell .cx-pm :focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+@keyframes cx-pm-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@media (min-width: 768px) {
+  .cx-pm-chev { display: block; }
+  .cx-pm-panel { position: absolute; top: calc(100% + 8px); left: auto; right: 0; width: 300px; max-height: min(70dvh, 520px); }
+}
+@media (prefers-reduced-motion: reduce) { .cx-pm-panel { animation: none; } .cx-pm-chev { transition: none; } }
+
+/* ── Touch tablets (768-1023px): a hover-to-open rail is unusable without a mouse, so use the thumb-reach bottom bar ── */
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .cm-shell.cm-shell[data-rail] { --cx-rail-w: 0px; grid-template-columns: minmax(0, 1fr); }
+  .cm-shell .cx-rail { display: none; }
+  .cm-shell .cm-main { grid-column: 1; }
+  .cm-shell .cx-nav { display: flex; }
+  .cm-shell .cx-scrim { display: block; }
+  .cm-shell .cx-sheet { display: block; left: auto; right: max(12px, env(safe-area-inset-right)); width: min(360px, calc(100% - 24px)); bottom: calc(var(--cx-nav-h) + 8px + env(safe-area-inset-bottom, 0px)); border-radius: var(--cx-r-xl); border: 1px solid var(--cx-line); }
+  .cm-shell .cm-studio-fab { display: grid; }
+  .cm-shell .cm-content { padding-bottom: calc(var(--cx-nav-h) + 32px + env(safe-area-inset-bottom, 0px)); }
+  .cm-shell .cm-content[data-fab] { padding-bottom: calc(var(--cx-nav-h) + 96px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ── Rail: one definition. Collapsed icon strip by default; the toggle pins it open and the page moves over (no hover, no overlay) ── */
+@media (min-width: 768px) {
+  .cm-shell[data-rail=closed] { --cx-rail-w: 72px; }
+  .cm-shell[data-rail=open] { --cx-rail-w: 232px; }
+  .cm-shell .cx-rail { justify-self: start; width: var(--cx-rail-w); z-index: 150; overflow-x: hidden; transition: width var(--cx-dur-3) var(--cx-ease); }
+  .cm-shell .cx-rail-toggle { flex: none; width: calc(100% - 24px); margin: 14px 12px 0; }
+  .cm-shell .cx-rail nav { padding-top: 10px; }
+  .cm-shell[data-rail=closed] .cx-rail-link { justify-content: center; padding: 0; }
+  .cm-shell[data-rail=closed] .cx-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cm-shell[data-rail=open] .cx-rail-link { justify-content: flex-start; padding: 0 14px; }
+  .cm-shell[data-rail=open] .cx-rail-label { position: static; width: auto; height: auto; clip-path: none; white-space: nowrap; }
+  .cm-shell .cx-rail-toggle:focus-visible { outline: 3px solid var(--vf-mint-hi, #4fe0bc); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-shell .cx-rail { transition: none; } }
+
+/* ── Page help (the "?" beside a title) ── */
+.ui-help { position: relative; display: inline-flex; align-items: center; }
+.ui-help-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-block: -8px; border: 0; border-radius: 999px; background: none; color: var(--cx-ink-3); cursor: pointer; }
+.ui-help-btn:hover { color: var(--cx-thread-ink); background: var(--cx-hover); }
+.ui-help-btn[aria-expanded=true] { color: var(--cx-thread-ink); }
+.ui-help[data-on=dark] .ui-help-btn { color: color-mix(in srgb, currentColor 78%, transparent); }
+.ui-help-btn:focus-visible, .ui-help-x:focus-visible, .ui-help-links a:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.ui-help-panel {
+  --cx-ink: var(--color-ink); --cx-ink-2: var(--color-ink-2); --cx-ink-3: var(--color-ink-3); color: var(--color-ink);
+  --cx-thread-ink: var(--teal-dark); --cx-thread-tint: color-mix(in srgb, var(--teal) 10%, var(--cx-card)); 
+  position: fixed; z-index: 320; left: 8px; right: 8px; bottom: calc(var(--cx-nav-h) + 8px + env(safe-area-inset-bottom, 0px));
+  max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; text-align: left;
+  background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-lg); box-shadow: var(--cx-elev-2);
+  animation: cx-pm-in var(--cx-dur-2) var(--cx-ease) both;
+}
+.ui-help-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-help-top b { font: 700 16px/1.25 var(--cx-sans); color: var(--cx-ink); }
+.ui-help-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; border-radius: 999px; background: none; color: var(--cx-ink-3); cursor: pointer; }
+.ui-help-x:hover { background: var(--cx-hover); color: var(--cx-ink); }
+.ui-help-what { margin: 4px 0 12px; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.ui-help-steps { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: h; display: grid; gap: 10px; }
+.ui-help-steps li { counter-increment: h; position: relative; padding-left: 32px; font: 400 14px/1.45 var(--cx-sans); color: var(--cx-ink); }
+.ui-help-steps li::before { content: counter(h); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--cx-thread-tint); color: var(--cx-thread-ink); font: 700 12px/1 var(--cx-sans); }
+.ui-help-tip { margin: 0 0 12px; padding: 10px 12px; border-radius: var(--cx-r-md); background: var(--cx-hover); font: 400 13px/1.45 var(--cx-sans); color: var(--cx-ink-2); }
+.ui-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 10px; border-top: 1px dashed var(--cx-line-strong); }
+.ui-help-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font: 700 14px/1 var(--cx-sans); color: var(--cx-thread-ink); text-decoration: none; }
+.ui-help-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 768px) {
+  /* top / left / width / max-height are set inline from the button's measured position (see PageHelp) */
+  .ui-help-panel { right: auto; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-help-panel { animation: none; } }
+
+/* Dashboard hero: greeting + help, and the draft resume link */
+.dx-hello-row { display: flex; align-items: center; gap: 4px; }
+.dx-draft-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.dx-continue { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--vf-mint-hi, #4fe0bc); font: 700 14px/1.2 var(--cx-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dx-continue:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+
+/* Help & Support page extras */
+.gd-h { margin: 28px 0 12px; font: 700 13px/1.2 var(--cx-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--cx-ink-3); }
+.gd-more { margin: 0; padding: 0; list-style: none; }
+.gd-more li + li { border-top: 1px dashed var(--cx-line-strong); }
+.gd-more a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--cx-ink); text-decoration: none; }
+.gd-more a:hover { background: var(--cx-hover); }
+.gd-more a > svg:first-child { flex: none; color: var(--cx-thread-ink); }
+.gd-more a > svg:last-child { margin-left: auto; flex: none; color: var(--cx-ink-3); }
+.gd-more span { min-width: 0; display: grid; gap: 2px; }
+.gd-more b { font: 700 14px/1.25 var(--cx-sans); }
+.gd-more small { font-size: var(--text-meta); color: var(--cx-ink-3); }
+.gd-feedback { max-width: 640px; scroll-margin-top: calc(var(--cx-bar-h) + 16px); }
+
+/* ── Rail: tailor's tape-measure edge (decorative; the sticky rail is already a positioned box) ── */
+@media (min-width: 768px) {
+  .cm-shell .cx-rail::after {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: 12px; pointer-events: none; opacity: .38;
+    background:
+      repeating-linear-gradient(to bottom, rgb(255 255 255 / .9) 0 1px, transparent 1px 48px) right / 12px 100% no-repeat,
+      repeating-linear-gradient(to bottom, rgb(255 255 255 / .6) 0 1px, transparent 1px 12px) right / 6px 100% no-repeat;
+  }
+}
+
+/* ── Help & Support: 7 guides fill the grid without an orphan row; contact, policies and feedback share one row ── */
+.gd-page .gd-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .gd-page .gd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gd-page .gd-grid > li:first-child { grid-column: span 2; } }
+@media (min-width: 1100px) { .gd-page .gd-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.gd-page .gd-grid > li:first-child .gd-card { background: var(--vf-chrome, #0b3b36); border-color: transparent; color: var(--vf-on-chrome, #fff); --cx-ink: var(--vf-on-chrome, #fff); --cx-ink-2: var(--vf-on-chrome-2, rgb(255 255 255 / .82)); --cx-ink-3: var(--vf-on-chrome-3, rgb(255 255 255 / .7)); }
+.gd-page .gd-grid > li:first-child .gd-card strong { font-size: 20px; color: var(--cx-ink); }
+.gd-page .gd-grid > li:first-child .gd-sum, .gd-page .gd-grid > li:first-child .gd-meta { color: var(--cx-ink-2); }
+.gd-page .gd-grid > li:first-child .gd-ico { background: rgb(255 255 255 / .12); color: var(--vf-mint-hi, #4fe0bc); }
+@media (min-width: 900px) { .gd-page .gd-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gd-page .gd-feedback { grid-column: 1 / -1; max-width: 680px; } }
+@media (min-width: 1280px) { .gd-page .gd-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gd-page .gd-feedback { grid-column: auto; max-width: none; } }
+/* On wide screens the three bottom cards share a baseline, so the feedback heading is kept for screen readers only. */
+@media (min-width: 1280px) { .gd-page .gd-feedback .gd-h { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* ── Rail: "Active order" card, a fitting-book entry with a stitched progress line ── */
+.cx-rail-order { display: none; }
+@media (min-width: 768px) {
+  .cm-shell .cx-rail-order { display: grid; gap: 6px; margin: auto 12px 16px; padding: 12px; border: 1px dashed rgb(255 255 255 / .28); border-radius: var(--cx-r-md); background: rgb(255 255 255 / .06); color: var(--cx-ink); text-decoration: none; transition: background var(--cx-dur-2) var(--cx-ease); }
+  .cm-shell .cx-rail-order:hover { background: rgb(255 255 255 / .12); }
+  .cm-shell .cx-rail-order:focus-visible { outline: 3px solid var(--vf-mint-hi, #4fe0bc); outline-offset: 2px; }
+  .cx-ro-k { font: 700 11px/1 var(--cx-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--cx-ink-3); }
+  .cx-ro-t { font: 700 14px/1.25 var(--cx-sans); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+  .cx-ro-s { font: 500 12px/1.35 var(--cx-sans); color: var(--cx-ink-2); }
+  .cx-ro-dots { position: relative; display: flex; justify-content: space-between; align-items: center; height: 12px; margin-block: 2px; }
+  .cx-ro-dots::before { content: ""; position: absolute; left: 5px; right: 5px; top: 50%; border-top: 1.5px dashed rgb(255 255 255 / .38); }
+  .cx-ro-dots i { position: relative; width: 10px; height: 10px; border-radius: 999px; background: var(--vf-chrome, #0b3b36); border: 1.5px solid rgb(255 255 255 / .55); }
+  .cx-ro-dots i[data-s=done] { background: var(--vf-mint-hi, #4fe0bc); border-color: var(--vf-mint-hi, #4fe0bc); }
+  .cx-ro-dots i[data-s=now] { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgb(79 224 188 / .4); }
+  .cx-ro-mini { display: none; }
+  .cm-shell[data-rail=closed] .cx-rail-order { width: 44px; height: 44px; margin: auto auto 16px; padding: 0; place-items: center; border-style: solid; border-radius: 999px; }
+  .cm-shell[data-rail=closed] .cx-ro-k, .cm-shell[data-rail=closed] .cx-ro-t, .cm-shell[data-rail=closed] .cx-ro-dots, .cm-shell[data-rail=closed] .cx-ro-s { display: none; }
+  .cm-shell[data-rail=closed] .cx-ro-mini { display: block; font: 700 12px/1 var(--cx-sans); }
+}
+
+/* ── My Designs: one clear action per card; the secondary action is a quiet text button ── */
+.mx-acts > .ui-btn[data-v=ghost] { flex: 1 1 auto; border: 0; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); min-height: 44px; }
+.mx-acts > .ui-btn[data-v=ghost]:hover { background: var(--cx-hover); text-decoration-color: currentColor; }
+
+/* ── Order Detail AI cards: show the whole reason (a generic nowrap rule was cutting it off) and say "illustration" once ── */
+.od-rec-grid .aim-rec-b p.aimx-why-t, .od-rec-grid .aim-rec-b p.aimx-desc, .od-rec-grid .aim-rec-b p.aimx-why-none { white-space: normal; overflow: visible; text-overflow: clip; }
+.od-rec-grid .aimx-photo[data-kind=sketch] figcaption span { display: none; }
+.od-rec-note { margin: -4px 0 10px; font: 400 13px/1.4 var(--cx-sans); color: var(--cx-ink-3); }
+
+/* ── Atelier display type: old-style book serif for page titles. System fonts only (offline-safe, no CDN);
+      to use DM Serif Display later, put it first in --cx-display once its .woff2 is added to the repo. ── */
+.cm-shell { --cx-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+.cm-shell .ui-title, .cm-shell .dx-title { font-family: var(--cx-display); font-weight: 700; letter-spacing: -.01em; }
+
+/* ── Settings: notification switch ── */
+.ns-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; }
+.ns-text { display: grid; gap: 4px; min-width: 0; }
+.ns-text b { font: 700 15px/1.3 var(--cx-sans); color: var(--cx-ink); }
+.ns-text small { font: 400 13px/1.45 var(--cx-sans); color: var(--cx-ink-2); overflow-wrap: anywhere; }
+.ns-switch { appearance: none; flex: none; position: relative; width: 52px; height: 44px; margin: 0; background: none; cursor: pointer; }
+.ns-switch::before { content: ""; position: absolute; inset: 7px 0; border-radius: 999px; background: color-mix(in srgb, var(--cx-ink) 38%, var(--cx-card)); transition: background var(--cx-dur-2) var(--cx-ease); }
+.ns-switch::after { content: ""; position: absolute; top: 10px; left: 3px; width: 24px; height: 24px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform var(--cx-dur-2) var(--cx-ease); }
+.ns-switch:checked::before { background: var(--cx-thread-ink); }
+.ns-switch:checked::after { transform: translateX(22px); }
+.ns-switch:disabled { cursor: progress; opacity: .6; }
+.ns-switch:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; border-radius: 999px; }
+.ns-status { margin: 4px 0 0; font: 600 12px/1.3 var(--cx-sans); color: var(--cx-ink-3); text-align: right; }
+
+/* ── Order wizard: saved delivery addresses ── */
+.sa { display: grid; gap: 8px; }
+.sa-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+.sa-card { display: grid; gap: 4px; align-content: start; min-height: 88px; padding: 14px; text-align: left; background: var(--cx-card); border: 1.5px solid var(--cx-line); border-radius: var(--cx-r-md); color: var(--cx-ink); font-family: var(--cx-sans); cursor: pointer; }
+.sa-card:hover { border-color: var(--cx-line-strong); }
+.sa-card[aria-pressed=true] { border-color: var(--cx-thread-ink); background: var(--cx-thread-tint); box-shadow: inset 0 0 0 1px var(--cx-thread-ink); }
+.sa-card:focus-visible, .sa-link:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.sa-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sa-top b { font-size: 14px; overflow-wrap: anywhere; }
+.sa-badge { font: 700 11px/1 var(--cx-sans); padding: 4px 8px; border-radius: 999px; background: var(--cx-hover); color: var(--cx-ink-2); }
+.sa-who { font-size: 13px; color: var(--cx-ink-2); }
+.sa-addr { font-size: 13px; line-height: 1.45; color: var(--cx-ink-2); overflow-wrap: anywhere; }
+.sa-note { margin: 0; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.sa-error { color: var(--danger-text); }
+.sa-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; font: 700 14px/1 var(--cx-sans); color: var(--cx-thread-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sa-note .sa-link { display: inline; min-height: 0; font-size: inherit; }
+.sa-manage { justify-self: start; }
+
+/* ── Order Detail: customer invoice, laid out like a paper slip ── */
+.inv { display: grid; gap: 16px; }
+.inv-empty { display: flex; align-items: center; gap: 10px; margin: 0; font: 400 14px/1.5 var(--cx-sans); color: var(--cx-ink-2); }
+.inv-doc { display: grid; gap: 14px; padding: 16px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-md); border-top: 3px solid var(--cx-thread-ink); }
+.inv-doc header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.inv-kicker { display: block; font: 700 11px/1.2 var(--cx-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--cx-ink-3); }
+.inv-no { font: 700 20px/1.3 var(--cx-display, var(--cx-sans)); color: var(--cx-ink); overflow-wrap: anywhere; }
+.inv-status { padding: 6px 12px; border-radius: 999px; font: 700 12px/1 var(--cx-sans); background: color-mix(in srgb, var(--warning, #b45309) 14%, var(--cx-card)); color: var(--cx-ink); }
+.inv-status[data-s=paid] { background: color-mix(in srgb, var(--success, #15803d) 16%, var(--cx-card)); }
+.inv-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 16px; margin: 0; }
+.inv-meta dt { font: 600 12px/1.2 var(--cx-sans); color: var(--cx-ink-3); }
+.inv-meta dd { margin: 2px 0 0; font: 600 14px/1.35 var(--cx-sans); color: var(--cx-ink); overflow-wrap: anywhere; }
+.inv-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding: 12px 0; border-block: 1px dashed var(--cx-line-strong); }
+.inv-line b, .inv-list b { display: block; font: 700 14px/1.35 var(--cx-sans); color: var(--cx-ink); }
+.inv-line small, .inv-list small { display: block; font: 400 12px/1.45 var(--cx-sans); color: var(--cx-ink-3); }
+.inv-qty { text-align: right; }
+.inv-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--cx-line-strong); border-radius: var(--cx-r-md); background: var(--cx-card); color: var(--cx-ink); font: 700 13px/1 var(--cx-sans); cursor: pointer; }
+.inv-btn:hover:not(:disabled) { background: var(--cx-hover); }
+.inv-btn:disabled { opacity: .6; cursor: progress; }
+.inv-btn:focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+.inv-h { margin: 0 0 8px; font: 700 13px/1.3 var(--cx-sans); color: var(--cx-ink-2); }
+.inv-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.inv-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--cx-line); }
+.inv-err { margin: 0; color: var(--danger-text); font: 600 13px/1.4 var(--cx-sans); }
+
+/* ── Editorial finish: dashboard and order history (references: clean fashion-retail order lists and tracking) ── */
+.cm-shell .dx-board > .dx-order:only-child { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .cm-shell .dx-hero .dx-hero-acts .ui-btn { flex: 0 0 auto; width: auto; min-width: 240px; }
+}
+@media (min-width: 1280px) { .cm-shell .dx-hero .dx-title { font-size: clamp(2.6rem, 3vw, 3.4rem); line-height: 1.05; } }
+
+/* Order history: larger garment preview, so a customer recognises the order by sight; the row lifts on hover. */
+.cm-shell .ox-card { transition: box-shadow var(--cx-dur-2) var(--cx-ease), border-color var(--cx-dur-2) var(--cx-ease); }
+.cm-shell .ox-card:hover { border-color: var(--cx-line-strong); box-shadow: var(--cx-elev-2); }
+.cm-shell .ox-thumb { width: 80px; height: 96px; border-radius: var(--cx-r-md); overflow: hidden; }
+.cm-shell .ox-thumb > * { width: 100%; height: 100%; }
+@media (min-width: 768px) { .cm-shell .ox-thumb { width: 112px; height: 136px; } }
+@media (prefers-reduced-motion: reduce) { .cm-shell .ox-card { transition: none; } }
+
+/* ── Account area: foot of the sidebar on wider screens, header on phones and touch tablets (never both) ── */
+.cx-pm-rail { display: none; }
+@media (min-width: 768px) {
+  .cm-shell .cx-bar .cx-pm { display: none; }
+  .cm-shell .cx-rail .cx-pm-rail { display: flex; flex: none; margin: auto 12px 12px; padding-top: 10px; border-top: 1px dashed rgb(255 255 255 / .28); }
+  .cm-shell .cx-rail .cx-rail-order ~ .cx-pm-rail { margin-top: 0; }
+  .cm-shell .cx-pm-rail .cx-user { width: 100%; justify-content: flex-start; gap: 10px; min-height: 48px; color: var(--cx-ink); border-radius: var(--cx-r-md); }
+  .cm-shell .cx-pm-rail .cx-user:hover { background: rgb(255 255 255 / .1); }
+  .cm-shell .cx-pm-rail .cx-user-n { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .cm-shell[data-rail=closed] .cx-pm-rail .cx-user { justify-content: center; }
+  .cm-shell[data-rail=closed] .cx-pm-rail .cx-user-n, .cm-shell[data-rail=closed] .cx-pm-rail .cx-pm-chev { display: none; }
+  .cm-shell .cx-pm-panel.cx-pm-panel-rail { position: fixed; top: auto; right: auto; left: calc(var(--cx-rail-w) + 8px); bottom: 12px; width: 288px; max-height: min(70dvh, 520px); transform-origin: bottom left; }
+  .cm-shell .cx-pm-panel-rail :focus-visible { outline: 3px solid var(--cx-thread-ink); outline-offset: 2px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (pointer: coarse) {
+  .cm-shell .cx-bar .cx-pm { display: flex; }
+}
+
+/* ── Atelier header band: the same tailored panel on every top-level page (detail pages keep their own hero) ── */
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) {
+  position: relative; padding: 22px 20px; margin-bottom: 20px; border: 0; border-radius: var(--cx-r-lg);
+  background: radial-gradient(120% 140% at 100% 0%, rgb(79 224 188 / .2), transparent 55%), var(--vf-chrome, #0b3b36);
+  --cx-ink: #fff; --cx-ink-2: rgb(255 255 255 / .84); --cx-ink-3: rgb(255 255 255 / .74); color: #fff;
+}
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back))::after { content: ""; position: absolute; inset: 7px; height: auto; width: auto; background: none; border: 1px dashed rgb(255 255 255 / .24); border-radius: calc(var(--cx-r-lg) - 6px); pointer-events: none; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back))::before { content: none; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-title { color: #fff; font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3rem); line-height: 1.08; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) :is(.ui-sub, .ui-head-eyebrow, .ui-head-meta) { color: var(--cx-ink-2); }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-help-btn { color: rgb(255 255 255 / .85); }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-help-btn:hover { background: rgb(255 255 255 / .14); color: #fff; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-head-actions { position: relative; z-index: 1; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-head-actions .ui-btn { background: var(--vf-mint-hi, #4fe0bc); border-color: transparent; color: #06302b; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (min-width: 768px) { .cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) { padding: 30px 32px; } }

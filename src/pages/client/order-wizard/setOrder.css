@@ -18,7 +18,7 @@
 .so-tools { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
 .so-sum { display: inline-flex; align-items: center; gap: .375rem; margin: 0; font-weight: 600; }
 .so-msgs { margin: 0; padding-left: 1.25rem; }
-.so-actions { position: static; }
+.so-actions { position: static; box-shadow: var(--shadow-1); } /* not pinned, so no deep floating shadow */
 .so-page { padding-bottom: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { .so-page * { transition: none !important; } }
 

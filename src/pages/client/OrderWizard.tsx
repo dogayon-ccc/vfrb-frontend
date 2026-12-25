@@ -17,6 +17,7 @@ import { StepDesign, StepSizes, StepDelivery, StepReview } from './order-wizard/
 import { SummaryPanel, SummaryBar } from './order-wizard/OrderSummary';
 import { garmentLabel } from '../../utils/designName';
 import SetUploadOrder from './order-wizard/SetUploadOrder';
+import AfterSubmit from './order-wizard/AfterSubmit';
 
 // Older builds placed one order per piece and remembered progress here; the key is cleared once so nothing stale is read.
 const LEGACY_PLACED_KEY = 'set_orders_placed';
@@ -171,7 +172,7 @@ function StudioOrderWizard() {
 
   return (
     <div className="cx-page wz-page">
-      <PageHeader back={{ to: '/design-studio', label: 'Design Studio' }} title={isSet ? 'Order a uniform set' : 'Place an order'}
+      <PageHeader back={{ to: '/design-studio', label: 'Design Studio' }} eyebrow="Create order · Studio design" title={isSet ? 'Order a uniform set' : 'Place an order'}
         subtitle={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`} />
       <ol className="wz-steps" aria-label="Order steps">
         {STEPS.map((l, i) => (
@@ -218,7 +219,7 @@ function StudioOrderWizard() {
             </div>
           </div>
         </div>
-        <div className="wz-side"><SummaryPanel forms={forms} studios={studios}/></div>
+        <div className="wz-side"><SummaryPanel forms={forms} studios={studios}/><AfterSubmit kind="studio"/></div>
       </div>
     </div>
   );

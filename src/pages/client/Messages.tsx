@@ -22,7 +22,7 @@ const title = (o) => o?.design?.design_name ?? garmentLabel(humanize(o?.garment_
 const dayKey = (d) => d ? new Date(d).toLocaleDateString('en-PH') : 'unknown';
 const dayLabel = (d) => {
   if (!d) return null;
-  const diff = Math.floor((new Date() - new Date(d)) / 86_400_000);
+  const diff = Math.floor((Date.now() - new Date(d).getTime()) / 86_400_000);
   return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday'
     : new Date(d).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' });
 };

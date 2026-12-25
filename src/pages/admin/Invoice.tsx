@@ -6,6 +6,7 @@ import { getStorageUrl } from '../../utils/fileUrl';
 import { escapeHtml } from '../../utils/escapeHtml';
 import { NavIcon } from '../../components/ui';
 import { Toast, useToast } from '../../components/admin/AdminUI';
+import OrderPicker from '../../components/admin/OrderPicker';
 
 const STATUS_LABEL = {
   pending:'Pending', confirmed:'Confirmed', pattern:'Pattern',
@@ -21,17 +22,18 @@ export default function AdminInvoice() {
   const [error,    setError]    = useState('');
   const printRef = useRef(null);
 
-  const fetchOrder = async () => {
-    if (!orderId.trim()) { setError('Enter an order ID'); return; }
+  const fetchOrder = async (picked?: string) => {
+    const id = String(typeof picked === 'string' ? picked : orderId).trim().replace(/^#/, '');
+    if (!id) { setError('Choose an order from the list or enter its number'); return; }
     // The API takes a whole number only; anything else would come back as a server error.
-    if (!/^\d+$/.test(orderId.trim())) { setError('Order IDs are whole numbers, e.g. 42'); return; }
+    if (!/^\d+$/.test(id)) { setError('Pick an order from the list, or enter its number, e.g. 42'); return; }
     setLoading(true); setError(''); setOrder(null);
     try {
-      const r = await axios.get(`/api/admin/orders/${orderId.trim()}`);
+      const r = await axios.get(`/api/admin/orders/${id}`);
       setOrder(r.data?.order ?? r.data);
     } catch (e) {
       setError(e.response?.status === 404
-        ? `Order #${orderId} not found`
+        ? `Order #${id} not found`
         : 'Failed to load order. Check the order ID.');
     } finally { setLoading(false); }
   };
@@ -125,19 +127,19 @@ export default function AdminInvoice() {
           <NavIcon name="invoice" size={20} color="var(--ink)" /> Invoice Generator
         </h1>
         <p style={{ color:'var(--text-subtle)', fontSize:13 }}>
-          Search an order to generate a printable invoice.
+          Choose an order to generate a printable invoice.
         </p>
       </div>
 
       <div style={{ background:'var(--bg-card)', borderRadius:'var(--r-lg)', border:'1px solid var(--border)',
         padding:'20px', marginBottom:24, boxShadow:'var(--shadow-xs)' }}>
-        <label htmlFor="inv-order-id" className="adm-field" style={{ display:'block', marginBottom:10 }}>Order ID</label>
+        <label htmlFor="inv-order-id" className="adm-field" style={{ display:'block', marginBottom:10 }}>Order</label>
         <div style={{ display:'flex', flexWrap:'wrap', gap:10 }}>
-          <input id="inv-order-id" className="adm-input" type="number" inputMode="numeric" value={orderId} onChange={e => setOrderId(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && fetchOrder()}
-            placeholder="Enter order ID (e.g. 42)"
-            style={{ flex:'1 1 160px', minWidth:0, width:'auto' }}/>
-          <button className="adm-btn primary" onClick={fetchOrder} disabled={loading}
+          <div style={{ flex:'1 1 260px', minWidth:0 }}>
+            <OrderPicker id="inv-order-id" value={orderId} onChange={setOrderId} onEnter={() => fetchOrder()}
+              onPick={(id: string) => { setOrderId(id); fetchOrder(id); }} />
+          </div>
+          <button className="adm-btn primary" onClick={() => fetchOrder()} disabled={loading}
             style={{ flex:'1 0 auto', justifyContent:'center' }}>
             <NavIcon name={loading ? 'loading' : 'search'} size={14} color="currentColor" style={loading ? { animation:'inv-spin .8s linear infinite' } : undefined} />
             {loading ? 'Loading…' : 'Load Order'}

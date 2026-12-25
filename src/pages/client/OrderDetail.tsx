@@ -20,7 +20,7 @@ const garmentName = v => garmentLabel(humanize(v));
 import { useState, useEffect, useCallback } from 'react';
 import usePageTitle from '../../hooks/usePageTitle';
 import DesignPreview from '../../components/DesignPreview';
-import OrderBilling from '../../components/OrderBilling';
+import CustomerInvoicePanel from '../../components/customer/CustomerInvoicePanel';
 import { useParams, useNavigate }            from 'react-router-dom';
 import { motion, AnimatePresence }           from 'framer-motion';
 import axios                                 from 'axios';
@@ -37,7 +37,7 @@ import { Card, Button, Badge, PageHeader, Stepper, Skeleton, StatusChip, AlertBa
 import { setOrders, ROLE_LABEL } from './design-studio/uniformSet';
 import { pieceFits } from './design-studio/setScale';
 import { isCompleteOutfit, COMPLETE_OUTFIT } from './design-studio/garmentCatalog';
-import { studioPieces, reorderSnapshot, PIECE_LABEL, quantityText } from '../../utils/orderPieces';
+import { studioPieces, reorderSnapshot, PIECE_LABEL, quantityText, pieceCount } from '../../utils/orderPieces';
 import { reorderDesign } from '../../utils/designActions';
 
 
@@ -124,7 +124,7 @@ const REPLACED_RE = /^Replaced (.+?): (.+?)\.?$/;
 const recMaterials = aiRec => { try { return (typeof aiRec.materials_json === 'string' ? JSON.parse(aiRec.materials_json) : aiRec.materials_json) ?? {}; } catch { return {}; } };
 function recNotes(aiRec) {
   const mats = recMaterials(aiRec);
-  const own = Object.values(mats).map(m => m?.note).filter(Boolean);
+  const own = Object.values<{ note?: string } | null>(mats).map(m => m?.note).filter(Boolean);
   const lines = (own.length ? own : (aiRec.notes ?? '').split(/(?<=\.)\s+/)).map(l => l.trim()).filter(Boolean);
   const changes = [], other = [];
   for (const l of lines) {
@@ -174,7 +174,7 @@ function ProposalCard({ order, orderId, onDone, showToast }: any) {
         <dl className="od-prop-grid">
           <div><dt>Delivery date</dt><dd>{order.promised_date ? fmtDate(order.promised_date) : '—'}</dd></div>
         </dl>
-        {order.proposal_note && <p className="od-prop-note"><strong>Note from Admin:</strong> {order.proposal_note}</p>}
+        {order.proposal_note && <p className="od-prop-note"><strong>Note from VFRB:</strong> {order.proposal_note}</p>}
         {ps === 'declined' && <p className="od-prop-note">You declined this proposal. VFRB will review your reason and may send a new one.</p>}
 
         {open && !mode && (
@@ -221,7 +221,7 @@ export default function CustomerOrderDetail() {
   const [toast,    setToast]    = useState(null);
   const [dlBusy,   setDlBusy]   = useState<string | false>(false); // filename being prepared
   const [reasons,  setReasons]  = useState([]);
-  const [secState, setSecState] = useState({}); // section id → 'loading' | 'error'
+  const [secState, setSecState] = useState<Record<string, 'loading' | 'error'>>({}); // section id → 'loading' | 'error'
   const siblings = useSiblingOrders(order);
 
   const CACHE_KEY = `order_detail_${orderId}`;
@@ -242,7 +242,7 @@ export default function CustomerOrderDetail() {
       if (api) blob = (await axios.get(url, { responseType: 'blob' })).data;
       else {
         const res = await fetch(url);
-        if (!res.ok) throw new Error(res.status);
+        if (!res.ok) throw new Error(String(res.status));
         blob = await res.blob();
       }
       const objUrl = URL.createObjectURL(blob);
@@ -320,7 +320,7 @@ export default function CustomerOrderDetail() {
 
   // Retries one failed section without reloading the whole page.
   const SET = { delivery: setDelivery, messages: setMessages, materials: setAiRec };
-  const retrySection = async (key) => {
+  const retrySection = async (key: string) => {
     setSecState(s => ({ ...s, [key]: 'loading' }));
     try {
       const r = await axios.get(SECTIONS[key].url(orderId));
@@ -495,9 +495,9 @@ export default function CustomerOrderDetail() {
           subtitle={[garmentName(order.garment_type) ?? 'Custom Order', order.quantity_ordered && quantityText(order), order.color && !/^#/.test(order.color) && order.color].filter(Boolean).join(' · ')}
           actions={<StatusPill status={status}/>} className="od-head"/>
 
-        {/* Desktop: main | aside, materials full width below. DOM order (main, materials, aside) is the phone order. */}
+        {/* Wide: summary | billing, then design | aside, materials full width. DOM order (summary, billing, design, materials, aside) is the phone order. */}
         <div className="od-grid">
-        <div className="od-col od-main">
+        <div className="od-col od-sum-col">
           {status !== 'cancelled' && (
             <Card className="od-card cx-navy">
               <div className="od-sum">
@@ -511,6 +511,13 @@ export default function CustomerOrderDetail() {
                   </div>
                   <Button icon="chat" onClick={() => nav(`/messages?order=${orderId}`)}>Messages</Button>
                 </div>
+                {order.quantity_ordered ? (
+                  <dl className="od-facts" aria-label="Order quantity">
+                    <div><dt>{isSet ? 'Sets ordered' : 'Quantity'}</dt><dd>{Number(order.quantity_ordered)}</dd></div>
+                    {isSet && <div><dt>Physical pieces</dt><dd>{pieceCount(order)}</dd></div>}
+                    {isSet && <div><dt>Billed as</dt><dd>{Number(order.quantity_ordered)} sets</dd></div>}
+                  </dl>
+                ) : null}
                 <Stepper steps={LIFECYCLE} current={lifecycleIndex(status)} label="Order progress"/>
               </div>
             </Card>
@@ -542,6 +549,24 @@ export default function CustomerOrderDetail() {
             <div className="od-reasons" role="note">{reasons.map(m => <p key={m.message_id ?? m.body}>{m.body}</p>)}</div>
           )}
 
+        </div>
+
+        {/* Billing reads its own endpoint; an empty bill collapses to one quiet line (CSS). */}
+        <div className="od-col od-bill">
+          <Card className="od-card od-billing" title="Billing &amp; invoice">
+            <CustomerInvoicePanel order={{ id: order.order_id ?? orderId, garment: orderTitle(order), isSet, quantity: Number(order.quantity_ordered), pieces: pieceCount(order) }} />
+          </Card>
+
+          {secState.delivery ? <SectionState id="delivery" state={secState.delivery} onRetry={() => retrySection('delivery')}/>
+            : delivery && (deliveryRows.length === 0
+              ? <QuietLine title="Delivery">{delivery.delivery_status ? `${dsLabel}. VFRB hasn't added the details yet.` : 'Not scheduled yet. VFRB adds details once your order ships.'}</QuietLine>
+              : (
+                <Card className="od-card" title="Delivery tracking" action={<StatusChip status={delivery.delivery_status ?? 'pending'} label={dsLabel}/>}>
+                  <dl className="od-kv">{deliveryRows.map(r => <div key={r.l}><dt>{r.l}</dt><dd>{r.v}</dd></div>)}</dl>
+                </Card>))}
+        </div>
+
+        <div className="od-col od-main">
           {(hasDesign || refUrl || order.client_design_notes) && (
             <Card className="od-card" title="Your design" subtitle={status === 'cancelled' ? orderTitle(order) : undefined}
               action={(order.design_preview_url || order.studio_config) && (
@@ -635,7 +660,8 @@ export default function CustomerOrderDetail() {
                 return Object.keys(mats).length > 0 && (
                   <div className="od-gap-b">
                     <p className="od-label">{aiRec.source === 'catalog_default' ? STANDARD_OPTIONAL_LINE : AI_OPTIONAL_LINE}</p>
-                    <div className="od-rec-grid">{Object.entries(mats).map(([mat, info]) => <RecCard key={mat} rec={{ ...info, material_name: mat }}/>)}</div>
+                    <p className="od-rec-note">Where there is no photo, the picture is an illustration drawn from the material name.</p>
+                    <div className="od-rec-grid">{Object.entries<Record<string, unknown>>(mats).map(([mat, info]) => <RecCard key={mat} rec={{ ...info, material_name: mat }}/>)}</div>
                   </div>
                 );
               })()}
@@ -663,14 +689,6 @@ export default function CustomerOrderDetail() {
         </div>
 
         <div className="od-col od-aside">
-          {secState.delivery ? <SectionState id="delivery" state={secState.delivery} onRetry={() => retrySection('delivery')}/>
-            : delivery && (deliveryRows.length === 0
-              ? <QuietLine title="Delivery">{delivery.delivery_status ? `${dsLabel}. VFRB hasn't added the details yet.` : 'Not scheduled yet. VFRB adds details once your order ships.'}</QuietLine>
-              : (
-                <Card className="od-card" title="Delivery tracking" action={<StatusChip status={delivery.delivery_status ?? 'pending'} label={dsLabel}/>}>
-                  <dl className="od-kv">{deliveryRows.map(r => <div key={r.l}><dt>{r.l}</dt><dd>{r.v}</dd></div>)}</dl>
-                </Card>))}
-
           {secState.messages ? <SectionState id="messages" state={secState.messages} onRetry={() => retrySection('messages')}/> : messages.length > 0 && (
             <Card className="od-card" title="Messages" action={<Button size="sm" iconRight="chevronRight" onClick={() => nav(`/messages?order=${orderId}`)}>Open chat</Button>}>
               <div className="od-msgs">
@@ -701,11 +719,6 @@ export default function CustomerOrderDetail() {
               </dl>
             </Card>
           )}
-
-          {/* Billing reads its own endpoint; an empty bill collapses to one quiet line (CSS). */}
-          <Card className="od-card od-billing" title="Billing">
-            <OrderBilling orderId={order.order_id ?? orderId} mode="customer" />
-          </Card>
 
           {status === 'cancelled' && <Button icon="chat" onClick={() => nav(`/messages?order=${orderId}`)}>Message the VFRB team</Button>}
         </div>

@@ -16,7 +16,7 @@
 // the same reasoning as RootErrorBoundary: a boundary that itself might
 // fail to render defeats the purpose.
 
-import { Component } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import BrandedStatus from './BrandedStatus';
 
 // Aug 30 2026 hardening — verified live-production bug (Railway log):
@@ -45,17 +45,20 @@ export function isChunkLoadError(error) {
   return !!error && typeof error.message === 'string' && CHUNK_ERROR_PATTERN.test(error.message);
 }
 
-class PageErrorBoundary extends Component {
-  constructor(props) {
+type Props = { resetKey?: string; children?: ReactNode };
+type State = { hasError: boolean; isChunkError: boolean };
+
+class PageErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
     this.state = { hasError: false, isChunkError: false };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: unknown) {
     return { hasError: true, isChunkError: isChunkLoadError(error) };
   }
 
-  componentDidCatch(error, info) {
+  componentDidCatch(error: unknown, info: ErrorInfo) {
     // eslint-disable-next-line no-console
     console.error('[PageErrorBoundary] Page crashed:', error, info);
 
@@ -75,7 +78,7 @@ class PageErrorBoundary extends Component {
 
   // Reset when the route changes, so navigating away and back to a
   // *different* page doesn't stay stuck on the old error state.
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: Props) {
     if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
       this.setState({ hasError: false });
     }

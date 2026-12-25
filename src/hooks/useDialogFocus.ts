@@ -4,14 +4,16 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 const stack = [];
 
 // Traps Tab inside `ref`, closes on Escape (topmost dialog only), restores focus on close.
-export default function useDialogFocus(ref, { active = true, onClose, initial } = {}) {
+type Options = { active?: boolean; onClose?: () => void; initial?: string };
+
+export default function useDialogFocus(ref, { active = true, onClose, initial }: Options = {}) {
   const close = useRef(onClose);
   close.current = onClose;
 
   useEffect(() => {
     const box = ref.current;
     if (!active || !box) return undefined;
-    const prev = document.activeElement;
+    const prev = document.activeElement as HTMLElement | null;
     const token = {};
     stack.push(token);
     const items = () => [...box.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length);
