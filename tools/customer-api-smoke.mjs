@@ -57,7 +57,11 @@ try {
   } else note('order detail checks', true, 'skipped: this customer has no orders');
 
   // ---- Settings and billing contracts (read-only)
-  const pref = await call('GET', '/api/customer/notification-preferences');
+  let pref = await call('GET', '/api/customer/notification-preferences');
+  if (typeof pref.data?.email_enabled !== 'boolean' && pref.status === 201) {
+    console.log('      first GET created the preference row and returned 201 without email_enabled (backend quirk); reading again');
+    pref = await call('GET', '/api/customer/notification-preferences');
+  }
   note('GET notification-preferences returns a boolean email_enabled', pref.status === 200 && typeof pref.data?.email_enabled === 'boolean', `status ${pref.status}`);
   for (const path of ['/api/customer/profile', '/api/customer/billing-profiles', '/api/customer/fabric-preferences']) {
     const r = await call('GET', path); note(`GET ${path}`, r.status === 200 && r.data !== null, `status ${r.status}`);

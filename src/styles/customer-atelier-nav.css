@@ -171,10 +171,6 @@
 .od-rec-grid .aimx-photo[data-kind=sketch] figcaption span { display: none; }
 .od-rec-note { margin: -4px 0 10px; font: 400 13px/1.4 var(--cx-sans); color: var(--cx-ink-3); }
 
-/* ── Atelier display type: old-style book serif for page titles. System fonts only (offline-safe, no CDN);
-      to use DM Serif Display later, put it first in --cx-display once its .woff2 is added to the repo. ── */
-.cm-shell { --cx-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
-.cm-shell .ui-title, .cm-shell .dx-title { font-family: var(--cx-display); font-weight: 700; letter-spacing: -.01em; }
 
 /* ── Settings: notification switch ── */
 .ns-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; cursor: pointer; }
@@ -214,7 +210,7 @@
 .inv-doc { display: grid; gap: 14px; padding: 16px; background: var(--cx-card); border: 1px solid var(--cx-line); border-radius: var(--cx-r-md); border-top: 3px solid var(--cx-thread-ink); }
 .inv-doc header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .inv-kicker { display: block; font: 700 11px/1.2 var(--cx-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--cx-ink-3); }
-.inv-no { font: 700 20px/1.3 var(--cx-display, var(--cx-sans)); color: var(--cx-ink); overflow-wrap: anywhere; }
+.inv-no { font: 700 20px/1.3 var(--cx-sans); color: var(--cx-ink); overflow-wrap: anywhere; }
 .inv-status { padding: 6px 12px; border-radius: 999px; font: 700 12px/1 var(--cx-sans); background: color-mix(in srgb, var(--warning, #b45309) 14%, var(--cx-card)); color: var(--cx-ink); }
 .inv-status[data-s=paid] { background: color-mix(in srgb, var(--success, #15803d) 16%, var(--cx-card)); }
 .inv-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 16px; margin: 0; }
@@ -283,3 +279,26 @@
 .cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) .ui-head-actions .ui-btn { background: var(--vf-mint-hi, #4fe0bc); border-color: transparent; color: #06302b; }
 .cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (min-width: 768px) { .cm-shell .cm-content .ui-head:not(:has(.ui-head-back)) { padding: 30px 32px; } }
+
+/* ── ROG language (same as the Studio and rog-app.css): cut corners, heavy italic capitals, mint slash ── */
+.cm-shell { --rg-chamfer: polygon(0 0, calc(100% - var(--c, 12px)) 0, 100% var(--c, 12px), 100% 100%, var(--c, 12px) 100%, 0 calc(100% - var(--c, 12px))); }
+.cm-shell.cm-shell :is(.ui-title, .dx-title, .inv-no, .cx-ro-k) { font-family: var(--vf-font, var(--cx-sans)); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -.01em; }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back)), .cm-shell .dx-hero { --c: 22px; border-radius: 0; clip-path: var(--rg-chamfer); }
+.cm-shell .cm-content .ui-head:not(:has(.ui-head-back))::after { inset: 22px auto 22px 0; width: 5px; border: 0; border-radius: 0; background: var(--vf-mint-hi, #4fe0bc); }
+.cm-shell :is(.cx-rail-create, .cx-rail-link[aria-current=page], .cx-rail-order, .inv-doc, .sa-card) { --c: 9px; border-radius: 0; clip-path: var(--rg-chamfer); }
+.cm-shell .cx-rail-order { border: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+.cm-shell[data-rail=closed] .cx-rail-order { --c: 9px; border-radius: 0; }
+.cm-shell .cx-rail-create .cx-rail-label { font-weight: 800; font-style: italic; text-transform: uppercase; }
+.cm-shell :is(.ui-btn[data-v=primary], .dx-cta, .ui-head-actions .ui-btn) { --c: 9px; border-radius: 0; clip-path: var(--rg-chamfer); font-weight: 800; font-style: italic; text-transform: uppercase; }
+/* clip-path would cut an outside focus ring off, so chamfered controls draw it inside. */
+.cm-shell :is(.cx-rail-create, .cx-rail-link[aria-current=page], .cx-rail-order, .sa-card, .ui-btn[data-v=primary], .dx-cta, .ui-head-actions .ui-btn):focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
+
+/* ── Fixes from the Dec 24 screenshots ── */
+.cm-shell .od-sum .od-facts { width: 100%; align-self: stretch; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.cm-shell .od-billing .ob[data-empty] .inv-empty svg { display: none; }
+.cm-shell .od-rec-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.cm-shell .gd-page:has(.ui-head-back) { max-width: 1120px; margin-inline: auto; }
+@media (max-width: 767px) {
+  .cm-shell:has(.dx-hero) .cm-studio-fab { display: none; } /* the dashboard has its own Create order; the button covered links */
+  .cm-shell .od-sum .od-facts dt { font-size: 11px; }
+}

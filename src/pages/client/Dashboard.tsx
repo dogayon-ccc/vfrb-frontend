@@ -214,7 +214,7 @@ export default function CustomerDashboard() {
                 <strong>{draftTitle}</strong><small>Draft · edited {reltime(draft.updated_at)}</small>
               </button></li>
             )}
-            {designs.slice(0, draft ? 4 : 5).map((d: any) => {
+            {designs.slice(0, draft ? 2 : 3).map((d: any) => {
               const name = garmentLabel(savedDesignName(d.config) || d.label || humanize(d.garment));
               const kind = d.locked ? 'Ordered · view only' : d.is_copy ? 'Copy' : 'Ordered before';
               return (

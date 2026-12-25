@@ -130,7 +130,7 @@ function recNotes(aiRec) {
   for (const l of lines) {
     const m = l.match(REPLACED_RE);
     if (m) changes.push(`${stripCodes(m[1])} was replaced because ${m[2]}.`);
-    else other.push(l);
+    else if (!own.length) other.push(l); // per-material reasons are already printed on their cards
   }
   return { changes: [...new Set(changes)].slice(0, 4), other: [...new Set(other)].join(' ') };
 }

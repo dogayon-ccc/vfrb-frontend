@@ -25,6 +25,12 @@ describe('Notifications settings (email_enabled)', () => {
     expect(put).toHaveBeenCalledWith('/api/customer/notification-preferences', { email_enabled: false });
     await waitFor(() => expect(sw().checked).toBe(false));
   });
+  it('reads again when the first response omits the value, instead of showing "off"', async () => {
+    get.mockResolvedValueOnce({ status: 201, data: { user_id: 1 } }).mockResolvedValue({ data: { email_enabled: true } });
+    inRouter(<NotificationsSection />);
+    await waitFor(() => expect(sw().checked).toBe(true));
+    expect(get).toHaveBeenCalledTimes(2);
+  });
   it('keeps the old value and says so when saving fails', async () => {
     get.mockResolvedValue({ data: { email_enabled: true } });
     put.mockRejectedValue({ response: { data: {} } });

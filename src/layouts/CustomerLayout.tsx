@@ -191,7 +191,7 @@ export default function CustomerLayout() {
           ))}
         </nav>
         {activeOrder && (
-          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order">
+          <Link to={`/orders/${activeOrder.order_id}`} className="cx-rail-order" title={`Active order: step ${stage + 1} of ${LIFECYCLE.length}`}>
             <span className="cx-ro-k">Active order</span>
             <span className="cx-ro-t">{orderTitle(activeOrder)}</span>
             <span className="cx-ro-dots" aria-hidden="true">{LIFECYCLE.map((s, i) => <i key={s} data-s={i < stage ? 'done' : i === stage ? 'now' : 'todo'} />)}</span>

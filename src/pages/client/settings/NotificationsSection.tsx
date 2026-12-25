@@ -19,8 +19,12 @@ export function NotificationsSection() {
   // A failed load must not show a switch: flipping it would save a guess over the real setting.
   const load = useCallback(() => {
     setLoading(true); setFailed(false);
-    return axios.get(URL)
-      .then((r) => setOn(!!r.data?.email_enabled))
+    // The first ever GET creates the row and answers 201 without email_enabled (the database default is not echoed),
+    // so read once more before showing a switch. Never guess "off" from a missing value.
+    const read = () => axios.get(URL).then((r) => r.data?.email_enabled);
+    return read()
+      .then((v) => (typeof v === 'boolean' ? v : read()))
+      .then((v) => { if (typeof v !== 'boolean') throw new Error('no email_enabled'); setOn(v); })
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
