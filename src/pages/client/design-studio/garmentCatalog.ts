@@ -31,9 +31,9 @@ import { CUSTOM_GARMENTS, CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, PARAM_FAMILIE
 // dropped from the catalog along with it rather than invented a new home to keep it visible.
 const BASE_CATEGORY_DEFS = [
   { id: 'School Uniform',      icon: 'school',      garments: ['Polo Shirt', 'Round Neck', 'Pants', 'Shorts', 'Skirt', 'Pleated Skirt'] },
-  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Notched Sheath Dress', 'Pants', 'Skirt'] },
-  { id: 'Medical / Scrubs',    icon: 'medical',     garments: ['Scrub Top', 'Jogger Scrub Pants', 'Lab Coat', 'Lab Coverall', 'Pants'] },
-  { id: 'Hospitality / Service', icon: 'hospitality', garments: ['Mandarin Collar', 'Button-Down', 'Polo Shirt', 'Blouse', 'Dress', 'Pants', 'Skirt'] },
+  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Notched Sheath Dress', 'Keyhole Belted Dress', 'V-Neck Button Jacket', 'Pants', 'Skirt'] },
+  { id: 'Medical / Scrubs',    icon: 'medical',     garments: ['Scrub Top', 'Mandarin Wrap Tunic', 'Jogger Scrub Pants', 'Lab Coat', 'Lab Coverall', 'Pants'] },
+  { id: 'Hospitality / Service', icon: 'hospitality', garments: ['Mandarin Collar', 'Mandarin Wrap Tunic', 'V-Neck Button Jacket', 'Button-Down', 'Polo Shirt', 'Blouse', 'Dress', 'Keyhole Belted Dress', 'Pants', 'Skirt'] },
   { id: 'Industrial / Work',   icon: 'industrial',  garments: ['Button-Down', 'Polo Shirt', 'T-Shirt', 'Lab Coverall', 'Pants', 'Shorts'] },
 ];
 // Derived families join their category after its own garments (the picker groups them under "From reference").
@@ -56,6 +56,9 @@ const SLEEVE_OPTS = {
   'Blouse': ['Short'],
   'Dress': ['Short'],
   'Notched Sheath Dress': [],
+  'V-Neck Button Jacket': ['Long'],
+  'Mandarin Wrap Tunic': ['Short'],
+  'Keyhole Belted Dress': [],
   'Pants': [], 'Shorts': [], 'Skirt': [], 'Pleated Skirt': [], 'Jogger Scrub Pants': [],
   // Build your own (customGarment.js): the top offers every sleeve the generator draws, including none.
   [CUSTOM_TOP]: ['Short', 'Sleeveless', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
@@ -128,7 +131,7 @@ export const FAMILY_BY_NAME = FAMILIES;
 // Which half of a uniform set a family is. Full-body garments (Lab Coverall) never join a set.
 export const PIECE_OF = {
   'Polo Shirt': 'top', 'T-Shirt': 'top', 'Round Neck': 'top', 'Mandarin Collar': 'top', 'Button-Down': 'top', 'Scrub Top': 'top', 'Lab Coat': 'top',
-  'Blouse': 'top', 'Blazer': 'top', 'Collarless Blazer': 'top',
+  'Blouse': 'top', 'V-Neck Button Jacket': 'top', 'Mandarin Wrap Tunic': 'top', 'Blazer': 'top', 'Collarless Blazer': 'top',
   'Pants': 'bottom', 'Shorts': 'bottom', 'Skirt': 'bottom', 'Pleated Skirt': 'bottom', 'Jogger Scrub Pants': 'bottom',
   [CUSTOM_TOP]: 'top', [CUSTOM_BOTTOM]: 'bottom', [CUSTOM_SKIRT]: 'bottom',
   ...Object.fromEntries(DERIVED_FAMILIES.filter(d => d.role).map(d => [d.name, d.role])),

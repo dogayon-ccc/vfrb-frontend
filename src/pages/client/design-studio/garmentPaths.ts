@@ -383,6 +383,13 @@ const GENERATED = {
                        sleeve: { angle: 38, len: 58, open: 52 }, lapel: 60, coat: { buttons: 4, step: 44 } }],
   'Notched Sheath Dress': [top, { h: 500, collar: 'v', frontDrop: 34, neckW: 28, hpsY: 40, sh: [84, 62], arm: [90, 126], hem: [96, 470], hemCurve: 4, waist: 18,
                        sleeve: { angle: 34, len: 60, open: 50 } }],
+  // Sketches for the Meshy jacket, wrap tunic and keyhole dress (their flat panels come from the baked mesh).
+  'V-Neck Button Jacket': [top, { h: 390, collar: 'v', frontDrop: 82, neckW: 26, hpsY: 40, sh: [88, 62], arm: [92, 128], hem: [96, 340], hemCurve: 5, waist: 12,
+                       sleeve: { angle: 42, len: 70, open: 56 }, coat: { buttons: 2, step: 46 } }],
+  'Mandarin Wrap Tunic': [top, { h: 430, collar: 'mandarin', frontDrop: 14, neckW: 26, hem: [102, 392], hemCurve: 5, waist: 10, sleeve: { angle: 38, len: 66, open: 58 },
+                       placket: { top: 58, bottom: 386, buttons: 4, width: 7 } }],
+  'Keyhole Belted Dress': [top, { h: 500, collar: 'rib', frontDrop: 20, neckW: 26, hpsY: 40, sh: [84, 62], arm: [90, 126], hem: [98, 470], hemCurve: 4, waist: 18,
+                       sleeve: { angle: 34, len: 56, open: 50 } }],
   // Collarless blazer: deep round-V neckline edged with a trim band (the 'collar' zone), one button, flap pockets, no lapels.
   'Collarless Blazer': [top, { h: 400, collar: 'v', frontDrop: 64, neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 6,
                        sleeve: { angle: 42, len: 70, open: 58 }, lapel: 108, coat: { buttons: 1, step: 0 }, flaps: { x0: 30, w: 46, y: 262 } }],

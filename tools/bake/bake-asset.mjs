@@ -27,7 +27,10 @@ const armLines = pts => pts.slice(1).map(([y, x], i) => { const [y0, x0] = pts[i
 function meshyTop(name, { ax, ay, k, armhole, collar, vneck, out = 0.2, trims, robustSleeves, sideSleeves }) {
   const AL = armhole ? armLines(armhole) : [{ s: k, at: +(ax - k * ay).toFixed(4) }], P = { kind: 'tube', views: ['front', 'back'] };
   if (AL.some((l, i) => i && l.s < AL[i - 1].s)) throw new Error(`${name}: armhole polyline must be convex`);
-  const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]), inBs = sideR.flatMap(r => sideL.map(l => [[...r, -1], [...l, -1]]));
+  const sideR = AL.map(l => [[1, -l.s], l.at]), sideL = AL.map(l => [[-1, -l.s], l.at]);
+  // Body pieces never overlap: a plain union repeats each triangle up to lines^2 times and bloats the manifest.
+  const outside = side => side.map((l, i) => [...side.slice(0, i).map(p => [...p, 1]), [...l, -1]]);
+  const inBs = outside(sideR).flatMap(r => outside(sideL).map(l => [...r, ...l]));
   // vneck {x, top, y}: the opening runs from (±x, top) down to (0, y); it becomes the 'collar' piece, laid above the body in the flat view.
   const sv = vneck ? (vneck.top - vneck.y) / vneck.x : 0, A = [-sv, 1], B = [sv, 1];
   const body = [[[1, ay, -1]], ...inBs.flatMap(inB => vneck ? [[[1, ay, 1], [A, vneck.y, -1], ...inB], [[1, ay, 1], [B, vneck.y, -1], ...inB]]  : [[[1, ay, 1], ...inB]])];
@@ -128,14 +131,21 @@ const GARMENTS = {
   'buttondown-female-short-meshy': meshyTop('buttondown-female-short', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.75], [0.07, 0.46], [0.4, 0.475], [0.74, 0.505]], out: 0.15, collar: { front: [[0, 0.69], [0.03, 0.68], [0.175, 0.565], [0.235, 0.7], [0.29, 0.83]], back: 0.86 } }),
   'mandarin-blouse-short-meshy': meshyTop('mandarin-blouse-short', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.75], [0.2, 0.5], [0.4, 0.545], [0.66, 0.63]], out: 0.15, collar: { front: [[0, 0.67], [0.06, 0.7], [0.18, 0.76], [0.235, 0.82]], back: 0.86 } }),
   'mandarin-blouse-long-meshy': meshyTop('mandarin-blouse-long', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.62], [-0.68, 0.49], [-0.2, 0.36], [0.1, 0.38], [0.4, 0.44], [0.71, 0.525]], out: 0.15, collar: { front: [[0, 0.71], [0.07, 0.73], [0.17, 0.775], [0.215, 0.83]], back: 0.865 } }),
+  // 2026-12-29 owner-generated models (Meshy image-to-3D, decimated to ~50k triangles, planar UVs added by add-uv.mjs).
+  'open-front-blazer-meshy': { ...meshyTop('open-front-blazer', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.53], [-0.1, 0.39], [0.2, 0.385], [0.7, 0.43]], out: 0.15, collar: { front: [[0, -0.34], [0.07, -0.22], [0.18, 0.12], [0.29, 0.45], [0.31, 0.74], [0.27, 0.9]], back: 0.86 } }), soft: SOFT },
+  'vneck-jacket-meshy': meshyTop('vneck-jacket', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.66], [-0.5, 0.515], [-0.18, 0.422], [0.06, 0.398], [0.35, 0.405], [0.7, 0.46]], out: 0.15 }),
+  'tunic-blouse-meshy': meshyTop('tunic-blouse', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.65], [0.2, 0.355], [0.3, 0.368], [0.5, 0.4], [0.68, 0.45]], out: 0.15, collar: { front: [[0, 0.79], [0.09, 0.8], [0.18, 0.85], [0.21, 0.9]], back: 0.87 } }),
+  'wrap-tunic-meshy': meshyTop('wrap-tunic', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.38, 0.3], [0.5, 0.305], [0.65, 0.33], [0.85, 0.38]], out: 0.15, collar: { front: [[0, 0.71], [0.07, 0.74], [0.14, 0.82], [0.17, 0.88]], back: 0.89 } }),
+  'roundneck-short-male-meshy': meshyTop('roundneck-short-male', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.75], [0.14, 0.48], [0.4, 0.485], [0.74, 0.53]], out: 0.15, collar: { front: [[0, 0.79], [0.1, 0.805], [0.19, 0.86], [0.23, 0.93]], back: 0.9 } }),
+  'keyhole-dress-meshy': { ...meshyTop('keyhole-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.3, 0.292], [0.5, 0.305], [0.7, 0.33], [0.86, 0.36]], out: 0.15 }), soft: SOFT },
   'shift-dress-belted-meshy': { ...meshyTop('shift-dress-belted', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.6], [0.45, 0.268], [0.6, 0.27], [0.75, 0.283], [0.92, 0.315]], out: 0.15 }), soft: SOFT },
   'notch-sheath-dress-meshy': { ...meshyTop('notch-sheath-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.2, 0.285], [0.45, 0.292], [0.65, 0.322], [0.88, 0.4]], out: 0.15 }), soft: SOFT },
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2, collar: { front: [[0, 0.448], [0.04, 0.47], [0.128, 0.54], [0.14, 0.562]], back: 0.555 } }),
-  'dress-bir-meshy': meshyTop('dress-bir', { ax: 0.3, ay: 0.35, k: 0 }),
-  'dress-maternity-meshy': meshyTop('dress-maternity', { ax: 0.35, ay: 0.02, k: 0 }),
+  'dress-bir-meshy': meshyTop('dress-bir', { robustSleeves: true, sideSleeves: true, ax: 0.3, ay: 0.35, k: 0 }),
+  'dress-maternity-meshy': meshyTop('dress-maternity', { robustSleeves: true, sideSleeves: true, ax: 0.35, ay: 0.02, k: 0 }),
   'barong-long-male-meshy': meshyTop('barong-long-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.95, k: -0.05, out: 0.12, collar: { front: [[0, 0.765], [0.09, 0.655], [0.205, 0.808]], back: 0.856 } }),
   'barong-male-meshy': meshyTop('barong-male', { robustSleeves: true, sideSleeves: true, ax: 0.5, ay: -0.1, k: 0.2, out: 0.12, collar: { front: [[0, 0.673], [0.1, 0.553], [0.17, 0.672], [0.217, 0.775], [0.22, 0.81]], back: 0.845 }, trims: { buttons: { xMax: 0.05 } } }),
-  'twotone-male-meshy': meshyTop('twotone-male', { ax: 0.46, ay: -0.12, k: 0.1, collar: { front: [[0, 0.74], [0.158, 0.62], [0.235, 0.795]], back: 0.815 } }),
+  'twotone-male-meshy': meshyTop('twotone-male', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1, collar: { front: [[0, 0.74], [0.158, 0.62], [0.235, 0.795]], back: 0.815 } }),
   'jack-male-meshy': meshyTop('jack-male', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1, collar: { front: [[0, 0.8], [0.245, 0.598], [0.24, 0.845]], back: 0.845 } }),
   'asymblouse-female-meshy': meshyTop('asymblouse-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.12, k: 0.1 }),
   'notchjacket-female-meshy': meshyTop('notchjacket-female', { robustSleeves: true, sideSleeves: true, ax: 0.46, ay: -0.2, k: 0.1, collar: { front: [[0, 0.41], [0.258, 0.55], [0.218, 0.625], [0.368, 0.607], [0.342, 0.74], [0.3, 0.812]], back: 0.815 } }),
@@ -148,7 +158,7 @@ const GARMENTS = {
   'roundneck-short-female-meshy': meshyTop('roundneck-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.20, ay: 0.03, k: 0.30, out: 0.15 }),
   'buttondown-long-female-meshy': meshyTop('buttondown-long-female', { robustSleeves: true, sideSleeves: true, ay: -0.45, armhole: [[-0.45, 0.28], [-0.3, 0.237], [-0.1, 0.18], [0.08, 0.18], [0.2, 0.2], [0.31, 0.236]], out: 0.3, collar: { front: [[0, 0.284], [0.103, 0.248], [0.116, 0.33], [0.102, 0.372]], back: 0.362 } }),
   'blouse-meshy': meshyTop('blouse', { robustSleeves: true, sideSleeves: true, ax: 0.45, ay: 0.05, k: 0.2 }),
-  'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, ax: 0.465, ay: 0, k: 0.2, out: 0.12 }),
+  'collarless-blazer-meshy': meshyTop('collarless-blazer', { robustSleeves: true, sideSleeves: true, ax: 0.465, ay: 0, k: 0.2, out: 0.12 }),
   'skirt-pencil': {
     id: 'vfrb.skirt-pencil.pilot01', dir: 'skirt-pencil-pilot01', glb: 'skirt-pencil-pilot01.glb',
     parts: { skirt_body: { kind: 'tube', views: ['front', 'back'] }, waistband: { kind: 'tube', views: ['front', 'back'] } },
