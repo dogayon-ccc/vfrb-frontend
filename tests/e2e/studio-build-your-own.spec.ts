@@ -94,3 +94,19 @@ for (const [w, h] of [[1024, 768], [820, 1100], [390, 844]]) {
     await page.screenshot({ path: `test-results/byo-${w}.png` });
   });
 }
+
+test('the print files window opens above the garment and downloads', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBuilder(page);
+  await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();
+  await page.getByRole('button', { name: 'Add a logo or text' }).first().click();
+  await page.getByRole('button', { name: /^(Add text|Text)/ }).first().click();
+  await page.getByPlaceholder('Type a name, slogan or number').fill('VFRB 07');
+  await page.getByRole('button', { name: 'Add text', exact: true }).click();
+  await page.locator('button:has(svg.lucide-ellipsis)').first().click();
+  await page.getByText('Print files (300 DPI)').click();
+  await page.getByLabel(/Print width in cm/).first().fill('20');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: /Print files/ }).click({ timeout: 8000 }); // fails if anything covers it
+  expect((await download).suggestedFilename()).toContain('print-files.zip');
+});

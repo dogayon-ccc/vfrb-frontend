@@ -18,6 +18,7 @@ import { photoFits, assetFor, templateIdFor, vectorFits } from './garmentAssets'
 import { glbSlotFor, slotLive, slotEditable3D, CAP3D } from './glbSlots';
 import { BASE_PATHS, getGarmentPaths } from './garmentPaths';
 import { get3DCapabilities, fitsFor, sleeves3DFor, has3DModel, has3DFor } from './garmentCapabilities';
+import { uvBakedAssetFor } from './studioAssets';
 import { realTrimFor, colorsForGarment } from './colorRules';
 import { bakedCombosFor } from './studioAssets';
 import { DERIVED_FAMILIES, DERIVED_BY_NAME, REMOVED_GARMENT, SUPERSEDED_DERIVED } from './derivedFamilies';
@@ -243,6 +244,7 @@ export function resolveTarget(garment, sleeve, fit, face = 'front') {
   const asset = assetFor(garment, s, face, f);
   const exactGlb = asset && slotLive(glbSlotFor(asset.id)) ? glbSlotFor(asset.id).file : null; // the photo base's own garment-only GLB
   const sleeve3D = fam.status3D !== 'none' && (!s || sleeves3DFor(garment, f).includes(s));
+  const panel3D = !!uvBakedAssetFor(garment, s, f); // flat-panel asset: its own approximate 3D
   const edit3D = exactGlb ? slotEditable3D(glbSlotFor(asset.id)) : sleeve3D && fam.verified3D; // full 3D editing: verified GLBs only
   return {
     family: fam.id, sleeve: s, fit: f, face, assetId: asset?.id ?? null, templateId: templateIdFor(garment, s, f), photo: !!asset,
@@ -251,8 +253,8 @@ export function resolveTarget(garment, sleeve, fit, face = 'front') {
     glbSlot: asset ? glbSlotFor(asset.id) : null, // reserved path for a future garment-only GLB of this exact photo base; never implies a model exists
     glbSrc: exactGlb, // the exact GLB of this photo base, only while its slot is live
     glbStatus: asset ? (glbSlotFor(asset.id)?.state ?? 'none') : 'none',
-    edit3D, label3D: edit3D ? CAP3D.verified : sleeve3D || exactGlb ? CAP3D.approx : null, // anything not verified stays read-only
-    status: statusFor({ editable2D: fam.has2D || !!asset, has3D: sleeve3D || !!exactGlb, verified3D: edit3D }),
+    edit3D, label3D: edit3D ? CAP3D.verified : sleeve3D || exactGlb || panel3D ? CAP3D.approx : null, // anything not verified stays read-only
+    status: statusFor({ editable2D: fam.has2D || !!asset, has3D: sleeve3D || !!exactGlb || panel3D, verified3D: edit3D }),
   };
 }
 
