@@ -483,6 +483,8 @@ export default function DesignStudioStyles() {
       .ds-trace--panel{z-index:3;}
       .ds-trace-ctl{display:grid;gap:8px;}
       .ds-byo{display:grid;gap:8px;width:100%;}
+      /* Adapter over pilotStudio.css: on narrow screens Shapes and Trims sit in the tool row, not stacked, so the garment gets the height. */
+      @media (max-width:900px){.ds .ps[data-embedded="1"] .ps-rail .ps-bar-menu{flex-direction:row}}
       /* Adapter over pilotStudio.css: hover must not erase the pressed button (dark text on a dark bar). */
       .ds .ps[data-embedded="1"] :is(.ps-rail,.ps-zoom,.ps-views,.ps-bar-pop) button[aria-pressed="true"]:hover{background:var(--vf-mint,#02c39a);color:#072226;}
       .ds-byo-range{padding:4px 16px;}
