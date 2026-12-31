@@ -1055,13 +1055,13 @@ export default function DesignStudio() {
         ['Garment', [cfg.garment, cfg.sleeve && `${cfg.sleeve} sleeve`, cfg.fit && cfg.fit !== 'unisex' ? cfg.fit : null].filter(Boolean).join(', ')],
         ['Category', cfg.category],
         ['Colours', bakedRef.current ? partColourRow(bakedRef.current, cfg.colors, (cfg as any).details ?? {}) : zones.map(z => `${z}: ${cfg.colors[z] ?? '-'}`).join('  ')],
-        ['Patterns', describePatterns(cfg.patterns, cfg.patternParams, cfg.colors, id => PATTERNS.find(p => p.id === id)?.label ?? id).join('  ') || 'Solid'],
-        ...(isParametric(cfg.garment) ? [[isCustom(cfg.garment) ? 'Custom sketch' : 'Measurements', describeCustom(cfg.garment, cfg.custom).join('  ')]] : []),
-        ['Details', describeDetails(cfg.details).join('  ') || 'As the template'],
+        ...(bakedRef.current ? [] : [['Patterns', describePatterns(cfg.patterns, cfg.patternParams, cfg.colors, id => PATTERNS.find(p => p.id === id)?.label ?? id).join('  ') || 'Solid']]), // sketch-only settings mean nothing on a panel garment
+        ...(!bakedRef.current && isParametric(cfg.garment) ? [[isCustom(cfg.garment) ? 'Custom sketch' : 'Measurements', describeCustom(cfg.garment, cfg.custom).join('  ')]] : []),
+        ...(bakedRef.current ? [] : [['Details', describeDetails(cfg.details).join('  ') || 'As the template']]),
         ...(describePockets(faceJSON.current).length ? [['Added pockets (2D)', describePockets(faceJSON.current).join('  ')]] : []),
         ['Placed items', `Front ${counts.front}${faces.length > 1 ? `, back ${counts.back}` : ''}`],
         ['Views', faces.map(f => f.label).join(', ') + (faces.length === 1 ? ' (no back view for this garment)' : '')],
-        ['Template', templateIdFor(cfg.garment, cfg.sleeve, cfg.fit) ?? 'Vector template'],
+        ['Template', bakedRef.current ? `${bakedRef.current.id} (not calibrated)` : templateIdFor(cfg.garment, cfg.sleeve, cfg.fit) ?? 'Vector template'],
         ...(photo ? [['Inspired by', photo.name]] : []),
       ];
       const pdf = await designPdf(faces, { name: cfg.name?.trim(), garment: cfg.garment, date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }), rows });

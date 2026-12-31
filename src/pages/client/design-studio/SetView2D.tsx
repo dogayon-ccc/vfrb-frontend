@@ -2,7 +2,7 @@
 // piece is still edited on its own. Colours, patterns and details come from each piece's design; logos and text show here only for panel-art pieces.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bakedAssetForDesign } from './studioAssets';
-import { renderBakedFace, renderWornFront } from './panelFlat';
+import { renderBakedFace, renderWornFront, wearable } from './panelFlat';
 import GarmentSilhouette from './GarmentSilhouette';
 import { drawnSpan, setLayout2D } from './setScale';
 
@@ -13,12 +13,12 @@ function BakedPiece({ asset, c, span }: any) {
   useEffect(() => {
     let stale = false;
     const art = c.panelArt ?? null, details = c.details ?? {};
-    (asset.cloth ? renderWornFront(asset, c.colors, details, art, 1200) : renderBakedFace(asset, c.colors, details, art, 'front', 1200)).then(u => { if (!stale) setUrl(u); }).catch(() => { if (!stale) setUrl(''); });
+    (wearable(asset) ? renderWornFront(asset, c.colors, details, art, 1200) : renderBakedFace(asset, c.colors, details, art, 'front', 1200)).then(u => { if (!stale) setUrl(u); }).catch(() => { if (!stale) setUrl(''); });
     return () => { stale = true; };
   }, [asset, key]); // eslint-disable-line react-hooks/exhaustive-deps -- key covers colours, details and artwork
   if (url === '') return <p className="ds-set2d-note">This piece could not be drawn. Reload the page to try again.</p>;
   // A cloth picture is cropped to the garment, so it fills exactly the template's top-to-hem span; wide sleeves may pass the box sides.
-  const worn = asset.cloth && span ? { position: 'absolute' as const, left: '50%', transform: 'translateX(-50%)', maxWidth: 'none', width: 'auto',
+  const worn = wearable(asset) && span ? { position: 'absolute' as const, left: '50%', transform: 'translateX(-50%)', maxWidth: 'none', width: 'auto',
     top: `${(span.y0 / span.h) * 100}%`, height: `${((span.y1 - span.y0) / span.h) * 100}%` } : { width: '100%', height: '100%', objectFit: 'contain' as const, objectPosition: 'top' };
   return url ? <img src={url} alt="" style={worn}/> : null;
 }

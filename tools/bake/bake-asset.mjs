@@ -140,6 +140,10 @@ const GARMENTS = {
   'keyhole-dress-meshy': { ...meshyTop('keyhole-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.3, 0.292], [0.5, 0.305], [0.7, 0.33], [0.86, 0.36]], out: 0.15 }), soft: SOFT },
   'shift-dress-belted-meshy': { ...meshyTop('shift-dress-belted', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.6], [0.45, 0.268], [0.6, 0.27], [0.75, 0.283], [0.92, 0.315]], out: 0.15 }), soft: SOFT },
   'notch-sheath-dress-meshy': { ...meshyTop('notch-sheath-dress', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.95], [0.2, 0.285], [0.45, 0.292], [0.65, 0.322], [0.88, 0.4]], out: 0.15 }), soft: SOFT },
+  // 2026-12-31 owner-generated models; the double-breasted blazer is the jacket half of the VFRB set mesh, cut at its hem.
+  'utility-shirt-meshy': meshyTop('utility-shirt', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.52], [-0.3, 0.43], [0.2, 0.42], [0.4, 0.47], [0.7, 0.56]], out: 0.15, collar: { front: [[0, 0.74], [0.07, 0.72], [0.17, 0.66], [0.23, 0.76], [0.22, 0.86]], back: 0.86 } }),
+  'scarf-blouse-meshy': meshyTop('scarf-blouse', { robustSleeves: true, ay: 0.12, armhole: [[0.12, 0.515], [0.45, 0.455], [0.75, 0.49]], out: 0.15 }),
+  'db-blazer-meshy': { ...meshyTop('db-blazer', { robustSleeves: true, sideSleeves: true, ay: -0.95, armhole: [[-0.95, 0.6], [-0.2, 0.42], [0.2, 0.37], [0.45, 0.38], [0.7, 0.43]], out: 0.15 }), soft: SOFT },
   'mandarin-short-female-meshy': meshyTop('mandarin-short-female', { robustSleeves: true, sideSleeves: true, ax: 0.27, ay: 0.02, k: 0.2, collar: { front: [[0, 0.448], [0.04, 0.47], [0.128, 0.54], [0.14, 0.562]], back: 0.555 } }),
   'dress-bir-meshy': meshyTop('dress-bir', { robustSleeves: true, sideSleeves: true, ax: 0.3, ay: 0.35, k: 0 }),
   'dress-maternity-meshy': meshyTop('dress-maternity', { robustSleeves: true, sideSleeves: true, ax: 0.35, ay: 0.02, k: 0 }),

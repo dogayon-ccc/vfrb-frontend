@@ -390,6 +390,12 @@ const GENERATED = {
                        placket: { top: 58, bottom: 386, buttons: 4, width: 7 } }],
   'Keyhole Belted Dress': [top, { h: 500, collar: 'rib', frontDrop: 20, neckW: 26, hpsY: 40, sh: [84, 62], arm: [90, 126], hem: [98, 470], hemCurve: 4, waist: 18,
                        sleeve: { angle: 34, len: 56, open: 50 } }],
+  'Utility Shirt': [top, { h: 420, collar: 'polo', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [96, 376], hemCurve: 10, sleeve: { angle: 42, len: 118, open: 40 },
+                       placket: { top: 54, bottom: 376, buttons: 6, width: 8 } }],
+  'Scarf-Tie Blouse': [top, { h: 390, collar: 'v', frontDrop: 46, neckW: 28, hpsY: 40, sh: [86, 64], arm: [92, 128], hem: [104, 344], hemCurve: 6, waist: 16,
+                       sleeve: { angle: 38, len: 56, open: 52 }, coat: { buttons: 3, step: 46 } }],
+  'Double-Breasted Blazer': [top, { h: 400, collar: 'notch', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 14,
+                       sleeve: { angle: 42, len: 108, open: 36 }, lapel: 90, coat: { buttons: 4, step: 40 } }],
   // Collarless blazer: deep round-V neckline edged with a trim band (the 'collar' zone), one button, flap pockets, no lapels.
   'Collarless Blazer': [top, { h: 400, collar: 'v', frontDrop: 64, neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 6,
                        sleeve: { angle: 42, len: 70, open: 58 }, lapel: 108, coat: { buttons: 1, step: 0 }, flaps: { x0: 30, w: 46, y: 262 } }],

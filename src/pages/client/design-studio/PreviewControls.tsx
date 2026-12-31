@@ -89,7 +89,7 @@ export default function PreviewControls(p: PreviewControlsProps) {
           <label className="ps-field">Video shape<select value={shape} onChange={e => setShape(e.target.value as VideoShape)}>{Object.entries(VIDEO_SHAPES).map(([id, v]) => <option key={id} value={id}>{v.label}</option>)}</select></label>
           <label className="ps-field">Length<select value={seconds} onChange={e => setSeconds(Number(e.target.value))}>{VIDEO_SECONDS.map(n => <option key={n} value={n}>{n} seconds</option>)}</select></label>
         </div>
-        <div className="ps-row">
+        <div className="ps-row" style={{ marginTop: '0.7rem' }}>
           {busy === 'video'
             ? <button type="button" className="ps-btn ps-btn--danger" onClick={() => abort.current?.abort()}>Cancel recording ({Math.round(progress * 100)}%)</button>
             : <button type="button" className="ps-btn" onClick={() => void record()} disabled={!p.has3d || !canVideo || !!busy}>Record turntable video</button>}

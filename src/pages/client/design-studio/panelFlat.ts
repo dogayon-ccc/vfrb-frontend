@@ -3,7 +3,7 @@
 import { StaticCanvas } from 'fabric';
 import type { UvBakedAsset, PanelArt } from './studioAssets';
 import { ensureFonts } from './studioFonts';
-import { parsePanelSvg, cleanOutline, canvasSize, frameSize, sha256Hex, withoutCarriageReturns, pocketBackings, envelopeOf, type PanelSide, type SvgPanel } from './pilotPanels';
+import { parsePanelSvg, cleanOutline, canvasSize, frameSize, sha256Hex, withoutCarriageReturns, pocketBackings, envelopeOf, partLabel, type PanelSide, type SvgPanel } from './pilotPanels';
 
 export const DEFAULT_PART_COLOR = '#1B2A4A';
 export const DETAIL_PARTS = new Set(['chest_pocket', 'lower_pockets', 'neck_band', 'side_pockets', 'fly', 'back_pockets', 'drawstring']);
@@ -23,7 +23,7 @@ export const partHidden = (asset: UvBakedAsset, details: Record<string, { show?:
 };
 // Spec sheet row: every visible part with the colour it is really painted in, fallbacks included.
 export const partColourRow = (asset: UvBakedAsset, colors: Record<string, string>, details: Record<string, { show?: boolean }>) =>
-  asset.parts.filter(p => !partHidden(asset, details, p.node)).map(p => `${p.node.replace(/_l$/, ' left').replace(/_r$/, ' right').replace(/_/g, ' ')}: ${partColorOf(asset, colors, p.node)}`).join('  ');
+  asset.parts.filter(p => !partHidden(asset, details, p.node)).map(p => `${partLabel(asset, p.node)}: ${partColorOf(asset, colors, p.node)}`).join('  ');
 
 // Light fills get a dark seam line and dark fills a light one, so pockets and the neck band stay readable at any colour.
 export function edgeFor(hex: string) {
@@ -111,7 +111,8 @@ export async function renderBakedFaces(asset: UvBakedAsset, colors: Record<strin
   };
 }
 
-// Set preview for cloth assets: sleeves moved onto the armholes, the flat neck band left out, cropped to the garment so lengths compare truthfully.
+// Set preview for tops: sleeves and collar moved onto the body, the flat neck band left out, cropped to the garment so lengths compare truthfully.
+export const wearable = (a: UvBakedAsset) => !!a.cloth || a.parts.some(p => p.node.startsWith('sleeve'));
 export async function renderWornFront(asset: UvBakedAsset, colors: Record<string, string>, details: Record<string, { show?: boolean }>, art: PanelArt | null, height: number): Promise<string> {
   const url = await renderBakedFace(asset, colors, details, art, 'front', height);
   const img = new Image();
@@ -121,16 +122,31 @@ export async function renderWornFront(asset: UvBakedAsset, colors: Record<string
   const out = document.createElement('canvas');
   out.width = img.width; out.height = img.height;
   const ctx = out.getContext('2d')!;
-  for (const p of panels.filter(x => x.part !== 'neck_band').sort((a, b) => Number(a.part === 'body') - Number(b.part === 'body'))) {
-    const xs = [...p.d.matchAll(/(-?[\d.]+)[ ,]+-?[\d.]+/g)].map(m => Number(m[1]));
-    const mid = k * (f.x1 - xs.reduce((a, b) => a + b, 0) / (xs.length || 1));
-    const dx = p.part === 'body' ? 0 : Math.sign(img.width / 2 - mid) * k * WORN_SLEEVE_SHIFT;
-    ctx.save(); ctx.setTransform(k, 0, 0, k, dx, 0); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1);
-    ctx.clip(new Path2D(p.d)); ctx.setTransform(1, 0, 0, 1, dx, 0); ctx.drawImage(img, 0, 0); ctx.restore();
+  const points = (d: string) => [...d.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)].map(m => [Number(m[1]), Number(m[2])]);
+  const outline = points(panels.find(x => x.part === 'body')?.d ?? ''), top = Math.min(...outline.map(q => q[1]));
+  // Where the outline crosses height y, so a sleeve can slide until it touches the body there.
+  const crossings = (pts: number[][], y: number) => pts.flatMap(([x0, y0], i) => { const [x1, y1] = pts[(i + 1) % pts.length]; return (y0 - y) * (y1 - y) < 0 ? [x0 + ((y - y0) / (y1 - y0)) * (x1 - x0)] : []; });
+  const slide = (pts: number[][], mean: number) => {
+    const sleeveTop = Math.min(...pts.map(q => q[1])), side = Math.sign(mean);
+    const gaps = [0.08, 0.14, 0.2, 0.26].flatMap(d => {
+      const s = crossings(pts, sleeveTop + d), b = crossings(outline, sleeveTop + d);
+      return s.length && b.length ? [Math.min(...s.map(x => x * side)) - Math.max(...b.map(x => x * side))] : [];
+    });
+    return gaps.length ? Math.max(0, Math.min(...gaps) + WORN_SLEEVE_OVERLAP) : WORN_SLEEVE_SHIFT;
+  };
+  const rank = (part: string) => (part === 'collar' ? 2 : part === 'body' ? 1 : 0);
+  for (const p of panels.filter(x => x.part !== 'neck_band').sort((a, b) => rank(a.part) - rank(b.part))) {
+    const pts = points(p.d), mean = pts.reduce((a, q) => a + q[0], 0) / (pts.length || 1), ys = pts.map(q => q[1]);
+    const dx = p.part.startsWith('sleeve') ? Math.sign(img.width / 2 - k * (f.x1 - mean)) * k * (asset.cloth ? WORN_SLEEVE_SHIFT : slide(pts, mean)) : 0;
+    // A small collar sits over the neckline; a long lapel piece hangs from the shoulder line.
+    const low = Math.min(...ys), high = Math.max(...ys), drop = high - low > 0.45 ? top - low : top + WORN_COLLAR_OVERLAP - high;
+    const dy = p.part === 'collar' && Number.isFinite(top) ? Math.max(0, drop) * k : 0;
+    ctx.save(); ctx.setTransform(k, 0, 0, k, dx, dy); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1);
+    ctx.clip(new Path2D(p.d)); ctx.setTransform(1, 0, 0, 1, dx, dy); ctx.drawImage(img, 0, 0); ctx.restore();
   }
   const body = panels.find(x => x.part === 'body');
   const neck = [...(body?.d.matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g) ?? [])].map(m => [Number(m[1]), Number(m[2])]).filter(([x, y]) => Math.abs(x) < WORN_NECK.halfW && y < WORN_NECK.below).sort((a, b) => a[0] - b[0]);
-  if (body && neck.length > 1 && !partHidden(asset, details, 'neck_band')) {
+  if (body && neck.length > 1 && asset.parts.some(p => p.node === 'neck_band') && !partHidden(asset, details, 'neck_band')) {
     ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.translate(f.x1, f.y1); ctx.scale(-1, 1); ctx.clip(new Path2D(body.d));
     ctx.beginPath(); neck.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.lineWidth = WORN_NECK.width * 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = partColorOf(asset, colors, 'neck_band'); ctx.stroke(); ctx.restore();
@@ -139,6 +155,8 @@ export async function renderWornFront(asset: UvBakedAsset, colors: Record<string
 }
 
 const WORN_NECK = { halfW: 0.17, below: -0.5, width: 0.026 }; // where the body outline is neckline, and the rib width
+const WORN_COLLAR_OVERLAP = 0.09; // how far the flat collar drops over the neckline
+const WORN_SLEEVE_OVERLAP = 0.02;
 const WORN_SLEEVE_SHIFT = 0.15; // panel units: the flat layout's sleeve gap plus a little overlap under the body
 
 function cropToInk(c: HTMLCanvasElement): HTMLCanvasElement {

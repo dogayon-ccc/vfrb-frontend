@@ -286,6 +286,27 @@ const PEPLUM_PILOT = authored({
   frames: { front: { x0: -1.64096, x1: 1.64366, y0: -0.95002, y1: 0.94998 }, back: { x0: -0.94933, x1: 0.95018, y0: -0.95002, y1: 0.94998 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
+const UTILITY_PILOT = authored({
+  shade: true, id: 'vfrb.utility-shirt-meshy.pilot01', dir: 'utility-shirt-meshy-pilot01', garment: /^utility shirt$/i, slug: 'utility-shirt', sleeve: 'Long', fits: ['male'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'chest flap pockets, placket, buttons and cuffs stay part of the body and sleeves'],
+  sha: { glb: '8311960fb2993b58a068fb35aeac34e475ea1ff1eb1ae897e74652db0e675077', manifest: 'afe7abf6bb62b5bed7a6961710d6d95b9b7ea87a0fe1940be7865e19a2e32f4d', front: 'c42bd83c04b80306e9a19112fd20db53012cf3be57464809537b404023c0ccab', back: '06a203b875014c82907f8ed0f4b17e7a833d14361cfb05b1470f8a2dd1772234' },
+  frames: { front: { x0: -1.09186, x1: 1.09926, y0: -0.95067, y1: 1.18764 }, back: { x0: -0.63799, x1: 0.63384, y0: -0.95133, y1: 1.18764 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
+});
+const SCARFBLOUSE_PILOT = authored({
+  shade: true, id: 'vfrb.scarf-blouse-meshy.pilot01', dir: 'scarf-blouse-meshy-pilot01', garment: /^scarf-tie blouse$/i, slug: 'scarf-blouse', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the neck scarf and buttons stay part of the body'],
+  sha: { glb: '70f1deb15f946439c56d2296ab6b24e64ba3994337f978b8ad9e89f467e2f801', manifest: 'c3bb294e9a2f1c95a6ced0d9f96376af5f5f1fed89b56ddd58ef074f7dd7f671', front: '22b6d2a9cf2462c763ba29a965a73b8e8a10c1539ad00ecab66b01bc12c863d8', back: '7384ae1995f50772a0f0491c842dfd3afd761c2fff136acb23665b49fd4fc74b' },
+  frames: { front: { x0: -0.83316, x1: 0.83399, y0: -0.9513, y1: 0.94374 }, back: { x0: -0.83371, x1: 0.83316, y0: -0.95159, y1: 0.94374 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+const DBBLAZER_PILOT = authored({
+  shade: true, id: 'vfrb.db-blazer-meshy.pilot01', dir: 'db-blazer-meshy-pilot01', garment: /^double-breasted blazer$/i, slug: 'db-blazer', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'jacket half of a set mesh, cut at its hem; lapels and the four buttons stay part of the body'],
+  sha: { glb: '249257b0ca4232f430d0a2c60988f9ffb8ec20926e99913962627be6c45c5c59', manifest: '6738c3ee98ab6327e7b7de99cbb79a486d79cd760ac723a08b6d938399aa3613', front: 'b7d45c21a5e15e80df94314e192e518f586053839bbfbfc2df5f6116a32a8739', back: 'b436e2118a3e830a00a3f7d5653f09a2c4b3bce6d32685cf7f6c65cf82554f8e' },
+  frames: { front: { x0: -1.06427, x1: 1.07184, y0: -0.66531, y1: 0.95002 }, back: { x0: -0.5316, x1: 0.53173, y0: -0.66531, y1: 0.95002 } }, scale: 0.54, y: -0.095,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
 const PANTSUIT_PILOT = authored({
   shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', garment: /^pantsuit trousers$/i, slug: 'pantsuit-trousers', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, 'tailored trousers: waistband and two legs are separate panels; derived single-garment GLB from a VFRB photo'],
@@ -413,7 +434,7 @@ const SKIRT_PILOT = authored({
 
 // A fit is listed only for a GLB made for it: a source that serves several fits is 'unisex' alone (see docs/GLB_FIT_COVERAGE.md).
 // The Meshy scrub tops come first, so they win over the hand-cut Blender one (kept only so designs saved on it still resolve).
-export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, ROUNDNECK_LONG_PILOT, {
+export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [UTILITY_PILOT, SCARFBLOUSE_PILOT, DBBLAZER_PILOT, SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, ROUNDNECK_LONG_PILOT, {
   id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
   manifest: `${BASE}/mapping_manifest.json`, mappingSha256: 'c59c80d7c7f9c7590a233b0a299a54774078022379a77216c938ee8941878bfa', mappingVersion: '1.0.0',
