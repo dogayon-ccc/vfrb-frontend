@@ -60,7 +60,7 @@ export const partLabel = (a: { lrSwap?: boolean }, node: string): string => PART
 export const PART_PAIR: Record<string, [string, string]> = { leg_l: ['leg_r', 'both legs'], leg_r: ['leg_l', 'both legs'] };
 export const PART_LABEL: Record<string, string> = {
   body: 'Body', collar: 'Collar', sleeve_l: 'Left sleeve', sleeve_r: 'Right sleeve', neck_band: 'Neck band', neck_inside: 'Inside neck', chest_pocket: 'Chest pocket', lower_pockets: 'Lower pockets',
-  leg_l: 'Left leg', leg_r: 'Right leg', waistband: 'Waistband', side_pockets: 'Side pockets', fly: 'Fly', back_pockets: 'Back pockets', cuffs: 'Cuffs', drawstring: 'Drawstring', skirt_body: 'Skirt',
+  leg_l: 'Left leg', leg_r: 'Right leg', waistband: 'Waistband', side_pockets: 'Side pockets', fly: 'Fly', back_pockets: 'Back pockets', cuffs: 'Cuffs', drawstring: 'Drawstring', skirt_body: 'Skirt', buttons: 'Buttons', pocket: 'Pocket',
 };
 
 export interface PilotArt { version?: string; objects: unknown[] }

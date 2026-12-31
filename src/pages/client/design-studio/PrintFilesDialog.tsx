@@ -1,7 +1,7 @@
 // Production print files: the customer sets the real print width of each artwork item, then downloads a ZIP of 300 DPI transparent PNGs
 // (plus a production sheet PDF) or just the sheet. Nothing is exported without a size the customer entered; garment measurements are
 // VFRB-internal and never appear here.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Download, FileText, AlertTriangle } from 'lucide-react';
 import useDialogFocus from '../../../hooks/useDialogFocus';
@@ -9,6 +9,7 @@ import { buildPrintPlan, parsePrintWidth, qualityNote, PRINT_MIN_CM, PRINT_MAX_C
 import { buildProductionPackage, buildSetPackage } from './print/printExport';
 import { ROLE_TITLE } from './print/printSet.ts';
 import { downloadBlobOrUrl } from './designExport';
+import { printAspect } from './print/printRender';
 
 export interface PrintCapture { faces: Array<{ face: 'front' | 'back'; label: string; url: string }>; facesJSON: Record<string, any[]>; metrics: Record<string, FaceMetrics | null | undefined> }
 
@@ -26,6 +27,17 @@ export default function PrintFilesDialog({ pieces, onSizes, meta, fileBase, onCl
   const [draft, setDraft] = useState<Record<string, string>>({}); // what is typed, so "8." and "" are not rewritten under the cursor
 
   const plans = useMemo(() => pieces.map(p => (p.capture ? buildPrintPlan(p.capture.facesJSON, p.sizes, p.capture.metrics) : null)), [pieces]);
+
+  const [aspects, setAspects] = useState<Record<string, number>>({}); // measured from the rendered item, not the saved box
+  const itemKeys = plans.flatMap((p, i) => (p?.items ?? []).map(it => `${pieces[i].role}:${it.id}`)).join();
+  useEffect(() => {
+    let live = true;
+    plans.forEach((p, i) => p?.items.forEach(async it => {
+      const a = await printAspect(it.json).catch(() => null);
+      if (a && live) setAspects(m => ({ ...m, [`${pieces[i].role}:${it.id}`]: a }));
+    }));
+    return () => { live = false; };
+  }, [itemKeys]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setWidth = (role: 'top' | 'bottom', id: string, raw: string) => {
     setDraft(d => ({ ...d, [`${role}:${id}`]: raw }));
@@ -91,7 +103,7 @@ export default function PrintFilesDialog({ pieces, onSizes, meta, fileBase, onCl
                           aria-invalid={draft[k] ? parsePrintWidth(draft[k]) == null : undefined} onChange={e => setWidth(pc.role, it.id, e.target.value)}/>
                         <span style={{ color: 'var(--text-muted)' }}>cm</span>
                       </label>
-                      <div style={{ fontSize: 13, color: 'var(--text-muted)', minWidth: 78 }}>{it.heightCm != null ? `\u00d7 ${it.heightCm} cm` : ''}</div>
+                      <div style={{ fontSize: 13, color: 'var(--text-muted)', minWidth: 78 }}>{it.widthCm != null ? `\u00d7 ${Math.round(it.widthCm * (aspects[k] ?? it.heightCm! / it.widthCm) * 10) / 10} cm` : ''}</div>
                     </li>); })}
                 </ul>
               )}
