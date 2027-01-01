@@ -620,6 +620,13 @@ export default function DesignStudio() {
     if (card.kind === 'panels') { setBakedMode('split'); return; }
     if (hasWebGL()) { keep3DRef.current = true; setHas3DLoaded(true); setViewMode('3d'); }
   }, []);
+  // A full set from the start screen: the top opens on the canvas and the bottom waits as the other piece.
+  const openSet = useCallback((s) => {
+    if (uset) return;
+    const b = applyGarment({ ...cfg, inspirationId: null, details: {} }, s.bottom.garment, { category: s.category, fit: s.bottom.fit });
+    setUset({ id: uid(), active: 'top', pieces: { top: null, bottom: serializeDesign(b, { overlays: [], frontOverlays: [], backOverlays: [] }) } });
+    selectFamily(setCfg, FAMILY_BY_NAME[s.top.garment], s.category, { fit: s.top.fit, sleeve: s.top.sleeve });
+  }, [cfg, uset]);
   // "Start from a reference photo": a suggested garment, selected exactly like a picker choice.
   const pickMatch = useCallback((garment, category, sleeve) => selectFamily(setCfg, FAMILY_BY_NAME[garment], category, { sleeve }), []);
   // "Upload my design": the file waits until a garment is chosen, then goes through the normal upload as artwork.
@@ -795,6 +802,7 @@ export default function DesignStudio() {
       disabled: face !== 'back' && !hasBackView(cfg.garment, cfg.sleeve, cfg.fit) },
     { label: 'Full screen', onClick: () => fullRef.current?.() },
     addLabel && { label: addLabel, onClick: startSet },
+    !!railCompanion && { label: 'Preview the set', onClick: () => { setViewMode('2d'); setShowSet(true); } },
     cfg.garment && !locked && !colorOnly && { label: 'Uniform themes', onClick: () => setThemesOpen(true) },
   ];
 
@@ -1309,7 +1317,7 @@ export default function DesignStudio() {
               onUndo={locked ? null : lock?.warn ? () => setWarnAsk(true) : undo}
               rail={locked || baked ? null : { history: { undo: lock?.warn ? () => setWarnAsk(true) : undo, redo: lock?.warn ? () => setWarnAsk(true) : redo, canUndo, canRedo }, onShapes: () => setAssetsTab('shapes'), tool, setTool, flyTool: flyOpen && tool !== 'draw' ? tool : null, openFly, closeFly: () => setFlyOpen(false), pick, setPick, erasing, setErasing, color: brushColor, setColor: changeBrushColor, size: brushSize, setSize: changeBrushSize, opacity: brushOpacity, setOpacity: changeBrushOpacity, smooth: brushSmooth, setSmooth: changeBrushSmooth, brushKind, setBrushKind: changeBrushKind, sides: shapeSides, setSides: setShapeSides, colourOnly: colorOnly }}
               zoom={zoom} setZoom={setZoom} snapshot={snapshot} overlays={overlays}
-              blank={<StartHub skip={!!pendingArt || !!uset} draft={pendingDraft} draftState={draftState} onRetryDraft={loadDraft} onDiscardDraft={discardPending} onHome={setHubHome} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel} onPickGarment={pickMatch}
+              blank={<StartHub onPickSet={openSet} skip={!!pendingArt || !!uset} draft={pendingDraft} draftState={draftState} onRetryDraft={loadDraft} onDiscardDraft={discardPending} onHome={setHubHome} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel} onPickGarment={pickMatch}
                 renderPicker={(view, back) => <GarmentPicker key={view} tab={view} inline onExit={back} exitLabel={back === leaveStudio ? 'Back to dashboard' : 'Back to the ways to start'} cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
                   onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
                   onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}

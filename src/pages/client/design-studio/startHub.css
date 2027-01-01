@@ -107,3 +107,9 @@
 /* Template card kind: single garment, uniform set or dress (applied by the picker patch). */
 .ds-pick-kind { position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; font: 600 11px/16px var(--cx-sans); background: rgb(255 255 255 / .94); color: #0b2b33; }
 .ds-pick-kind[data-editor="panels"] { background: #0e7c86; color: #fff; }
+
+.ds-hub-sets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ds-hub-sets button{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;min-height:44px;border:1px solid rgba(127,127,127,.35);border-radius:14px;background:transparent;color:inherit;cursor:pointer;text-align:center}
+.ds-hub-sets button:hover,.ds-hub-sets button:focus-visible{border-color:#02C39A}
+.ds-hub-setart{display:flex;gap:6px;justify-content:center;align-items:center;height:104px;width:100%;overflow:hidden}
+.ds-hub-setart>*{max-width:48%;max-height:100%;object-fit:contain}

@@ -1,3 +1,4 @@
+import { SHADE_OPACITY } from './studioAssets';
 // Picker thumbnail drawn from the asset's own baked flat panels (pieces, colours and relief shade), the same pieces the flat-panel editor opens with.
 // Rendered once to an image, so it sizes like every other thumbnail (object-fit) and costs no live SVG per card.
 import { useEffect, useState } from 'react';
@@ -20,7 +21,7 @@ async function render(asset: UvBakedAsset, colors: Record<string, string>): Prom
   if (!shade) return flat.toDataURL();
   // Shade multiplied over the colours, then kept only where a piece is painted.
   const out = canvasOf(H), o = out.getContext('2d')!;
-  o.drawImage(flat, 0, 0); o.globalCompositeOperation = 'multiply'; o.drawImage(await loadImg(shade), PAD, PAD, W, H);
+  o.drawImage(flat, 0, 0); o.globalCompositeOperation = 'multiply'; o.globalAlpha = SHADE_OPACITY; o.drawImage(await loadImg(shade), PAD, PAD, W, H); o.globalAlpha = 1;
   o.globalCompositeOperation = 'destination-in'; o.drawImage(flat, 0, 0);
   return out.toDataURL();
 }

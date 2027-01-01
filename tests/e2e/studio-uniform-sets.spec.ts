@@ -109,3 +109,22 @@ for (const [w, h] of [[1024, 768], [820, 1100], [390, 844]]) {
     await page.screenshot({ path: `test-results/themes-${w}.png` });
   });
 }
+
+for (const width of [1440, 390]) {
+  test(`a full set opens as two pieces and previews together at ${width}px`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('vfrb_token', 't');
+      localStorage.setItem('ds_tour_v1', '1');
+      localStorage.setItem('vfrb_user', JSON.stringify({ id: 1, role: 'customer', name: 'Test', email: 't@t.t', email_verified_at: '2026-01-01' }));
+    });
+    await page.route('**/api/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: /drafts|designs|orders|notifications|messages/.test(r.request().url()) ? '[]' : '{}' }));
+    await page.goto('/design-studio');
+    await page.locator('[data-set-id="scrub-women"]').click();
+    await expect(page.getByRole('button', { name: /Bottom.*Jogger Scrub Pants/ }).first()).toBeVisible({ timeout: 20000 });
+    if (width < 500) { await page.getByRole('button', { name: /more/i }).first().click(); await page.getByRole('menuitem', { name: 'Preview the set' }).click(); }
+    else await page.getByRole('button', { name: 'Preview the set' }).first().click();
+    await expect(page.locator('.ds-set2d img[src^="data:image/png"]')).toHaveCount(2, { timeout: 40000 });
+  });
+}

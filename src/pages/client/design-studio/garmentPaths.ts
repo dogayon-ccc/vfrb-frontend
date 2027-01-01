@@ -392,6 +392,8 @@ const GENERATED = {
                        sleeve: { angle: 34, len: 56, open: 50 } }],
   'Utility Shirt': [top, { h: 420, collar: 'polo', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [96, 376], hemCurve: 10, sleeve: { angle: 42, len: 118, open: 40 },
                        placket: { top: 54, bottom: 376, buttons: 6, width: 8 } }],
+  'Keyhole Blouse': [top, { h: 390, collar: 'v', frontDrop: 40, neckW: 27, hpsY: 40, sh: [88, 62], arm: [94, 126], hem: [98, 350], hemCurve: 12, sleeve: { angle: 40, len: 34, open: 56 } }],
+  'Vest Blouse': [top, { h: 390, collar: 'notch', neckW: 26, hpsY: 40, sh: [88, 62], arm: [92, 128], hem: [102, 344], hemCurve: 6, waist: 15, sleeve: { angle: 40, len: 60, open: 48 }, lapel: 60, coat: { buttons: 3, step: 44 } }],
   'Scarf-Tie Blouse': [top, { h: 390, collar: 'v', frontDrop: 46, neckW: 28, hpsY: 40, sh: [86, 64], arm: [92, 128], hem: [104, 344], hemCurve: 6, waist: 16,
                        sleeve: { angle: 38, len: 56, open: 52 }, coat: { buttons: 3, step: 46 } }],
   'Double-Breasted Blazer': [top, { h: 400, collar: 'notch', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 14,
@@ -400,6 +402,7 @@ const GENERATED = {
   'Collarless Blazer': [top, { h: 400, collar: 'v', frontDrop: 64, neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 6,
                        sleeve: { angle: 42, len: 70, open: 58 }, lapel: 108, coat: { buttons: 1, step: 0 }, flaps: { x0: 30, w: 46, y: 262 } }],
   'Pants':       [trousers, {}],
+  'Ankle Trousers': [trousers, { h: 430, hemY: 396 }],
   'Shorts':      [trousers, { h: 300, hemY: 252, hemOut: 84, hemIn: 9, crotchY: 172, crease: false }],
   'Skirt':       [skirt, {}],
   // Medical jogger: tapered legs, elastic cuffs and a drawstring waist, slant side pockets; no fly or crease.

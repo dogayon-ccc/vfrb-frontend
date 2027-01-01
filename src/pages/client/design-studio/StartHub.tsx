@@ -11,6 +11,9 @@ import ContinueWork, { type DraftState } from './ContinueWork';
 import { modelLibrary } from './modelCatalog';
 import ReferenceViews from './ReferenceViews';
 import { peekStudioCategory } from '../../../utils/studioIntent';
+import PanelThumb from './PanelThumb';
+import { uvBakedAssetFor } from './studioAssets';
+import { FULL_SETS, type FullSet } from './fullSets';
 import './startHub.css';
 
 export type StartPath = 'scratch' | 'template' | 'reference' | 'model';
@@ -35,9 +38,10 @@ interface Props {
   trace?: any; setTrace?: (v: any) => void; // null when reference tools are switched off
   onOpenModel: (card: any, category: string, fit: string | null) => void;
   onPickGarment: (garment: string, category: string, sleeve: string | null) => void;
+  onPickSet: (set: FullSet) => void;
 }
 
-export default function StartHub({ renderPicker, skip = false, draft = null, draftState = 'ready', onRetryDraft, onDiscardDraft, onHome, onRestore, onExit, trace = null, setTrace, onOpenModel, onPickGarment }: Props) {
+export default function StartHub({ renderPicker, skip = false, draft = null, draftState = 'ready', onRetryDraft, onDiscardDraft, onHome, onRestore, onExit, trace = null, setTrace, onOpenModel, onPickGarment, onPickSet }: Props) {
   const [path, setPath] = useState<StartPath | null>(() => {
     const c = peekStudioCategory();
     return c && CATALOG.some((x: any) => x.id === c) ? 'scratch' : null;
@@ -96,6 +100,9 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
     </div>
   );
 
+  // A set is offered only when both halves open in the panel editor in this build.
+  const half = (h: FullSet['top']) => uvBakedAssetFor(h.garment, h.sleeve, h.fit);
+  const sets = FULL_SETS.flatMap(set => { const top = half(set.top), bottom = half(set.bottom); return top && bottom ? [{ set, top, bottom }] : []; });
   const template: any = ENTRIES.find((e: any) => e.thumb);
   const polo = getGarmentPaths('Polo Shirt', 'Short', 'front', 'male');
   const cards: [StartPath, string, string, ReactNode][] = [
@@ -123,6 +130,25 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
           ))}
         </ul>
       </section>
+      {sets.length > 0 && (
+        <section aria-labelledby="ds-sets-title" className="ds-hub-new">
+          <h3 id="ds-sets-title">Full uniform sets</h3>
+          <ul className="ds-hub-sets">
+            {sets.map(({ set, top, bottom }) => (
+              <li key={set.id}>
+                <button type="button" data-set-id={set.id} onClick={() => onPickSet(set)}>
+                  <span className="ds-hub-setart" aria-hidden="true">
+                    <PanelThumb asset={top} colors={BLANK} fallback={null}/>
+                    <PanelThumb asset={bottom} colors={BLANK} fallback={null}/>
+                  </span>
+                  <strong>{set.name}</strong>
+                  <span>{set.who}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

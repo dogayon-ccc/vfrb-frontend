@@ -3,28 +3,35 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { bakedAssetForDesign } from './studioAssets';
 import { renderBakedFace, renderWornFront, wearable } from './panelFlat';
+import { renderMeshFront } from './meshFront';
 import GarmentSilhouette from './GarmentSilhouette';
 import { drawnSpan, setLayout2D } from './setScale';
 
 // A UV-baked piece is drawn from its own part colours and panel artwork, never from the single-colour base photo.
 function BakedPiece({ asset, c, span }: any) {
-  const [url, setUrl] = useState<string | null>(null);
+  const [shot, setShot] = useState<{ url: string; hem: number } | null>(null);
+  const url = shot?.url ?? null;
   const key = JSON.stringify([c.colors, c.details, c.panelArt]);
   useEffect(() => {
     let stale = false;
     const art = c.panelArt ?? null, details = c.details ?? {};
-    (wearable(asset) ? renderWornFront(asset, c.colors, details, art, 1200) : renderBakedFace(asset, c.colors, details, art, 'front', 1200)).then(u => { if (!stale) setUrl(u); }).catch(() => { if (!stale) setUrl(''); });
+    renderMeshFront(asset, c.colors, details, art, 1200)
+      // No WebGL or a failed model load: fall back to the flat pieces.
+      .catch(() => (wearable(asset) ? renderWornFront(asset, c.colors, details, art, 1200) : renderBakedFace(asset, c.colors, details, art, 'front', 1200)).then(u => ({ url: u, hem: 1 })))
+      .then(r => { if (!stale) setShot(r); }).catch(() => { if (!stale) setShot({ url: '', hem: 1 }); });
     return () => { stale = true; };
   }, [asset, key]); // eslint-disable-line react-hooks/exhaustive-deps -- key covers colours, details and artwork
   if (url === '') return <p className="ds-set2d-note">This piece could not be drawn. Reload the page to try again.</p>;
-  // A cloth picture is cropped to the garment, so it fills exactly the template's top-to-hem span; wide sleeves may pass the box sides.
-  const worn = wearable(asset) && span ? { position: 'absolute' as const, left: '50%', transform: 'translateX(-50%)', maxWidth: 'none', width: 'auto',
-    top: `${(span.y0 / span.h) * 100}%`, height: `${((span.y1 - span.y0) / span.h) * 100}%` } : { width: '100%', height: '100%', objectFit: 'contain' as const, objectPosition: 'top' };
+  // The picture is cropped to the garment, so it fills exactly the template's top-to-hem span; wide sleeves may pass the box sides.
+  const worn = span ? { position: 'absolute' as const, left: '50%', transform: 'translateX(-50%)', maxWidth: 'none', width: 'auto',
+    top: `${(span.y0 / span.h) * 100}%`, height: `${((span.y1 - span.y0) / span.h / (shot?.hem || 1)) * 100}%` } : { width: '100%', height: '100%', objectFit: 'contain' as const, objectPosition: 'top' };
   return url ? <img src={url} alt="" style={worn}/> : null;
 }
 
 const draw = (c, b, k) => {
-  const baked = bakedAssetForDesign({ ...c, sleeve: c.sleeve ?? 'Short' }, { front: c.frontOverlays, back: c.backOverlays });
+  // One-length garments carry no sleeve, so try the piece as saved before assuming short.
+  const faces = { front: c.frontOverlays, back: c.backOverlays };
+  const baked = bakedAssetForDesign(c, faces) ?? bakedAssetForDesign({ ...c, sleeve: c.sleeve ?? 'Short' }, faces);
   return (
     <div style={{ position: 'absolute', left: b.x * k, top: b.y * k, width: b.w * k, height: b.h * k }}>
       {baked ? <BakedPiece asset={baked} c={c} span={drawnSpan(c.garment, c.sleeve ?? 'Short', c.fit, c.custom)}/> : <GarmentSilhouette garment={c.garment} sleeve={c.sleeve ?? 'Short'} fit={c.fit} colors={c.colors} details={c.details} custom={c.custom}

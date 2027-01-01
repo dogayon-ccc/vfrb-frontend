@@ -5,7 +5,7 @@ import type { UvBakedAsset, PanelArt } from './studioAssets';
 import { ensureFonts } from './studioFonts';
 import { parsePanelSvg, cleanOutline, canvasSize, frameSize, sha256Hex, withoutCarriageReturns, pocketBackings, envelopeOf, partLabel, type PanelSide, type SvgPanel } from './pilotPanels';
 
-export const DEFAULT_PART_COLOR = '#1B2A4A';
+export const DEFAULT_PART_COLOR = '#FFFFFF';
 export const DETAIL_PARTS = new Set(['chest_pocket', 'lower_pockets', 'neck_band', 'side_pockets', 'fly', 'back_pockets', 'drawstring']);
 export const POCKET_PARTS = new Set(['chest_pocket', 'lower_pockets']); // the body colour backs these rows so no gap shows beside a pocket
 const ART_W = 1024; // panel artwork is stored in the coordinates of a 1024 px wide panel canvas

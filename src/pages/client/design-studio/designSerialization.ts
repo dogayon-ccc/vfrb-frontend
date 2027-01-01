@@ -49,7 +49,7 @@ export const DEFAULT_CFG = {
   garment: null,
   fit: 'male',
   sleeve: 'Short',
-  colors:   startColors('#1B2A4A'), // one named base colour (Navy) on every zone (colorRules.js)
+  colors:   startColors('#FFFFFF'), // a new design starts plain white, like uncut stock, so folds and trims read (colorRules.ts)
   patterns: { body:'solid', collar:'solid', sleeve:'solid', pocket:'solid' },
   patternParams: {},
   details: {}, // pockets, buttons, closures (garmentDetails.js): only changes from the template

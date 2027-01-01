@@ -1,3 +1,4 @@
+import { SHADE_OPACITY } from './studioAssets';
 // One side's flat pieces as SVG, under the artwork canvas: seams, pocket backings, filled parts and the selection tint.
 import { frameSize, panelTransform, pocketBackings, envelopeOf, type PanelSide, type SvgPanel } from './pilotPanels';
 import { edgeFor, DETAIL_PARTS, POCKET_PARTS, seamPanels, SEAM_FILL } from './panelFlat';
@@ -26,7 +27,7 @@ export default function PanelOutline({ asset, side, panels, selPart, partColor, 
       {shade && (
         <>
           <clipPath id={`ps-shade-${side}`}>{shown.map(p => <path key={p.id} d={p.d} transform={panelTransform(asset.frames[side])} />)}</clipPath>
-          <image href={shade} x={0} y={0} width={w} height={h} preserveAspectRatio="none" clipPath={`url(#ps-shade-${side})`} style={{ mixBlendMode: 'multiply' }} pointerEvents="none" />
+          <image href={shade} x={0} y={0} width={w} height={h} preserveAspectRatio="none" clipPath={`url(#ps-shade-${side})`} style={{ mixBlendMode: 'multiply' }} opacity={SHADE_OPACITY} pointerEvents="none" />
         </>
       )}
     </svg>

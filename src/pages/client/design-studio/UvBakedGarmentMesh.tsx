@@ -20,7 +20,7 @@ const PANEL_VIEWS: PanelView[] = ['front', 'back'];
 const mappings = new Map<string, Promise<StudioMapping>>();
 
 // Fetches the mapping manifest once per asset version and refuses a file whose hash or GLB reference differs from the registry.
-function loadMapping(asset: UvBakedAsset): Promise<StudioMapping> {
+export function loadMapping(asset: UvBakedAsset): Promise<StudioMapping> {
   const key = `${asset.id}@${asset.version}`;
   let p = mappings.get(key);
   if (!p) {

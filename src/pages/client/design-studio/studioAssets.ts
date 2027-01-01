@@ -289,23 +289,46 @@ const PEPLUM_PILOT = authored({
 const UTILITY_PILOT = authored({
   shade: true, id: 'vfrb.utility-shirt-meshy.pilot01', dir: 'utility-shirt-meshy-pilot01', garment: /^utility shirt$/i, slug: 'utility-shirt', sleeve: 'Long', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'chest flap pockets, placket, buttons and cuffs stay part of the body and sleeves'],
-  sha: { glb: '8311960fb2993b58a068fb35aeac34e475ea1ff1eb1ae897e74652db0e675077', manifest: 'afe7abf6bb62b5bed7a6961710d6d95b9b7ea87a0fe1940be7865e19a2e32f4d', front: 'c42bd83c04b80306e9a19112fd20db53012cf3be57464809537b404023c0ccab', back: '06a203b875014c82907f8ed0f4b17e7a833d14361cfb05b1470f8a2dd1772234' },
-  frames: { front: { x0: -1.09186, x1: 1.09926, y0: -0.95067, y1: 1.18764 }, back: { x0: -0.63799, x1: 0.63384, y0: -0.95133, y1: 1.18764 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '5d4910695422943372f1f1d1674db5245b7d894e0ffe42b1b87a682c81850843', manifest: 'fac118065426b9dd1a7628424ff58abdf30a13d18c05533bba1087f722262248', front: '572d369a855cda5213e51211f7ee35de7fa87fdfae1dea8576b2bd8c476922f0', back: 'f6b6a92c7f7fcaf642775e285685973ce5e77850c465b53c25fc970fcb385315' },
+  frames: { front: { x0: -0.99747, x1: 1.00805, y0: -0.948, y1: 1.21103 }, back: { x0: -0.54006, x1: 0.54016, y0: -0.948, y1: 1.21103 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
 const SCARFBLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.scarf-blouse-meshy.pilot01', dir: 'scarf-blouse-meshy-pilot01', garment: /^scarf-tie blouse$/i, slug: 'scarf-blouse', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the neck scarf and buttons stay part of the body'],
-  sha: { glb: '70f1deb15f946439c56d2296ab6b24e64ba3994337f978b8ad9e89f467e2f801', manifest: 'c3bb294e9a2f1c95a6ced0d9f96376af5f5f1fed89b56ddd58ef074f7dd7f671', front: '22b6d2a9cf2462c763ba29a965a73b8e8a10c1539ad00ecab66b01bc12c863d8', back: '7384ae1995f50772a0f0491c842dfd3afd761c2fff136acb23665b49fd4fc74b' },
-  frames: { front: { x0: -0.83316, x1: 0.83399, y0: -0.9513, y1: 0.94374 }, back: { x0: -0.83371, x1: 0.83316, y0: -0.95159, y1: 0.94374 } }, scale: 0.509, y: -0.05,
+  sha: { glb: '2856f4d82961428580149702fce973cae188b645bb36719978c5d90d72e9af32', manifest: '2ce6acdfbfb5dfa969afa02661b98ced6a6b471ba56713ce42794ba53e2ca2da', front: 'f4a094ce7c27735bf84dfb28aa8750fa6c8a193d574e7706ce387c0dd3be147b', back: 'cb0acf8f23656890a78faf2b260f1f0e3b69ceaa123d69e28b7cafbf5a2260db' },
+  frames: { front: { x0: -0.85836, x1: 0.85866, y0: -0.94991, y1: 0.94943 }, back: { x0: -0.85844, x1: 0.85866, y0: -0.94991, y1: 0.94943 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 const DBBLAZER_PILOT = authored({
   shade: true, id: 'vfrb.db-blazer-meshy.pilot01', dir: 'db-blazer-meshy-pilot01', garment: /^double-breasted blazer$/i, slug: 'db-blazer', sleeve: '', fits: ['female'],
-  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'jacket half of a set mesh, cut at its hem; lapels and the four buttons stay part of the body'],
-  sha: { glb: '249257b0ca4232f430d0a2c60988f9ffb8ec20926e99913962627be6c45c5c59', manifest: '6738c3ee98ab6327e7b7de99cbb79a486d79cd760ac723a08b6d938399aa3613', front: 'b7d45c21a5e15e80df94314e192e518f586053839bbfbfc2df5f6116a32a8739', back: 'b436e2118a3e830a00a3f7d5653f09a2c4b3bce6d32685cf7f6c65cf82554f8e' },
-  frames: { front: { x0: -1.06427, x1: 1.07184, y0: -0.66531, y1: 0.95002 }, back: { x0: -0.5316, x1: 0.53173, y0: -0.66531, y1: 0.95002 } }, scale: 0.54, y: -0.095,
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'lapels, pockets and the four buttons stay part of the body'],
+  sha: { glb: 'bb2b45e45ab2ad541588a3086da0b768820992432d4383a63da792a4f03b60f7', manifest: '5800ca4dbab97cc94662054cf5fa343ffa19034c5d1f3862182e3ec08c8f25df', front: '1cd74149618d9d61a220f298040e83f52c0084b874bdd55f72cb76c748126ca9', back: 'c857eace15067e6e59dc28a3a61595107d1b5d90e5858f14b335d2c0aa674898' },
+  frames: { front: { x0: -1.13619, x1: 1.12239, y0: -0.95063, y1: 0.95064 }, back: { x0: -0.63084, x1: 0.60583, y0: -0.95268, y1: 0.95064 } }, scale: 0.509, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+// 2D relief strength: flat pieces read pressed, with seams and pockets still visible.
+export const SHADE_OPACITY = 0.55;
+const KEYHOLE_BLOUSE_PILOT = authored({
+  shade: true, id: 'vfrb.keyhole-blouse-meshy.pilot01', dir: 'keyhole-blouse-meshy-pilot01', garment: /^keyhole blouse$/i, slug: 'keyhole-blouse', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'cap sleeves and the front placket; split from a three-piece set mesh'],
+  sha: { glb: '0ab3ede992b6ff0dc9f3a6516e2daeb2443e985c28465a1d33dac4931f9a02cb', manifest: 'b57a8cf1a72f631b3f44ec46961e49600f85f3fab962239c94c81c124314bf23', front: 'df7a87c0373b5ef5c4aab8b5c8ad6cc3385307d172bd89c37542869f25fcbb6c', back: '6211e700ce41000bf9e50ca9c603674cdab43072dba0bff168afdaeed812bc17' },
+  frames: { front: { x0: -0.68691, x1: 0.68867, y0: -0.9504, y1: 0.9476 }, back: { x0: -0.68885, x1: 0.68691, y0: -0.95046, y1: 0.9476 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+const VEST_BLOUSE_PILOT = authored({
+  shade: true, id: 'vfrb.vest-blouse-meshy.pilot01', dir: 'vest-blouse-meshy-pilot01', garment: /^vest blouse$/i, slug: 'vest-blouse', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'the vest front and its buttons and welt pockets stay part of the body'],
+  sha: { glb: '7beddbaadc8ab4e516ff4e08146420243a9da2b2d803e4acc4d8dbed94d3e02a', manifest: 'eb36b2567492ba0245666b149aee3abfd9023aa77039db030a53fd96b411b327', front: 'c29a3e9f22cd8cc8476b17a4c3e88578f0f775f5022e34299bd6bb06a6af98be', back: '277c950c3c1ff6f9c32ee842d58e0457f4719b87b4f68a08f3450286a2ee21d3' },
+  frames: { front: { x0: -0.96264, x1: 0.96267, y0: -0.95158, y1: 0.96042 }, back: { x0: -0.96294, x1: 0.96267, y0: -0.95158, y1: 0.96042 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
+});
+const ANKLE_TROUSERS_PILOT = authored({
+  shade: true, id: 'vfrb.slim-trousers-meshy.pilot01', dir: 'slim-trousers-meshy-pilot01', garment: /^ankle trousers$/i, slug: 'slim-trousers', sleeve: '', fits: ['female'],
+  limitations: [...MESHY_LIMITS, 'split from a three-piece set mesh; waistband cut by plane'],
+  sha: { glb: '7e904d59b9336d232f17dc4d42d9753bb63340a881cfc420509a8783ad88920e', manifest: '1a7df0879de0dcbdaa9df2bfc6684789dfa5a0c2de37ff120b0bb76bac423576', front: '99c37f9edcd5811dc2441c28b6418fb8bc45f2fc70f2157a1b23ff9f27e37ec2', back: '018320e20466ae63039d7193bba3ba1a7a972a959648eb2c0048c35c8a3bea96' },
+  frames: { front: { x0: -0.37056, x1: 0.37107, y0: -0.94787, y1: 0.9764 }, back: { x0: -0.37111, x1: 0.37056, y0: -0.94773, y1: 0.9764 } }, scale: 0.509, y: -0.05,
+  parts: [{ node: 'leg_l', colorKey: 'legL', fallbackKey: 'body' }, { node: 'leg_r', colorKey: 'legR', fallbackKey: 'body' }, { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body' }],
 });
 const PANTSUIT_PILOT = authored({
   shade: true, id: 'vfrb.pantsuit-meshy.pilot01', dir: 'pantsuit-meshy-pilot01', garment: /^pantsuit trousers$/i, slug: 'pantsuit-trousers', sleeve: '', fits: ['female'],
@@ -434,7 +457,7 @@ const SKIRT_PILOT = authored({
 
 // A fit is listed only for a GLB made for it: a source that serves several fits is 'unisex' alone (see docs/GLB_FIT_COVERAGE.md).
 // The Meshy scrub tops come first, so they win over the hand-cut Blender one (kept only so designs saved on it still resolve).
-export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [UTILITY_PILOT, SCARFBLOUSE_PILOT, DBBLAZER_PILOT, SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, ROUNDNECK_LONG_PILOT, {
+export const UV_BAKED_ASSETS: readonly UvBakedAsset[] = [KEYHOLE_BLOUSE_PILOT, VEST_BLOUSE_PILOT, ANKLE_TROUSERS_PILOT, UTILITY_PILOT, SCARFBLOUSE_PILOT, DBBLAZER_PILOT, SCRUB_MEN_PILOT, SCRUB_WOMEN_PILOT, ROUNDNECK_LONG_PILOT, {
   id: 'vfrb.scrub-top.pilot01', version: '1.0.0', garment: /^scrub top$/i, sleeve: 'Short', fits: ['unisex'],
   glb: `${BASE}/scrub-top-pilot01.glb`, glbSha256: '3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7',
   manifest: `${BASE}/mapping_manifest.json`, mappingSha256: 'c59c80d7c7f9c7590a233b0a299a54774078022379a77216c938ee8941878bfa', mappingVersion: '1.0.0',
