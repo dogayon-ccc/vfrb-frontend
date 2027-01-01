@@ -16,7 +16,7 @@ async function openPolo(page: Page) {
     return r.fulfill({ status: 200, contentType: 'application/json', body: /drafts|designs|orders|notifications|messages/.test(q.url()) ? '[]' : '{}' });
   });
   await page.goto('/design-studio');
-  await page.getByText('Build from scratch').first().click();
+  await page.getByText('Use a template').first().click();
   await page.locator('button:visible', { hasText: /^Polo Shirt|Polo Shirt/ }).first().click();
   await page.locator('button:visible', { hasText: 'Open in Studio' }).first().waitFor();
   await page.locator('button:visible', { hasText: 'Open in Studio' }).first().click();

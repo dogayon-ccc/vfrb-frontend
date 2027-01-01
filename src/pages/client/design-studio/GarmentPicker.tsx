@@ -93,7 +93,7 @@ function Head({ title, sub, onClose, onExit, exitLabel = 'Back to dashboard', vi
         {sub}
         <div className="ds-pick-row">
           <div className="ds-pick-tabs" role="radiogroup" aria-label="Garment source">
-            {[['inspiration', 'Use a template', 'Templates'], ['templates', 'Build from scratch', 'Scratch']].map(([id, label, short]) => (
+            {[['templates', 'Use a template', 'Templates'], ['inspiration', 'VFRB designs', 'Designs'], ['byo', 'Build from scratch', 'Scratch']].map(([id, label, short]) => (
               <button key={id} type="button" role="radio" aria-checked={view === id} aria-label={label} onClick={() => setView(id)}>
                 <span className="ds-tab-long">{label}</span><span className="ds-tab-short" aria-hidden="true">{short}</span>
               </button>
@@ -445,20 +445,6 @@ function BuildYourOwnSteps({ cfg, pieceRole, onBack, onOpen }: any) {
   );
 }
 
-// The card draws what the choices can make: a collared top with buttons and a pocket.
-const BYO_SAMPLE = { ...DEFAULT_CUSTOM.top, neckline: 'polo', closure: '3', pocket: 'chest' };
-function BuildYourOwnCard({ onPick, colors }: any) {
-  return (
-    <li style={{ '--i': 0 }}>
-      <button type="button" className="ds-pick-card ds-byo-card" onClick={onPick} aria-label={`Build your own: a top, trousers or skirt you shape yourself. ${CUSTOM_BADGE}, 2D only`}>
-        <span className="ds-pick-img"><GarmentThumb paths={customPaths(CUSTOM_TOP, BYO_SAMPLE, 'Short')} colors={colors} size={170}/></span>
-        <strong>Build your own</strong>
-        <span className="ds-sketch">{CUSTOM_BADGE} · 2D only</span>
-      </button>
-    </li>
-  );
-}
-
 // "Complete the set": with a top on the canvas, its bottoms first (and a bottom's tops); picking one adds it as the set's other piece, so
 // the garment already designed is kept. A one-piece garment needs no partner, and the picker says so instead of offering one.
 function PairSection({ cfg, onPair, i0 = 0 }: any) {
@@ -482,7 +468,6 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
   const [roleOn, setRoleOn] = useState(true);
   const [fam, setFam] = useState(null);
   const [pairFam, setPairFam] = useState(null);
-  const [byo, setByo] = useState(false);
   const [piece, setPiece] = useState(null);   // Tops | Trousers & shorts | Skirts | Dresses & one-piece
   const [gender, setGender] = useState(null); // a recommendation filter: unisex sketches always stay listed
   const [view, setView] = useState('grid');
@@ -496,8 +481,6 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
   const families = inCat(cat);
   const pairing = !!onPairFamily && !!cfg.garment && !pieceRole;
   const legend = <Legend labels={PHOTO_LABEL} icons={PHOTO_BADGE} present={Object.keys(PHOTO_BADGE).filter(k => families.some(f => tierOfFamily(f) === k))}/>;
-  if (byo) return <>{head(null)}<BuildYourOwnSteps cfg={cfg} pieceRole={pieceRole && roleOn ? pieceRole : null} onBack={() => setByo(false)}
-    onOpen={(garment, pick) => onPickFamily({ id: garment }, cfg.category, pick)}/></>;
   if (pairFam) return <>{head(null)}<FamilySteps fam={pairFam} cfg={cfg} backLabel="Back to garments" onBack={() => setPairFam(null)} onOpen={pick => onPairFamily(pairFam, homeOf(pairFam.id, cfg.category), pick)}/></>;
   if (fam) return <>{head(null)}<FamilySteps fam={fam} cfg={pcfg} onBack={() => setFam(null)} onOpen={pick => onPickFamily(fam, cat === ALL ? homeOf(fam.id, cfg.category) : cat, withColour(pick))}/></>;
   const card = (f, i) => <FamilyCard key={f.id} fam={f} cfg={cfg} fitsRole={fitsRole} pieceRole={pieceRole} onPick={setFam} i={i}/>;
@@ -544,8 +527,7 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
           isDisabled={f => !fitsRole(f)} onChoose={setFam}/>
       ) : (
         <ul className="ds-pick-grid" data-layout={view}>
-          <BuildYourOwnCard onPick={() => setByo(true)} colors={cfg.colors}/>
-          {families.map((f, i) => card(f, i + 1))}
+          {families.map((f, i) => card(f, i))}
         </ul>
       )}
       {families.length === 0 && <p className="ds-note">No template matches these filters. Clear a filter or pick another category.</p>}
@@ -602,7 +584,8 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, onE
   }, []);
   return (
     <section ref={root} className="ds-pick" data-inline={inline || undefined} data-compact={compact || undefined} aria-labelledby="ds-pick-h">
-      {view === 'inspiration'
+      {view === 'byo' ? <>{head(null)}<BuildYourOwnSteps cfg={cfg} pieceRole={pieceRole} onBack={() => setView('templates')} onOpen={(garment, pick) => onPickFamily({ id: garment }, cfg.category, pick)}/></>
+        : view === 'inspiration'
         ? <Photos head={head} onClose={onClose} cfg={cfg} pieceRole={pieceRole} onPickPhoto={onPickPhoto} onPick3D={onPick3D} onPickFamily={onPickFamily} extra={extra}/>
         : <Templates head={head} onClose={onClose} cfg={cfg} pieceRole={pieceRole} onPickFamily={onPickFamily} onPairFamily={onPairFamily} extra={extra} startCat={startCat}/>}
     </section>

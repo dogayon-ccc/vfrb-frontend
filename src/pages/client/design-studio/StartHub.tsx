@@ -3,8 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ImagePlus } from 'lucide-react';
 import ModelLibrary from './ModelLibrary';
 import GarmentThumb from './GarmentThumb';
-import { getGarmentPaths } from './garmentPaths';
-import { ENTRIES } from './designGallery';
+import { getGarmentPaths, customPaths } from './garmentPaths';
+import { CUSTOM_TOP, DEFAULT_CUSTOM } from './customGarment';
 import { CATALOG } from './garmentCatalog';
 import ReferencePicker from './ReferencePicker';
 import ContinueWork, { type DraftState } from './ContinueWork';
@@ -32,7 +32,7 @@ function Bar({ title, onBack, backLabel = 'All ways to start' }: { title: string
 
 interface Props {
   // The garment picker, opened on one view; `back` returns here from its header.
-  renderPicker: (view: 'inspiration' | 'templates', back: () => void) => ReactNode;
+  renderPicker: (view: 'inspiration' | 'templates' | 'byo', back: () => void) => ReactNode;
   skip?: boolean; // an upload or a uniform set is waiting for a garment: go straight to the picker
   draft?: any; draftState?: DraftState; onRetryDraft?: () => void; onDiscardDraft?: () => void; onHome?: (shown: boolean) => void; onRestore: () => void; onExit: () => void;
   trace?: any; setTrace?: (v: any) => void; // null when reference tools are switched off
@@ -44,7 +44,7 @@ interface Props {
 export default function StartHub({ renderPicker, skip = false, draft = null, draftState = 'ready', onRetryDraft, onDiscardDraft, onHome, onRestore, onExit, trace = null, setTrace, onOpenModel, onPickGarment, onPickSet }: Props) {
   const [path, setPath] = useState<StartPath | null>(() => {
     const c = peekStudioCategory();
-    return c && CATALOG.some((x: any) => x.id === c) ? 'scratch' : null;
+    return c && CATALOG.some((x: any) => x.id === c) ? 'template' : null;
   });
   const [tracing, setTracing] = useState(false); // reference chosen, now picking the garment it guides
   const [asking, setAsking] = useState(false); // reference chosen, answering the three garment questions
@@ -54,8 +54,8 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
   const browse = () => { setAsking(false); setTracing(true); };
 
   if (skip) return <>{renderPicker('templates', onExit)}</>;
-  if (path === 'scratch') return <>{renderPicker('templates', home)}</>;
-  if (path === 'template') return <>{renderPicker('inspiration', home)}</>;
+  if (path === 'scratch') return <>{renderPicker('byo', home)}</>;
+  if (path === 'template') return <>{renderPicker('templates', home)}</>;
 
   if (path === 'reference' && asking && trace) return (
     <div className="ds-hub">
@@ -103,12 +103,12 @@ export default function StartHub({ renderPicker, skip = false, draft = null, dra
   // A set is offered only when both halves open in the panel editor in this build.
   const half = (h: FullSet['top']) => uvBakedAssetFor(h.garment, h.sleeve, h.fit);
   const sets = FULL_SETS.flatMap(set => { const top = half(set.top), bottom = half(set.bottom); return top && bottom ? [{ set, top, bottom }] : []; });
-  const template: any = ENTRIES.find((e: any) => e.thumb);
   const polo = getGarmentPaths('Polo Shirt', 'Short', 'front', 'male');
   const cards: [StartPath, string, string, ReactNode][] = [
-    ['scratch', 'Build from scratch', 'Flat panels first. Pick the garment, Men, Women or Unisex, and the sleeve, then edit each piece. A matching 3D preview shows where one exists.',
+    ['template', 'Use a template', 'Ready VFRB garments. Pick the garment, Men, Women or Unisex, and the sleeve, then edit each piece in 2D with a matching 3D preview where one exists.',
       polo ? <GarmentThumb paths={polo} colors={BLANK} size={104}/> : null],
-    ['template', 'Use a template', 'Design first. Open a VFRB uniform design as your own copy: single garment, uniform set (top with its bottom) or dress.', template ? <img src={template.thumb} alt=""/> : null],
+    ['scratch', 'Build from scratch', 'Build your own top, trousers or skirt: choose the neckline, sleeves, buttons and pockets. Custom sketch, 2D only.',
+      <GarmentThumb paths={customPaths(CUSTOM_TOP, DEFAULT_CUSTOM.top, 'Short')} colors={BLANK} size={104}/>],
     ...(setTrace ? [['reference', 'Start from a reference photo', 'Answer a few questions, pick a close garment and trace over your picture.', <ImagePlus size={56} strokeWidth={1.4} aria-hidden="true"/>] as [StartPath, string, string, ReactNode]] : []),
   ];
 

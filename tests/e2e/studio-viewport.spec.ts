@@ -12,7 +12,7 @@ async function openScrubTop(page: Page) {
   });
   await page.route('**/api/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: /drafts|designs|orders|notifications|messages/.test(r.request().url()) ? '[]' : '{}' }));
   await page.goto('/design-studio');
-  await page.getByText('Build from scratch').first().click();
+  await page.getByText('Use a template').first().click();
   await page.locator('button:visible', { hasText: /medical/i }).first().click();
   await page.locator('button', { hasText: /Scrub Top/i }).first().click();
   const women = page.locator('button:visible', { hasText: /^Women$/ }); // the picker asks only when the build offers a choice of fit

@@ -17,7 +17,6 @@ async function openBuilder(page: Page) {
   });
   await page.goto('/design-studio');
   await page.getByText('Build from scratch').first().click();
-  await page.locator('.ds-byo-card:visible').first().click();
   return saved;
 }
 

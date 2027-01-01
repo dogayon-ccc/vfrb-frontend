@@ -308,7 +308,7 @@ const DBBLAZER_PILOT = authored({
   parts: [{ node: 'body', colorKey: 'body' }, ...SLEEVES],
 });
 // 2D relief strength: flat pieces read pressed, with seams and pockets still visible.
-export const SHADE_OPACITY = 0.55;
+export const SHADE_OPACITY = 0.32;
 const KEYHOLE_BLOUSE_PILOT = authored({
   shade: true, id: 'vfrb.keyhole-blouse-meshy.pilot01', dir: 'keyhole-blouse-meshy-pilot01', garment: /^keyhole blouse$/i, slug: 'keyhole-blouse', sleeve: '', fits: ['female'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'cap sleeves and the front placket; split from a three-piece set mesh'],
