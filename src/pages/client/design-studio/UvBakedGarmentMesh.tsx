@@ -25,7 +25,7 @@ export function loadMapping(asset: UvBakedAsset): Promise<StudioMapping> {
   let p = mappings.get(key);
   if (!p) {
     p = (async () => {
-      const res = await fetch(asset.manifest);
+      const res = await fetch(modelUrl(asset.manifest) as string);
       if (!res.ok) throw new Error(`uv-baked: manifest ${asset.manifest} returned ${res.status}`);
       const buf = await res.arrayBuffer(), hash = await sha256Hex(buf);
       if (hash && hash !== asset.mappingSha256) throw new Error(`uv-baked: manifest hash mismatch for ${asset.id}`);

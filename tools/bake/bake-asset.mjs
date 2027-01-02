@@ -383,7 +383,10 @@ export async function bake(name, glbFile, spec = null) {
       ...(s.kind === 'tube' ? { panel_eligibility: { rule: 'outer_wall_only', axis: 'vertical; centre line = mean x,z of the part\'s vertices at each height' } } : {}) }])),
     panels: panels.map(({ loops, ...rest }) => rest),
   };
-  const manifestBytes = Buffer.from(JSON.stringify(manifest)), svg = {};
+  // Cloudinary's free plan refuses raw files over 10 MB: only an oversized manifest drops to 4 decimals (0.2 px on a 2048 map).
+  let manifestText = JSON.stringify(manifest);
+  if (Buffer.byteLength(manifestText) > 10 * 1024 * 1024) manifestText = JSON.stringify(manifest, (_, v) => (typeof v === 'number' ? +v.toFixed(4) : v));
+  const manifestBytes = Buffer.from(manifestText), svg = {};
   for (const view of ['front', 'back']) {
     const f = frames[view], vb = [f.x0, -f.y1, f.x1 - f.x0, f.y1 - f.y0].map(v => v.toFixed(5)).join(' ');
     svg[view] = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">\n${svgPaths[view].map(p => `<path id="clip-${p.node}-${view}" data-panel="${p.id}" d="${p.d}" fill="#3d5a80" fill-opacity=".35" stroke="#0b3c42" stroke-width=".002"/>`).join('\n')}\n</svg>\n`);

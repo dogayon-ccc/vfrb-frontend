@@ -261,7 +261,7 @@ const SLACKS_MALE_PILOT = authored({
 const JACK_MALE_PILOT = authored({
   shade: true, id: 'vfrb.jack-male-meshy.pilot01', dir: 'jack-male-meshy-pilot01', garment: /^jack shirt$/i, slug: 'jack-male', sleeve: '', fits: ['male'],
   limitations: [...MESHY_LIMITS, ...TOP_LIMITS, 'short-sleeve work shirt: the collar is its own panel; derived single-garment GLB from a VFRB photo'],
-  sha: { glb: '3ca21144be63c2f931fb3efb245380f11b2669fc888d1d44b44da813a713913f', manifest: '09bd73284f44500adb433ab5703224085172da8f109f877f7ed9b052991b90fb', front: '4b1a1c91f56aad18529e76b4e7ec55d9d5340c8157fa1adc25c1b612a20af846', back: '69c6812990af0691aa323d09d9c483fdfb64cfec3c67747e0d27f7017f12ca9c' },
+  sha: { glb: '3ca21144be63c2f931fb3efb245380f11b2669fc888d1d44b44da813a713913f', manifest: 'b9796e087ea71c811814013873d0fc32eb007c924d384678551af5194ae33be7', front: '4b1a1c91f56aad18529e76b4e7ec55d9d5340c8157fa1adc25c1b612a20af846', back: '69c6812990af0691aa323d09d9c483fdfb64cfec3c67747e0d27f7017f12ca9c' },
   frames: { front: { x0: -0.97181, x1: 0.9725, y0: -0.94967, y1: 1.237 }, back: { x0: -0.54278, x1: 0.54277, y0: -0.95, y1: 1.237 } }, scale: 0.52, y: -0.05,
   parts: [{ node: 'body', colorKey: 'body' }, { node: 'collar', colorKey: 'collar', fallbackKey: 'body' }, ...SLEEVES],
 });
