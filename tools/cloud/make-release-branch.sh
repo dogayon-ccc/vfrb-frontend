@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Builds a local branch from main with the Studio code but no Studio GLBs or mapping manifests in its history. Pushes nothing.
+# Builds a local release branch: main plus what the feature branch changed since the last release, without Studio GLBs or manifests. Pushes nothing.
 set -euo pipefail
-SRC=${1:-origin/feat/polo-cut-tuning-20261213}
-BRANCH=release/studio-assets-external
-DIR="$(git rev-parse --show-toplevel)/../vfrb-release"
 git fetch origin
-git worktree add -b "$BRANCH" "$DIR" origin/main
+SRC=$(git rev-parse "${1:-origin/feat/polo-cut-tuning-20261213}")
+BASE=$(git log origin/main --format=%B | awk '/^Released-from:/{print $2; exit}')
+BASE=${BASE:-b42aa67}
+SHORT=$(git rev-parse --short "$SRC")
+DIR="$(git rev-parse --show-toplevel)/../vfrb-release-$SHORT"
+git worktree add -b "release/studio-$SHORT" "$DIR" origin/main
 cd "$DIR"
-git merge --squash "$SRC"
-git diff --cached --name-only --diff-filter=A -- 'public/studio-assets' | grep -E '\.glb$|mapping_manifest\.json$' | tr '\n' '\0' | xargs -0 git rm -q -f --
-git commit -q -m "feat(studio): blank builder, flat panel editor and uniform sets (3D meshes hosted externally)"
-left=$(git diff --name-only origin/main HEAD -- public/studio-assets | grep -cE '\.glb$|mapping_manifest\.json$' || true)
-echo "meshes/manifests in this branch beyond main: $left"
-echo "branch $BRANCH is ready in $DIR (not pushed)"
+git diff --binary "$BASE" "$SRC" -- . ':(exclude,glob)public/studio-assets/**/*.glb' ':(exclude,glob)public/studio-assets/**/mapping_manifest.json' | git apply --index --3way
+git commit -q -m "feat(studio): release from feature branch $SHORT" -m "Released-from: $SRC"
+git diff --stat origin/main HEAD | tail -8
+echo "ready (not pushed). To release: git -C \"$DIR\" push origin HEAD:main"

@@ -4,11 +4,13 @@ import { frameSize, panelTransform, pocketBackings, envelopeOf, type PanelSide, 
 import { edgeFor, DETAIL_PARTS, POCKET_PARTS, seamPanels, SEAM_FILL } from './panelFlat';
 import type { UvBakedAsset } from './studioAssets';
 import { TEX_W } from './panelCommon';
+import { smoothPath } from './smoothPath';
 
 const TINY = new Set(['neck_band', 'drawstring', 'fly']);
 
 export default function PanelOutline({ asset, side, panels, selPart, partColor, hidden, sheetW, shade }: { asset: UvBakedAsset; side: PanelSide; panels: SvgPanel[]; selPart: string; partColor: (n: string) => string; hidden: (n: string) => boolean; sheetW: number; shade?: string }) {
-  const shown = panels.filter(p => !hidden(p.part)), { w, h } = frameSize(asset.frames[side]);
+  const smooth = panels.map(p => (p.part.startsWith('sleeve') ? { ...p, d: smoothPath(p.d) } : p));
+  const shown = smooth.filter(p => !hidden(p.part)), { w, h } = frameSize(asset.frames[side]);
   return (
     <svg className="ps-outline" viewBox={`0 0 ${frameSize(asset.frames[side]).w} ${frameSize(asset.frames[side]).h}`} preserveAspectRatio="none" aria-hidden="true">
       <g transform={panelTransform(asset.frames[side])}>
@@ -36,7 +38,7 @@ export default function PanelOutline({ asset, side, panels, selPart, partColor, 
           );
         })}
         {/* The body ring runs around the pockets, so an outline on it looks like a tear. */}
-        {panels.filter(p => p.part === selPart && p.part !== 'body' && !hidden(p.part)).map(p => (
+        {smooth.filter(p => p.part === selPart && p.part !== 'body' && !hidden(p.part)).map(p => (
           <path key={`sel-${p.id}`} d={p.d} className="is-selected" fill="none" vectorEffect="non-scaling-stroke" pointerEvents="none" />
         ))}
       </g>
