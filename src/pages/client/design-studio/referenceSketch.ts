@@ -18,7 +18,7 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
 const SET_MIN_ASPECT = 1.6; // a full set (or full-length dress) is at least 1.6 times as tall as its widest row
 const SLEEVED = 1.12; // upper rows this much wider than the torso: sleeves or a top over the legs
 const TOP_SHARE = 0.45; // in a two-piece set photo the top takes about the upper 45% of the outline
-const sleeveOf = (ratio, reach) => (ratio < SLEEVED ? 'Sleeveless' : reach < 0.42 ? 'Short' : reach < 0.66 ? '3/4' : 'Long');
+const sleeveOf = (ratio, reach) => (ratio < SLEEVED ? 'Sleeveless' : reach < 0.54 ? 'Short' : 'Long');
 
 // Foreground mask from RGBA pixels: transparency when the image has it (a background-removed cut), otherwise distance from the border colour.
 export function maskFromRgba(px, w, h) {

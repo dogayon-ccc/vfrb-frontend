@@ -79,8 +79,9 @@ html[data-cx] .cm-shell{--cx-bar-h:64px;--topbar-h:64px;--cx-rail:220px;--cx-nav
 /* Studio shortcut (phone, main tabs) */
 .cm-studio-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--cx-nav-h) + 14px + env(safe-area-inset-bottom,0px));z-index:310;width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--cx-thread);color:var(--cx-on-thread);cursor:pointer;box-shadow:0 0 0 4px var(--cx-paper),var(--cx-elev-2);transition:transform var(--cx-dur-1) var(--cx-ease)}
 .cm-studio-fab:active{transform:scale(.94)}
-.cm-studio-fab{transition:transform var(--cx-dur-2) var(--cx-ease),opacity var(--cx-dur-2) var(--cx-ease)}
-.cm-studio-fab[data-hidden=true]{transform:translateY(calc(100% + 32px));opacity:0;pointer-events:none}
+.cm-studio-fab{transition:transform var(--cx-dur-2) var(--cx-ease),opacity var(--cx-dur-2) var(--cx-ease),visibility 0s}
+/* Hidden means unreachable too: visibility drops it from the tab order once the slide-out ends. */
+.cm-studio-fab[data-hidden=true]{transform:translateY(calc(100% + 32px));opacity:0;pointer-events:none;visibility:hidden;transition:transform var(--cx-dur-2) var(--cx-ease),opacity var(--cx-dur-2) var(--cx-ease),visibility 0s linear var(--cx-dur-2)}
 
 /* More sheet (phone) */
 .cx-scrim{position:fixed;inset:0;z-index:280;background:var(--cx-scrim)}
@@ -138,3 +139,6 @@ html[data-cx] .cm-shell{--cx-bar-h:64px;--topbar-h:64px;--cx-rail:220px;--cx-nav
 .cm-shell .cx-nav-item{font-size:12px}
 .cm-shell .cx-nav-ico{width:52px;height:30px}
 @media(min-width:768px) and (max-width:1023px){.cm-shell .cx-rail-link{justify-content:center;padding:0}}
+
+/* Anchors and focused controls scroll clear of the fixed bottom nav on phones and tablets. */
+@media (max-width:1023px){html[data-cx]{scroll-padding-bottom:calc(64px + 24px + env(safe-area-inset-bottom,0px))}}

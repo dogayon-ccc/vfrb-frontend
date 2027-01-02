@@ -1,0 +1,52 @@
+/* Desktop: the tool panel is a docked column beside the rail and the mat is inset by exactly its width, so it never covers the garment. */
+@media (min-width: 1024px) {
+  .ds .ds-body .ds-panel.ds-fly { width: 320px; border-radius: 0; border-width: 0 1px 0 0; box-shadow: none; clip-path: none; }
+  .ds .ds-body:has(.ds-fly) :is(.ds-stage-fit, .ds-lane-bottom, .ds-lane-top) { margin-left: 320px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ds .ds-body .ds-panel.ds-fly { width: 288px; }
+  .ds .ds-body:has(.ds-fly) :is(.ds-stage-fit, .ds-lane-bottom, .ds-lane-top) { margin-left: 288px; }
+}
+/* Four garment tabs in a 2 x 2 grid so none is clipped, and a slimmer right column so the mat gets the width. */
+@media (min-width: 1024px) {
+  .ds .ds-fly .ds-subtabs { flex-wrap: wrap; height: auto; flex-shrink: 0; }
+  .ds .ds-fly .ds-subtabs > button { flex: 1 1 calc(50% - 4px); min-height: 44px; }
+  .ds .ds-body .ds-panel:not(.ds-fly):not([data-collapsed]) { width: clamp(264px, 19vw, 320px); }
+}
+
+/* White on mint is 2.3:1, so primary buttons in the dark panels take dark ink. */
+.ds.ds .ds-panel .ds-btn.ds-btn--primary:not(:disabled) { color: #041518; }
+/* Phones: the tool strip wraps, so no 44px tool hides under the pinned colour swatch. */
+@media (max-width: 767px) {
+  .ds.ds .ds-lane-top > .ds-tools { flex-wrap: wrap; justify-content: center; overflow: visible; row-gap: 2px; }
+  .ds.ds .ds-lane-top > .ds-tools .ds-tools-ink { position: static; margin-left: 0; box-shadow: none; }
+}
+
+/* Top bar: the garment name stays readable; the design name gives up width first, then the 3D chip folds away. */
+.ds.ds .ds-bar-garment { min-height: 44px; flex-shrink: 0; }
+@media (min-width: 768px) and (max-width: 1199px) {
+  .ds.ds .ds-bar-name { flex: 0 1 112px; width: 112px; min-width: 64px; }
+  .ds.ds .ds-bar-garment small { display: none; }
+  /* Save keeps its name for screen readers and shows the icon, so the 3D accuracy chip stays on screen. */
+  .ds.ds .ds-bar-save-btn > span:not(.ds-spin) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 899px) { .ds.ds .ds-bar-name, .ds.ds .ds-bar .ds-view-chip { display: none; } }
+/* Tablets in landscape get full-size tools; the rail already scrolls. */
+@media (pointer: coarse) and (min-width: 1024px) { .ds.ds .ds-tools .ds-tools-btn { min-width: 44px; min-height: 44px; } }
+
+/* Left tool rail: no sideways scrollbar (two 44px columns need 90px), and it tightens on short screens before it ever scrolls. */
+@media (min-width: 1024px) {
+  .ds .ds-tool-slot { overflow-x: hidden; }
+  .ds.ds .ds-tool-slot .ds-tools { grid-template-columns: repeat(2, 44px); column-gap: 1px; gap: 1px; }
+  .ds.ds .ds-tool-slot .ds-tools-ink { margin: 0; }
+  .ds.ds .ds-tool-slot .ds-tools-ink input { display: block; }
+  .ds.ds .ds-tool-slot { padding-top: 2px; }
+}
+@media (min-width: 1024px) and (max-height: 1000px) {
+  .ds .ds-rail[data-set] { gap: 4px; padding-block: 6px; }
+  .ds .ds-rail[data-set] .ds-rail-thumb { width: 38px; height: 40px; }
+  .ds .ds-rail[data-set] .ds-tool-slot { padding-top: 4px; }
+}
+@media (min-width: 1024px) and (max-height: 800px) and (pointer: fine) {
+  .ds.ds .ds-tool-slot .ds-tools .ds-tools-btn { min-height: 34px; height: 34px; }
+}

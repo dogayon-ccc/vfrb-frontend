@@ -1,7 +1,7 @@
 // The one garment picker: Inspiration (real VFRB photos with their honest status) and Templates (the catalog).
 // Used inline on the empty canvas and inside the picker modal ("Change garment"). Header and action footer stay in view while it scrolls.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Upload, SlidersHorizontal, Eye, Square, CheckCircle2, Box, X, PencilRuler } from 'lucide-react';
+import { Upload, SlidersHorizontal, Eye, Square, CheckCircle2, Box, X, PencilRuler, ArrowLeft, LayoutGrid, List, Search } from 'lucide-react';
 import { BASE_PATHS, getGarmentPaths, customPaths } from './garmentPaths';
 import GarmentThumb from './GarmentThumb';
 import { CATALOG, pieceOf, applyGarment, resolveTarget, PIECE_FACETS, GENDER_FACETS, pieceFacet, genderFacets, counterpartsFor } from './garmentCatalog';
@@ -24,9 +24,47 @@ const ReferenceModel3D = lazy(() => import('./ReferenceModel3D'));
 const CAT_SHORT = { 'School Uniform': 'School', 'Medical / Scrubs': 'Medical', 'Hospitality / Service': 'Hospitality', 'Industrial / Work': 'Industrial' };
 
 import Capability3D, { TIER_CAP } from './Capability3D';
+import './studioPicker.css';
+import './studioGallery.css';
+import './studioPickerRog.css';
+import { bakedSleevesFor, bakedCombosFor, pilotEnabled, uvBakedAssetFor, UV_BAKED_ASSETS } from './studioAssets';
+import PanelThumb from './PanelThumb';
+import { templateKind, templateRoute, KIND_LABEL } from './startRouting';
 
 const PHOTO_BADGE = { reference: Eye, 'editable-2d': Square, '2d-3d-approx': Box, '2d-3d': CheckCircle2 };
 const PHOTO_LABEL = Object.fromEntries(Object.entries(TIER_LABEL).map(([k, t]) => [k, t.label]));
+
+// True at desktop width: the gallery then shows its filters as an always-open left rail instead of a collapsed block.
+function useWide() {
+  const q = '(min-width:1024px)';
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia?.(q); if (!m) return undefined;
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
+// The tier of a card as a corner chip on its picture (BlankBuilder-style), so the badge no longer costs a row under the title.
+const TIER_SHORT: any = { reference: 'Inspiration', 'editable-2d': '2D design', '2d-3d-approx': '2D + approx. 3D', '2d-3d': '2D + 3D' };
+const TierChip = ({ tier }: any) => <span className="ds-pick-tier" data-tier={tier} title={PHOTO_LABEL[tier]} aria-hidden="true">{TIER_SHORT[tier] ?? PHOTO_LABEL[tier]}</span>;
+
+// Results bar over the cards: how many are shown and how to browse them (grid, list, or the carousel where it exists).
+function ResultsBar({ count, noun, layout, setLayout, modes }: any) {
+  const ICON: any = { grid: LayoutGrid, list: List };
+  return (
+    <div className="ds-pick-bar">
+      <span className="ds-pick-count" role="status">{count} {noun}{count === 1 ? '' : 's'}</span>
+      <div className="ds-seg ds-seg--sm ds-pick-viewsw" role="radiogroup" aria-label="Browse as">
+        {modes.map(([v, l]: any) => { const I = ICON[v]; return (
+          <button key={v} type="button" role="radio" aria-checked={layout === v} onClick={() => setLayout(v)}>{I && <I size={14} aria-hidden="true"/>}{l}</button>
+        ); })}
+      </div>
+    </div>
+  );
+}
 
 function Badge({ icon: Icon, label }: any) {
   return <span className="ds-pick-badge" title={label}><Icon size={13} strokeWidth={2.2} aria-hidden="true"/><span className="sr-only">{label}</span></span>;
@@ -43,26 +81,30 @@ function Legend({ labels, icons, present }: any) {
 
 // Header (title, close, tabs + Upload, badge key) and footer (actions) stick to the picker's scroll box. Once the grid scrolls, the
 // header collapses to one opaque row: the tabs and Upload (the picker sets data-compact).
-function Head({ title, sub, onClose, view, setView, legend, onUpload }: any) {
+function Head({ title, sub, onClose, onExit, exitLabel = 'Back to dashboard', view, setView, legend, onUpload, side }: any) {
   return (
-    <header className="ds-pick-head">
-      <div className="ds-pick-titlebar">
-        <h2 id="ds-pick-h">{title}</h2>
-        {onClose && <button type="button" className="ds-pick-close" aria-label="Close" onClick={onClose}><X size={18} aria-hidden="true"/></button>}
-      </div>
-      {sub}
-      <div className="ds-pick-row">
-        <div className="ds-pick-tabs" role="radiogroup" aria-label="Garment source">
-          {[['inspiration', 'Start from a reference', 'Reference'], ['templates', 'Start from scratch', 'Scratch']].map(([id, label, short]) => (
-            <button key={id} type="button" role="radio" aria-checked={view === id} aria-label={label} onClick={() => setView(id)}>
-              <span className="ds-tab-long">{label}</span><span className="ds-tab-short" aria-hidden="true">{short}</span>
-            </button>
-          ))}
+    <div className="ds-pick-rail">
+      <header className="ds-pick-head">
+        <div className="ds-pick-titlebar">
+          {onExit && !onClose && <button type="button" className="ds-pick-exit" aria-label={exitLabel} title={exitLabel} onClick={onExit}><ArrowLeft size={18} aria-hidden="true"/></button>}
+          <h2 id="ds-pick-h">{title}</h2>
+          {onClose && <button type="button" className="ds-pick-close" aria-label="Close" onClick={onClose}><X size={18} aria-hidden="true"/></button>}
         </div>
-        {onUpload && <UploadButton onUpload={onUpload}/>}
-      </div>
-      {legend}
-    </header>
+        {sub}
+        <div className="ds-pick-row">
+          <div className="ds-pick-tabs" role="radiogroup" aria-label="Garment source">
+            {[['templates', 'Use a template', 'Templates'], ['inspiration', 'VFRB designs', 'Designs'], ['byo', 'Build from scratch', 'Scratch']].map(([id, label, short]) => (
+              <button key={id} type="button" role="radio" aria-checked={view === id} aria-label={label} onClick={() => setView(id)}>
+                <span className="ds-tab-long">{label}</span><span className="ds-tab-short" aria-hidden="true">{short}</span>
+              </button>
+            ))}
+          </div>
+          {onUpload && <UploadButton onUpload={onUpload}/>}
+        </div>
+        {legend}
+      </header>
+      {side && <aside className="ds-pick-side" aria-label="Filters">{side}</aside>}
+    </div>
   );
 }
 const Foot = ({ children }: any) => (children ? <footer className="ds-pick-foot">{children}</footer> : null);
@@ -129,6 +171,8 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
   const [filters, setFilters] = useState({});
   const [kind, setKind] = useState('editable');
   const [preview, setPreview] = useState(null);
+  const wide = useWide();
+  const [layout, setLayout] = useState('grid');
   const [view3D, setView3D] = useState('3d'); // phone: Photo | 3D switch, 3D first; desktop shows both
   // "Try colours" on the 3D reference: a preview held only here, never saved or sent with an order (VFRB produces from the 2D design).
   const [tryCol, setTryCol] = useState(false);
@@ -149,7 +193,6 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
   const legend = <Legend labels={PHOTO_LABEL} icons={PHOTO_BADGE} present={Object.keys(PHOTO_BADGE).filter(k => shown.some(d => tierOf(d) === k))}/>;
   const back = () => { setPreview(null); setView3D('3d'); setRef3DFailed(false); setTryCol(false); setRefPart('top'); };
   const famFitsRole = f => !pieceRole || pieceOf(f.id) === pieceRole;
-  const derived = DERIVED_FAMS.filter(f => !pieceOf(f.id) && (!(pieceRole && roleOn) || famFitsRole(f)));
   if (derivedFam) return <>{head(null)}<FamilySteps fam={derivedFam} cfg={cfg} backLabel="Back to photos" onBack={() => setDerivedFam(null)} onOpen={pick => onPickFamily(derivedFam, homeOf(derivedFam.id, cfg.category), pick)}/></>;
 
   if (preview) {
@@ -209,41 +252,46 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
     );
   }
 
+  const side = (
+    <>
+      <label className="ds-pick-searchbox"><Search size={15} aria-hidden="true"/>
+        <input type="search" className="ds-pick-search" placeholder="Search photos (blazer, mandarin, scrub…)" aria-label="Search photos"
+          value={filters.q ?? ''} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}/></label>
+      <div className="ds-chips" role="group" aria-label="Photo type">
+        <RoleChip pieceRole={pieceRole} on={roleOn} setOn={setRoleOn} count={FULL_SETS.filter(canEdit).length} total={FULL_SETS.length}/>
+        {[['editable', 'Editable in Studio'], ['reference', 'Inspiration only'], ['all', 'All']].map(([id, lbl]) => (
+          <button key={id} type="button" className="ds-chip" aria-pressed={kind === id} onClick={() => setKind(id)}>{lbl} ({kindCount[id]})</button>
+        ))}
+      </div>
+      <details className="ds-pick-filters" open={wide || active > 0 || undefined}>
+        <summary><SlidersHorizontal size={15} aria-hidden="true"/>Filters{active ? ` (${active})` : ''}</summary>
+        {FILTERS.map(([key, label, options]) => {
+          const opts = options.filter(o => TOTALS[key][o.id] > 0);
+          return opts.length < 2 ? null : (
+            <div key={key} className="ds-pick-frow" role="group" aria-label={label}>
+              <span>{label}</span>
+              {opts.map(o => (
+                <button key={o.id} type="button" className="ds-chip" aria-pressed={filters[key] === o.id} disabled={filters[key] !== o.id && !counts[key][o.id]}
+                  onClick={() => setFilters(f => ({ ...f, [key]: f[key] === o.id ? null : o.id }))}>{o.label} ({counts[key][o.id]})</button>
+              ))}
+            </div>
+          );
+        })}
+        {active > 0 && <button type="button" className="ds-btn" onClick={() => setFilters(f => ({ q: f.q }))}>Clear filters</button>}
+      </details>
+    </>
+  );
   return (
     <>
-      {head(legend)}
+      {head(legend, side)}
+      <div className="ds-pick-main">
       {extra}
-      <div className="ds-pick-tools">
-        <input type="search" className="ds-pick-search" placeholder="Search photos (blazer, mandarin, scrub…)" aria-label="Search photos"
-          value={filters.q ?? ''} onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}/>
-        <div className="ds-chips" role="group" aria-label="Photo type">
-          <RoleChip pieceRole={pieceRole} on={roleOn} setOn={setRoleOn} count={FULL_SETS.filter(canEdit).length} total={FULL_SETS.length}/>
-          {[['editable', 'Editable in Studio'], ['reference', 'Inspiration only'], ['all', 'All']].map(([id, lbl]) => (
-            <button key={id} type="button" className="ds-chip" aria-pressed={kind === id} onClick={() => setKind(id)}>{lbl} ({kindCount[id]})</button>
-          ))}
-        </div>
-        <details className="ds-pick-filters" open={active > 0 || undefined}>
-          <summary><SlidersHorizontal size={15} aria-hidden="true"/>Filters{active ? ` (${active})` : ''}</summary>
-          {FILTERS.map(([key, label, options]) => {
-            const opts = options.filter(o => TOTALS[key][o.id] > 0);
-            return opts.length < 2 ? null : (
-              <div key={key} className="ds-pick-frow" role="group" aria-label={label}>
-                <span>{label}</span>
-                {opts.map(o => (
-                  <button key={o.id} type="button" className="ds-chip" aria-pressed={filters[key] === o.id} disabled={filters[key] !== o.id && !counts[key][o.id]}
-                    onClick={() => setFilters(f => ({ ...f, [key]: f[key] === o.id ? null : o.id }))}>{o.label} ({counts[key][o.id]})</button>
-                ))}
-              </div>
-            );
-          })}
-          {active > 0 && <button type="button" className="ds-btn" onClick={() => setFilters(f => ({ q: f.q }))}>Clear filters</button>}
-        </details>
-      </div>
-      <ul className="ds-pick-grid">
+      <ResultsBar count={shown.length} noun="photo" layout={layout} setLayout={setLayout} modes={[['grid', 'Grid'], ['list', 'List']]}/>
+      <ul className="ds-pick-grid" data-layout={layout}>
         {shown.map((d, i) => (
           <li key={d.id} style={{ '--i': Math.min(i, 8) }}>
             <button type="button" className="ds-pick-card" onClick={() => setPreview(d)} title={TIER_LABEL[tierOf(d)].note} aria-label={`${d.label}, ${PHOTO_LABEL[tierOf(d)]}`}>
-              <span className="ds-pick-img"><img src={d.thumb} alt="" loading="lazy" decoding="async"/></span>
+              <span className="ds-pick-img"><img src={d.thumb} alt="" loading="lazy" decoding="async"/><TierChip tier={tierOf(d)}/><span className="ds-pick-kind" data-kind={templateKind(d)} data-editor={templateRoute(d).editor}>{KIND_LABEL[templateKind(d)]}{templateRoute(d).editor === 'panels' ? ' · panel editor' : ''}</span></span>
               <strong>{garmentLabel(d.label)}</strong>
               <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tierOf(d)]} short/></span>
             </button>
@@ -251,30 +299,28 @@ function Photos({ head, onClose, cfg, pieceRole, onPickPhoto, onPick3D, onPickFa
         ))}
       </ul>
       {shown.length === 0 && <p className="ds-note">No photos match. Clear the search or filters.</p>}
-      {derived.length > 0 && kind !== 'reference' && (
-        <section className="ds-pick-sec" aria-label="Templates traced from reference photos">
-          <h3>Traced from reference photos</h3>
-          <p className="ds-note">{DERIVED_LABEL}: each template is traced from the 3D model of a VFRB reference photo, with one colour zone.</p>
-          <ul className="ds-pick-grid">{derived.map((f, i) => <FamilyCard key={f.id} fam={f} cfg={cfg} fitsRole={famFitsRole} pieceRole={pieceRole} onPick={setDerivedFam} i={i}/>)}</ul>
-        </section>
-      )}
       {onClose && <Foot><span className="ds-pick-count">{shown.length} shown</span><button type="button" className="ds-btn" onClick={onClose}>Keep current garment</button></Foot>}
+      </div>
     </>
   );
 }
 
 // A template card shows exactly what picking it opens: the model's own lighting for a derived template, or the vector sketch in the chosen
-// sleeve. Scratch is sketches only: a photo base is never drawn or opened from here (photos live under "Start from a reference").
+// sleeve. Scratch is sketches only: a photo base is never drawn or opened from here (photos live under "Use a template").
 function TemplateImage({ fam, cfg, pick = {} }: any) {
   const r = applyGarment(cfg, fam.id, pick);
   const base = BASE_PATHS[fam.id] ?? BASE_PATHS['Polo Shirt'];
-  if (base.shade) return <><img src={base.shade.front} alt="" decoding="async" draggable={false}/><span className="ds-sketch">From model</span></>;
-  return <><GarmentThumb paths={getGarmentPaths(fam.id, r.sleeve ?? 'Short')} colors={cfg.colors} size={96}/><span className="ds-sketch">Sketch</span></>;
+  const sketch = <><GarmentThumb paths={getGarmentPaths(fam.id, r.sleeve ?? 'Short')} colors={cfg.colors} size={96}/><span className="ds-sketch">Sketch</span></>;
+  const asset = uvBakedAssetFor(fam.id, r.sleeve ?? null, r.fit ?? pick.fit ?? null);
+  if (!asset && base.shade) return <><img src={base.shade.front} alt="" decoding="async" draggable={false}/><span className="ds-sketch">From model</span></>;
+  return asset ? <><PanelThumb asset={asset} colors={cfg.colors} fallback={sketch}/><span className="ds-sketch">Flat panels</span></> : sketch;
 }
+// A card opens the first style that has a flat-panel editor, so its thumbnail shows that one.
+const cardPick = (fam: any) => bakedCombosFor(fam.id)[0] ?? combosFor(fam, VECTOR)[0] ?? {};
 
 const FIT_LABEL = { male: 'Men', female: 'Women', unisex: 'Unisex' };
 // Every fit and style of a family that resolves to an editable template, once each, with its tier (reference combinations are left out).
-// vectorOnly: template cards keep the vector templates; a real-photo base opens only from its photo under "Start from a reference".
+// vectorOnly: template cards keep the vector templates; a real-photo base opens only from its photo under "Use a template".
 export function combosFor(fam, { vectorOnly = false } = {}) {
   const seen = new Map();
   for (const fit of fam.fits.length ? fam.fits : [null]) for (const sleeve of fam.styles.length ? fam.styles : [null]) {
@@ -291,18 +337,18 @@ const ALL = 'all';
 const homeOf = (famId, cur) => (CATALOG.find(c => c.id === cur && c.families.some(f => f.id === famId)) ?? CATALOG.find(c => c.families.some(f => f.id === famId))).id;
 const ALL_FAMILIES = [...new Map(CATALOG.flatMap(c => c.families).map(f => [f.id, f])).values()].filter(f => f.status3D !== 'none');
 const OWN_FAMILIES = ALL_FAMILIES.filter(f => !f.derived);
-// Templates traced from a reference photo's model: listed under "Start from a reference", never under "Start from scratch".
-const DERIVED_FAMS = ALL_FAMILIES.filter(f => f.derived && tierOfFamily(f) !== 'reference');
+// Templates traced from a reference photo's model: listed under "Use a template", never under "Build from scratch".
 
 function FamilyCard({ fam, cfg, fitsRole, pieceRole, onPick, i }: any) {
-  const tier = tierOfFamily(fam);
+  const tier = tierOfFamily(fam), panels = bakedSleevesFor(fam.id).length > 0;
   return (
     <li style={{ '--i': Math.min(i, 8) }}>
       <button type="button" className="ds-pick-card" aria-pressed={cfg.garment === fam.id} disabled={!fitsRole(fam)}
         title={fitsRole(fam) ? TIER_LABEL[tier].note : `Your set needs a ${ROLE_LABEL[pieceRole].toLowerCase()} here`}
-        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}`}>
-        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={combosFor(fam, VECTOR)[0] ?? {}}/></span>
+        onClick={() => onPick(fam)} aria-label={`${fam.id}, ${PHOTO_LABEL[tier]}${panels ? ', panel editor' : ''}`}>
+        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={cardPick(fam)}/><TierChip tier={tier}/></span>
         <strong>{garmentLabel(fam.id)}</strong>
+        {panels && <span className="ds-pick-panels" title="Flat pattern pieces for at least one fit and sleeve">Panel editor</span>}
         <span className="ds-pick-meta"><Capability3D kind={TIER_CAP[tier]} short/></span>
       </button>
     </li>
@@ -319,23 +365,42 @@ function Choice({ label, items, value, set, text }: any) {
   );
 }
 
-// Step 2 of "Start from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
+// Step 2 of "Build from scratch": fit / cut, then style, offering only combinations that open an editable template. Back keeps the draft.
+// Every fit that has its own flat-panel asset is offered even without a vector template, so Women and Men never collapse onto one sketch.
+export const stepCombos = (fam: any, flat = bakedCombosFor(fam.id)) => {
+  const base = combosFor(fam, VECTOR).filter(k => k.fit != null || !flat.some(c => (c.sleeve ?? null) === (k.sleeve ?? null))), has = (c: any) => base.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve);
+  return [...base, ...flat.filter(c => !has(c)).map(c => ({ ...c, status: '2d-3d-approx' }))];
+};
 function FamilySteps({ fam, cfg, onBack, onOpen, backLabel = 'Back to garments' }: any) {
-  const combos = combosFor(fam, VECTOR);
+  const combos = stepCombos(fam), flatKeys = new Set(bakedCombosFor(fam.id).map(c => `${c.fit}|${c.sleeve}`));
+  const firstOf = (fit: string) => { const l = combos.filter(c => c.fit === fit); return (l.find(c => flatKeys.has(`${c.fit}|${c.sleeve}`)) ?? l[0])?.sleeve ?? null; }; // panel editor style first
   const fits = [...new Set(combos.map(c => c.fit))];
   const [fit, setFit] = useState(combos.find(c => c.fit === cfg.fit)?.fit ?? fits[0]);
   const styles = combos.filter(c => c.fit === fit);
-  const [sleeve, setSleeve] = useState(styles[0]?.sleeve ?? null);
+  const [sleeve, setSleeve] = useState(firstOf(fit));
   const chosen = styles.find(c => c.sleeve === sleeve) ?? styles[0];
+  // The grid's scroll position must not carry into the preview.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { (top.current?.closest('.ds-modal') ?? top.current?.closest('.ds-pick'))?.scrollTo({ top: 0 }); }, []);
   return (
     <>
-      <div className="ds-pick-preview ds-pick-steps">
-        <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={{ fit: chosen?.fit, sleeve: chosen?.sleeve }}/></span>
-        <h3>{garmentLabel(fam.id)}</h3>
-        {fam.derived && <p className="ds-note">{DERIVED_LABEL}. One colour zone: the outline is traced from the reference model.</p>}
-        <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(combos.find(c => c.fit === v)?.sleeve ?? null); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
-        <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
-        {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
+      <div ref={top} className="ds-pick-preview ds-pick-steps ds-fam-steps">
+        <div className="ds-fam-stage">
+          <span className="ds-pick-img"><TemplateImage fam={fam} cfg={cfg} pick={{ fit: chosen?.fit, sleeve: chosen?.sleeve }}/></span>
+        </div>
+        <div className="ds-fam-side">
+          <h3>{garmentLabel(fam.id)}</h3>
+          {fam.derived && <p className="ds-note">{DERIVED_LABEL}. One colour zone: the outline is traced from the reference model.</p>}
+          <Choice label="Fit / cut" items={fits} value={fit} set={v => { setFit(v); setSleeve(firstOf(v)); }} text={v => FIT_LABEL[v] ?? 'Standard'}/>
+          <Choice label="Style" items={styles.map(c => c.sleeve)} value={chosen?.sleeve} set={setSleeve} text={v => `${v ?? 'Standard'} sleeve`}/>
+          {chosen && <p className="ds-pick-sum ds-pick-tier"><Badge icon={PHOTO_BADGE[chosen.status]} label={PHOTO_LABEL[chosen.status]}/>{PHOTO_LABEL[chosen.status]}: {TIER_LABEL[chosen.status].note}</p>}
+          {(() => {
+            const flat = bakedCombosFor(fam.id), here = flat.some(c => c.fit === chosen?.fit && c.sleeve === (chosen?.sleeve ?? null)), exists = (c: any) => combos.some(k => k.fit === c.fit && (k.sleeve ?? null) === c.sleeve), alt = flat.find(c => c.fit === chosen?.fit && exists(c)) ?? flat.find(exists); // same fit first, so Men never points at Unisex
+            return flat.length > 0 && !here && alt && <p className="ds-fam-editor" data-kind="elsewhere">The panel editor for this garment is {FIT_LABEL[alt.fit] ?? alt.fit}{alt.sleeve ? `, ${alt.sleeve} sleeve` : ''}. <button type="button" className="ds-chip" onClick={() => { setFit(alt.fit); setSleeve(alt.sleeve); }}>Switch to it</button></p>;
+          })()}
+          {import.meta.env.DEV && <p className="ds-note" data-kind="pilot">{pilotEnabled() ? 'Pilot garments: on' : `Pilot garments: off. ${UV_BAKED_ASSETS.filter(a => a.rights !== 'approved').length} hidden; set VITE_STUDIO_PILOT=1 in .env.local and restart npm run dev.`}</p>}
+          {bakedSleevesFor(fam.id).includes(chosen?.sleeve ?? '') && <p className="ds-fam-editor">This style opens in the panel editor: colour each pattern piece and place artwork on the front and back.</p>}
+        </div>
       </div>
       <Foot>
         <button type="button" className="ds-btn" onClick={onBack}>{backLabel}</button>
@@ -380,18 +445,6 @@ function BuildYourOwnSteps({ cfg, pieceRole, onBack, onOpen }: any) {
   );
 }
 
-function BuildYourOwnCard({ onPick }: any) {
-  return (
-    <li style={{ '--i': 0 }}>
-      <button type="button" className="ds-pick-card ds-byo-card" onClick={onPick} aria-label={`Build your own: a top, trousers or skirt you shape yourself. ${CUSTOM_BADGE}, 2D only`}>
-        <span className="ds-pick-img"><PencilRuler size={40} strokeWidth={1.6} aria-hidden="true"/></span>
-        <strong>Build your own</strong>
-        <span className="ds-sketch">{CUSTOM_BADGE} · 2D only</span>
-      </button>
-    </li>
-  );
-}
-
 // "Complete the set": with a top on the canvas, its bottoms first (and a bottom's tops); picking one adds it as the set's other piece, so
 // the garment already designed is kept. A one-piece garment needs no partner, and the picker says so instead of offering one.
 function PairSection({ cfg, onPair, i0 = 0 }: any) {
@@ -415,7 +468,6 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
   const [roleOn, setRoleOn] = useState(true);
   const [fam, setFam] = useState(null);
   const [pairFam, setPairFam] = useState(null);
-  const [byo, setByo] = useState(false);
   const [piece, setPiece] = useState(null);   // Tops | Trousers & shorts | Skirts | Dresses & one-piece
   const [gender, setGender] = useState(null); // a recommendation filter: unisex sketches always stay listed
   const [view, setView] = useState('grid');
@@ -429,24 +481,20 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
   const families = inCat(cat);
   const pairing = !!onPairFamily && !!cfg.garment && !pieceRole;
   const legend = <Legend labels={PHOTO_LABEL} icons={PHOTO_BADGE} present={Object.keys(PHOTO_BADGE).filter(k => families.some(f => tierOfFamily(f) === k))}/>;
-  if (byo) return <>{head(null)}<BuildYourOwnSteps cfg={cfg} pieceRole={pieceRole && roleOn ? pieceRole : null} onBack={() => setByo(false)}
-    onOpen={(garment, pick) => onPickFamily({ id: garment }, cfg.category, pick)}/></>;
   if (pairFam) return <>{head(null)}<FamilySteps fam={pairFam} cfg={cfg} backLabel="Back to garments" onBack={() => setPairFam(null)} onOpen={pick => onPairFamily(pairFam, homeOf(pairFam.id, cfg.category), pick)}/></>;
   if (fam) return <>{head(null)}<FamilySteps fam={fam} cfg={pcfg} onBack={() => setFam(null)} onOpen={pick => onPickFamily(fam, cat === ALL ? homeOf(fam.id, cfg.category) : cat, withColour(pick))}/></>;
   const card = (f, i) => <FamilyCard key={f.id} fam={f} cfg={cfg} fitsRole={fitsRole} pieceRole={pieceRole} onPick={setFam} i={i}/>;
-  return (
+  const side = (
     <>
-      {head(legend)}
-      {extra}
       <div className="ds-chips" role="radiogroup" aria-label="Uniform category">
         <RoleChip pieceRole={pieceRole} on={roleOn} setOn={setRoleOn} count={OWN_FAMILIES.filter(fitsRole).length} total={OWN_FAMILIES.length}/>
         {[{ id: ALL }, ...CATALOG].map(c => {
           const first = c.id === ALL ? null : inCat(c.id)[0];
           return (
             <button key={c.id} type="button" role="radio" className="ds-chip ds-cat-tile" aria-checked={cat === c.id} onClick={() => setCat(c.id)}>
-              <span className="ds-cat-art" aria-hidden="true">{first ? <TemplateImage fam={first} cfg={cfg} pick={combosFor(first, VECTOR)[0] ?? {}}/> : <span className="ds-cat-all">All</span>}</span>
+              <span className="ds-cat-art" aria-hidden="true">{first ? <TemplateImage fam={first} cfg={cfg} pick={cardPick(first)}/> : <span className="ds-cat-all">All</span>}</span>
               <strong>{c.id === ALL ? 'All uniforms' : CAT_SHORT[c.id] ?? c.id}</strong>
-              <small>{inCat(c.id).length} garments</small>
+              <small data-n={inCat(c.id).length}>{inCat(c.id).length} garments</small>
             </button>
           );
         })}
@@ -462,24 +510,29 @@ function Templates({ head, onClose, cfg, pieceRole, onPickFamily, onPairFamily =
           {gender && gender !== 'unisex' && <span className="ds-note">Unisex templates stay listed: any garment can be made in any size.</span>}
         </div>
       </div>
-      {pairing && <PairSection cfg={cfg} onPair={setPairFam}/>}
-      {pairing && <h3 className="ds-pick-subh">Or replace your garment</h3>}
-      <div className="ds-seg ds-seg--sm ds-pick-viewsw" role="radiogroup" aria-label="Browse as">
-        {[['grid', 'Grid'], ['carousel', 'Carousel']].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => setView(v)}>{l}</button>)}
-      </div>
+    </>
+  );
+  return (
+    <>
+      {head(legend, pairing ? null : side)}
+      <div className="ds-pick-main">
+      {extra}
+      {/* Pairing leads: the filters narrow the replace list only, so they sit under it instead of pushing it off screen. */}
+      {pairing && <><PairSection cfg={cfg} onPair={setPairFam}/><h3 className="ds-pick-subh">Or replace your garment</h3>{side}</>}
+      <ResultsBar count={families.length} noun="template" layout={view} setLayout={setView} modes={[['grid', 'Grid'], ['list', 'List'], ['carousel', 'Carousel']]}/>
       {view === 'carousel' && families.length > 0 ? (
         <GarmentCarousel families={families} index={carIdx} setIndex={setCarIdx} colour={colour} setColour={setColour}
-          renderImage={f => <TemplateImage fam={f} cfg={pcfg} pick={combosFor(f, VECTOR)[0] ?? {}}/>}
+          renderImage={f => <TemplateImage fam={f} cfg={pcfg} pick={cardPick(f)}/>}
           renderBadge={f => <span className="ds-car-tier"><Badge icon={PHOTO_BADGE[tierOfFamily(f)]} label={PHOTO_LABEL[tierOfFamily(f)]}/><span aria-hidden="true">{PHOTO_LABEL[tierOfFamily(f)]}</span></span>}
           isDisabled={f => !fitsRole(f)} onChoose={setFam}/>
       ) : (
-        <ul className="ds-pick-grid">
-          <BuildYourOwnCard onPick={() => setByo(true)}/>
-          {families.map((f, i) => card(f, i + 1))}
+        <ul className="ds-pick-grid" data-layout={view}>
+          {families.map((f, i) => card(f, i))}
         </ul>
       )}
       {families.length === 0 && <p className="ds-note">No template matches these filters. Clear a filter or pick another category.</p>}
       {onClose && <Foot><span className="ds-pick-count">{families.length} templates</span><button type="button" className="ds-btn" onClick={onClose}>Keep current garment</button></Foot>}
+      </div>
     </>
   );
 }
@@ -496,7 +549,7 @@ function ArtScope({ value, onChange }: any) {
   );
 }
 
-export default function GarmentPicker({ tab = 'inspiration', inline = false, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, onAttachRefused = null, referenceName = null, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
+export default function GarmentPicker({ tab = 'inspiration', inline = false, onExit = null, exitLabel = undefined, cfg, pieceRole = null, onPickPhoto, onPick3D, onPickFamily, onPairFamily = null, onUpload, pendingArt, onCancelArt, onSketchArt = null, artRefused = null, artChecking = false, artScope = null, onArtScope = null, onClose = null, extra = null }: any) {
   // A landing tile's category (studioIntent.js) opens the scratch list filtered to it; an unknown id is ignored.
   const [startCat] = useState(() => { const c = inline && !cfg.garment ? peekStudioCategory() : null; return CATALOG.some(x => x.id === c) ? c : null; });
   useEffect(clearStudioCategory, []);
@@ -516,8 +569,8 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, cfg
           </div>
         )}
         {onSketchArt && !artRefused && <p><button type="button" className="ds-btn" onClick={onSketchArt} disabled={artChecking}><PencilRuler size={15} aria-hidden="true"/>Create a 2D garment from this photo</button> <span className="ds-note" role="status">{artChecking ? PERSON_CHECKING : 'Reads the outline into an editable sketch you confirm (2D only).'}</span></p>}</>
-    : <><p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>{referenceName && <p className="ds-note">Reference photo attached: {referenceName}. It goes with your order.</p>}</>;
-  const head = legend => <Head title={title} sub={sub} onClose={onClose} view={view} setView={setView} legend={legend} onUpload={pendingArt ? null : onUpload}/>;
+    : <p>VFRB makes full sets: choose a top or a bottom, then add the matching piece. Start from a real uniform we made, or a VFRB template.</p>;
+  const head = (legend, side = null) => <Head title={title} sub={sub} onClose={onClose} onExit={onExit} exitLabel={exitLabel} view={view} setView={setView} legend={legend} side={side} onUpload={pendingArt ? null : onUpload}/>;
   // Compact header once the picker's scroll box (the inline stage or the modal) has scrolled. The gap between the two thresholds, with
   // scroll anchoring off (CSS), keeps the header's own height change from flipping it back.
   const root = useRef(null);
@@ -531,7 +584,8 @@ export default function GarmentPicker({ tab = 'inspiration', inline = false, cfg
   }, []);
   return (
     <section ref={root} className="ds-pick" data-inline={inline || undefined} data-compact={compact || undefined} aria-labelledby="ds-pick-h">
-      {view === 'inspiration'
+      {view === 'byo' ? <>{head(null)}<BuildYourOwnSteps cfg={cfg} pieceRole={pieceRole} onBack={() => setView('templates')} onOpen={(garment, pick) => onPickFamily({ id: garment }, cfg.category, pick)}/></>
+        : view === 'inspiration'
         ? <Photos head={head} onClose={onClose} cfg={cfg} pieceRole={pieceRole} onPickPhoto={onPickPhoto} onPick3D={onPick3D} onPickFamily={onPickFamily} extra={extra}/>
         : <Templates head={head} onClose={onClose} cfg={cfg} pieceRole={pieceRole} onPickFamily={onPickFamily} onPairFamily={onPairFamily} extra={extra} startCat={startCat}/>}
     </section>

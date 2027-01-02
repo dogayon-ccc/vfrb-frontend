@@ -1,12 +1,14 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flatPanelNote } from './studioAssets';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Minus, Plus, Scan, Maximize2, Minimize2, Expand, Shrink, Lightbulb, RotateCw, FlipHorizontal2 } from 'lucide-react';
+import { Minus, Plus, Scan, Maximize2, Minimize2, Expand, Shrink, Lightbulb, RotateCw, FlipHorizontal2, Palette } from 'lucide-react';
 import { NavIcon } from '../../../components/ui/icons';
 import { familyFor, cap3D } from './garmentCatalog';
 import Capability3D from './Capability3D';
-import { get3DCapabilities, hemNote3D, detailParts3D, explodableFor, has3DFor } from './garmentCapabilities';
+import { get3DCapabilities, hemNote3D, detailParts3D, explodableFor } from './garmentCapabilities';
 import { LIGHT_PRESETS } from './lightRig';
+import { BACKDROPS, useScene, setScene } from './sceneStore';
 import { ZONE_LABEL } from './dsShared';
 import { ENTRIES as GALLERY } from './designGallery';
 import { hasWebGL } from './webglSupport';
@@ -28,20 +30,10 @@ import { viewKey } from './railTools';
 import ToolRail from './ToolRail';
 import Navigator from './Navigator';
 import { panToFrac } from './navigatorView';
-import { traceBox } from './traceGuide';
+import TraceLayer from './TraceLayer';
 import { uses2DOnlyEffects } from './overlayTools';
-
-// The tracing guide inside the artboard (canvas logical px, so it zooms and pans with the garment). Never a canvas object: exports,
-// thumbnails and saves render the Fabric canvas only. Under the garment by default (the canvas paints over it); over it while tracing.
-function TraceLayer({ trace, w, h }: any) {
-  const [nat, setNat] = useState(null);
-  useEffect(() => { setNat(null); }, [trace?.src]);
-  if (!trace || trace.hidden || !w || !h) return null;
-  const b = traceBox(trace, w, h, nat);
-  return <img className="ds-trace" src={trace.src} alt="" aria-hidden="true" draggable={false} data-over={trace.over ? '1' : undefined}
-    onLoad={e => setNat({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
-    style={{ left: b.left, top: b.top, width: b.width, height: b.height, opacity: trace.opacity / 100 }}/>;
-}
+import './studioSplit.css';
+import useMedia from '../../../hooks/useMedia';
 
 // Guides are remembered per user in this browser (the browser-wide key seeds a user's first visit); on a phone they start off.
 const guidesKey = () => { try { return guidePrefsKey(JSON.parse(localStorage.getItem('vfrb_user') || '{}')?.user_id); } catch { return guidePrefsKey(null); } };
@@ -134,9 +126,9 @@ class ThreeEB extends Component {
   }
 }
 
-export default function CanvasViewport({
+export default function CanvasViewport({ panelArt = null,
   cfg, setCfg, canvasWrapRef, canvasEl, aiPulse, face, switchFace, initFailed,
-  selObj, deleteSelected, duplicateSelected, alignSelected, arrangeSelected, garmentRect = null, viewMode, has3DLoaded, onLogoFile, zoom, setZoom, snapshot, overlays,
+  selObj, deleteSelected, duplicateSelected, alignSelected, spotsForSelected = null, placeAtSelected = null, arrangeSelected, arrangeLayer = null, mirrorSelected = null, toggleSelectedLock = null, toggleLayerVisibility = null, updateSelected = null, pushHistory = null, garmentRect = null, viewMode, has3DLoaded, onLogoFile, zoom, setZoom, snapshot, overlays,
   blank = null, setViewMode, viewOpen, setViewOpen, setCompanion = null, showSet = false, setSnapOptions = null, trace = null, clearSelection = null, onPickZone = null, rail = null, onUndo = null, fullRef = null,
 }: any) {
   const paneRef = useRef(null);
@@ -148,14 +140,14 @@ export default function CanvasViewport({
   useEffect(() => { if (!lostNote) return undefined; const t = setTimeout(() => setLostNote(false), 8000); return () => clearTimeout(t); }, [lostNote]);
   // Exploded view, part picking and lighting presets: explodable models only.
   // A set shows in 3D only when both pieces have their own model; otherwise the active piece shows alone and the note says why.
-  const set3D = show3D && setCompanion && has3DFor(cfg) && has3DFor(setCompanion.cfg) ? setCompanion : null;
-  const canExplode = explodableFor(cfg) && !set3D;
-  const [explode, setExplode] = useState(false);
-  const [lighting, setLighting] = useState('studio');
-  const [spin, setSpin] = useState(false); // the turntable starts off: no motion the customer did not ask for
+  // A full set is 2D only (SetView2D). 3D always shows the one piece being edited, never a companion model.
+  const canExplode = explodableFor(cfg);
+  const { explode, lighting, backdrop, spin } = useScene(); // one source of truth shared with the Scene tab
+  const nextBackdrop = () => setScene({ backdrop: (backdrop + 1) % BACKDROPS.length });
+  useEffect(() => { setScene({ has3D: show3D, canExplode: show3D && canExplode, ...(show3D && canExplode ? null : { explode: false }) }); }, [show3D, canExplode]);
   const [picked, setPicked] = useState(null);
   const pickZone = useCallback(z => { setPicked(z); onPickZone?.(z); }, [onPickZone]);
-  useEffect(() => { setExplode(false); setPicked(null); }, [cfg.garment, cfg.sleeve, cfg.fit]);
+  useEffect(() => { setScene({ explode: false }); setPicked(null); }, [cfg.garment, cfg.sleeve, cfg.fit]);
   const fit = useFit(paneRef, canvasWrapRef, garmentRect?.height ?? 0);
   const at = useSelectionAnchor(selObj, canvasEl, paneRef);
   // The artboard's real logical size, read from the Fabric canvas (photo bases and templates differ), not assumed.
@@ -199,7 +191,10 @@ export default function CanvasViewport({
   // ── Pan + pinned rulers ──
   // The wrapper is flex-centred in the pane's content box and transformed by translate(pan) scale(scale) about its centre, so
   // canvas (0, 0) lands at content centre + pan - size * scale / 2. Computed, not measured, so rulers never lag the canvas.
-  const show2D = viewMode === '2d' || !show3D;
+  const split = show3D && viewMode === 'split';
+  const view3D = show3D && (viewMode === '3d' || split);
+  const wideSplit = useMedia('(min-width:1280px)'); // side by side; below it the panes stack and rulers step aside
+  const show2D = viewMode !== '3d' || !show3D;
   // The set view shows both pieces (2D only; 3D shows one piece at a time); rulers, guides and grid step aside while it is open.
   const set2D = showSet && !!setCompanion && viewMode !== '3d';
   const flat = cfg.garment && !photo && show2D && !set2D ? getGarmentPaths(cfg.garment, cfg.sleeve, face) : null;
@@ -212,7 +207,7 @@ export default function CanvasViewport({
     try { store = window.sessionStorage; } catch { /* blocked storage: claimOpening keeps it in memory */ }
     if (claimOpening(store, window.matchMedia('(prefers-reduced-motion: reduce)').matches)) setOpening(true);
   }, [canOpen]);
-  const rulersOn = guides.rulers && !!cfg.garment && show2D && !initFailed && !!garmentRect && !set2D;
+  const rulersOn = guides.rulers && !!cfg.garment && show2D && !initFailed && !!garmentRect && !set2D && (!split || wideSplit);
   // Grid and guides are painted on the live 2D canvas only (canvasLayers.js), never in the saved JSON, exports or thumbnails.
   const stage2D = !!cfg.garment && show2D && !initFailed && !set2D;
   const gridOn = guides.grid && stage2D, guidesOn = guides.guides && stage2D;
@@ -225,6 +220,8 @@ export default function CanvasViewport({
   const panRef = useRef(pan);
   const limits = useRef({ x: 0, y: 0 });
   const prevScale = useRef(scale);
+  const zoomNow = useRef(zoom); // the latest zoom for handlers and observers that must not re-subscribe on every zoom step
+  zoomNow.current = zoom;
   const [view, setView] = useState(null);
   const applyPan = useCallback(p => { panRef.current = p; setPan(p); }, []);
   const measure = useCallback(() => {
@@ -246,10 +243,21 @@ export default function CanvasViewport({
   useEffect(() => {
     const pane = paneRef.current;
     if (!pane) return undefined;
-    const ro = new ResizeObserver(() => measure());
+    // At the fitted zoom the garment is meant to sit centred, so a stale pan offset (the pane changed size, a tool panel opened) is dropped.
+    // Above the fitted zoom the customer's own zoom and position are kept; zoom itself is never touched here.
+    const ro = new ResizeObserver(() => {
+      if (zoomNow.current <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+      measure();
+    });
     ro.observe(pane);
     return () => ro.disconnect();
-  }, [measure]);
+  }, [measure, applyPan]);
+  // Zooming back out to the fitted size recentres, so the garment is never left shifted at the zoom that is meant to show all of it.
+  const prevZoom = useRef(zoom);
+  useEffect(() => {
+    if (prevZoom.current > 1 && zoom <= 1 && (panRef.current.x !== 0 || panRef.current.y !== 0)) applyPan({ x: 0, y: 0 });
+    prevZoom.current = zoom;
+  }, [zoom, applyPan]);
   const canPan = !!view?.canPan && show2D;
   // The Navigator renders here (it needs the stage's pan and zoom) but shows in the Pieces column's slot (desktop only).
   const [toolSlot, setToolSlot] = useState(null);
@@ -320,8 +328,7 @@ export default function CanvasViewport({
   const endPan = (e) => { if (drag.current?.id === e.pointerId) drag.current = null; };
   // Touch: two fingers pinch to zoom and drag to pan together; a quick two-finger tap undoes. The pan limits are re-applied by
   // measure() at the new scale. Double-tap (or double-click) the empty stage: Fit, or zoom in when already fitted.
-  const fingers = useRef(new Map()), pinch = useRef(null), zoomNow = useRef(zoom), lastTap = useRef(null);
-  zoomNow.current = zoom;
+  const fingers = useRef(new Map()), pinch = useRef(null), lastTap = useRef(null);
   const pts = () => [...fingers.current.values()];
   const dist = () => { const [a, b] = pts(); return Math.hypot(a.x - b.x, a.y - b.y); };
   const mid = () => { const [a, b] = pts(); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
@@ -455,10 +462,10 @@ export default function CanvasViewport({
     : { label: 'Sketch', title: 'A flat VFRB template drawing; no photo base exists for this garment, sleeve and fit' };
 
   // 3D honesty notes, said in the top lane (never over the model).
-  const notes3D = viewMode === '3d' ? [
+  const modeNote = flatPanelNote(cfg as any, overlays as any);
+  const notes3DOnly = view3D ? [
     !webglOk && { id: 'nogl', text: '3D preview is not available on this device. Showing the 2D design.' },
-    set3D && { id: 'set3d', text: 'Both pieces shown in 3D at their real relative length. Logos and text show in 2D on each piece.' },
-    show3D && setCompanion && !set3D && { id: 'set3d', text: `3D shows ${cfg.garment} only: ${setCompanion.cfg.garment} has no 3D model yet and stays in 2D. Use Preview the set in 2D to see both.` },
+    show3D && setCompanion && { id: 'set3d', text: `3D shows ${cfg.garment} only, one piece at a time. Use Preview the set in 2D to see both pieces together.` },
     show3D && canExplode && picked && { id: 'zone', text: `Selected in the editor: ${ZONE_LABEL[picked] ?? picked}` },
     ...(show3D && cfg.garment ? (() => {
       const status = familyFor(cfg.garment)?.status3D;
@@ -471,10 +478,11 @@ export default function CanvasViewport({
       return [label && { id: 'approx', text: label, warn: true }, hem && { id: 'hem', text: hem, warn: true },
         placed.some(o => o?.__pocket) && { id: 'pockets', text: 'Pockets are shown in 2D only' },
         uses2DOnlyEffects(placed, cfg.patterns) && { id: 'fx2d', text: 'Some effects appear in 2D only' },
-        placed.some(o => o && !o.__pocket) && c3.supported && !(c3.logo && c3.text) && { id: 'decals', text: 'Logos and text are 2D only on this model' },
+        placed.some(o => o && !o.__pocket) && c3.supported && !(c3.logo && c3.text) && { id: 'decals', text: 'Logos and text show in 2D and in the order only; this 3D model has no verified print area' },
         Object.keys(cfg.details ?? {}).length > 0 && { id: 'details', text: detailParts3D(cfg.garment, cfg.sleeve, cfg.fit) ? 'Button and closure colours are shown in 2D only' : 'Pocket, button and closure changes are shown in 2D only' }];
     })() : []),
   ].filter(Boolean) : lostNote ? [{ id: 'gllost', text: '3D stopped working on this device. Showing the 2D design.', warn: true }] : [];
+  const notes3D = modeNote ? [{ id: 'mode', text: modeNote }, ...notes3DOnly] : notes3DOnly;
 
   return (
     <div className="ds-cv" role="main" data-stage={dark && cfg.garment ? 'dark' : undefined} data-rulers={rulersOn ? '1' : undefined} data-first={!cfg.garment ? '1' : undefined}
@@ -497,18 +505,18 @@ export default function CanvasViewport({
         </div>
       )}
 
-      <div ref={fitRef} className="ds-stage-fit">
+      <div ref={fitRef} className="ds-stage-fit" data-split={split ? '1' : undefined}>
         {gesture && <div className="ds-gesture" role="status">{gesture}</div>}
         {/* Skeleton until the garment base has drawn, so the stage is never blank while a photo or template loads. */}
         {show2D && cfg.garment && !garmentRect && !initFailed && <div className="ds-ref3d-skel" role="status"><span aria-hidden="true"/>Loading your design…</div>}
         {/* Set view: both pieces on one scale (2D). */}
-        {set2D && <SetView2D top={setCompanion.role === 'top' ? setCompanion.cfg : cfg} bottom={setCompanion.role === 'top' ? cfg : setCompanion.cfg}/>}
+        {set2D && <SetView2D top={setCompanion.role === 'top' ? setCompanion.cfg : { ...cfg, panelArt, frontOverlays: setCompanion.activeFaces?.front, backOverlays: setCompanion.activeFaces?.back }} bottom={setCompanion.role === 'top' ? { ...cfg, panelArt, frontOverlays: setCompanion.activeFaces?.front, backOverlays: setCompanion.activeFaces?.back } : setCompanion.cfg}/>}
         {/* Both panes stay mounted and only toggle visibility, so Fabric and WebGL keep their state; show2D also covers
             viewMode==='3d' before the 3D pane exists, so the workspace is never blank. Rulers are pinned outside the scaled wrapper. */}
         <StudioTip/>
         {rulersOn && view && <PinnedRulers view={view} g={garmentRect} fitRef={fitRef} gridPct={gridOn ? guides.size : 0} sel={metricsPct(selObj, garmentRect)} onGuide={gd => setRulerGuides(l => [...l.filter(x => !(x.axis === gd.axis && x.pct === gd.pct)), gd])}/>}
         {rulersOn && view && rulerGuides.map(gd => <GuideLine key={gd.axis + gd.pct} guide={gd} view={view} g={garmentRect} onRemove={() => setRulerGuides(l => l.filter(x => x !== gd))}/>)}
-        <div ref={paneRef} className="ds-pane" data-pan={canPan ? '1' : undefined} data-sel={selObj ? '1' : undefined} data-garment={cfg.garment && show2D ? '1' : undefined}
+        <div ref={paneRef} className="ds-pane ds-pane--2d" data-pan={canPan ? '1' : undefined} data-sel={selObj ? '1' : undefined} data-garment={cfg.garment && show2D ? '1' : undefined}
           onPointerDownCapture={onPaneDownCapture} onPointerMoveCapture={onPaneMoveCapture} onPointerUpCapture={onPaneUpCapture} onPointerCancelCapture={onPaneUpCapture}
           onPointerMove={movePan} onPointerUp={endPan} onPointerCancel={endPan} style={{
             display:'flex', alignItems:'center', justifyContent:'center',
@@ -538,7 +546,7 @@ export default function CanvasViewport({
             ) : (
               <>
                 {/* Always mounted: Fabric moves the <canvas> into its own wrapper, so React must never insert a sibling before it later. */}
-                <div className="ds-trace-slot" aria-hidden="true">{cfg.garment && <TraceLayer trace={trace} w={canvasSize.w} h={canvasSize.h}/>}{flat?.body && <CutLine paths={flat}/>}</div>
+                <div className="ds-trace-slot" aria-hidden="true">{cfg.garment && <TraceLayer trace={trace} face={face} w={canvasSize.w} h={canvasSize.h}/>}{flat?.body && <CutLine paths={flat}/>}</div>
                 <canvas ref={canvasEl} role="img" aria-label="Your garment design. Use the Layers list to select items with the keyboard." style={{ display:'block' }}/>
                 {opening && flat?.body && <StageOpening paths={flat} colors={cfg.colors} onEnd={endOpening}/>}
                 {aiPulse && <div className="ai-pulse"/>}
@@ -550,25 +558,28 @@ export default function CanvasViewport({
           {/* First run: the gallery takes the stage. It lives outside the zoom-scaled wrapper so its text stays readable. */}
           {!cfg.garment && !initFailed && blank}
 
+          {split && <span className="ds-pane-tag" aria-hidden="true">Edit · 2D</span>}
           <AnimatePresence>
-            {selObj && at && show2D && <FloatingToolbar key="ftb" selObj={selObj} at={at} duplicateSelected={duplicateSelected} deleteSelected={deleteSelected}
-              alignSelected={alignSelected} arrangeSelected={arrangeSelected}/>}
+            {selObj && at && show2D && cfg.garment && <FloatingToolbar key="ftb" selObj={selObj} at={at} duplicateSelected={duplicateSelected} deleteSelected={deleteSelected}
+              alignSelected={alignSelected} spotsForSelected={spotsForSelected} placeAtSelected={placeAtSelected} arrangeSelected={arrangeSelected}
+              arrangeLayer={arrangeLayer} mirrorSelected={mirrorSelected} toggleSelectedLock={toggleSelectedLock} toggleLayerVisibility={toggleLayerVisibility} garmentRect={garmentRect} updateSelected={updateSelected} pushHistory={pushHistory}/>}
           </AnimatePresence>
         </div>
 
         {show3D && (
-          <div className="ds-pane" style={{
-              visibility: viewMode==='3d' ? 'visible' : 'hidden',
-              pointerEvents: viewMode==='3d' ? 'auto' : 'none',
-              zIndex: viewMode==='3d' ? 1 : 0, ...paneFade(viewMode === '3d'),
+          <div className="ds-pane ds-pane--3d" style={{
+              visibility: view3D ? 'visible' : 'hidden',
+              pointerEvents: view3D ? 'auto' : 'none',
+              zIndex: view3D ? 1 : 0, ...paneFade(view3D),
+              ...(BACKDROPS[backdrop].bg ? { background: BACKDROPS[backdrop].bg } : null),
             }}>
             <ThreeEB>
               <Suspense fallback={<div className="ds-ref3d-skel" role="status"><span aria-hidden="true"/>Loading the 3D preview…</div>}>
                 <Scene3D cfg={cfg} overlayDataUrl={snapshot} overlays={overlays} onContextLost={on3DLost}
-                  companion={set3D ? set3D.cfg : null} companionRole={set3D ? set3D.role : null}
                   exploded={canExplode && explode} lighting={canExplode ? lighting : 'studio'} onPickZone={canExplode ? pickZone : null} turntable={spin}/>
               </Suspense>
             </ThreeEB>
+            {split && <span className="ds-pane-tag">3D preview, approximate</span>}
             {!cfg.garment && (
               <p className="ds-stage-text" style={{ position:'absolute', top:'46%', left:0, right:0, textAlign:'center', pointerEvents:'none' }}>
                 Pick a garment to see it in 3D.
@@ -580,30 +591,35 @@ export default function CanvasViewport({
 
       {/* Bottom lane: one bar of at most five labelled controls, then the zoom level and hints on their own row (never inside the bar) */}
       {cfg.garment && (
-        <div className="ds-lane ds-lane-bottom">
+        <div className="ds-lane ds-lane-bottom" data-split={split ? '1' : undefined}>
+          <Capability3D short kind={cap3D(cfg)} className="ds-stage-badge"/>
           <div className="ds-ctrlbar" role="toolbar" aria-label="Stage controls" data-view-only>
-            {show2D ? (<>
+            {show2D && (<>
               {ctrl('Zoom out', <Minus size={16} aria-hidden="true"/>, () => setZoom(z => Math.max(ZOOM_MIN, +(z - 0.15).toFixed(2))))}
               {ctrl('Zoom in', <Plus size={16} aria-hidden="true"/>, () => setZoom(z => Math.min(ZOOM_MAX, +(z + 0.15).toFixed(2))),
                 { disabled: atCap, title: atCap ? 'Full photo resolution: zooming further would blur it' : undefined })}
               {ctrl('Fit', <Scan size={15} aria-hidden="true"/>, fitView, { 'aria-pressed': fitted, title: 'Fit to the stage (Ctrl+0)' })}
               {ctrl('Back view', <FlipHorizontal2 size={16} aria-hidden="true"/>, () => switchFace(face === 'back' ? 'front' : 'back'),
                 { 'aria-pressed': face === 'back', disabled: face !== 'back' && !backOk, title: !backOk ? 'No back photo for this garment yet' : undefined, 'data-act': 'back' })}
-            </>) : (<>
-              {ctrl(spin ? 'Stop turning' : 'Turntable', <RotateCw size={16} aria-hidden="true"/>, () => setSpin(x => !x),
-                { 'aria-pressed': spin, disabled: CALM, title: CALM ? 'Off while your device asks for reduced motion; drag to rotate' : undefined })}
-              {canExplode && ctrl(explode ? 'Assemble' : 'Explode', explode ? <Shrink size={16} aria-hidden="true"/> : <Expand size={16} aria-hidden="true"/>, () => setExplode(x => !x),
-                { 'aria-pressed': explode, title: explode ? 'Put the parts back together' : 'Pull the collar, sleeves and pockets apart' })}
-              {canExplode && ctrl(LIGHT_PRESETS[lighting].label, <Lightbulb size={16} aria-hidden="true"/>, () => setLighting(l => (l === 'studio' ? 'daylight' : 'studio')),
-                { title: 'Switch the 3D lighting (colours stay calibrated in both)' })}
+            </>)}
+            {split && <span className="ds-ctrl-sep" aria-hidden="true"/>}
+            {view3D && (<>
+              {ctrl(spin ? 'Stop turning' : 'Turntable', <RotateCw size={16} aria-hidden="true"/>, () => setScene({ spin: !spin }),
+                { 'data-pane': '3d', 'aria-pressed': spin, disabled: CALM, title: CALM ? 'Off while your device asks for reduced motion; drag to rotate' : undefined })}
+              {canExplode && ctrl(explode ? 'Assemble' : 'Explode', explode ? <Shrink size={16} aria-hidden="true"/> : <Expand size={16} aria-hidden="true"/>, () => setScene({ explode: !explode }),
+                { 'data-pane': '3d', 'aria-pressed': explode, title: explode ? 'Put the parts back together' : 'Pull the collar, sleeves and pockets apart' })}
+              {ctrl(`Backdrop: ${BACKDROPS[backdrop].label}`, <Palette size={16} aria-hidden="true"/>, nextBackdrop,
+                { 'data-pane': '3d', title: 'Change the 3D backdrop (the design and exports are not affected)' })}
+              {canExplode && ctrl(LIGHT_PRESETS[lighting].label, <Lightbulb size={16} aria-hidden="true"/>, () => setScene({ lighting: lighting === 'studio' ? 'daylight' : 'studio' }),
+                { 'data-pane': '3d', title: 'Switch the 3D lighting (colours stay calibrated in both)' })}
             </>)}
             {ctrl(full ? 'Exit full screen' : 'Full screen', full ? <Minimize2 size={16} aria-hidden="true"/> : <Maximize2 size={16} aria-hidden="true"/>, toggleFull,
               { 'aria-pressed': !!full, title: full ? 'Exit full screen (Esc)' : 'The design takes the whole screen', 'data-act': 'full' })}
           </div>
           <p className="ds-stage-hint" role="status">
-            {show2D
-              ? <><output aria-label="Zoom level" title={photo ? 'A photo base never goes above its full resolution' : undefined}>{Math.round(scale * 100)}%</output><span>Tap a part to colour it</span></>
-              : <span>{canExplode ? 'Drag to rotate, tap a part to select it' : 'Drag to rotate, pinch or scroll to zoom'}</span>}
+            {show2D && <><output aria-label="Zoom level" title={photo ? 'A photo base never goes above its full resolution' : undefined}>{Math.round(scale * 100)}%</output>{!split && <span>Tap a part to colour it</span>}</>}
+            {split && <span>Edit in 2D, drag the 3D view to rotate</span>}
+            {view3D && !split && <span>{canExplode ? 'Drag to rotate, tap a part to select it' : 'Drag to rotate, pinch or scroll to zoom'}</span>}
             {rulersOn && <span className="ds-stage-scale">Rulers are template units, not cm</span>}
           </p>
         </div>

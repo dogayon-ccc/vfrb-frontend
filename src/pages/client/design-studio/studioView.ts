@@ -14,8 +14,12 @@ export function claimOpening(storage, reduced, memo = openingMemo) {
   return true;
 }
 
-export const landingView = (status, current = '2d') => (status === '2d-3d' ? current : '2d');
-export const landingViewFor = (cfg, current = '2d') =>
+// 2D is the editor, 3D the preview; Split shows both. Colours, text and logos reach 3D live; the 3D note names what it cannot show.
+export type ViewMode = '2d' | 'split' | '3d';
+export const VIEW_MODES: readonly ViewMode[] = ['2d', 'split', '3d'];
+
+export const landingView = (status, current: ViewMode = '2d'): ViewMode => (status === '2d-3d' ? current : '2d');
+export const landingViewFor = (cfg, current: ViewMode = '2d'): ViewMode =>
   landingView(cfg?.garment ? resolveTarget(cfg.garment, cfg.sleeve, cfg.fit)?.status ?? null : null, current);
 
 // A raster photo base is never shown above its native resolution: the largest artboard scale that keeps it at or under 1:1 on screen.

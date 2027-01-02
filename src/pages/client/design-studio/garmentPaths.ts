@@ -65,7 +65,7 @@ function top(o) {
     w = 320, h = 380, neckW = 30, hpsY = 44, frontDrop = 22, backDrop = 6,
     sh = [88, 64], arm = [95, 128], hem = [97, 334], hemCurve = 4, waist = 0,
     sleeve = { angle: 40, len: 66, open: 56 }, collar = 'rib', pocket = null, placket = null, vents = false, coat = false,
-    lapel = 92, flaps = null, lowerPockets = null, peplum = null, backZip = null, sizing = null,
+    lapel = 92, flaps = null, lowerPockets = null, peplum = null, backZip = null, sizing = null, garterHem = false,
   } = o;
   if (sizing) ({ w, h, sh, arm, hem, waist, sleeve, pocket, placket, lowerPockets } = sizeTop({ w, h, hpsY, sh, arm, hem, waist, sleeve, pocket, placket, lowerPockets }, sizing));
   const cx = w / 2;
@@ -141,7 +141,11 @@ function top(o) {
 
   // Front-only details: neck opening, placket and buttons.
   if (collar !== 'notch') frontDetails.push({ d: opening, kind: 'shade' });
-  if (placket) {
+  if (placket?.zip) {
+    const { top: py0 = frontY, bottom: py1 } = placket;
+    frontDetails.push({ d: `M ${pt(cx, py0)} L ${pt(cx, py1)}`, kind: 'line', part: 'closure' },
+      { d: roundRect(cx - 3, py0 + 2, 6, 14, 2), kind: 'line', over: true, part: 'closure' });
+  } else if (placket) {
     const { top: py0 = frontY, bottom: py1, buttons = 3, width = 8 } = placket;
     frontDetails.push({ d: `M ${pt(cx - width, py0)} L ${pt(cx - width, py1)} L ${pt(cx + width, py1)} L ${pt(cx + width, py0)}`, kind: 'line', part: 'closure' });
     const step = (py1 - py0 - 14) / Math.max(1, buttons - 1);
@@ -167,6 +171,7 @@ function top(o) {
     { d: `M ${pt(...LH)} L ${pt(...L(sh[0], sh[1]))} M ${pt(...RH)} L ${pt(...R(sh[0], sh[1]))}`, kind: 'seam' },
     { d: `M ${pt(...L(hem[0] - 2, hem[1] - 7))} Q ${pt(cx, hem[1] - 7 + 2 * hemCurve)} ${pt(...R(hem[0] - 2, hem[1] - 7))}`, kind: 'seam' },
     ...(vents ? [{ d: `M ${pt(...L(hem[0] - 1, hem[1]))} L ${pt(...L(hem[0] - 1, hem[1] - 16))} M ${pt(...R(hem[0] - 1, hem[1]))} L ${pt(...R(hem[0] - 1, hem[1] - 16))}`, kind: 'line' }] : []),
+    ...(garterHem ? [{ d: `M ${pt(...L(hem[0] - 1, hem[1] - 14))} L ${pt(...R(hem[0] - 1, hem[1] - 14))} ${gathers(cx - hem[0] + 4, cx + hem[0] - 4, hem[1] - 14, hem[1])}`, kind: 'seam' }] : []),
     ...(peplum ? [{ d: `M ${pt(...L(peplum.half, peplum.y))} Q ${pt(cx, peplum.y + 2)} ${pt(...R(peplum.half, peplum.y))}`, kind: 'seam' }] : []),
     // Back zip: centre-back line from the neck to its end, on the back only.
     ...(backZip ? [{ d: `M ${pt(cx, hpsY + backDrop)} L ${pt(cx, backZip.bottom)}`, kind: 'line', face: 'back', part: 'closure' }] : []),
@@ -217,15 +222,22 @@ export const SLEEVE_VARIANTS = {
 };
 
 // Bottoms: waistband, hips, crotch and legs as a flat front view.
+// Elastic waist or hem: short gathers across a band.
+const gathers = (x0, x1, y0, y1) => Array.from({ length: Math.floor((x1 - x0) / 8) }, (_: unknown, i: number) => `M ${pt(x0 + 5 + i * 8, y0 + 2)} L ${pt(x0 + 5 + i * 8, y1 - 2)}`).join(' ');
+
+// Buttons evenly spaced down one line.
+const column = (x: number, y0: number, y1: number, n: number) => Array.from({ length: n }, (_: unknown, i: number) => dot(x, y0 + i * (y1 - y0) / (n - 1), 2.4)).join(' ');
+
 function trousers({ w = 250, h = 420, waist = 76, waistY = 28, band = 15, hip = 84, hipY = 132, crotchY = 176, hemY = 392, hemOut = 66, hemIn = 7, fly = true, crease = true, cuffs = false, drawstring = false, slantPockets = fly,
-  beltLoops = true, turnUp = false, welts = false, darts = false, sizing = null }: any) {
+  beltLoops = true, turnUp = false, welts = false, darts = false, garter = false, zipPull = false, flyButtons = false,
+  backPockets = fly && !welts, cargo = false, sizing = null }: any) {
   if (sizing) ({ w, h, waist, hip, hipY, crotchY, hemY, hemOut } = sizeBottom({ w, h, waist, waistY, hip, hipY, crotchY, hemY, hemOut }, sizing));
   const cx = w / 2, by = waistY + band;
   const body = `M ${pt(cx - waist, waistY)} L ${pt(cx + waist, waistY)} L ${pt(cx + waist + 2, by)} Q ${pt(cx + hip + 3, (by + hipY) / 2)} ${pt(cx + hip, hipY)} ` +
     `L ${pt(cx + hemOut, hemY)} L ${pt(cx + hemIn, hemY)} L ${pt(cx + 2, crotchY + 6)} Q ${pt(cx, crotchY - 4)} ${pt(cx - 2, crotchY + 6)} L ${pt(cx - hemIn, hemY)} ` +
     `L ${pt(cx - hemOut, hemY)} L ${pt(cx - hip, hipY)} Q ${pt(cx - hip - 3, (by + hipY) / 2)} ${pt(cx - waist - 2, by)} Z`;
   const legMid = (cx + hemOut + cx + hemIn) / 2 - cx;
-  const details = [
+  const details: any[] = [
     { d: `M ${pt(cx - waist - 2, by)} L ${pt(cx + waist + 2, by)}`, kind: 'line' },
     { d: `M ${pt(cx - hemOut + 2, hemY - 7)} L ${pt(cx - hemIn - 1, hemY - 7)} M ${pt(cx + hemIn + 1, hemY - 7)} L ${pt(cx + hemOut - 2, hemY - 7)}`, kind: cuffs ? 'line' : 'seam' },
   ];
@@ -243,9 +255,17 @@ function trousers({ w = 250, h = 420, waist = 76, waistY = 28, band = 15, hip = 
     { d: `M ${pt(cx + 11, by)} L ${pt(cx + 11, crotchY - 26)} Q ${pt(cx + 11, crotchY - 12)} ${pt(cx + 1, crotchY - 8)}`, kind: 'seam', face: 'front', part: 'closure' },
     { d: dot(cx, waistY + band / 2, 2.4), kind: 'button', face: 'front', part: 'buttons' },
   );
+  if (garter) details.push({ d: `${gathers(cx - waist, cx + waist, waistY, by)}`, kind: 'seam' });
+  if (zipPull) details.push({ d: roundRect(cx + 2, by + 2, 5, 13, 2), kind: 'line', face: 'front', part: 'closure' });
+  if (flyButtons) details.push({ d: [1, 2, 3].map(i => dot(cx + 5, by + (crotchY - by - 14) * i / 3.4, 2.2)).join(' '), kind: 'button', face: 'front', part: 'buttons' });
+  // Cargo: a flapped patch on each outer leg, a quarter of the way below the crotch.
+  if (cargo) for (const k of [-1, 1]) {
+    const y = crotchY + Math.min(48, (hemY - crotchY) * 0.18), ph = Math.min(44, hemY - y - 22), edge = hip + (hemOut - hip) * (y + ph - hipY) / (hemY - hipY), x = k < 0 ? cx - edge + 4 : cx + edge - 34;
+    details.push({ d: `${roundRect(x, y, 30, ph, 3)} M ${pt(x, y + 11)} L ${pt(x + 30, y + 11)}`, kind: 'line', part: 'sidePockets' });
+  }
   // slanted front pockets
   if (slantPockets) details.push({ d: `M ${pt(cx - waist + 8, by)} Q ${pt(cx - waist + 14, by + 34)} ${pt(cx - hip + 2, by + 48)} M ${pt(cx + waist - 8, by)} Q ${pt(cx + waist - 14, by + 34)} ${pt(cx + hip - 2, by + 48)}`, kind: 'line', face: 'front', part: 'sidePockets' });
-  if (fly && !welts) details.push({ d: `M ${pt(cx - waist + 16, by + 26)} L ${pt(cx - 18, by + 26)} M ${pt(cx + 18, by + 26)} L ${pt(cx + waist - 16, by + 26)}`, kind: 'line', face: 'back', part: 'backPockets' });
+  if (backPockets) details.push({ d: `M ${pt(cx - waist + 16, by + 26)} L ${pt(cx - 18, by + 26)} M ${pt(cx + 18, by + 26)} L ${pt(cx + waist - 16, by + 26)}`, kind: 'line', face: 'back', part: 'backPockets' });
   // Tailored back: jetted welt pockets (two lips), a button under each, darts above them and the centre-back seam.
   if (welts) details.push(
     { d: [-1, 1].map(k => { const x0 = k < 0 ? cx - waist + 18 : cx + 20, x1 = k < 0 ? cx - 20 : cx + waist - 18;
@@ -258,7 +278,9 @@ function trousers({ w = 250, h = 420, waist = 76, waistY = 28, band = 15, hip = 
     { d: `M ${pt(cx, waistY)} L ${pt(cx, crotchY - 2)}`, kind: 'seam', face: 'back' },
   );
   if (crease) details.push({ d: `M ${pt(cx - legMid - 2, hipY + 10)} L ${pt(cx - legMid, hemY - 10)} M ${pt(cx + legMid + 2, hipY + 10)} L ${pt(cx + legMid, hemY - 10)}`, kind: 'fold' });
-  return { w, h, body, collar: null, sleeveL: null, sleeveR: null, pocket: null, details };
+  // The waistband is the top strip above the band seam, cut from the body outline's own points.
+  const waistband = `M ${pt(cx - waist, waistY)} L ${pt(cx + waist, waistY)} L ${pt(cx + waist + 2, by)} L ${pt(cx - waist - 2, by)} Z`;
+  return { w, h, body, collar: null, sleeveL: null, sleeveR: null, pocket: null, waistband, details };
 }
 
 // Pleated skirt: fitted waistband, then knife pleats flaring to a wide hem. One body zone; pleats are lines.
@@ -283,7 +305,8 @@ function pleatedSkirt({ w = 280, h = 240, waist = 58, waistY = 26, band = 18, he
 
 // Pencil skirt: curved waistband, a smooth hip curve that tapers back in to the hem, side darts (narrow Vs, front and back), a
 // centre-back zip and a lapped back vent. One body zone; everything else is a drawn detail.
-function skirt({ w = 260, h = 360, waist = 58, waistY = 30, band = 16, hip = 79, hipY = 128, hemY = 334, hemX = 66, hemCurve = 4, sizing = null }: any) {
+function skirt({ w = 260, h = 360, waist = 58, waistY = 30, band = 16, hip = 79, hipY = 128, hemY = 334, hemX = 66, hemCurve = 4, sizing = null,
+  garter = false, frontButtons = false, sidePockets = false }: any) {
   if (sizing) ({ w, h, waist, hip, hipY, hemY, hemX } = sizeSkirt({ w, h, waist, waistY, hip, hipY, hemY, hemX }, sizing));
   const vent = Math.min(56, Math.round((hemY - hipY) / 3)); // back vent height above the hem
   const cx = w / 2, by = waistY + band, dip = 3;
@@ -295,16 +318,19 @@ function skirt({ w = 260, h = 360, waist = 58, waistY = 30, band = 16, hip = 79,
   const dart = (s, len) => { const x = cx + s * waist * 0.64; return `M ${pt(x - 3, by)} L ${pt(x + s * 2, by + len)} L ${pt(x + 3, by)}`; };
   return {
     w, h, body, collar: null, sleeveL: null, sleeveR: null, pocket: null,
-    details: [
+    details: <any[]>[
       { d: `M ${pt(cx - waist - 3, by)} Q ${pt(cx, by + dip)} ${pt(cx + waist + 3, by)}`, kind: 'line' },
       { d: `M ${pt(cx - waist + 2, waistY + 3)} Q ${pt(cx, waistY + dip + 3)} ${pt(cx + waist - 2, waistY + 3)} M ${pt(cx - waist, by - 3)} Q ${pt(cx, by + dip - 3)} ${pt(cx + waist, by - 3)}`, kind: 'seam' },
-      { d: `${dart(-1, 46)} ${dart(1, 46)}`, kind: 'seam', face: 'front' },
-      { d: `${dart(-1, 58)} ${dart(1, 58)}`, kind: 'seam', face: 'back' },
+      ...(garter ? [{ d: gathers(cx - waist, cx + waist, waistY, by), kind: 'seam' }]
+        : [{ d: `${dart(-1, 46)} ${dart(1, 46)}`, kind: 'seam', face: 'front' }, { d: `${dart(-1, 58)} ${dart(1, 58)}`, kind: 'seam', face: 'back' }]),
+      ...(frontButtons ? [{ d: `M ${pt(cx - 6, by)} L ${pt(cx - 6, hemY + hemCurve)}`, kind: 'line', face: 'front', part: 'closure' },
+        { d: column(cx, by + 16, hemY - 18, Math.max(3, Math.round((hemY - by) / 50))), kind: 'button', face: 'front', part: 'buttons' }] : []),
+      ...(sidePockets ? [{ d: [-1, 1].map(k => `M ${pt(cx + k * (waist - 10), by)} Q ${pt(cx + k * (waist - 2), by + 36)} ${pt(cx + k * (hip - 3), by + 50)}`).join(' '), kind: 'line', face: 'front', part: 'sidePockets' }] : []),
       { d: `M ${pt(cx - hemX + 2, hemY - 7)} Q ${pt(cx, hemY - 7 + 2 * hemCurve)} ${pt(cx + hemX - 2, hemY - 7)}`, kind: 'seam' },
       // Back: hook at the waistband, centre-back zip, lapped vent (left panel laps over the right, with a tack at the top).
-      { d: dot(cx, waistY + band / 2, 2.2), kind: 'button', face: 'back', part: 'buttons' },
-      { d: `M ${pt(cx, by)} L ${pt(cx, by + 64)}`, kind: 'line', face: 'back', part: 'closure' },
-      { d: `M ${pt(cx - 2, by + 2)} L ${pt(cx - 2, by + 62)} M ${pt(cx + 2, by + 2)} L ${pt(cx + 2, by + 62)}`, kind: 'seam', face: 'back', part: 'closure' },
+      ...(garter || frontButtons ? [] : [{ d: dot(cx, waistY + band / 2, 2.2), kind: 'button', face: 'back', part: 'buttons' },
+        { d: `M ${pt(cx, by)} L ${pt(cx, by + 64)}`, kind: 'line', face: 'back', part: 'closure' },
+        { d: `M ${pt(cx - 2, by + 2)} L ${pt(cx - 2, by + 62)} M ${pt(cx + 2, by + 2)} L ${pt(cx + 2, by + 62)}`, kind: 'seam', face: 'back', part: 'closure' }]),
       { d: `M ${pt(cx, hemY + hemCurve)} L ${pt(cx, hemY - vent)} L ${pt(cx + 6, hemY - vent + 6)} L ${pt(cx + 6, hemY + hemCurve - 0.5)}`, kind: 'line', face: 'back' },
       { d: `M ${pt(cx - 1, hemY - vent - 4)} L ${pt(cx + 7, hemY - vent + 2)}`, kind: 'seam', face: 'back' },
       // Soft drape: two long folds from the hips toward the hem.
@@ -355,10 +381,28 @@ const GENERATED = {
                        sleeve: { angle: 38, len: 60, open: 54 }, lapel: 60, coat: { buttons: 4, step: 56 } }],
   'Dress':       [top, { h: 500, collar: 'notch', neckW: 26, hpsY: 40, sh: [86, 62], arm: [92, 126], hem: [104, 470], hemCurve: 6, waist: 18,
                        sleeve: { angle: 38, len: 58, open: 52 }, lapel: 60, coat: { buttons: 4, step: 44 } }],
+  'Notched Sheath Dress': [top, { h: 500, collar: 'v', frontDrop: 34, neckW: 28, hpsY: 40, sh: [84, 62], arm: [90, 126], hem: [96, 470], hemCurve: 4, waist: 18,
+                       sleeve: { angle: 34, len: 60, open: 50 } }],
+  // Sketches for the Meshy jacket, wrap tunic and keyhole dress (their flat panels come from the baked mesh).
+  'V-Neck Button Jacket': [top, { h: 390, collar: 'v', frontDrop: 82, neckW: 26, hpsY: 40, sh: [88, 62], arm: [92, 128], hem: [96, 340], hemCurve: 5, waist: 12,
+                       sleeve: { angle: 42, len: 70, open: 56 }, coat: { buttons: 2, step: 46 } }],
+  'Mandarin Wrap Tunic': [top, { h: 430, collar: 'mandarin', frontDrop: 14, neckW: 26, hem: [102, 392], hemCurve: 5, waist: 10, sleeve: { angle: 38, len: 66, open: 58 },
+                       placket: { top: 58, bottom: 386, buttons: 4, width: 7 } }],
+  'Keyhole Belted Dress': [top, { h: 500, collar: 'rib', frontDrop: 20, neckW: 26, hpsY: 40, sh: [84, 62], arm: [90, 126], hem: [98, 470], hemCurve: 4, waist: 18,
+                       sleeve: { angle: 34, len: 56, open: 50 } }],
+  'Utility Shirt': [top, { h: 420, collar: 'polo', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [96, 376], hemCurve: 10, sleeve: { angle: 42, len: 118, open: 40 },
+                       placket: { top: 54, bottom: 376, buttons: 6, width: 8 } }],
+  'Keyhole Blouse': [top, { h: 390, collar: 'v', frontDrop: 40, neckW: 27, hpsY: 40, sh: [88, 62], arm: [94, 126], hem: [98, 350], hemCurve: 12, sleeve: { angle: 40, len: 34, open: 56 } }],
+  'Vest Blouse': [top, { h: 390, collar: 'notch', neckW: 26, hpsY: 40, sh: [88, 62], arm: [92, 128], hem: [102, 344], hemCurve: 6, waist: 15, sleeve: { angle: 40, len: 60, open: 48 }, lapel: 60, coat: { buttons: 3, step: 44 } }],
+  'Scarf-Tie Blouse': [top, { h: 390, collar: 'v', frontDrop: 46, neckW: 28, hpsY: 40, sh: [86, 64], arm: [92, 128], hem: [104, 344], hemCurve: 6, waist: 16,
+                       sleeve: { angle: 38, len: 56, open: 52 }, coat: { buttons: 3, step: 46 } }],
+  'Double-Breasted Blazer': [top, { h: 400, collar: 'notch', neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 14,
+                       sleeve: { angle: 42, len: 108, open: 36 }, lapel: 90, coat: { buttons: 4, step: 40 } }],
   // Collarless blazer: deep round-V neckline edged with a trim band (the 'collar' zone), one button, flap pockets, no lapels.
   'Collarless Blazer': [top, { h: 400, collar: 'v', frontDrop: 64, neckW: 26, hpsY: 40, sh: [90, 62], arm: [94, 130], hem: [98, 356], hemCurve: 6, waist: 6,
                        sleeve: { angle: 42, len: 70, open: 58 }, lapel: 108, coat: { buttons: 1, step: 0 }, flaps: { x0: 30, w: 46, y: 262 } }],
   'Pants':       [trousers, {}],
+  'Ankle Trousers': [trousers, { h: 430, hemY: 396 }],
   'Shorts':      [trousers, { h: 300, hemY: 252, hemOut: 84, hemIn: 9, crotchY: 172, crease: false }],
   'Skirt':       [skirt, {}],
   // Medical jogger: tapered legs, elastic cuffs and a drawstring waist, slant side pockets; no fly or crease.

@@ -80,14 +80,21 @@ export default defineConfig(({ mode }) => {
         // content-hashed + browser-cached); measured precache drop: ~4.9MB
         // -> ~2.1MB. Runtime correctness is unaffected — dynamic import()
         // doesn't depend on SW precache.
+        // Garment panels/meshes (studio-assets, models: ~26 MB precached before) load only for the garment opened.
         // Studio fonts (public/fonts, ~580 KB) load on first use and are cached by the rule below, not precached.
         // garments2d/source holds 4 MB of reference masters that no screen loads.
-        globIgnores: ["**/three-*.js", "**/fabric-*.js", "**/bg-remove-*.js", "**/charts-*.js", "fonts/**", "garments2d/source/**"],
+        globIgnores: ["**/three-*.js", "**/fabric-*.js", "**/bg-remove-*.js", "**/charts-*.js", "fonts/**", "garments2d/source/**", "studio-assets/**", "models/**"],
         runtimeCaching: [
           {
             urlPattern: /\/fonts\/[^/]+\.woff2$/,
             handler: "CacheFirst",
             options: { cacheName: "vfrb-fonts", cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 40 } },
+          },
+          {
+            // NetworkFirst, not CacheFirst: files keep their names and the loaders verify registry hashes.
+            urlPattern: /\/(studio-assets|models)\//,
+            handler: "NetworkFirst",
+            options: { cacheName: "vfrb-garments", networkTimeoutSeconds: 8, cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 120, purgeOnQuotaError: true } },
           },
           {
             urlPattern: /\/api\/.*/,

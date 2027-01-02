@@ -1,0 +1,7611 @@
+[
+ {
+  "source": "uploaded",
+  "file": "Polo Shirt male.glb",
+  "sha256": "6d7e78233bafdd41727f5af95da98ae274919957373caae9d623bd6b80cefa8e",
+  "bytes": 165220,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 100412,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.746,
+    -0.95,
+    -0.405
+   ],
+   [
+    0.74,
+    0.948,
+    0.403
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "authored/pants-jogger.glb",
+  "sha256": "8229b48bf5cc80acc94789ba3536af41b8629a232eb85e63a41b4b8b745ed030",
+  "bytes": 67056,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "cuffs",
+   "drawstring"
+  ],
+  "triangles": 32128,
+  "materials": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "cuffs",
+   "drawstring"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 9,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.445,
+    -0.88,
+    -0.352
+   ],
+   [
+    0.445,
+    0.95,
+    0.309
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "authored/pants-straight.glb",
+  "sha256": "f737cde41517226d7a42b68b5edeaa7cfb1d1b263f53a7edb8c2bf8a36e0abe2",
+  "bytes": 63688,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "fly",
+   "back_pockets"
+  ],
+  "triangles": 30828,
+  "materials": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "fly",
+   "back_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 8,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.445,
+    -0.95,
+    -0.351
+   ],
+   [
+    0.445,
+    0.95,
+    0.31
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "authored/scrub-top-vneck-short.glb",
+  "sha256": "d7e052e4b11de1f7f180ae29df91dada94603d30f0454b3457cb1dd0ee9a0f23",
+  "bytes": 756532,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "triangles": 27838,
+  "materials": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 7,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.33
+   ],
+   [
+    0.808,
+    0.936,
+    0.338
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "authored/scrub-top-vneck-three-quarter.glb",
+  "sha256": "68b796f1232624c25edb3471fc0d1fada870db53746c0a2611f1cf8c60fece86",
+  "bytes": 756528,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "triangles": 27838,
+  "materials": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 7,
+  "extensions": [],
+  "bounds": [
+   [
+    -1.088,
+    -0.95,
+    -0.33
+   ],
+   [
+    1.088,
+    0.936,
+    0.338
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "authored/skirt-pencil-lofted.glb",
+  "sha256": "e8595bbcd5171c3aa51191d544485dce731648ba6d68c40c309efdc4b6a02cbb",
+  "bytes": 37384,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 2,
+  "meshes": 2,
+  "primitives": 2,
+  "meshNames": [
+   "skirt_body",
+   "waistband"
+  ],
+  "triangles": 19040,
+  "materials": [
+   "skirt_body",
+   "waistband"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.505,
+    -0.95,
+    -0.388
+   ],
+   [
+    0.505,
+    0.95,
+    0.341
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "female polo shirt.glb",
+  "sha256": "813b9be655b0c210fabb8ad5eb750de52b43af64b80b732842c1936055d3b792",
+  "bytes": 225356,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 137146,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.768,
+    -0.94,
+    -0.386
+   ],
+   [
+    0.763,
+    0.947,
+    0.385
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "garments/button-down-bir-long.glb",
+  "sha256": "a55a8ff1a91ab4fbb0cc2074ef34ebe0991cd19075ad1c086eaaa3af43fafb47",
+  "bytes": 224864,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 78494,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.348,
+    -0.414,
+    -0.173
+   ],
+   [
+    0.348,
+    0.414,
+    0.173
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "garments/mandarin-tunic-housekeeping.glb",
+  "sha256": "3b2894269a4d81ab74d3badd9c84bdb4be12895519e104e3dc71269ec65c75eb",
+  "bytes": 221848,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 82930,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.505,
+    -0.62,
+    -0.233
+   ],
+   [
+    0.505,
+    0.62,
+    0.233
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "garments/round-neck-fuchsia-short.glb",
+  "sha256": "1269baa720ed89e994792d96a727ba9c8c2d4d9be383f48f374d89069b8b12fb",
+  "bytes": 106036,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 35947,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.385,
+    -0.389,
+    -0.194
+   ],
+   [
+    0.385,
+    0.389,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "garments/scrub-top-men-short.glb",
+  "sha256": "aed377b3b697b4cb08356bc28e93031db7b63ddc1fe47e81942f414ba8e24ec1",
+  "bytes": 250304,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 94990,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.619,
+    -0.727,
+    -0.271
+   ],
+   [
+    0.619,
+    0.727,
+    0.271
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "garments/scrub-top-women-short.glb",
+  "sha256": "bb00f15e6b6d35bf67dac4404a8b42a8c688e36e0e1e056f26917725facc64ee",
+  "bytes": 245504,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 92600,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.594,
+    -0.696,
+    -0.267
+   ],
+   [
+    0.594,
+    0.696,
+    0.267
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "lab-coverall.glb",
+  "sha256": "847cf652cef2803946402018894f0458ec7aef4e74ff309c5e03085b0605c842",
+  "bytes": 199784,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 125080,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.388,
+    -0.951,
+    -0.258
+   ],
+   [
+    0.383,
+    0.947,
+    0.257
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "processed/pants-trousers.glb",
+  "sha256": "ab0415b78f826077b646eb75ce4823095ae762d56cb04ad48a8cf585a0d2a6d0",
+  "bytes": 44448,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 14773,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.19,
+    -0.78,
+    -0.147
+   ],
+   [
+    0.18,
+    -0.065,
+    0.121
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "processed/shorts-textured.glb",
+  "sha256": "b5615eab8d0f58a0c9eae5480fc2446a3e7601cdb39dbf580c5845be00dd84b6",
+  "bytes": 34032,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 10380,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.215,
+    -0.465,
+    -0.178
+   ],
+   [
+    0.215,
+    -0.16,
+    0.111
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "processed/skirt-pencil.glb",
+  "sha256": "a9096e7ebc6f14350bd46fb09933d7caff0e3d5ba6439a8c727b3412a6614306",
+  "bytes": 8924,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 2279,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.179,
+    -0.4,
+    -0.15
+   ],
+   [
+    0.176,
+    -0.15,
+    0.157
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "processed/work-shirt-short-sleeve-capped.glb",
+  "sha256": "a1fce15c5b21e40592943d8e415273d7e666050fc2c004a51d3a93afe5f1d5b8",
+  "bytes": 268984,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 104654,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.854,
+    -0.852,
+    -0.404
+   ],
+   [
+    0.855,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "processed/work-shirt-short-sleeve.glb",
+  "sha256": "110166a7dad0c1b08abae0baf6ebfccbf7c65bb5d6f30366854d2badb5f81ba2",
+  "bytes": 253504,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 98278,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.854,
+    -0.877,
+    -0.404
+   ],
+   [
+    0.855,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/bir-blouse-trousers-blue.glb",
+  "sha256": "8a810796776dd59f57f213440eb1d7a4e836ebf2ce4844df8807483843da8239",
+  "bytes": 180064,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 111084,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.35,
+    -0.951,
+    -0.173
+   ],
+   [
+    0.346,
+    0.948,
+    0.172
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blazer-double-breasted-gray.glb",
+  "sha256": "72dc861c938a27503afc87e12f717e5bc8fb697ee067ce474f88380c8e9a4bda",
+  "bytes": 174388,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 108226,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.362,
+    -0.951,
+    -0.199
+   ],
+   [
+    0.358,
+    0.947,
+    0.199
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blazer-open-front-black.glb",
+  "sha256": "395fedce1812a6447125217de581d47494c188594fc85c8aec0c677aec1ad217",
+  "bytes": 641744,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 397564,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.793,
+    -0.952,
+    -0.394
+   ],
+   [
+    0.789,
+    0.948,
+    0.393
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blazer-pinstripe-navy.glb",
+  "sha256": "c5b5a597d9c36a73b79d12509c0a02268edfedd8db52ca63b1209943a940efed",
+  "bytes": 145084,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 88922,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.375,
+    -0.951,
+    -0.189
+   ],
+   [
+    0.37,
+    0.948,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-asymmetric-blue.glb",
+  "sha256": "8bb0c6f3b934a8c6da1c8d720c5f815ce4b50592e7762fd235397cb36b576eb6",
+  "bytes": 137972,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 82946,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.895,
+    -0.951,
+    -0.408
+   ],
+   [
+    0.891,
+    0.948,
+    0.4
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-mandarin-yellow.glb",
+  "sha256": "253dfe17cd37f7eedc503db4ccf7e4855beb0027dbe6565a9fd1907f6f802132",
+  "bytes": 388360,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 233300,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.86,
+    -0.951,
+    -0.395
+   ],
+   [
+    0.868,
+    0.948,
+    0.392
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-pleated-bib-white.glb",
+  "sha256": "08361e675684f3b6b800eb5043d81c2a5ceca9044ce30c2fb05b5a6ca9250d92",
+  "bytes": 255500,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 160216,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.82,
+    -0.951,
+    -0.183
+   ],
+   [
+    0.817,
+    0.948,
+    0.185
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-roundneck-fuchsia.glb",
+  "sha256": "7672d5d693d6898740e08de7348858863040e5e6ab9ab7799994b329321e4a66",
+  "bytes": 116072,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 69904,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.386,
+    -0.951,
+    -0.196
+   ],
+   [
+    0.383,
+    0.947,
+    0.192
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-roundneck-mustard.glb",
+  "sha256": "bf7cb25465b865b7a5ec6588c77ded3392ee78e09f28c1f7e1a37d75081b04d5",
+  "bytes": 137008,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 84054,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.352,
+    -0.951,
+    -0.199
+   ],
+   [
+    0.347,
+    0.948,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-scarf-cream.glb",
+  "sha256": "79a75eb8bfe1a065b24a958e834c77a84ab229416b443af3488c37f22b2bf36d",
+  "bytes": 236376,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 144812,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.806,
+    -0.95,
+    -0.23
+   ],
+   [
+    0.819,
+    0.943,
+    0.229
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/blouse-tunic-roundneck-blue.glb",
+  "sha256": "23101c92879040d63f6eba24a52713cee3dda789dde9c40f84bea866eb43f3e9",
+  "bytes": 398712,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 240458,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.885,
+    -0.951,
+    -0.444
+   ],
+   [
+    0.878,
+    0.946,
+    0.442
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/dress-butter-belted.glb",
+  "sha256": "1a640a0cb9dd6afbf19a9e04b03fad24a3694ede986b30854709a42490c73d56",
+  "bytes": 136612,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 82220,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.498,
+    -0.951,
+    -0.251
+   ],
+   [
+    0.494,
+    0.947,
+    0.244
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/dress-tunic-maternity-navy.glb",
+  "sha256": "4ff95f7f5087b78a42b7f70283c2ca36eb36bb6dcf98583c652c08e7f5570db7",
+  "bytes": 155172,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 93830,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.587,
+    -0.95,
+    -0.296
+   ],
+   [
+    0.583,
+    0.947,
+    0.292
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/jack-shirt-two-tone.glb",
+  "sha256": "1a299b810a9ba9dcc107ffddc3ef9a324b60f5d666f69b875ec65c7866a5ea7a",
+  "bytes": 300172,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184492,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.903,
+    -0.951,
+    -0.427
+   ],
+   [
+    0.899,
+    0.947,
+    0.426
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/pantsuit-notch-short-gray.glb",
+  "sha256": "b3c822357566b77d946615cd083013f6da6d5061db3292f901de88857170f2a3",
+  "bytes": 144156,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 88438,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.354,
+    -0.951,
+    -0.214
+   ],
+   [
+    0.349,
+    0.947,
+    0.209
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/peplum-set-navy.glb",
+  "sha256": "3d8f03199db41e85cb4e07a8f89431567480aada3ba865073e0bd5d40f30aa31",
+  "bytes": 109344,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 66798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.421,
+    -0.951,
+    -0.25
+   ],
+   [
+    0.417,
+    0.948,
+    0.245
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/polo-barong-brown.glb",
+  "sha256": "6cdb06dd27e6d0664fddcc0b391e249267fa7eb11f3b8ce4ad56e7cb25f2ebc0",
+  "bytes": 174792,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 107952,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.438,
+    -0.951,
+    -0.198
+   ],
+   [
+    0.434,
+    0.948,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/scrub-set-housekeeping.glb",
+  "sha256": "25c47720d232a422f909fe0b799223fb6269650cda1d7d5a34cf7475da078074",
+  "bytes": 223196,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 136800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.796,
+    -0.953,
+    -0.234
+   ],
+   [
+    0.795,
+    0.947,
+    0.232
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/scrub-set-men-vneck.glb",
+  "sha256": "1746973756312e403b66a9ac4ab0ccec131c776582240ec2b147274429272416",
+  "bytes": 268540,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 162790,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.951,
+    -0.826,
+    -0.274
+   ],
+   [
+    0.904,
+    0.823,
+    0.269
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/scrub-set-women-vneck.glb",
+  "sha256": "4511bd542157284eb3ed0e00fa77d58019e49d63825727d9c14808e6b1b203d8",
+  "bytes": 276304,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 168192,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.951,
+    -0.855,
+    -0.266
+   ],
+   [
+    0.947,
+    0.85,
+    0.268
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/set-pinstripe-pants.glb",
+  "sha256": "34d19842934b7b5e9ecc7b1fc26273c2ed2d32539febac212a35950fa6514e1b",
+  "bytes": 96336,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 59574,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.348,
+    -0.953,
+    -0.18
+   ],
+   [
+    0.343,
+    0.946,
+    0.195
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/set-pinstripe-skirt.glb",
+  "sha256": "f443c9b9fd23bc9a6b1d49466ff4ff63fedfca257e99a9588252ba48bea2c9bb",
+  "bytes": 226420,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 139620,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.522,
+    -0.951,
+    -0.306
+   ],
+   [
+    0.517,
+    0.948,
+    0.302
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "reference/shirt-two-tone-gpc.glb",
+  "sha256": "5a69e95b35636cab576b5f90b67eb2862371a6624975b418864ed994238e55cd",
+  "bytes": 134240,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 81262,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.395,
+    -0.951,
+    -0.205
+   ],
+   [
+    0.392,
+    0.947,
+    0.197
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "t-shirt-female.glb",
+  "sha256": "caf489c6519598e79e0a17697e0766502f01c3f08e02a10430845515d0d72893",
+  "bytes": 30168,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "body"
+  ],
+  "triangles": 8362,
+  "materials": [
+   "(unnamed)"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [
+   {
+    "mime": "image/png",
+    "size": [
+     2,
+     2
+    ],
+    "bytes": 80
+   }
+  ],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.217,
+    -0.263,
+    -0.125
+   ],
+   [
+    0.217,
+    0.263,
+    0.125
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "t-shirt-male.glb",
+  "sha256": "66e7cddc9a5d65598de1de16d46ff1849937dbd90981f57d4fb53c43e38358b8",
+  "bytes": 44440,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "body"
+  ],
+  "triangles": 12904,
+  "materials": [
+   "(unnamed)"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [
+   {
+    "mime": "image/png",
+    "size": [
+     2,
+     2
+    ],
+    "bytes": 80
+   }
+  ],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.276,
+    -0.307,
+    -0.135
+   ],
+   [
+    0.276,
+    0.307,
+    0.135
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/bir-blouse-trousers-blue-bottom.glb",
+  "sha256": "d0602a005040f2b0dbdca3ccab0a14af769e4a9b9bf1df10fc886dcc8a31f49e",
+  "bytes": 87296,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30769,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.414,
+    -0.95,
+    -0.263
+   ],
+   [
+    0.414,
+    0.95,
+    0.263
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/bir-blouse-trousers-blue-top.glb",
+  "sha256": "bee520507b59cc9824b8319e817c3b76af38316532c682f95cdb7bb0935e98b4",
+  "bytes": 149328,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.782,
+    -0.95,
+    -0.389
+   ],
+   [
+    0.782,
+    0.95,
+    0.389
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blazer-double-breasted-gray-bottom.glb",
+  "sha256": "34f8b7aa321c51df54f59b2a0bdd29e5df10abadf92c7e20ea2e4cb34827842e",
+  "bytes": 86648,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30283,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.455,
+    -0.95,
+    -0.273
+   ],
+   [
+    0.455,
+    0.95,
+    0.273
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blazer-double-breasted-gray-top.glb",
+  "sha256": "9d0c9a612bbd4051f282ad39d0056bc4bd162c17c88e987fb1a0672b58ca006f",
+  "bytes": 149056,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.758,
+    -0.95,
+    -0.42
+   ],
+   [
+    0.758,
+    0.95,
+    0.419
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blazer-open-front-black.glb",
+  "sha256": "efa54a44a6635c9480d0510f68699a5c4ea5afd0b9d04901830379f242d50a33",
+  "bytes": 162520,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.791,
+    -0.95,
+    -0.394
+   ],
+   [
+    0.791,
+    0.95,
+    0.395
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blazer-pinstripe-navy-bottom.glb",
+  "sha256": "2e248719be8f9e57bc5220da5ae79884c06c140e8000739f2263fb6cbef7526e",
+  "bytes": 99724,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 35850,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.368,
+    -0.95,
+    -0.294
+   ],
+   [
+    0.368,
+    0.95,
+    0.294
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blazer-pinstripe-navy-top.glb",
+  "sha256": "fd2abe25a683532682a8a4c788c5c27073f660f5e95cc70dc14e9aee12d3fa91",
+  "bytes": 144804,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -1.007,
+    -0.95,
+    -0.483
+   ],
+   [
+    1.007,
+    0.95,
+    0.483
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-asymmetric-blue.glb",
+  "sha256": "5eeacc69cca2fe2c7c646e844f62b8362d2477f6f7f1ec1a0b9022ed27ed9175",
+  "bytes": 137304,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.894,
+    -0.95,
+    -0.404
+   ],
+   [
+    0.894,
+    0.95,
+    0.404
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-mandarin-yellow.glb",
+  "sha256": "08e18ff3f6a1095108a5920e82f06196c99f05c4b1386d1c0e66debc17795bf8",
+  "bytes": 150280,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.865,
+    -0.95,
+    -0.394
+   ],
+   [
+    0.864,
+    0.95,
+    0.394
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-pleated-bib-white.glb",
+  "sha256": "ab357d9b374bd41c78edb37192024197ef66ee7fd96fca884ad3ee5b839de47b",
+  "bytes": 146476,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.821,
+    -0.95,
+    -0.185
+   ],
+   [
+    0.82,
+    0.95,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-roundneck-fuchsia-bottom.glb",
+  "sha256": "d9dd1f49f2c961c051999fdd2a6ed393c0e2ecd02bdf8c069712750bf9dd0245",
+  "bytes": 91296,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 32561,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.435,
+    -0.95,
+    -0.273
+   ],
+   [
+    0.435,
+    0.95,
+    0.273
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-roundneck-fuchsia-top.glb",
+  "sha256": "bfd0d00b06b0c332ea06b8ad9f0b289a0523de4b44b58e3180bca30289963b45",
+  "bytes": 111888,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 38743,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.924,
+    -0.95,
+    -0.466
+   ],
+   [
+    0.924,
+    0.95,
+    0.466
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-roundneck-mustard-bottom.glb",
+  "sha256": "d672935c1db9e919b99d3670582b8f6360db3a65277c0fc30975d6a6c5d55ed1",
+  "bytes": 83180,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 29921,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.399,
+    -0.95,
+    -0.253
+   ],
+   [
+    0.399,
+    0.95,
+    0.253
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-roundneck-mustard-top.glb",
+  "sha256": "7180c6f6e840aedced3ac9fff5158259911c29a929547367fef5ca8e3afbd391",
+  "bytes": 145224,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.886,
+    -0.95,
+    -0.499
+   ],
+   [
+    0.886,
+    0.95,
+    0.499
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-scarf-cream.glb",
+  "sha256": "bfb7238ef1c672194b85b6c4b22e3114a912e727e65b979561dffa3cc8aece2b",
+  "bytes": 148200,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.817,
+    -0.95,
+    -0.231
+   ],
+   [
+    0.816,
+    0.95,
+    0.231
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/blouse-tunic-roundneck-blue.glb",
+  "sha256": "3721378f209aacb49770c73f5bf8866c3d5f7f8eaf0f3797a9500f081ad406ea",
+  "bytes": 152684,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.884,
+    -0.95,
+    -0.444
+   ],
+   [
+    0.883,
+    0.95,
+    0.444
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/dress-butter-belted.glb",
+  "sha256": "688c9188a3efe189cd4a996c5b8d397ddc6770d25ee206e7e577c8cc302cb5a3",
+  "bytes": 138552,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.497,
+    -0.95,
+    -0.248
+   ],
+   [
+    0.496,
+    0.95,
+    0.248
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/dress-tunic-maternity-navy.glb",
+  "sha256": "7562922653e87b7a3672b461234e525cda22e0e6c96137093f97c2150b00ed49",
+  "bytes": 139364,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.586,
+    -0.95,
+    -0.295
+   ],
+   [
+    0.586,
+    0.95,
+    0.295
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/jack-shirt-two-tone.glb",
+  "sha256": "a5b7d8e4d947574e414c07c8bb4232741effc9e9191d5cf8202058f01143a067",
+  "bytes": 468836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184492,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.902,
+    -0.95,
+    -0.427
+   ],
+   [
+    0.902,
+    0.95,
+    0.427
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/pantsuit-notch-short-gray-bottom.glb",
+  "sha256": "c3f1f6e42178f224d7297d5305cba54f844e2eb0453ffefc75bd77e539303796",
+  "bytes": 103332,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 36775,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.45,
+    -0.95,
+    -0.295
+   ],
+   [
+    0.45,
+    0.95,
+    0.295
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/pantsuit-notch-short-gray-top.glb",
+  "sha256": "44921d0767c86462310d0e7037c28b69346604c373fe7c0667a29068de1ffd9a",
+  "bytes": 142796,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.487
+   ],
+   [
+    0.808,
+    0.95,
+    0.487
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/peplum-set-navy-bottom.glb",
+  "sha256": "d66457276e273b391dff8bd7ec397e7f39c82c1e7f3a9a35262f97772cebc170",
+  "bytes": 62036,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 20503,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.544,
+    -0.95,
+    -0.442
+   ],
+   [
+    0.544,
+    0.95,
+    0.443
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/peplum-set-navy-top.glb",
+  "sha256": "f6e2db1f671332fff2ce39b791a017567484f625d29b416ed1abfae7c25939f2",
+  "bytes": 144424,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49377,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.953,
+    -0.95,
+    -0.558
+   ],
+   [
+    0.953,
+    0.95,
+    0.558
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/polo-barong-brown-bottom.glb",
+  "sha256": "e18d543b0c5b956b5ac103b5c7fc88f02f485afc9595708ac43167c7ac41d552",
+  "bytes": 83536,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 29267,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.449,
+    -0.95,
+    -0.263
+   ],
+   [
+    0.449,
+    0.95,
+    0.263
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/polo-barong-brown-top.glb",
+  "sha256": "37ad73fc7ff40584e7b7494818d51c976953dc0700c0bd108496a7be25e08d67",
+  "bytes": 147496,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.899,
+    -0.95,
+    -0.404
+   ],
+   [
+    0.899,
+    0.95,
+    0.404
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-housekeeping-bottom.glb",
+  "sha256": "bfbfb8125b65953b0f10446e511a0daf6e7079b6b119e4fd0187241786ff3a2e",
+  "bytes": 129496,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.216,
+    -0.95,
+    -0.178
+   ],
+   [
+    0.216,
+    0.95,
+    0.178
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-housekeeping-top.glb",
+  "sha256": "a5569fd0f284e2dda6399f788f174fbc67698bff0df28a740c66753169f4b5fd",
+  "bytes": 142980,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.775,
+    -0.95,
+    -0.358
+   ],
+   [
+    0.775,
+    0.95,
+    0.358
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-men-vneck-bottom.glb",
+  "sha256": "a7f2d14a27d3dac15eaa284e8958151eb1038e23eca69289b88e817485421c8e",
+  "bytes": 135600,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.324,
+    -0.95,
+    -0.239
+   ],
+   [
+    0.324,
+    0.95,
+    0.239
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-men-vneck-top.glb",
+  "sha256": "010b82b712f2e4c369502ffc8f8d7e38a009d17fd80025d9f2d526579dc2ba0f",
+  "bytes": 142900,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.355
+   ],
+   [
+    0.808,
+    0.95,
+    0.355
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-women-vneck-bottom.glb",
+  "sha256": "53e12fbf211fbd36e2f573b7f0604c25ed9886ea8f004efbcbe89ff69da850f9",
+  "bytes": 136708,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.366,
+    -0.95,
+    -0.247
+   ],
+   [
+    0.366,
+    0.95,
+    0.246
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/scrub-set-women-vneck-top.glb",
+  "sha256": "26de8ad7f4599376a74dbee60d0673bcb5eb2a4d9303a7e72f7a0f2a415da55c",
+  "bytes": 143840,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.812,
+    -0.95,
+    -0.365
+   ],
+   [
+    0.811,
+    0.95,
+    0.365
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/set-pinstripe-pants-bottom.glb",
+  "sha256": "8ee191111fa9d9b4105363dded8a89df79a79256f930943c34600a89a454ada1",
+  "bytes": 78584,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 28508,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.398,
+    -0.95,
+    -0.302
+   ],
+   [
+    0.398,
+    0.95,
+    0.302
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/set-pinstripe-pants-top.glb",
+  "sha256": "874c8b5d4a4d0efc873038c611ff86d257139a3de410bbf82b9d8c7128a6ea6a",
+  "bytes": 88056,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30496,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.967,
+    -0.95,
+    -0.485
+   ],
+   [
+    0.967,
+    0.95,
+    0.485
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/set-pinstripe-skirt-bottom.glb",
+  "sha256": "3a7ba26d2a66cac835c0859e5077301fbb0f8d10fc0491b7f7a94673550f6f06",
+  "bytes": 126216,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 44289,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.743,
+    -0.95,
+    -0.644
+   ],
+   [
+    0.743,
+    0.95,
+    0.644
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/set-pinstripe-skirt-top.glb",
+  "sha256": "ce26e8e4d9a7a08a447a645e0c6982d0aecbb5c163aff276b69d5e8fe56e7427",
+  "bytes": 146480,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -1.036,
+    -0.95,
+    -0.487
+   ],
+   [
+    1.035,
+    0.926,
+    0.487
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/shirt-two-tone-gpc-bottom.glb",
+  "sha256": "5b202adbda8078a19c200a9e06239971ab23ae4823566f4024a4157d30f2b47e",
+  "bytes": 97956,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 34814,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.395,
+    -0.95,
+    -0.344
+   ],
+   [
+    0.395,
+    0.95,
+    0.344
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-derived/shirt-two-tone-gpc-top.glb",
+  "sha256": "c526f5994b0a5cff76e373bf2678a44267d02c51feb46802fd0387ebc53d0a0c",
+  "bytes": 138708,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 47820,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.95,
+    -0.95,
+    -0.482
+   ],
+   [
+    0.95,
+    0.95,
+    0.482
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/blazer-blouse-blue.glb",
+  "sha256": "e52e8371b7d4f6d29ae820b6878a27cd354f697800d9775ee48dae7024fc4f09",
+  "bytes": 503156,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 307068,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.831,
+    -0.95,
+    -0.429
+   ],
+   [
+    0.826,
+    0.947,
+    0.477
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/blazer-tweed-herringbone.glb",
+  "sha256": "3c6035a288b584e417aeefc24d003537e685590ccd364316ef6ab6c569c5f477",
+  "bytes": 597676,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 370384,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.796,
+    -0.951,
+    -0.384
+   ],
+   [
+    0.792,
+    0.948,
+    0.38
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/blazer-white-notch.glb",
+  "sha256": "e2e5e57b01f49870120feea3bc3a6cc18002d28963ceb4b223234f5b2fcf7988",
+  "bytes": 560744,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 341726,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.894,
+    -0.951,
+    -0.407
+   ],
+   [
+    0.89,
+    0.942,
+    0.466
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/collarless-blazer-long.glb",
+  "sha256": "cef7197333f35c191d19a628319056b43601c64c255196b4518fe07e90a1cb87",
+  "bytes": 533584,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 326558,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.769,
+    -0.951,
+    -0.373
+   ],
+   [
+    0.765,
+    0.947,
+    0.37
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/collarless-blazer-short.glb",
+  "sha256": "aedb7c92f1a9828fc2b350ec2c88f3aa446037f2cc06e2f4056a95384ee3ef5a",
+  "bytes": 474108,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 288260,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.911,
+    -0.949,
+    -0.522
+   ],
+   [
+    0.906,
+    0.946,
+    0.517
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/dress-bir-green-yellow-collar.glb",
+  "sha256": "5494b5dac9876a4eb565fccf078b62a2c61c214a81ff3e6f367334014a0931cd",
+  "bytes": 142284,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 84634,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.513,
+    -0.951,
+    -0.294
+   ],
+   [
+    0.509,
+    0.947,
+    0.293
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/lab-coat-long.glb",
+  "sha256": "621aa309ec3ee8654764aaf0fd07534a09377149570237bacf693d16696cdfab",
+  "bytes": 212648,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 130064,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.557,
+    -0.951,
+    -0.253
+   ],
+   [
+    0.551,
+    0.948,
+    0.251
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/lab-coverall-garment.glb",
+  "sha256": "cd0b6fcc989cad931b8bcf14f95bb4c23da9968c843c86b96a979e29022f8a79",
+  "bytes": 195312,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 120688,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.396,
+    -0.951,
+    -0.191
+   ],
+   [
+    0.393,
+    0.947,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/pants.glb",
+  "sha256": "fec37c89769abfd41ff28ba8c7f0d7342ed23478c70b39ec6bd56626286ea436",
+  "bytes": 184968,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 111900,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.436,
+    -0.95,
+    -0.237
+   ],
+   [
+    0.431,
+    0.947,
+    0.234
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/polo-shirt-unisex-short.glb",
+  "sha256": "6aff6c0d7b10d46ef6603fa6c8387b64e9c7458dd793630ec6562eab04f15969",
+  "bytes": 299664,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184582,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.768,
+    -0.951,
+    -0.422
+   ],
+   [
+    0.764,
+    0.947,
+    0.421
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/school-skirt.glb",
+  "sha256": "d5b1ba02c6c01371f75ce98ba067c1f3b33ca98753269fb6873fefe675360e34",
+  "bytes": 496188,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 308976,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.95,
+    -0.649,
+    -0.673
+   ],
+   [
+    0.946,
+    0.64,
+    0.671
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/scrub-top-women-three-quarter.glb",
+  "sha256": "addf30d0c7bb87fcdba7471f4672a7ff6bc7115c6ddaa6dcc711363bbb0511a8",
+  "bytes": 325084,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 198170,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.777,
+    -0.951,
+    -0.424
+   ],
+   [
+    0.771,
+    0.948,
+    0.421
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/shirt-mandarin-long-male.glb",
+  "sha256": "e33e9c8abc9dbe1ec694fca8ad6f9de653f7e2989d650de126fe0e907ba9d44f",
+  "bytes": 180540,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 110354,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.625,
+    -0.95,
+    -0.432
+   ],
+   [
+    0.623,
+    0.947,
+    0.426
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/shirt-utility-beige-long.glb",
+  "sha256": "41cb16339efa7b7807ee0f12b4cccc2d658f1937f412ba06c20b238cb39a472b",
+  "bytes": 164168,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 100064,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.664,
+    -0.95,
+    -0.386
+   ],
+   [
+    0.658,
+    0.947,
+    0.382
+   ]
+  ]
+ },
+ {
+  "source": "uploaded",
+  "file": "vfrb-staged/shorts.glb",
+  "sha256": "ba65bab0e9e06978c39fbe5aeb1e92794f1c69a3f8a4f7ba88f79576a93e07a8",
+  "bytes": 232756,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 139998,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [
+   "KHR_draco_mesh_compression"
+  ],
+  "bounds": [
+   [
+    -0.864,
+    -0.938,
+    -0.492
+   ],
+   [
+    0.856,
+    0.937,
+    0.49
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "01cf2e99/shorts.glb",
+  "sha256": "aaf7b63afcf086c8c5a1013b23b8127c2f28b4218f28a35e6b562704ee7fdeb7",
+  "bytes": 2520772,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 139998,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.864,
+    -0.938,
+    -0.492
+   ],
+   [
+    0.856,
+    0.937,
+    0.49
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "0254c023/scrub-top-women-short.glb",
+  "sha256": "0e9c992039b1ff2743ddfeaf49871264f2cea0a5505f9ec7337b1a75d6fb8bca",
+  "bytes": 1667532,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 92600,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.594,
+    -0.696,
+    -0.267
+   ],
+   [
+    0.594,
+    0.696,
+    0.267
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "05a88b9d/pantsuit-notch-short-gray.glb",
+  "sha256": "d78eb6b457c8984b8d879bf6d09b2908a5aa2b6c1161f4621065aa1d324076ce",
+  "bytes": 1592452,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 88438,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.354,
+    -0.951,
+    -0.214
+   ],
+   [
+    0.349,
+    0.947,
+    0.209
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "05ecf59c/work-shirt-short-sleeve.glb",
+  "sha256": "46f87a4b79582faca2b43604c1db8d020dc14964cdaf690a44ef4f53580adba4",
+  "bytes": 2291580,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 95154,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.853,
+    -0.877,
+    -0.404
+   ],
+   [
+    0.854,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "0ae75465/blazer-double-breasted-gray-top.glb",
+  "sha256": "e98013b532b3b11bbe9615f7f2c65d7a4941855f603bbe7824d61074dfb4e9d5",
+  "bytes": 1199404,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.758,
+    -0.95,
+    -0.42
+   ],
+   [
+    0.758,
+    0.95,
+    0.419
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "0e784def/blazer-open-front-black.glb",
+  "sha256": "de480834e209b6b4089d53c0f70a86caf226b3da7973c57b9a980c304a2cd7f2",
+  "bytes": 7151272,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 397564,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.793,
+    -0.952,
+    -0.394
+   ],
+   [
+    0.789,
+    0.948,
+    0.393
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "10c1e4f5/Female_Cream_Dress_with_Bow.glb",
+  "sha256": "9703a91b13ff544da7e72e0ec9621e952175235a693d49ab798a88968ee6b65f",
+  "bytes": 1168864,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 64900,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.288,
+    -0.952,
+    -0.177
+   ],
+   [
+    0.277,
+    0.948,
+    0.178
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "176bc4e9/blouse-asymmetric-blue.glb",
+  "sha256": "0dd4114afb37c9ac2a191dd7611fb379aceaa923dd0bb82ed65ca98be84cba32",
+  "bytes": 1493784,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 82946,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.895,
+    -0.951,
+    -0.408
+   ],
+   [
+    0.891,
+    0.948,
+    0.4
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "18cac7f9/set-pinstripe-pants-bottom.glb",
+  "sha256": "f121af16da86a95f04573a6c9c0dc9e99f3d1bdf590294bb409c1322f274b71b",
+  "bytes": 688152,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 28508,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.398,
+    -0.95,
+    -0.302
+   ],
+   [
+    0.398,
+    0.95,
+    0.302
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "19473bc3/blouse-roundneck-mustard-bottom.glb",
+  "sha256": "3595c5893bbde4bb3ba59c2bc777a566328f68fd24407b8ad8681182155608aa",
+  "bytes": 724140,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 29921,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.399,
+    -0.95,
+    -0.253
+   ],
+   [
+    0.399,
+    0.95,
+    0.253
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1a7fea25/peplum-set-navy-bottom.glb",
+  "sha256": "a73172a1596020b9ea2dd1239c109e611480bf60a917fc979d428f50920f43f9",
+  "bytes": 511356,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 20503,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.544,
+    -0.95,
+    -0.442
+   ],
+   [
+    0.544,
+    0.95,
+    0.442
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1b0f9744/lab-coat-long.glb",
+  "sha256": "1302aee479dc1c62f331f66ad6d807af7976890d7ea3d729bb0f64a360b17433",
+  "bytes": 2341840,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 130064,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.557,
+    -0.951,
+    -0.253
+   ],
+   [
+    0.551,
+    0.948,
+    0.251
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1b156575/peplum-set-navy.glb",
+  "sha256": "d168196d3ed243a8d6b7213546b3934f640df7354ccd124aa59b96b98d184b0a",
+  "bytes": 1203004,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 66798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.421,
+    -0.951,
+    -0.25
+   ],
+   [
+    0.417,
+    0.948,
+    0.245
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1b1b3b40/t-shirt-female.glb",
+  "sha256": "73583466ec2708dc06c0f5ef7cd765029d317371b0e8ecc6b0c5f446544b4844",
+  "bytes": 265420,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "body"
+  ],
+  "triangles": 8362,
+  "materials": [
+   "(unnamed)"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [
+   {
+    "mime": "image/png",
+    "size": [
+     2,
+     2
+    ],
+    "bytes": 80
+   }
+  ],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.217,
+    -0.263,
+    -0.125
+   ],
+   [
+    0.217,
+    0.263,
+    0.125
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1b9f432d/scrub-top-vneck-three-quarter.glb",
+  "sha256": "68b796f1232624c25edb3471fc0d1fada870db53746c0a2611f1cf8c60fece86",
+  "bytes": 756528,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "triangles": 27838,
+  "materials": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 7,
+  "extensions": [],
+  "bounds": [
+   [
+    -1.088,
+    -0.95,
+    -0.33
+   ],
+   [
+    1.088,
+    0.936,
+    0.338
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "1d60a045/dress-butter-belted.glb",
+  "sha256": "9fcfa9654b41d705416d91bb20b5c33e4445a2debd0bffa905d27f422e453efc",
+  "bytes": 1196092,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.497,
+    -0.95,
+    -0.248
+   ],
+   [
+    0.496,
+    0.95,
+    0.248
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "246217fe/scrub-top-pilot01.glb",
+  "sha256": "3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7",
+  "bytes": 2214896,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "chest_pocket",
+   "lower_pockets",
+   "neck_band",
+   "sleeve_l",
+   "sleeve_r"
+  ],
+  "triangles": 94990,
+  "materials": [
+   "body",
+   "chest_pocket",
+   "lower_pockets",
+   "neck_band",
+   "sleeve_l",
+   "sleeve_r"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 9,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.619,
+    -0.727,
+    -0.271
+   ],
+   [
+    0.619,
+    0.727,
+    0.271
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "27c7831a/tee.glb",
+  "sha256": "141e24677049dab9156f9a7c23a8c39c2fa0795ac8b13c537f90751758abc643",
+  "bytes": 572836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.602,
+    -0.732,
+    -0.132
+   ],
+   [
+    0.602,
+    0.666,
+    0.133
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "2b15e7d1/Blue_Service_Uniform.glb",
+  "sha256": "deb6a17bf2de484da26c82e95009f675c66b67429cb32992bf057a78c2990e8a",
+  "bytes": 1297828,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 72062,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.343,
+    -0.952,
+    -0.189
+   ],
+   [
+    0.339,
+    0.948,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "320a6f98/blouse-asymmetric-blue.glb",
+  "sha256": "a52b2ef608432e725e22a8d5f1b0a23d5b2b52a48df672f834ad5a470f022d97",
+  "bytes": 1196188,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.894,
+    -0.95,
+    -0.404
+   ],
+   [
+    0.894,
+    0.95,
+    0.404
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "3267a49f/Male Full set uniform polo shirt and pants.glb",
+  "sha256": "a81f27988d4065cb42f9753b9821cfe5d2d8e9dd50f36f75eb44458854ff0486",
+  "bytes": 1362064,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 75632,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.315,
+    -0.951,
+    -0.205
+   ],
+   [
+    0.311,
+    0.947,
+    0.203
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "3332b64d/dress-tunic-maternity-navy.glb",
+  "sha256": "8c00caf3202b535ae0e432aa3a8621a9ed77e8ec8653df7db537ab9776e909e2",
+  "bytes": 1689652,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 93830,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.587,
+    -0.95,
+    -0.296
+   ],
+   [
+    0.583,
+    0.947,
+    0.292
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "35b18196/work-shirt-short-sleeve.glb",
+  "sha256": "a7a10d12f0df9c1cb1eeef4a117d4e64bd7cd0ce129af5d442f9800111a6cc5d",
+  "bytes": 2373496,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 98278,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.854,
+    -0.877,
+    -0.404
+   ],
+   [
+    0.855,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "3e20d49f/lab-coverall.glb",
+  "sha256": "797f861a3dac493268fbaf17e53bf77697c5cdfef42fd65140a2f605bcfdc2d4",
+  "bytes": 1060456,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "collar",
+   "body",
+   "buttons",
+   "stitching"
+  ],
+  "triangles": 38449,
+  "materials": [
+   "(unnamed)"
+  ],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [
+   {
+    "mime": "image/png",
+    "size": [
+     2,
+     2
+    ],
+    "bytes": 80
+   }
+  ],
+  "pieces": 6,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.587,
+    -0.764,
+    -0.14
+   ],
+   [
+    0.587,
+    0.764,
+    0.141
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "42fd2524/set-pinstripe-skirt.glb",
+  "sha256": "366db1774b726345ae1ed2f24e668bab03aa16f40e1a91fb1b9df51df4c703f7",
+  "bytes": 2513752,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 139620,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.522,
+    -0.951,
+    -0.306
+   ],
+   [
+    0.517,
+    0.948,
+    0.302
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "435dd1cb/pants-trousers.glb",
+  "sha256": "65d6e2239cc23a36f384df9d9439c5a50963a7bd982fa58d588b8b6dc31e0d60",
+  "bytes": 397868,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 16362,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.19,
+    -0.81,
+    -0.162
+   ],
+   [
+    0.19,
+    -0.03,
+    0.123
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "4460aa01/Navy_Textured_Short.glb",
+  "sha256": "ea2a59ff2c758d6d1c537c3ca40592455791ae546bfb35e72e592d9e399c5382",
+  "bytes": 1451920,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 80624,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.374,
+    -0.952,
+    -0.224
+   ],
+   [
+    0.369,
+    0.948,
+    0.225
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "45e8f1b5/polo-barong-brown.glb",
+  "sha256": "59d47f0b481469f03ce427f41be81da31669a2f853bdef67719cad9f703652e0",
+  "bytes": 1943532,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 107952,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.438,
+    -0.951,
+    -0.198
+   ],
+   [
+    0.434,
+    0.948,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "46f9c6e9/polo-red-claremont.glb",
+  "sha256": "4a5eeff3fa652290d7d32b7a49674f7b5820bb4e5a6c79d36c813a9bdad56e5f",
+  "bytes": 3322780,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184582,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.768,
+    -0.951,
+    -0.422
+   ],
+   [
+    0.764,
+    0.947,
+    0.421
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "48071619/blouse-roundneck-fuchsia-top.glb",
+  "sha256": "36a131ea9b6f670a177edd6e42985d378db578c5fc620daf7570af17c2f271d4",
+  "bytes": 938172,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 38743,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.924,
+    -0.95,
+    -0.466
+   ],
+   [
+    0.924,
+    0.95,
+    0.466
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "487f3f7c/shirt-two-tone-gpc.glb",
+  "sha256": "d9ef796d8e758711fa4ded90a09c3dbeb138f50bf018e35433cc3efa798d0590",
+  "bytes": 1463380,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 81262,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.395,
+    -0.951,
+    -0.205
+   ],
+   [
+    0.392,
+    0.947,
+    0.198
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "49403eda/scrub-set-men-vneck.glb",
+  "sha256": "4508835d36b487480a4477ab7c7210f72a7552d02513648352757ddec54eae8c",
+  "bytes": 2930788,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 162790,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.951,
+    -0.826,
+    -0.274
+   ],
+   [
+    0.904,
+    0.823,
+    0.269
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "49f501c1/blouse-roundneck-mustard.glb",
+  "sha256": "9055e7317e399f9199b811dae9a2b36356b4f754d6557c1a8da6bdcabd0ead74",
+  "bytes": 1513636,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 84054,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.352,
+    -0.951,
+    -0.199
+   ],
+   [
+    0.347,
+    0.948,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "4b16ac18/blouse-mandarin-yellow.glb",
+  "sha256": "2678801c30ab5e342c15ce63b2a1868f8a70f5512daeaf2e0b4897dd850f2c80",
+  "bytes": 1196028,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.865,
+    -0.95,
+    -0.394
+   ],
+   [
+    0.865,
+    0.95,
+    0.394
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "4c18fce3/scrub-set-women-vneck-bottom.glb",
+  "sha256": "739de60bebe945af2e6077d5d1de717315cf59e3eed4ba6ddece9e66979998d4",
+  "bytes": 1196128,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.366,
+    -0.95,
+    -0.247
+   ],
+   [
+    0.366,
+    0.95,
+    0.246
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5110fda2/blazer-blouse-blue.glb",
+  "sha256": "ac6567024b2fba335a172c0dc965318ed489650611ed2e44b2205fa9a49dea2f",
+  "bytes": 5527672,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 307068,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.831,
+    -0.95,
+    -0.429
+   ],
+   [
+    0.826,
+    0.947,
+    0.477
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "514ecb2f/blouse-scarf-cream.glb",
+  "sha256": "78db0c31a4802a2b22232a1d2bdd107a8a3d71611980c661134c3a5fa75827e6",
+  "bytes": 1195664,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.817,
+    -0.95,
+    -0.231
+   ],
+   [
+    0.816,
+    0.95,
+    0.231
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "517344a2/blazer-double-breasted-gray.glb",
+  "sha256": "2f89a3ffe095d541184d4c12eeeafe6cfacae45b52b6b60061b7e3271afe9ca4",
+  "bytes": 1948252,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 108226,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.362,
+    -0.951,
+    -0.199
+   ],
+   [
+    0.358,
+    0.947,
+    0.199
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5483b0b1/tee.glb",
+  "sha256": "28523a7c58288925731a2f19cea5469cd695721627703de5359be8b39a7e3d7a",
+  "bytes": 572836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.717,
+    -0.732,
+    -0.151
+   ],
+   [
+    0.717,
+    0.668,
+    0.151
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5574876e/school-skirt.glb",
+  "sha256": "10dc77994eafe3309b2cc1839cef6ce182d9213528de4eca4af9a57763c5757a",
+  "bytes": 5562088,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 308976,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.95,
+    -0.649,
+    -0.673
+   ],
+   [
+    0.946,
+    0.639,
+    0.671
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "58cb8983/scrub-set-housekeeping-top.glb",
+  "sha256": "8a85f7004ef0378a3aee6fd872f607e47f1517f5690e558875f7db5507b636c7",
+  "bytes": 1195948,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.775,
+    -0.95,
+    -0.358
+   ],
+   [
+    0.775,
+    0.95,
+    0.358
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5b2f2873/pantsuit-notch-short-gray-bottom.glb",
+  "sha256": "071b959202220acedfef07bc68b13b1f3fd22abf120e5b4c9766e49f7605d458",
+  "bytes": 891008,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 36775,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.45,
+    -0.95,
+    -0.295
+   ],
+   [
+    0.45,
+    0.95,
+    0.295
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5dd54780/peplum-set-navy-top.glb",
+  "sha256": "462072e1f11558b02df08c9f959cba1854355159be1e6f74c624803a76c06e22",
+  "bytes": 1204524,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49377,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.953,
+    -0.95,
+    -0.558
+   ],
+   [
+    0.953,
+    0.95,
+    0.558
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "5f45a8d8/set-pinstripe-pants-top.glb",
+  "sha256": "bcb3ba54f585c768574decb866ae20eeb62fe9eb9b1a8662fdc27450fdca9107",
+  "bytes": 736584,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30496,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.967,
+    -0.95,
+    -0.485
+   ],
+   [
+    0.967,
+    0.95,
+    0.485
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "60fa0f16/bir-blouse-trousers-blue-bottom.glb",
+  "sha256": "dc6e1d3985ce43d65827367e8668f03f1afaaaef5ec609713d38ca543fd92a98",
+  "bytes": 746704,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30769,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.414,
+    -0.95,
+    -0.263
+   ],
+   [
+    0.414,
+    0.95,
+    0.263
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "62660cb5/polo-barong-brown-bottom.glb",
+  "sha256": "ccc436bc1a1118e082df1baffc70a1a57328ea3c71ff3850cb2c3999e0634cce",
+  "bytes": 709792,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 29267,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.449,
+    -0.95,
+    -0.263
+   ],
+   [
+    0.449,
+    0.95,
+    0.263
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "64a7cf8f/pants-jogger.glb",
+  "sha256": "17fd19fabea938a97acf2a426be5060b32a514f6da9a6d9b3e1d5dd5054ce256",
+  "bytes": 708168,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "cuffs",
+   "drawstring"
+  ],
+  "triangles": 32128,
+  "materials": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "cuffs",
+   "drawstring"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 9,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.445,
+    -0.88,
+    -0.352
+   ],
+   [
+    0.445,
+    0.95,
+    0.309
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "64b118db/dress-tunic-maternity-navy.glb",
+  "sha256": "c19721e8ded6d5101ee7b9ae095d160c8f9663261ec1dc73ccb8b3563836135c",
+  "bytes": 1196092,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.586,
+    -0.95,
+    -0.295
+   ],
+   [
+    0.586,
+    0.95,
+    0.295
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "66237a79/blouse-roundneck-fuchsia-bottom.glb",
+  "sha256": "d48bc12b9d0c5a30de163067c9ce98b8416640be27bf7cada544eb7107b30c9d",
+  "bytes": 789856,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 32561,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.435,
+    -0.95,
+    -0.273
+   ],
+   [
+    0.435,
+    0.95,
+    0.273
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "675ef435/pants-trousers.glb",
+  "sha256": "9d2652c4cd47f1c1c40bef6d65ce93d62f02647017d7dfe3bb02371b9078cceb",
+  "bytes": 361120,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 14773,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.19,
+    -0.78,
+    -0.147
+   ],
+   [
+    0.18,
+    -0.065,
+    0.121
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "6845498b/shirt-two-tone-gpc-top.glb",
+  "sha256": "54cbecd9f2fc5c4d2b829979259222c2295e81483ad46d1fa1a5e11b7ec940f8",
+  "bytes": 1156800,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 47820,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.95,
+    -0.95,
+    -0.482
+   ],
+   [
+    0.95,
+    0.95,
+    0.482
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "6d686885/blouse-roundneck-mustard-top.glb",
+  "sha256": "a3ec8c96a04e325c8e30632eb256d7769329f806910e294dec5a36fa9cf9a3e7",
+  "bytes": 1201068,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.886,
+    -0.95,
+    -0.499
+   ],
+   [
+    0.886,
+    0.95,
+    0.499
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "6f7683d4/blazer-pinstripe-navy-top.glb",
+  "sha256": "2c5857dfb724ab695d5f15348dd0e13aee76a502fe531b23f0b71ce985e1e0c9",
+  "bytes": 1202072,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -1.007,
+    -0.95,
+    -0.483
+   ],
+   [
+    1.007,
+    0.95,
+    0.483
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "70423b19/Polo Shirt male.glb",
+  "sha256": "7a606ab5b7a48041ed1de5f874c99e2a9b87a58c830217b1b610a3f033a611ce",
+  "bytes": 1808224,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 100412,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.746,
+    -0.95,
+    -0.405
+   ],
+   [
+    0.74,
+    0.948,
+    0.403
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "76bd8531/scrub-top-men-short.glb",
+  "sha256": "14a218889896f0a3670b62c482436db88768825b3b60840be7be1395d5cda408",
+  "bytes": 1710600,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 94990,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.619,
+    -0.727,
+    -0.271
+   ],
+   [
+    0.619,
+    0.727,
+    0.271
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "788b0632/pants.glb",
+  "sha256": "1afc9042e5e1b66b15690b8b333f2e4c5f3c844c74c7ff5fda0b8eec128721a5",
+  "bytes": 2014912,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 111900,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.436,
+    -0.95,
+    -0.237
+   ],
+   [
+    0.431,
+    0.947,
+    0.234
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "797ff334/scrub-set-men-vneck-bottom.glb",
+  "sha256": "2e51fb4553b5d1169e2862bf9eae6675ee23c0c067d4a59aa64200094a87df8e",
+  "bytes": 1195888,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.324,
+    -0.95,
+    -0.239
+   ],
+   [
+    0.324,
+    0.95,
+    0.239
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "7d0b8ccc/bir-blouse-trousers-blue-top.glb",
+  "sha256": "cf6c3f8393b07def06774456fa930f58494b65b4354b2ed5a811a8536e260a32",
+  "bytes": 1200544,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.782,
+    -0.95,
+    -0.389
+   ],
+   [
+    0.782,
+    0.95,
+    0.389
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "7e6f290f/Female teacher uniform (upper and pants).glb",
+  "sha256": "449d06e8f649bfc4dae94ba849d08bff169535ca53292d8dd3568e680013b355",
+  "bytes": 1022464,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 56760,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.261,
+    -0.952,
+    -0.176
+   ],
+   [
+    0.253,
+    0.948,
+    0.172
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "7f3fa7d6/shirt-utility-beige-long.glb",
+  "sha256": "02db777998f6e682ab34e6adb88fd2a30d982c98a6ad323a3e194349c7badab0",
+  "bytes": 1801908,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 100064,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.664,
+    -0.95,
+    -0.386
+   ],
+   [
+    0.658,
+    0.947,
+    0.382
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "80b0adb0/blazer-open-front-black.glb",
+  "sha256": "3bac6b86a31feb324a44c2e1c9e99b2330c5f676199cf70fd01befc95133c536",
+  "bytes": 1186132,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.791,
+    -0.95,
+    -0.394
+   ],
+   [
+    0.791,
+    0.95,
+    0.395
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "828d180c/set-pinstripe-pants.glb",
+  "sha256": "12346f654b7336325fe806f7bae97b90c623630fcd2f64fe14306b31ea29a120",
+  "bytes": 1073136,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 59574,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.348,
+    -0.953,
+    -0.18
+   ],
+   [
+    0.343,
+    0.946,
+    0.195
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "847dea76/Blue_Linen_Shift_Dress.glb",
+  "sha256": "bd232866e8aea9e66b05ef0e3535541c2983dcd7092463b57efc32bb504a29ac",
+  "bytes": 989680,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 54940,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.314,
+    -0.95,
+    -0.183
+   ],
+   [
+    0.29,
+    0.946,
+    0.18
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "86c09446/female polo shirt.glb",
+  "sha256": "e13dee08ca23491848b4fda9353fa0a8579054af5609f043f872f6c43faab605",
+  "bytes": 2469336,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 137146,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.768,
+    -0.94,
+    -0.386
+   ],
+   [
+    0.763,
+    0.947,
+    0.385
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "87fe5522/collarless-blazer-short.glb",
+  "sha256": "ff557ee893aba7c7f8a2ce0369b4f0cfe2950431bb7cfbcb1f9ecefa24ad4883",
+  "bytes": 5188624,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 288260,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.911,
+    -0.949,
+    -0.522
+   ],
+   [
+    0.906,
+    0.946,
+    0.517
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "8bbbb5fb/blazer-pinstripe-navy.glb",
+  "sha256": "8f29996f6739f6256ca28dd295310733c30b136b1e91955327eac40810a7a45c",
+  "bytes": 1601284,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 88922,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.375,
+    -0.951,
+    -0.189
+   ],
+   [
+    0.37,
+    0.948,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "920dbd09/blouse-pleated-bib-white.glb",
+  "sha256": "64482f0ce5d5e19291fb78e901b23ab5ef733de5f17ab5474daa731d3f67c73f",
+  "bytes": 1196140,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.821,
+    -0.95,
+    -0.185
+   ],
+   [
+    0.82,
+    0.95,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "97e08a76/Blue_Blouse_and_Gray Pants.glb",
+  "sha256": "e8b12466354ec035a9122624e35ac9f23f68000756f6e9a5b3365f5bab52383b",
+  "bytes": 1533640,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 85164,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.276,
+    -0.951,
+    -0.18
+   ],
+   [
+    0.272,
+    0.947,
+    0.179
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "98b3b056/dress-butter-belted.glb",
+  "sha256": "80093c84b08bb2ffc5facbd673ad065896ceed1719ecb4609d2875debca2c5b5",
+  "bytes": 1480672,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 82220,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.498,
+    -0.951,
+    -0.251
+   ],
+   [
+    0.494,
+    0.947,
+    0.244
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "9a7870e5/lab-coverall-garment.glb",
+  "sha256": "941b057b45ccf7a6751f626c667de1f076d2d0adeea22dbe090766c6e463e0c8",
+  "bytes": 2172856,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 120688,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.396,
+    -0.951,
+    -0.191
+   ],
+   [
+    0.393,
+    0.947,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "9c315d96/scrub-set-housekeeping.glb",
+  "sha256": "47c66592035c729931b599dddc7716a361ac0fcddb273aea087f1fdbcb4fb369",
+  "bytes": 2463040,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 136800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.796,
+    -0.953,
+    -0.234
+   ],
+   [
+    0.795,
+    0.947,
+    0.232
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "9c7609ed/shirt_baked.glb",
+  "sha256": "4c020995f86593348909fc6da64c390d60ef2a22f8a4d421f70aced70acc3725",
+  "bytes": 1048108,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "Mesh"
+  ],
+  "triangles": 19517,
+  "materials": [
+   "lambert1"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [
+   {
+    "mime": "image/jpeg",
+    "size": [
+     1024,
+     1024
+    ],
+    "bytes": 512037
+   },
+   {
+    "mime": "image/jpeg",
+    "size": [
+     1024,
+     1024
+    ],
+    "bytes": 80795
+   }
+  ],
+  "pieces": 1,
+  "extensions": [
+   "KHR_texture_transform"
+  ],
+  "bounds": [
+   [
+    -0.276,
+    -0.352,
+    -0.125
+   ],
+   [
+    0.274,
+    0.261,
+    0.144
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "9f76bb35/blazer-pinstripe-navy-bottom.glb",
+  "sha256": "65220ca95013662d905475f157ca1d51978a4a9ddcbea213e34b6e184cedd66a",
+  "bytes": 867244,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 35850,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.368,
+    -0.95,
+    -0.294
+   ],
+   [
+    0.368,
+    0.95,
+    0.294
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "a256e556/work-shirt-short-sleeve-capped.glb",
+  "sha256": "44e49849de9c41f8c533bf948b81db1c1b29bb8e546f5beac36cce3397519749",
+  "bytes": 2512724,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 104654,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.854,
+    -0.852,
+    -0.404
+   ],
+   [
+    0.855,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "a2ec5f00/t-shirt-male.glb",
+  "sha256": "4ac621810d2b7d34d92a69e4485ae963d293e7997e090843bf41a08f71929787",
+  "bytes": 982496,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "body"
+  ],
+  "triangles": 12904,
+  "materials": [
+   "(unnamed)"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [
+   {
+    "mime": "image/png",
+    "size": [
+     2,
+     2
+    ],
+    "bytes": 80
+   }
+  ],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.276,
+    -0.307,
+    -0.135
+   ],
+   [
+    0.276,
+    0.307,
+    0.135
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "a6298515/scrub-set-women-vneck-top.glb",
+  "sha256": "d9054fbe9e67e22a1bc218888ddf180b38da9cf3612acd448ccce1e5c016b8e2",
+  "bytes": 1196044,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.812,
+    -0.95,
+    -0.365
+   ],
+   [
+    0.811,
+    0.95,
+    0.365
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "a755d469/mandarin-tunic-housekeeping.glb",
+  "sha256": "4930fbaf89487c12794ee3c8ab671982702966fc8a0f0311f8850b8225116198",
+  "bytes": 1493328,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   ""
+  ],
+  "triangles": 82930,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.505,
+    -0.62,
+    -0.233
+   ],
+   [
+    0.505,
+    0.62,
+    0.233
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "a79806d7/scrub-set-women-vneck.glb",
+  "sha256": "35acbb5ab9a8bfc1f72fadacfd48d7b7c0652d345634c5ca61581b6b282fced7",
+  "bytes": 3028124,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 168192,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.951,
+    -0.855,
+    -0.266
+   ],
+   [
+    0.947,
+    0.85,
+    0.268
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "aa1f039e/blouse-roundneck-fuchsia.glb",
+  "sha256": "565a50991a1a29aab73f1a2dbbf3488035e79979c62e6e2780dccdae954bf4f0",
+  "bytes": 1258984,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 69904,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.386,
+    -0.951,
+    -0.196
+   ],
+   [
+    0.383,
+    0.947,
+    0.192
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "acb254d2/shirt-two-tone-gpc-bottom.glb",
+  "sha256": "69a094dcd80c72245105658900c650f3ee6ef073abbe0ec3186022bf3df7131f",
+  "bytes": 844704,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 34814,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.395,
+    -0.95,
+    -0.344
+   ],
+   [
+    0.395,
+    0.95,
+    0.344
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "aec4cbd7/lab-coverall.glb",
+  "sha256": "7cf7a5b66da3d786612429f87ffcff22883eb33b6ba2c0a22812fb40bb2f2086",
+  "bytes": 2251936,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 125080,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.388,
+    -0.951,
+    -0.258
+   ],
+   [
+    0.383,
+    0.947,
+    0.257
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "af03a46c/blouse-tunic-roundneck-blue.glb",
+  "sha256": "3ad94e10743cf008cd53b060f81f838ba5e1d945eca46baedea7389291ac81a1",
+  "bytes": 1194744,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49798,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.884,
+    -0.95,
+    -0.444
+   ],
+   [
+    0.883,
+    0.95,
+    0.444
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "b0d97c8f/blazer-tweed-herringbone.glb",
+  "sha256": "2c89d52839a34d0fb4b12f99ea0a33d689f5277b308ab79e372b0375c10d56be",
+  "bytes": 6665156,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 370384,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.796,
+    -0.951,
+    -0.384
+   ],
+   [
+    0.792,
+    0.948,
+    0.38
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "b0fbfaec/Female dress uniform.glb",
+  "sha256": "2215d4039c33f30933052a57991639721baf9b5682396909809ceadf998d44d9",
+  "bytes": 1266136,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 70308,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.277,
+    -0.952,
+    -0.189
+   ],
+   [
+    0.267,
+    0.944,
+    0.191
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "ba3208f4/blouse-tunic-roundneck-blue.glb",
+  "sha256": "574010e5396cf13b437cfaf0f01f2458a0ee9963e9098d719abb5dfc5f618a96",
+  "bytes": 4328212,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 240458,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.885,
+    -0.951,
+    -0.444
+   ],
+   [
+    0.878,
+    0.946,
+    0.442
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bb3183d6/scrub-set-men-vneck-top.glb",
+  "sha256": "18777080cfc91fc284016f56da94d19e7856ce9eff1dd548a6640380e8f66faf",
+  "bytes": 1196140,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.355
+   ],
+   [
+    0.808,
+    0.95,
+    0.355
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bcb5a392/button-down-bir-long.glb",
+  "sha256": "df66e2ef1c8a4aa8de74a8967af24ad5d867116682b78cba98dd8aa7b8fbf618",
+  "bytes": 1912400,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 78494,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.348,
+    -0.414,
+    -0.173
+   ],
+   [
+    0.348,
+    0.414,
+    0.173
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bcbc6080/Female full set corporate uniform and trousers.glb",
+  "sha256": "3e977574a21d1aa65da47600c503400c24a92e21b6dbe8306e3ed3e850ebe4b4",
+  "bytes": 1320184,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 73300,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.339,
+    -0.951,
+    -0.176
+   ],
+   [
+    0.322,
+    0.946,
+    0.176
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bcbedb24/polo-barong-brown-top.glb",
+  "sha256": "4d2dfd3c282eca4bebdc65303b3dc659bab8db73a07c173caf4073d4aa9720e1",
+  "bytes": 1200388,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.899,
+    -0.95,
+    -0.404
+   ],
+   [
+    0.899,
+    0.95,
+    0.404
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bcfeeaa0/Pink_Professional_Uni.glb",
+  "sha256": "945f91b26dd557bc2b5efd5e11bf82e65c3ea39364d3f5947a65abc3418623b0",
+  "bytes": 1311684,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 72832,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.293,
+    -0.952,
+    -0.176
+   ],
+   [
+    0.28,
+    0.945,
+    0.173
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "bf425852/shorts-textured.glb",
+  "sha256": "e95fc38b994b505024ef0b51063abc69aca4f5684a0fb957748983905b5be6e6",
+  "bytes": 259032,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 10380,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.215,
+    -0.465,
+    -0.178
+   ],
+   [
+    0.215,
+    -0.16,
+    0.111
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c0d049ba/shorts-textured.glb",
+  "sha256": "39a377591fd2b16c1328278692308450c8b4cd1fb4dbd68fe76ade8150502960",
+  "bytes": 342992,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 14025,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.215,
+    -0.5,
+    -0.181
+   ],
+   [
+    0.215,
+    -0.12,
+    0.115
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c415cd78/jack-shirt-two-tone.glb",
+  "sha256": "55ade7b8fc6d9963678d4361cc4d3636ca2c3681b575d883f2c07a2e49ff4a98",
+  "bytes": 4428416,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184492,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.902,
+    -0.95,
+    -0.427
+   ],
+   [
+    0.902,
+    0.95,
+    0.427
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c474ad61/set-pinstripe-skirt-bottom.glb",
+  "sha256": "45badc1ee4092466ec562d972c46b964336d14e9be017932283233acebdf7b74",
+  "bytes": 1070244,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 44289,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.743,
+    -0.95,
+    -0.644
+   ],
+   [
+    0.743,
+    0.95,
+    0.644
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c48b8cc0/blouse-mandarin-yellow.glb",
+  "sha256": "a8bb6ac1ea86a0cfce33ff601d840aa106d406f0754ba5119a4f02bbbef8870f",
+  "bytes": 4200092,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 233300,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.86,
+    -0.951,
+    -0.395
+   ],
+   [
+    0.868,
+    0.948,
+    0.392
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c6c7f386/dress-bir-green-yellow-collar.glb",
+  "sha256": "984fb1623e6ba2694ee4441f3631ac395619f14ead09185a9d09fe5098bd065c",
+  "bytes": 1524192,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 84634,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.513,
+    -0.951,
+    -0.294
+   ],
+   [
+    0.509,
+    0.947,
+    0.293
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "c84a4dfa/shirt-mandarin-polkadot.glb",
+  "sha256": "a59248f850fa97798432b9f5505355351c1b59bdb0c3e080a3769ee4c8bdc617",
+  "bytes": 1987032,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 110354,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.625,
+    -0.95,
+    -0.432
+   ],
+   [
+    0.623,
+    0.947,
+    0.426
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "cbc57fc3/pants-straight.glb",
+  "sha256": "5ca727ca2ddc2750417e8f9e68da73604db43ce46b6b52360d31ae2bb39827c2",
+  "bytes": 670848,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "fly",
+   "back_pockets"
+  ],
+  "triangles": 30828,
+  "materials": [
+   "leg_l",
+   "leg_r",
+   "waistband",
+   "side_pockets",
+   "fly",
+   "back_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 8,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.445,
+    -0.95,
+    -0.351
+   ],
+   [
+    0.445,
+    0.95,
+    0.31
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "cea3b831/scrub-top-vneck-short.glb",
+  "sha256": "d7e052e4b11de1f7f180ae29df91dada94603d30f0454b3457cb1dd0ee9a0f23",
+  "bytes": 756532,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "triangles": 27838,
+  "materials": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band",
+   "chest_pocket",
+   "lower_pockets"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 7,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.33
+   ],
+   [
+    0.808,
+    0.936,
+    0.338
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d0c63300/skirt-pencil-lofted.glb",
+  "sha256": "ca8733b1b1f8fffce4c878ac45b1712802020b92778f6c09db74c8a419c08b68",
+  "bytes": 545640,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 2,
+  "meshes": 2,
+  "primitives": 2,
+  "meshNames": [
+   "skirt_body",
+   "waistband"
+  ],
+  "triangles": 19040,
+  "materials": [
+   "skirt_body",
+   "waistband"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 2,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.505,
+    -0.95,
+    -0.388
+   ],
+   [
+    0.505,
+    0.95,
+    0.341
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d0e2235e/set-pinstripe-skirt-top.glb",
+  "sha256": "76b49eba4101dca8c5f242161262dfdd705b306584d52c77427eca5c0f5f8d5a",
+  "bytes": 1201740,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -1.036,
+    -0.95,
+    -0.487
+   ],
+   [
+    1.035,
+    0.926,
+    0.487
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d1cb3283/blazer-double-breasted-gray-bottom.glb",
+  "sha256": "69e486dc34c1c81e6f540309bb257df62d6f467e9e186fc3d873eb8986fe0cc4",
+  "bytes": 733888,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 30283,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.455,
+    -0.95,
+    -0.273
+   ],
+   [
+    0.455,
+    0.95,
+    0.273
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d2847203/pantsuit-notch-short-gray-top.glb",
+  "sha256": "aec74df25e24b9a8413d2dafccd091720819e50f9efea6a2bd80314c03f8bb7a",
+  "bytes": 1203448,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49799,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.808,
+    -0.95,
+    -0.487
+   ],
+   [
+    0.808,
+    0.95,
+    0.487
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d3aac118/school-set-female.glb",
+  "sha256": "feb1250723f10e4fc8395207e826320d845c0f9ebba0d83e3b1b03b955fefb91",
+  "bytes": 360616,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 5,
+  "meshes": 5,
+  "primitives": 5,
+  "meshNames": [
+   "blouse",
+   "collar",
+   "tie",
+   "buttons",
+   "skirt"
+  ],
+  "triangles": 12987,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 9,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.49,
+    -0.387,
+    -0.151
+   ],
+   [
+    0.49,
+    0.387,
+    0.151
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d471c5a4/skirt-pencil.glb",
+  "sha256": "e9568a242f61d06527e71c889e691b01367c5ddd9df9d0b86ddc62c6e4d1a535",
+  "bytes": 64720,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 2574,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.186,
+    -0.44,
+    -0.153
+   ],
+   [
+    0.181,
+    -0.11,
+    0.157
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "d93ad113/jack-shirt-two-tone.glb",
+  "sha256": "5e6a73d3f14db9760761cf20353cf842cd02b523b4c10f92e623a674bf1d7d39",
+  "bytes": 3321424,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 184492,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.903,
+    -0.951,
+    -0.427
+   ],
+   [
+    0.899,
+    0.947,
+    0.426
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "db0ad484/scrub-top-women-three-quarter.glb",
+  "sha256": "3853e81852e8b93f4c3a74802cbd67dc67f99640cafb0ba95b75528305255455",
+  "bytes": 3567628,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 198170,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.777,
+    -0.951,
+    -0.424
+   ],
+   [
+    0.771,
+    0.948,
+    0.421
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "db3269a1/blazer-white-notch.glb",
+  "sha256": "347b82ded6177e812b7882a2b75dbea8a0ecc9e0089836e019697260ff53cd3d",
+  "bytes": 6149836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 341726,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.894,
+    -0.951,
+    -0.407
+   ],
+   [
+    0.89,
+    0.942,
+    0.466
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "df2d69ff/Navy_Blue_Peplum_Dress.glb",
+  "sha256": "b0e64e2b73a28d3e03914d1e7a926ab706b55a6929e8754c2d8732b4470fc97a",
+  "bytes": 996624,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 55334,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.277,
+    -0.948,
+    -0.182
+   ],
+   [
+    0.273,
+    0.947,
+    0.18
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "df4038ad/collarless-blazer-long.glb",
+  "sha256": "3a611e646e2be642b262010d806e2f135b0545640a9f7f8f5d539ef5d6ef0c2b",
+  "bytes": 5876864,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 326558,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.769,
+    -0.951,
+    -0.373
+   ],
+   [
+    0.765,
+    0.947,
+    0.37
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "df997ab3/Full set uniform female blazers plus slacks.glb",
+  "sha256": "f82cd16208fb43ff7a570565c40ec4dea920d5ababebfa14dfd91483175cad4c",
+  "bytes": 1212552,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 67322,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.293,
+    -0.951,
+    -0.187
+   ],
+   [
+    0.284,
+    0.946,
+    0.184
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "e5efe9df/skirt-pencil.glb",
+  "sha256": "b1549ac38f16e7a83e0ee19349e7b449f6dcdb9326962c509a043fc7eba61d06",
+  "bytes": 59456,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 2279,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.179,
+    -0.4,
+    -0.15
+   ],
+   [
+    0.176,
+    -0.15,
+    0.157
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "e6309a1f/blouse-pleated-bib-white.glb",
+  "sha256": "bb8ebc6bd7cd0e35ca31a8cb12a60e210b1dd8f22227acb97f9af753bfba664b",
+  "bytes": 2884624,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 160216,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.82,
+    -0.951,
+    -0.183
+   ],
+   [
+    0.817,
+    0.948,
+    0.185
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "e8b47918/scrub-set-housekeeping-bottom.glb",
+  "sha256": "15ef41ae04ea266e92947dc6ca4ef6270e95acfbb32c9221f9c529b87a3c99a8",
+  "bytes": 1196240,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 49800,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.216,
+    -0.95,
+    -0.178
+   ],
+   [
+    0.216,
+    0.95,
+    0.178
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "ed8e9137/tee.glb",
+  "sha256": "3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc",
+  "bytes": 572840,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.742,
+    -0.732,
+    -0.151
+   ],
+   [
+    0.742,
+    0.668,
+    0.151
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "f0c5e5ba/round-neck-fuchsia-short.glb",
+  "sha256": "ab41bcd22e9bc198fdc42bca3eda35765acfec5a87647b33dbeed91a49ae449f",
+  "bytes": 878824,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 35947,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.385,
+    -0.389,
+    -0.194
+   ],
+   [
+    0.385,
+    0.389,
+    0.194
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "f13ed3cd/bir-blouse-trousers-blue.glb",
+  "sha256": "2ab9177878e1aaaa23215a26e7881a0b6beb763ce28f13b6e9207770ed4b6c3e",
+  "bytes": 1999960,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 111084,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.35,
+    -0.951,
+    -0.173
+   ],
+   [
+    0.346,
+    0.948,
+    0.172
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "f325523a/blouse-scarf-cream.glb",
+  "sha256": "c28ea5c1c6fbd470ecdd269e18c6637618ed097520f434e79f1060bc6fb0fa15",
+  "bytes": 2607136,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 144812,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 3,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.806,
+    -0.95,
+    -0.23
+   ],
+   [
+    0.819,
+    0.943,
+    0.229
+   ]
+  ]
+ },
+ {
+  "source": "history",
+  "file": "fed5e4ea/Work_Uniform_Shirt with pocket on chest.glb",
+  "sha256": "252407597c5ced9a2b0de811a8a5dc4978b15ecc443546a0275b77519cdfb624",
+  "bytes": 2071588,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": 1,
+  "meshNames": [
+   "mesh"
+  ],
+  "triangles": 115046,
+  "materials": [],
+  "uv0": false,
+  "uv1": false,
+  "normals": false,
+  "textures": [],
+  "pieces": 1,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.858,
+    -0.951,
+    -0.404
+   ],
+   [
+    0.854,
+    0.946,
+    0.408
+   ]
+  ]
+ },
+ {
+  "source": "repo",
+  "file": "studio-assets/scrub-top-pilot01/scrub-top-pilot01.glb",
+  "sha256": "3e76dea12dbdc39609e50ade0b0c8f4aa1952190411e9f175a33e86dc98728f7",
+  "bytes": 2214896,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 6,
+  "meshes": 6,
+  "primitives": 6,
+  "meshNames": [
+   "body",
+   "chest_pocket",
+   "lower_pockets",
+   "neck_band",
+   "sleeve_l",
+   "sleeve_r"
+  ],
+  "triangles": 94990,
+  "materials": [
+   "body",
+   "chest_pocket",
+   "lower_pockets",
+   "neck_band",
+   "sleeve_l",
+   "sleeve_r"
+  ],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 9,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.619,
+    -0.727,
+    -0.271
+   ],
+   [
+    0.619,
+    0.727,
+    0.271
+   ]
+  ]
+ },
+ {
+  "source": "repo",
+  "file": "studio-assets/tee-long/tee.glb",
+  "sha256": "3aaaef810aa5a3d5fe0d40a3353c0e73d95f7076714a7d06d855a34025af01dc",
+  "bytes": 572840,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.742,
+    -0.732,
+    -0.151
+   ],
+   [
+    0.742,
+    0.668,
+    0.151
+   ]
+  ]
+ },
+ {
+  "source": "repo",
+  "file": "studio-assets/tee-mens/tee.glb",
+  "sha256": "28523a7c58288925731a2f19cea5469cd695721627703de5359be8b39a7e3d7a",
+  "bytes": 572836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.717,
+    -0.732,
+    -0.151
+   ],
+   [
+    0.717,
+    0.668,
+    0.151
+   ]
+  ]
+ },
+ {
+  "source": "repo",
+  "file": "studio-assets/tee-womens/tee.glb",
+  "sha256": "141e24677049dab9156f9a7c23a8c39c2fa0795ac8b13c537f90751758abc643",
+  "bytes": 572836,
+  "generator": "glTF-Transform v4.5.1",
+  "nodes": 4,
+  "meshes": 4,
+  "primitives": 4,
+  "meshNames": [
+   "body",
+   "sleeve_l",
+   "sleeve_r",
+   "neck_band"
+  ],
+  "triangles": 15904,
+  "materials": [],
+  "uv0": true,
+  "uv1": false,
+  "normals": true,
+  "textures": [],
+  "pieces": 4,
+  "extensions": [],
+  "bounds": [
+   [
+    -0.602,
+    -0.732,
+    -0.132
+   ],
+   [
+    0.602,
+    0.666,
+    0.133
+   ]
+  ]
+ }
+]

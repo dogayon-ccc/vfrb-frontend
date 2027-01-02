@@ -59,7 +59,7 @@ function StatusCard({ logo, onBrowse }: any) {
       </div>
     );
   }
-  // Artwork review: before/after, "Remove background" toggle (back to the original), and Use as artwork or reference photo.
+  // Artwork review: before/after, "Remove background" toggle (back to the original), and Add my logo.
   if (s.phase === 'review') {
     const art = s.useAs === 'artwork';
     const USE_AS = [['artwork', 'Add my logo', 'A movable image layer on the design', 'Add to garment', true]];

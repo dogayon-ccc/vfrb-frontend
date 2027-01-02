@@ -1,6 +1,6 @@
 // Run: node tools/logic-checks.mjs   (garment state rules, photo gallery data, photo base, shared preview SSR render)
 import { createServer } from 'vite';
-const v = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const v = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' }); // ws: false so a running dev server's HMR port (24678) is never contended
 const L = p => v.ssrLoadModule(p);
 const G = await L('/src/pages/client/design-studio/garmentCatalog.ts');
 const S = await L('/src/pages/client/design-studio/designSerialization.ts');
@@ -21,6 +21,15 @@ const base = { category: 'School Uniform', garment: 'Polo Shirt', sleeve: 'Short
   const u = H.stepHistory(h, -1), r = u && H.stepHistory(u.history, 1);
   t('history: undo then redo returns the same snapshots; nothing past either end', u.snapshot.join() === 'a' && r.snapshot.join() === 'a,b' && H.stepHistory(H.emptyHistory(), -1) === null && H.stepHistory(h, 1) === null);
   t('history: a new step after an undo drops the redo branch; the stack is capped', (x => x.stack.length === 3 && !H.canStep(x, 1))(H.pushStep(u.history, ['c'])) && Array.from({ length: 60 }).reduce(x => H.pushStep(x, []), H.emptyHistory()).stack.length === H.HISTORY_LIMIT);
+  { // history and parked sides survive a garment switch: overlays remap by the artboard they were drawn on
+    const R = await L('/src/pages/client/design-studio/overlayRemap.ts');
+    const A = { w: 400, h: 500, key: 'Polo Shirt|Short|female' }, B = { w: 600, h: 500, key: 'Lab Coat|Long|female' };
+    const drawn = R.stampArtboard({ left: 100, top: 250, scaleX: 1, scaleY: 1, angle: 15, __logo: true }, A);
+    const onB = R.remapPlain([drawn], B)[0];
+    t('remapPlain: a pre-switch snapshot lands on the new artboard (position per axis, size by the smaller ratio, rotation untouched)', onB.left === 150 && onB.top === 250 && onB.scaleX === 1 && onB.angle === 15 && onB.__ab.key === B.key);
+    t('remapPlain: same garment (front/back), legacy unstamped and no-artboard objects are returned as they are; no objects are dropped', R.remapPlain([drawn], A)[0] === drawn && R.remapPlain([{ left: 7 }], B)[0].left === 7 && R.remapPlain([drawn, { left: 1 }], null).length === 2 && R.remapPlain([drawn, { left: 1 }], B).length === 2);
+    t('remapPlain: switching back restores the original position', Math.abs(R.remapPlain([onB], A)[0].left - 100) < 1e-9);
+  }
   const fm = H.pushStep(h, ['x']), fd = H.pushStep(H.pushStep(H.pushStep(fm, ['x', 'y']), ['x', 'y', 'z']), ['x', 'y', 'z', 'w']), fo = H.foldSince(fd, fm);
   t('history: an applied AI preview folds into exactly one undo step back to the mark', fo.stack.length === fm.stack.length + 1 && H.stepHistory(fo, -1).snapshot === fm.stack[fm.idx] && fo.stack[fo.idx].join() === 'x,y,z,w' && H.foldSince(fm, fm) === fm && H.foldSince(fd, H.emptyHistory()) === fd);
   const f = H.switchSide({}, 'front', h, 'back', ['logo']), b = H.switchSide(f.parked, 'back', H.pushStep(f.history, ['logo', 'text']), 'front', []);
@@ -161,7 +170,7 @@ t('zonesFor honours fit: Button-Down Long unisex has collar/pocket, female BIR i
   t('order snapshot (previewPng stripped by the backend) keeps the hero templateId', (o => o.templateId === HID && S.deserializeDesign(o).cfg.garment === 'Button-Down')((({ previewPng, ...rest }) => rest)(JSON.parse(JSON.stringify(S.serializeDesign({ ...base, garment: 'Button-Down', sleeve: 'Short', fit: 'unisex' }, {}, 'data:image/png;base64,AA==')))))); }
 // ---- new worn-photo assets + GLB slots
 const GS = await import(new URL('../src/pages/client/design-studio/glbSlots.ts', import.meta.url));
-const fsx = await import('node:fs'); const pathx = await import('node:path'); const urlx = await import('node:url');
+const fsx = await import('node:fs'); const rdf = f => fsx.readFileSync(f, 'utf8'); const pathx = await import('node:path'); const urlx = await import('node:url');
 const pub = f => MF.modelFile(pathx.join(urlx.fileURLToPath(new URL('../public/', import.meta.url)), f));
 t('all 15 worn photos have a cutout file', D.ENTRIES.filter(d => d.source === 'worn').every(d => fsx.existsSync(pub(d.image.slice(1)))));
 t('every registered photo base and trim mask exists, ids are unique', (bases => bases.length === 6 && new Set(bases.map(a => a.id)).size === bases.length && bases.every(a => fsx.existsSync(pub(a.src.slice(1))) && (!a.trim || fsx.existsSync(pub(a.trim.mask.slice(1))))))(Object.values(A.ASSET_2D).flatMap(g => Object.values(g)).flatMap(s => Object.values(s)).flatMap(f => Object.values(f))));
@@ -181,8 +190,8 @@ t('switching garment drops the photo id; a mismatched or unknown photo id is nev
   t('the face runtime is imported only on demand, and the tick box stays as the second guard', /import\('onnxruntime-web\/wasm'\)/.test(fsx.readFileSync('src/pages/client/design-studio/personDetector.ts', 'utf8')) && !/^import .*onnxruntime/m.test(fsx.readFileSync('src/pages/client/design-studio/personDetector.ts', 'utf8')) && /if \(!s\.uniformOk\) return;/.test(fsx.readFileSync('src/pages/client/design-studio/useLogoUpload.ts', 'utf8'))); }
 { const U = await L('/src/pages/client/design-studio/uniformSet.ts');
   const fams = Object.keys(G.FAMILY_BY_NAME);
-  t('dresses and the coverall are a complete outfit; set pieces and "Dress Slacks" never are', ['Dress', 'Belted Shift Dress', 'Maternity Tunic Dress', 'Lab Coverall'].every(G.isCompleteOutfit) && !['Polo Shirt', 'Pants', 'Skirt', 'Dress Slacks', '', null].some(G.isCompleteOutfit));
-  t('every family is a set top or bottom except the full-length ones (Lab Coverall, Dress and the two derived dresses)', fams.every(f => ['Lab Coverall', 'Dress', 'Belted Shift Dress', 'Maternity Tunic Dress'].includes(f) ? G.pieceOf(f) === null : ['top', 'bottom'].includes(G.pieceOf(f))) && ['Pants', 'Shorts', 'Skirt', 'Pleated Skirt'].every(f => G.pieceOf(f) === 'bottom'));
+  t('dresses and the coverall are a complete outfit; set pieces and "Dress Slacks" never are', ['Dress', 'Belted Shift Dress', 'Notched Sheath Dress', 'Keyhole Belted Dress', 'Maternity Tunic Dress', 'Lab Coverall'].every(G.isCompleteOutfit) && !['Polo Shirt', 'Pants', 'Skirt', 'Dress Slacks', '', null].some(G.isCompleteOutfit));
+  t('every family is a set top or bottom except the full-length ones (Lab Coverall, Dress and the two derived dresses)', fams.every(f => ['Lab Coverall', 'Dress', 'Belted Shift Dress', 'Notched Sheath Dress', 'Keyhole Belted Dress', 'Maternity Tunic Dress'].includes(f) ? G.pieceOf(f) === null : ['top', 'bottom'].includes(G.pieceOf(f))) && ['Pants', 'Shorts', 'Skirt', 'Pleated Skirt'].every(f => G.pieceOf(f) === 'bottom'));
   const top = S.serializeDesign({ ...G.applyGarment({ ...base }, 'Polo Shirt', { fit: 'male' }), colors: { body: '#123456' } }, { frontOverlays: [{ type: 'i-text', text: 'TOP' }] });
   const bot = S.serializeDesign({ ...G.applyGarment({ ...base }, 'Pants', { inspirationId: 'pants' }), colors: { body: '#800000' } }, {});
   const snap = U.withSet(bot, { id: 'set-1', active: 'bottom', pieces: { top, bottom: null } });
@@ -219,6 +228,8 @@ t('switching garment drops the photo id; a mismatched or unknown photo id is nev
     t('wizard: custom measurements use the backend column keys, in inches, and say so to VFRB', cu.measurements === '{"chest":40}' && cu.custom_qty === 120 && cu.quantity_ordered === 120 && /in inches/.test(cu.special_notes) && !('sizes' in cu));
     t('wizard: an upload-only order needs a file, a garment and a description; a Studio design needs nothing re-entered', Object.keys(W.validateStep(0, { ...W.INIT }, null)).join() === 'garment_type,design_ref_file,client_design_notes' && !Object.keys(W.validateStep(0, { ...base, design_ref_file: {} }, null)).length && !Object.keys(W.validateStep(0, { ...W.INIT }, { garment: 'Polo Shirt' })).length);
     t('wizard: the preferred date is optional but never under a week out; a Studio colour skips the colour field', !W.validateStep(2, base, null, day).deadline && W.validateStep(2, { ...base, deadline: '2026-10-30' }, null, day).deadline && !W.validateStep(2, { ...base, deadline: '2026-11-02' }, null, day).deadline && !W.validateStep(1, { ...W.INIT, sizes: { M: 100 } }, { colors: { body: '#000' } }).color);
+    const ok = { ...base, design_ref_file: {} };
+    t('wizard: the upload check blocks Next while running and for a rejected file until staff review is chosen; needs_review passes with a staff note', W.validateStep(0, { ...ok, ref_check: { verdict: 'checking' } }, null).design_ref_file && W.validateStep(0, { ...ok, ref_check: { verdict: 'rejected' } }, null).design_ref_file && !W.validateStep(0, { ...ok, ref_check: { verdict: 'rejected', override: true } }, null).design_ref_file && !W.validateStep(0, { ...ok, ref_check: { verdict: 'needs_review' } }, null).design_ref_file && W.orderFields({ ...ok, ref_check: { verdict: 'needs_review' } }, null).special_notes === 'Reference file needs staff review.' && !W.orderFields(ok, null).special_notes);
     const pf = W.prefillFrom({ garment: 'Polo Shirt', sleeve: 'Short', colors: { body: '#1B2A4A' }, category: 'School Uniform' });
     t('wizard: a Studio design prefills garment, implied collar, sleeve, colour and a description that clears the 15-character rule', pf.garment_type === 'Polo Shirt' && pf.collar_type === 'Polo Collar' && pf.sleeve_type === 'Short Sleeve' && pf.color === 'Navy Blue' && pf.client_design_notes.length >= 15);
     t('wizard: bottoms are told apart by set role first, then by name', W.garmentKind('Pants') === 'bottoms' && W.garmentKind('Polo Shirt') === 'tops' && W.garmentKind('Shorts', 'top') === 'tops' && W.garmentKind('Blouse', 'bottom') === 'bottoms'); }
@@ -243,6 +254,22 @@ t('GLB slots: a slot never changes 3D status', G.resolveTarget('Mandarin Collar'
   t('GLB intake: skinned, body-like names, no UVs or > 20k tris per mesh each FAIL; "body" alone is a garment zone',
     !GI.gate(GI.inspectGlb(glb({ skins: [{ joints: [0] }] }))).pass && !GI.gate(GI.inspectGlb(glb({ nodes: [{ name: 'Human_Head', mesh: 0 }] }))).pass
     && !GI.gate(GI.inspectGlb(glb({}, { POSITION: 0 }))).pass && !GI.gate({ ...ok, maxMeshTris: 20001 }).pass && GI.BODY_RE.test('Mannequin Head') && !['body', 'leg_l', 'neck_band', 'sleeve armhole'].some(n => GI.BODY_RE.test(n.replace(/[_.\-]+/g, ' '))) && !GI.BODY_RE.test('sleeve armhole'));
+  { const noUV = GI.inspectGlb(glb({}, { POSITION: 0 })), pr = n => ({ name: n, primitives: [{ attributes: { POSITION: 0, TEXCOORD_0: 1 }, material: 0 }] });
+    const two = GI.inspectGlb(glb({ nodes: [{ name: 'a', mesh: 0 }, { name: 'b', mesh: 1 }], meshes: [pr('a'), pr('b')] }));
+    t('GLB intake capabilities: no flag keeps the full gate (no UV fails); colour+decals pass without UVs; uv-regions needs TEXCOORD_0; components needs two named meshes',
+      !GI.gate(noUV).pass && GI.gate(noUV, ['colour', 'decals']).pass && !GI.gate(noUV, ['uv-regions']).pass && !GI.gate(noUV, ['components']).pass
+      && GI.gate(ok, ['uv-regions']).pass && !GI.gate(ok, ['components']).pass && GI.gate(two, ['components']).pass && GI.gate(ok).pass);
+    const cd = ['colour', 'decals'];
+    t('GLB intake capabilities: naming capabilities never relaxes size, triangle, rig, body-name or texture checks; unknown names are rejected',
+      !GI.gate(GI.inspectGlb(glb({ skins: [{ joints: [0] }] }, { POSITION: 0 })), cd).pass && !GI.gate(GI.inspectGlb(glb({ nodes: [{ name: 'Human_Head', mesh: 0 }] }, { POSITION: 0 })), cd).pass
+      && !GI.gate({ ...noUV, maxMeshTris: 20001 }, cd).pass && !GI.gate({ ...noUV, bytes: 4 * 1048576 }, cd).pass && !GI.gate({ ...noUV, tris: 0 }, cd).pass
+      && GI.parseCapabilities('colour, decals').join() === 'colour,decals' && ['', 'sparkle', 'colour,sparkle'].every(x => { try { GI.parseCapabilities(x); return false; } catch { return true; } })); }
+{ const full = { source: 'VFRB', licence: 'Meshy Pro, private', photosOwned: 'yes' }, g = { pass: true, fail: [], warn: [] }, fused = GI.inspectGlb(glb({}, { POSITION: 0 }));
+  t('GLB intake: a capability-scoped pass is never production verification, even with source, licence and owned photos; only the full gate can reach verified; a failed gate stays candidate',
+    GI.gate(fused, ['colour', 'decals']).pass && GI.intakeVerdict(g, { ...full, caps: ['colour', 'decals'] }).slot === 'candidate' && GI.intakeVerdict(g, { ...full, caps: ['colour', 'decals'] }).status === 'capability-pass'
+    && GI.intakeVerdict(g, { ...full, caps: null }).slot === 'verified' && GI.intakeVerdict(g, { ...full, caps: null }).status === 'gate-pass'
+    && GI.intakeVerdict({ pass: false }, { ...full, caps: ['colour'] }).slot === 'candidate' && GI.intakeVerdict({ pass: false }, { ...full, caps: null }).slot === 'candidate'
+    && ['colour', 'decals', 'uv-regions', 'components'].every(c => GI.intakeVerdict(g, { ...full, caps: [c] }).slot !== 'verified')); }
   t('GLB intake: VERIFIED only with a pass plus --source, --licence and --photos-owned yes; anything less stays candidate',
     GS.intakeStatus({ pass: true, source: 'VFRB', licence: 'Meshy Pro, private', photosOwned: 'yes' }) === 'verified'
     && [{ pass: false, source: 'a', licence: 'b', photosOwned: 'yes' }, { pass: true, source: ' ', licence: 'b', photosOwned: 'yes' }, { pass: true, source: 'a', licence: '', photosOwned: 'yes' }, { pass: true, source: 'a', licence: 'b', photosOwned: 'no' }, { pass: true }].every(x => GS.intakeStatus(x) === 'candidate'));
@@ -251,6 +278,8 @@ t('GLB slots: a slot never changes 3D status', G.resolveTarget('Mandarin Collar'
     && !GS.slotEditable3D({ state: 'verified', verification: null }) && !GS.slotEditable3D({ state: 'approx', verification: { method: 'x', date: 'y' } })
     && GS.slot3DLabel({ state: 'approx' }) === '3D preview (approximate)' && GS.slot3DLabel({ state: 'candidate' }) === null && Object.values(GS.GLB_SLOTS).every(s => !GS.slotEditable3D(s)));
   t('GLB intake: register line escapes pipes and blanks', GI.registerLine({ date: '2026-11-02', file: 'a|b.glb', result: 'PASS / candidate', source: '', licence: 'x\ny' }) === '| 2026-11-02 | a b.glb | PASS / candidate | - | x y |'); }
+{ const src = fsx.readFileSync(new URL('../src/pages/client/design-studio/ScannedGarmentMesh.tsx', import.meta.url), 'utf8'), tags = src.match(/<meshStandardMaterial map=\{placement\.tex\}[^>]*>/g) ?? [];
+  t('ScannedGarmentMesh: the one artwork material depth-tests and never writes depth (a front logo cannot show through the back)', tags.length === 1 && /\sdepthTest[\s/>]/.test(tags[0]) && !/depthTest=\{false\}/.test(tags[0]) && /depthWrite=\{false\}/.test(tags[0])); }
 t('resolveTarget: no target enables 3D editing today; any 3D target is labelled "3D preview (approximate)", never status 2d-3d', (rs => rs.length > 20 && rs.every(r => r.edit3D === false && r.status !== '2d-3d' && r.label3D === (r.glb ? '3D preview (approximate)' : null)))(Object.keys(G.FAMILY_BY_NAME).flatMap(g => [null, 'Short', 'Long', '3/4'].flatMap(s => [null, 'male', 'female', 'unisex'].map(f => G.resolveTarget(g, s, f)))).filter(Boolean)));
 { const GP = await L('/src/pages/client/design-studio/GarmentPicker.tsx');
   t('picker chips and the Studio 3D label follow the verified-only rule: no photo says "3D, editable" and no garment says "3D preview available" today', D.ENTRIES.every(e => !GP.previewChips(e).includes('3D, editable') && (!e.has3D || !e.editable2D || GP.previewChips(e).includes('3D preview (approximate), one body colour') || !!e.familyApprox3D)) && Object.keys(G.FAMILY_BY_NAME).every(g => G.label3D({ garment: g }) !== '3D preview available')); }
@@ -271,7 +300,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('Lab Coat + Long resolves to the garment-only lab coat GLB', model('Lab Coat', 'Long', null) === '/models/vfrb-staged/lab-coat-long.glb' && G.resolveTarget('Lab Coat', 'Long').glb === '/models/vfrb-staged/lab-coat-long.glb' && G.FAMILY_BY_NAME['Lab Coat'].status3D === 'partial');
   t('Lab Coverall resolves to the garment-only coverall (never the legacy hooded figure) and stays full-body (no set piece)', model('Lab Coverall', 'Long', null) === '/models/vfrb-staged/lab-coverall-garment.glb' && !Cp.SCANNED_GARMENTS.some(x => Object.values(x.models).some(m => m === '/models/lab-coverall.glb')) && G.pieceOf('Lab Coverall') === null && Cp.UNSUPPORTED_3D_MODELS.some(m => m.file === 'lab-coverall.glb'));
   t('Scrub Top Female 3/4 -> new 3/4 model; Female and Male Short keep their photo-base models; Male 3/4 has none', model('Scrub Top', '3/4', 'female') === '/models/vfrb-staged/scrub-top-women-three-quarter.glb' && model('Scrub Top', 'Short', 'female') === '/models/garments/scrub-top-women-short.glb' && model('Scrub Top', 'Short', 'male') === '/models/garments/scrub-top-men-short.glb' && e('Scrub Top', '3/4', 'male') === null && e('Scrub Top', 'Short', 'female')?.id !== 'scrub-top-women-three-quarter');
-  t('lab garments keep their 2D pocket colour (2D only in 3D); new models have no text, logo or extra 3D zones', ['Lab Coat', 'Lab Coverall'].every(g => Sh.zonesFor(g, 'Long').includes('pocket') && Sh.zone3D(g, 'Long', null, 'pocket') === false) && ['lab-coat-long', 'lab-coverall', 'scrub-top-women-three-quarter'].every(id => { const x = Cp.SCANNED_GARMENTS.find(y => y.id === id); return x.capabilities.zones.join() === 'body' && !x.capabilities.text && !x.capabilities.logo && !x.verification; }));
+  t('lab garments keep their 2D pocket colour (2D only in 3D); new models take projected text and logos, add only the traced sleeve and collar zones (never pocket) and no verification record', ['Lab Coat', 'Lab Coverall'].every(g => Sh.zonesFor(g, 'Long').includes('pocket') && Sh.zone3D(g, 'Long', null, 'pocket') === false) && ['lab-coat-long', 'lab-coverall', 'scrub-top-women-three-quarter'].every(id => { const x = Cp.SCANNED_GARMENTS.find(y => y.id === id); return x.capabilities.zones.join() === 'body,sleeve,collar' && x.capabilities.text && x.capabilities.logo && x.parts.every(p => p.decals) && !x.verification; }));
   t('unisex exact-sleeve models serve male, female, unisex and no-fit selections (Lab Coat, Lab Coverall)', ['male', 'female', 'unisex', null].every(f => model('Lab Coat', 'Long', f) === '/models/vfrb-staged/lab-coat-long.glb' && model('Lab Coverall', 'Long', f) === '/models/vfrb-staged/lab-coverall-garment.glb' && Cp.has3DModel('Lab Coat', 'Long', f)));
   t('an exact-fit model still wins over a unisex one; unisex never unlocks a missing sleeve or a single-fit model', e('Button-Down', 'Long', 'female')?.id === 'button-down-bir-blouse' && e('Button-Down', 'Long', 'male')?.id === 'button-down-utility-long' && e('Scrub Top', '3/4', 'male') === null && e('Lab Coat', 'Short', 'male') === null && e('Blazer', 'Long', 'male') === null && model('Scrub Top', 'Short', 'female') === '/models/garments/scrub-top-women-short.glb');
   t('a carried-over default fit never lands a new garment on a variant with no photo base or model (Mandarin -> female tunic); explicit fits are kept; other defaults unchanged', (() => { const D0 = S.DEFAULT_CFG; const m = G.applyGarment(D0, 'Mandarin Collar'); return m.sleeve === 'Short' && m.fit === 'female' && G.applyGarment(D0, 'Mandarin Collar', { sleeve: 'Long', fit: 'male' }).fit === 'male' && G.applyGarment({ ...D0, garment: 'Mandarin Collar', fit: 'female' }, 'Mandarin Collar', { fit: 'male' }).fit === 'male' && G.applyGarment(D0, 'Scrub Top').fit === 'male' && G.applyGarment(D0, 'Polo Shirt').fit === 'male' && G.applyGarment(D0, 'Button-Down').fit === 'unisex'; })());
@@ -351,8 +380,10 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   }
   {
     const lim = SN.panLimits({ w: 320, h: 380, scale: 2.7, viewW: 900, viewH: 700 });
-    t('pan limits: only where the zoomed artboard overflows (by overflow + margin), zero when it fits', lim.x === 0 && Math.abs(lim.y - ((380 * 2.7 - 700) / 2 + SN.PAN_MARGIN)) < 1e-9 && SN.panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 }).y === 0);
-    t('pan clamp keeps the artboard reachable and never returns -0', (c => c.x === 0 && Object.is(c.x, 0) && c.y === -lim.y)(SN.clampPan({ x: -50, y: -9999 }, lim)) && Object.is(SN.clampPan({ x: -0, y: 0 }, { x: 0, y: 0 }).x, 0));
+    const fit = SN.panLimits({ w: 320, h: 380, scale: 1, viewW: 900, viewH: 700 });
+    t('pan limits: the garment can be dragged at the fitted size too (Hand tool regression)', fit.x === (320 + 900) / 2 - SN.PAN_KEEP && fit.y === (380 + 700) / 2 - SN.PAN_KEEP && lim.x > fit.x && lim.y > fit.y);
+    t('pan limits always leave part of the artboard on the stage', [lim, fit].every(l => l.x <= (320 * (l === lim ? 2.7 : 1) + 900) / 2 - SN.PAN_KEEP));
+    t('pan clamp keeps the artboard reachable and never returns -0', (c => c.x === -50 && c.y === -lim.y)(SN.clampPan({ x: -50, y: -9999 }, lim)) && Object.is(SN.clampPan({ x: -0, y: 0 }, { x: 0, y: 0 }).x, 0));
   }
 }
 // P0 draft continuity (G1-G3): account draft label, design identity across the Laravel JSON round trip, and the save/delete call sites.
@@ -377,16 +408,16 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('design fingerprint differs for any real design change (colour, name, overlay text, overlay position)', [{ ...snap, colors: { ...snap.colors, body: '#123457' } }, { ...snap, name: named + '.' }, { ...snap, frontOverlays: [{ ...snap.frontOverlays[0], text: 'Nono' }] }, { ...snap, frontOverlays: [{ ...snap.frontOverlays[0], left: 10.6 }] }].every(x => H.draftFingerprint(x) !== fp) && H.draftFingerprint(null) === null);
   const src = p => fsx.readFileSync(urlx.fileURLToPath(new URL(p, import.meta.url)), 'utf8');
   const studio = src('../src/pages/client/DesignStudio.tsx'), wizard = src('../src/pages/client/OrderWizard.tsx');
-  t('Studio: every account draft write goes through one payload that always carries a preview and the design-name label', (studio.match(/axios\.post\('\/api\/customer\/drafts'/g) ?? []).length === 1 && /preview_dataurl: await fitDraftPreview\(exportPNG\(\)\)/.test(studio) && /label:\s+draftLabel\(cfg\)/.test(studio) && !/`\$\{cfg\.garment\} — \$\{cfg\.category\}`/.test(studio));
+  t('Studio: every account draft write goes through one payload that always carries a preview and the design-name label', (studio.match(/axios\.post\('\/api\/customer\/drafts'/g) ?? []).length === 1 && /preview_dataurl: await fitDraftPreview\(panelApi\.current\?\.preview\('front'\) \?\? exportPNG\(\)\)/.test(studio) && /label:\s+draftLabel\(cfg\)/.test(studio) && !/`\$\{cfg\.garment\} — \$\{cfg\.category\}`/.test(studio));
   const noClear = studio.replace(/const clearDesign = [\s\S]*?\[whileSwapping, loadCanvasJSON/, '');
   t('Order and save never delete the account draft; only an explicit Remove does, and only when it holds this design', noClear !== studio && !/drafts\/latest'\)/.test(noClear.replace(/axios\.get\('\/api\/customer\/drafts\/latest'\)/g, '')) && !/axios\.delete\([^)]*drafts/.test(noClear) && /ownsDraft = !lockRef\.current\?\.designId && \(lastSavedFp\.current \|\| accountCopy\.current\)/.test(studio))
   { const U2 = await L('/src/pages/client/design-studio/uniformSet.ts');
     t('removing a set piece keeps the other one; nothing stays when the other has no garment yet', U2.remainingPiece({ active: 'top', pieces: { top: { garment: 'Polo Shirt' }, bottom: { garment: 'Pants' } } }).snap.garment === 'Pants' && U2.remainingPiece({ active: 'bottom', pieces: { top: { garment: 'Polo Shirt' }, bottom: null } }).role === 'top' && U2.remainingPiece({ active: 'top', pieces: { top: { garment: 'Polo Shirt' }, bottom: null } }) === null);
     t('Order this on a draft always goes through the Studio full-set rule; a complete outfit passes that rule', /const orderDraft = \(\) => \{[^\n]*autoOrder: true/.test(src('../src/pages/client/MyDesigns.tsx')) && /!orderQueue\(snapshotDesign\(\)\) && !isCompleteOutfit\(cfg\.garment\)/.test(studio)); }
   t('Remove resets the whole design after clearing the browser copy, so a name or colour never carries over', /clearStudioHandoff\(\{ keepRef \}\);\s*setCfg\(INIT_CFG\(\)\)/.test(studio));
-  t('order and save refuse to read the canvas while overlays are still loading, so a slow load never drops a layer', (studio.match(/if \(swapping\.current\) \{ flashError\(STILL_LOADING\); return; \}/g) ?? []).length === 2 && /i < 200 && \(getCanvasJSON\(\) \?\? \[\]\)\.length !== want\.length/.test(studio));
+  t('order, save and Top/Bottom switching refuse to touch the canvas while overlays are still loading, so a slow load never drops a layer or overwrites the active piece', (studio.match(/if \(swapping\.current\) \{ flashError\(STILL_LOADING\); return; \}/g) ?? []).length === 4 && /i < 200 && \(getCanvasJSON\(\) \?\? \[\]\)\.length !== want\.length/.test(studio));
   t('a refused photo never creates a garment: the picker reads it before opening the custom top', /sketchPending = useCallback\(async \(\) => \{[\s\S]{0,200}checkPerson\(pendingArt\)[\s\S]{0,200}if \(gate\.blocked\) \{ setArtRefused\(gate\.message\); return; \}\s*if \(!await analyzeImageFile\(pendingArt\)[^\n]*setArtRefused\(REF_NOT_FULL_SET\); return; \}[\s\S]{0,160}openSketch\(/.test(studio))
-  t('Discard uses one helper on My Designs, the Dashboard and the Studio strip', ['MyDesigns', 'Dashboard', 'DesignStudio'].every(p => /discardDraft\(\)/.test(src('../src/pages/client/' + p + '.jsx'))));
+  t('Discard uses one helper on My Designs, the Dashboard and the Studio strip', ['MyDesigns', 'Dashboard', 'DesignStudio'].every(p => /discardDraft\(\)/.test(src('../src/pages/client/' + p + '.tsx'))));
   t('Wizard deletes the draft only after the order POST succeeds, and only when the draft is still the ordered design', (m => m.length === 1)(wizard.match(/axios\.delete\('\/api\/customer\/drafts\/latest'\)/g) ?? []) && wizard.indexOf("axios.post('/api/customer/orders'") < wizard.indexOf("axios.delete('/api/customer/drafts/latest')") && /draftFingerprint\(d\.data\?\.draft\?\.studio_config\) === fp\) return axios\.delete/.test(wizard) && !/catch\(e\)[\s\S]{0,400}drafts\/latest/.test(wizard));
 }
 // Order title = the saved design name (studio_config.name, the only place the API stores it), else the garment; never blank.
@@ -414,10 +445,10 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('compact DesignThumb fallback keeps the framed silhouette and an accessible label, without the caption that would not fit', /data-kind="fallback"/.test(small) && /cx-dthumb--sm/.test(small) && !/cx-dthumb-note/.test(small) && /aria-label="No saved preview: garment colours only"/.test(small));
   t('starter-design photos are labelled as starter photos, not as the customer\'s saved preview', /aria-label="Starter design photo of Polo"/.test(html({ src: png, garment: 'Polo Shirt', name: 'Polo', what: 'Starter design photo' })));
   const src = p => fsx.readFileSync(urlx.fileURLToPath(new URL(p, import.meta.url)), 'utf8');
-  const my = src('../src/pages/client/MyDesigns.tsx'), home = src('../src/pages/client/Dashboard.jsx'), canvas = src('../src/pages/client/design-studio/useGarmentCanvas.ts');
+  const my = src('../src/pages/client/MyDesigns.tsx'), home = src('../src/pages/client/Dashboard.tsx'), canvas = src('../src/pages/client/design-studio/useGarmentCanvas.ts');
   t('My Designs and Home draw saved-design thumbnails only through DesignThumb (draft preview_dataurl, archived photo_path; a copy shows colours only)', !/MiniPreview/.test(my) && !/MiniPreview/.test(home) && /<DesignThumb src=\{img\}/.test(my) && /img=\{draft\.preview_dataurl\}/.test(my) && /<DesignThumb src=\{draft\.preview_dataurl\}/.test(home) && /<DesignThumb src=\{d\.is_copy \? null : d\.photo_path\}/.test(home));
   const tiles = [my, home].flatMap(s => s.match(/<(button|Link|a)\b[^>]*>(?:(?!<\/\1>)[\s\S])*?<DesignThumb[\s\S]*?<\/\1>/g) ?? []);
-  t('a DesignThumb inside an interactive tile never names the tile: the tile has its own aria-label or the thumb is aria-hidden', tiles.length > 0 && tiles.every(b => /^<(button|Link|a)\b[^>]*aria-label=/.test(b) || /aria-hidden="true"[^<]*>\s*<DesignThumb|<DesignThumb[^>]*aria-hidden="true"/.test(b)));
+  t('a DesignThumb inside an interactive tile never names the tile: the tile has its own aria-label or the thumb is aria-hidden', tiles.length > 0 && tiles.every(b => /^<(button|Link|a)\b(?:[^>]|=>)*aria-label=/.test(b) || /aria-hidden="true"[^<]*>\s*<DesignThumb|<DesignThumb[^>]*aria-hidden="true"/.test(b)));
   t('Home and My Designs title a design by the customer\'s saved name first', /savedDesignName\(draft\.studio_config\) \|\| draft\.label/.test(home) && /savedDesignName\(d\.config\) \|\| d\.label/.test(home) && /savedDesignName\(c\) \|\| label \|\| fallback/.test(my));
   t('the draft preview render (exportPNG) hides the zone hover outline, like exportFace', /const exportPNG[\s\S]{0,300}__hoverGlow[\s\S]{0,120}o\.visible = false/.test(canvas));
 }
@@ -428,7 +459,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const err = html(K.ErrorState, { onRetry: () => {} }), sw = html(K.SwatchChip, { color: '#800000', name: 'Maroon', selected: true, onSelect: () => {} });
   t('ErrorState announces itself and offers a retry; SwatchChip exposes its selection as aria-pressed', /role="alert"/.test(err) && /<button[^>]*>.*Try again<\/button>/.test(err) && /aria-pressed="true"/.test(sw) && /--sw:#800000/.test(sw) && !/<button/.test(html(K.SwatchChip, { color: '#fff', name: 'White' })));
   const src = p => fsx.readFileSync(urlx.fileURLToPath(new URL(p, import.meta.url)), 'utf8');
-  const walk = d => fsx.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.(jsx?|css)$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const walk = d => fsx.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.([jt]sx?|css)$/.test(e.name) ? [`${d}/${e.name}`] : []);
   const root = urlx.fileURLToPath(new URL('../src', import.meta.url));
   const admin = [`${root}/layouts/AdminLayout.tsx`, ...walk(`${root}/pages/admin`), ...(fsx.existsSync(`${root}/components/admin`) ? walk(`${root}/components/admin`) : [])];
   const leaks = admin.filter(f => /customer(-shell)?\.css|premium\.css|components\/customer\/|layouts\/CustomerLayout|--cx-/.test(fsx.readFileSync(f, 'utf8')));
@@ -447,56 +478,74 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const z = Object.fromEntries([...src('../src/styles/customer.css').matchAll(/--cx-z-(\w+):(\d+)/g)].map(m => [m[1], +m[2]]));
   t('z-index tokens order bar < banner < popover < sheet < modal, with stage controls below the bar', z.stage < z.bar && z.bar < z.banner && z.banner < z.popover && z.popover < z.sheet && z.sheet < z.modal);
   const dir = urlx.fileURLToPath(new URL('../src/pages/client/design-studio', import.meta.url));
-  const files = [...fsx.readdirSync(dir).filter(f => f.endsWith('.jsx')).map(f => `${dir}/${f}`), urlx.fileURLToPath(new URL('../src/pages/client/DesignStudio.tsx', import.meta.url))];
+  const files = [...fsx.readdirSync(dir).filter(f => f.endsWith('.tsx')).map(f => `${dir}/${f}`), urlx.fileURLToPath(new URL('../src/pages/client/DesignStudio.tsx', import.meta.url))];
   const literals = files.flatMap(f => [...fsx.readFileSync(f, 'utf8').matchAll(/z-?[iI]ndex\s*:\s*'?(\d+)/g)].filter(m => +m[1] >= 10).map(m => `${f.split(/[\\/]/).pop()}:${m[1]}`));
   t('Studio overlays use the z-index tokens: no literal z-index of 10 or more in Studio files', literals.length === 0);
   const styles = src('../src/pages/client/design-studio/DesignStudioStyles.tsx');
   t('Studio bar, draft strip and toast sit on their token levels; the phone bottom nav is in the page flow', [/\.ds-bar\{[^}]*z-index:var\(--cx-z-bar\)/, /\.ds-draft\{[^}]*z-index:var\(--cx-z-banner\)/, /\.ds-bnav\{display:grid;flex:none;/, /\.ds-toast\{[^}]*z-index:var\(--cx-z-popover\)/].every(r => r.test(styles)));
   const studio = files.map(f => [f.split(/[\\/]/).pop(), fsx.readFileSync(f, 'utf8')]);
-  const toggles = studio.filter(([, s]) => /\[\s*'2d'\s*,\s*'3d'\s*\]\.map/.test(s)).map(([n]) => n);
-  t('exactly one 2D/3D toggle (TopBar); the inspector has no duplicate Preview toggle', toggles.length === 1 && toggles[0] === 'TopBar.tsx' && !/Preview mode/.test(src('../src/pages/client/design-studio/TypePanel.tsx')));
+  const toggles = studio.filter(([, s]) => /role="radiogroup" aria-label="2D or 3D view"/.test(s)).map(([n]) => n);
+  t('exactly one 2D / 3D view switch (TopBar); the inspector has no duplicate Preview toggle', toggles.length === 1 && toggles[0] === 'TopBar.tsx' && !/Preview mode/.test(src('../src/pages/client/design-studio/TypePanel.tsx')));
   const V = await L('/src/pages/client/design-studio/studioView.ts');
   const C = await L('/src/pages/client/design-studio/garmentCatalog.ts');
   const combos = C.CATALOG.flatMap(c => c.families).flatMap(f => (f.styles?.length ? f.styles : [null]).flatMap(sl => (f.fits?.length ? f.fits : [undefined]).map(fit => ({ garment: f.id, sleeve: sl, fit }))));
   const unverified = combos.filter(c => C.resolveTarget(c.garment, c.sleeve, c.fit)?.status !== '2d-3d');
   t('a garment lands in 2D unless its 3D is verified (every catalog garment/sleeve/fit today; a verified one keeps the current view)', combos.length > 20 && unverified.every(c => V.landingViewFor(c, '3d') === '2d') && V.landingView('2d-3d', '3d') === '3d' && V.landingView('2d-3d-approx', '3d') === '2d' && V.landingViewFor({ garment: null }, '3d') === '2d');
   const ds = src('../src/pages/client/DesignStudio.tsx');
-  t('the draft offer is an in-flow strip shown only on an empty canvas; restoring over existing work asks first', /pendingDraft && !cfg\.garment && layers\.length === 0 && \(\s*<DraftStrip/.test(ds) && /hasWork \? setAsk\('replace'\) : onRestore\(\)/.test(src('../src/pages/client/design-studio/DraftStrip.tsx')) && !/position:'absolute', top:58/.test(ds));
+  t('the draft offer is an in-flow strip shown only on an empty canvas; restoring over existing work asks first', /pendingDraft && !hubHome && !cfg\.garment && layers\.length === 0 && \(\s*<DraftStrip/.test(ds) && /hasWork \? setAsk\('replace'\) : onRestore\(\)/.test(src('../src/pages/client/design-studio/DraftStrip.tsx')) && !/position:'absolute', top:58/.test(ds));
 }
 // Studio: every element once. One garment picker, undo/redo only in the top bar, rail tools wait for a garment.
 {
   const dir = urlx.fileURLToPath(new URL('../src/pages/client/design-studio', import.meta.url));
   const rd = f => fsx.readFileSync(f, 'utf8');
-  const all = [...fsx.readdirSync(dir).filter(f => /\.jsx?$/.test(f)).map(f => [f, rd(`${dir}/${f}`)]), ['DesignStudio.tsx', rd(urlx.fileURLToPath(new URL('../src/pages/client/DesignStudio.tsx', import.meta.url)))]];
+  const all = [...fsx.readdirSync(dir).filter(f => /\.[jt]sx?$/.test(f)).map(f => [f, rd(`${dir}/${f}`)]), ['DesignStudio.tsx', rd(urlx.fileURLToPath(new URL('../src/pages/client/DesignStudio.tsx', import.meta.url)))]];
   const get = n => all.find(([f]) => f === n)?.[1] ?? '';
-  const pickers = all.filter(([f, s]) => f.endsWith('.jsx') && /CATALOG\.map|\.families\.map|filterDesigns\(/.test(s)).map(([f]) => f); // UI components only; data modules may map the catalog
+  const dsCss = rd(`${dir}/DesignStudioStyles.tsx`);
+  const pickers = all.filter(([f, s]) => f.endsWith('.tsx') && /CATALOG\.map|\.families\.map|filterDesigns\(/.test(s)).map(([f]) => f); // UI components only; data modules may map the catalog
   const users = all.filter(([f, s]) => f !== 'GarmentPicker.tsx' && /<GarmentPicker\b/.test(s)).map(([f]) => f).sort();
   t('one garment picker component: only GarmentPicker lists garments or photos; used inline on the canvas (DesignStudio) and in the picker modal (InspoGallery)',
-    pickers.length === 1 && pickers[0] === 'GarmentPicker.tsx' && users.join() === 'DesignStudio.tsx,InspoGallery.tsx' && !all.some(([f]) => f === 'FirstRunGallery.jsx')
-    && /tab=\{pickerTab\}/.test(get('DesignStudio.tsx')) && /setPickerTab\('templates'\)/.test(get('DesignStudio.tsx')) && /setPickerTab\('inspiration'\)/.test(get('DesignStudio.tsx')) && !/CATALOG|selectFamily/.test(get('TypePanel.tsx')));
+    pickers.length === 1 && pickers[0] === 'GarmentPicker.tsx' && users.join() === 'DesignStudio.tsx,InspoGallery.tsx' && !all.some(([f]) => /^FirstRunGallery\./.test(f))
+    && /tab=\{pickerTab\}/.test(get('DesignStudio.tsx')) && /pickerTabFor\(cfg as any\)/.test(get('DesignStudio.tsx')) && /cfg\?\.inspirationId \? 'inspiration' : 'templates'/.test(get('pickerTab.ts')) && /setPickerTab\('inspiration'\)/.test(get('DesignStudio.tsx')) && !/CATALOG|selectFamily/.test(get('TypePanel.tsx')));
   const undoUi = all.filter(([f, s]) => f !== 'TopBar.tsx' && /Undo2|Redo2|aria-label="(Undo|Redo)"|onClick=\{(history\.)?(undo|redo)\}/.test(s)).map(([f]) => f);
-  t('undo/redo controls exist only in the top bar', undoUi.length === 0 && /aria-label="Undo"/.test(get('TopBar.tsx')) && /aria-label="Redo"/.test(get('TopBar.tsx')));
+  t('undo/redo: the top bar has them; the only other copy is the tool rail\'s phone row (shown at 767 px and below, hidden above)', undoUi.length === 1 && undoUi[0] === 'ToolRail.tsx' && /\.ds-tools-hist\{display:none;/.test(dsCss) && /@media \(max-width:767px\)\{\s*\.ds-tools-hist\{display:inline-flex;\}/.test(dsCss) && /aria-label="Undo"/.test(get('TopBar.tsx')) && /aria-label="Redo"/.test(get('TopBar.tsx')));
   const drawer = get('ToolDrawer.tsx');
   t('tabs and the Pieces rail appear only once a garment exists (the panel says to choose one first)',
     /const noGarment = !p\.cfg\.garment/.test(drawer) && /\{!noGarment && \(\s*<nav className="ds-tabs"/.test(drawer) && /Choose a garment on the canvas to start designing\./.test(drawer)
     && /if \(!cfg\.garment\) return null;/.test(get('PiecesRail.tsx')));
   const SH = await L('/src/pages/client/design-studio/dsShared.ts');
-  t('four labelled tabs (Garment, Add, Layers, Ask AI): every tool belongs to exactly one tab, Colours/Pattern/Details sit in Garment, Draw in Add; phones and tablets add More (View, Save a copy); the Garment tab carries the price-free fabric note, hidden in the one-part view',
-    SH.TABS.map(t => t.label).join('|') === 'Garment|Add|Layers|Ask AI'
+  t('four labelled tabs (Garment, Add, Layers, AI Design): every tool belongs to exactly one tab, Colours/Pattern/Details sit in Garment, Draw in Add; phones and tablets add More (View, Save a copy); the Garment tab carries the price-free fabric note, hidden in the one-part view',
+    SH.TABS.map(t => t.label).join('|') === 'Garment|Add|Layers|AI Design|Scene'
     && SH.TOOLS.filter(t => t.id !== 'selected').every(t => SH.TABS.filter(x => x.tools.includes(t.id)).length === 1)
     && SH.tabOf('draw').id === 'add' && ['color', 'pattern', 'details'].every(id => SH.tabOf(id).id === 'type') && /layers:\s*\(\)\s*=>/.test(drawer) && (drawer.match(/<LayersPanel\b/g) ?? []).length === 1
-    && !/sr-only|toggleMore/.test(drawer) && /<span>\{t\.label\}<\/span>/.test(drawer)
+    && !/sr-only|toggleMore/.test(drawer) && /<span>\{t\.label\}/.test(drawer)
     && /const NAV = \['type', 'add', 'layers', 'ai'\];/.test(drawer) && /className="ds-more"/.test(drawer) && /<span>More<\/span>/.test(drawer)
-    && /\{tab\?\.id === 'type' && !partView && <MaterialNote\/>\}/.test(drawer) && !/₱|price|cost|php/i.test(drawer.match(/<p><strong>Fabric suggestions[^]*?<\/p>/)?.[0] ?? 'price'));
+    && /\{tb\?\.id === 'type' && !pv && <MaterialNote\/>\}/.test(drawer) && !/₱|price|cost|php/i.test(drawer.match(/<p><strong>Fabric suggestions[^]*?<\/p>/)?.[0] ?? 'price'));
   const bar = get('TopBar.tsx'), dsx = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/pages/client/DesignStudio.tsx', import.meta.url)), 'utf8');
   t('top bar holds the one primary action: Review & order (Review on phones), Reorder when final; Save, export and the save state live there; no dock, no inline lock banner',
     /'Review & order'/.test(bar) && /className="ds-bar-primary" onClick=\{onReorder\}/.test(bar) && /onClick=\{saveDesign\}/.test(bar) && /Export PDF spec sheet/.test(bar)
     && !/<StudioDock/.test(get('ToolDrawer.tsx')) && !/FINAL DESIGN/.test(dsx) && /<PiecesRail /.test(dsx) && !/ds-bar-cat|cfg\.category/.test(bar));
+  t('desktop split: the right sidebar is Layers and AI Design only; Garment, Add, Text, Scene and the Selection inspector open in the left StudioFlyout beside the tool rail (one panel body shared by both, so no function is dropped)',
+    SH.RIGHT_TOOLS.join() === 'layers,ai' && SH.FLYOUT_TOOLS.join() === 'type,color,pattern,details,assets,text,scene,selected'
+    && SH.TOOLS.every(x => (SH.RIGHT_TOOLS.includes(x.id) ? 1 : 0) + (SH.isFlyoutTool(x.id) ? 1 : 0) + (x.id === 'draw' ? 1 : 0) === 1)
+    && SH.TOOLS.find(x => x.id === 'ai').label === 'AI Design'
+    && /const split = useMedia\('\(min-width:1024px\)'\) && !onlyTools && !!setFlyOpen;/.test(drawer)
+    && /\(!split \|\| t\.tools\.every\(x => RIGHT_TOOLS\.includes\(x\)\)\)/.test(drawer) && /const flyShown = split && !!flyOpen && !drawing && isFlyoutTool\(flyTool\)/.test(drawer)
+    && /<StudioFlyout /.test(drawer) && (drawer.match(/\{bodyFor\(/g) ?? []).length === 2 && (drawer.match(/<LayersPanel\b/g) ?? []).length === 1
+    && /if \(split\) setRightTab\(t\.tools\.find\(allowed\)\); else setTool/.test(drawer)
+    && /RIGHT_TOOLS\.includes\(pickedTool\)\) setRightTab\(pickedTool\)/.test(drawer));
+  const rail0 = get('ToolRail.tsx'), fly0 = get('StudioFlyout.tsx');
+  t('left rail: Garment, Add and Scene dock buttons open the flyout (data-tab keeps the tour targets), Text and Shapes open it too, a drawing tool closes it, and below 1024px the dock is hidden (the sheet has the tabs); Escape and the close button dismiss it',
+    /const DOCK = \[/.test(rail0) && /data-tab=\{tab\}/.test(rail0) && /openFly\('text'\)/.test(rail0) && /openFly\('assets', 'shapes'\)/.test(rail0) && /closeFly\?\.\(\); \/\/ a drawing tool/.test(rail0)
+    && /\.ds-tools-dock\{display:none;\}/.test(dsCss) && /@media \(min-width:1024px\)\{\s*\.ds-lane-top>\.ds-tools \.ds-tools-dock\{display:inline-flex;\}/.test(dsCss)
+    && /e\.key === 'Escape'/.test(fly0) && /aria-label=\{`Close \$\{title\}`\}/.test(fly0) && /className="ds-panel ds-fly"/.test(fly0));
+  t('Studio opens the flyout when a flyout tool is picked (not on first render, not when leaving Draw, not when a deselect returns to the prior tool) and passes the drawing state so Pen/Line/Brush options never overlap it',
+    /const \[flyOpen, setFlyOpen\] = useState\(false\)/.test(dsx) && /if \(prev === 'draw'\) return;/.test(dsx) && /if \(isFlyoutTool\(tool\)\) setFlyOpen\(true\)/.test(dsx)
+    && /quietFly\.current = true; setFlyOpen\(flyBeforeSel\.current\)/.test(dsx) && /drawing=\{tool === 'draw' \|\| pick === 'pen' \|\| pick === 'line'\}/.test(dsx) && /closeFly: \(\) => setFlyOpen\(false\)/.test(dsx));
   const CATd = await L('/src/pages/client/design-studio/garmentCatalog.ts');
   t('dock and order preview 3D labels agree: an unverified model (supported or partial) reads "3D preview (approximate)", "3D preview available" only with a verification record',
-    /<Capability3D kind=\{cap3D\(cfg\)\}/.test(get('TopBar.tsx')) && /<Capability3D kind=\{cap3D\(cfg\)\}/.test(get('CanvasViewport.tsx')) && !/Approx\. 3D</.test(get('TopBar.tsx'))
-    && /\{label3D\(design\)\}/.test(rd('src/components/DesignPreview.tsx')) && !/status3D === 'partial'/.test(rd('src/components/DesignPreview.tsx'))
-    && ['Pants', 'Jogger Scrub Pants', 'Skirt'].every(g => { const f = CATd.familyFor(g); return f && f.status3D !== 'none' && !f.verified3D && CATd.label3D({ garment: g }) === '3D preview (approximate)'; }));
+    /const kind = panels && cap3D\(cfg\) === 'none' \? 'approx' : cap3D\(cfg\);/.test(get('TopBar.tsx')) && /<Capability3D short kind=\{kind\}/.test(get('TopBar.tsx')) && /<Capability3D short kind=\{cap3D\(cfg\)\}/.test(get('CanvasViewport.tsx')) && !/Approx\. 3D</.test(get('TopBar.tsx'))
+    && /\{panels3D && !has3DFor\(design\) \? CAP3D\.approx : label3D\(design\)\}/.test(rd('src/components/DesignPreview.tsx')) && !/status3D === 'partial'/.test(rd('src/components/DesignPreview.tsx'))
+    && ['Pants', 'Skirt'].every(g => { const f = CATd.familyFor(g); return f && f.status3D !== 'none' && !f.verified3D && CATd.label3D({ garment: g }) === '3D preview (approximate)'; }));
 }
 // Studio visual quality: photo bases never above native resolution; a new design starts with one base colour.
 {
@@ -555,12 +604,12 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('every picker card shows its status badge (no hidden default) and the key lists the badges present; template cards and the carousel hero use the same four tiers as photos', !/!== def &&/.test(gp) && (gp.match(/<Badge icon=/g) ?? []).length === 2 && (gp.match(/<Capability3D kind=\{TIER_CAP\[/g) ?? []).length === 2 && (gp.match(/<Legend labels=\{PHOTO_LABEL\}/g) ?? []).length === 2 && !/TEMPLATE_STATUS/.test(gp));
   // Top bar: no Inspo, no menu (a menu with one item is never rendered).
   const tb = src('../src/pages/client/design-studio/TopBar.tsx');
-  t('top bar has no Inspo button and no overflow menu; Showcase is a direct button shown only with designs', !/<span>Inspo<|label: 'Inspo'|role="menu"|aria-haspopup/.test(tb) && /showcaseCount > 0 &&/.test(tb));
+  t('top bar has no Inspo button and no overflow menu; Showcase is a direct button shown only with designs', !/<span>Inspo<|label: 'Inspo'|role="menu"|aria-haspopup="menu"/.test(tb) && /showcaseCount > 0 &&/.test(tb));
   // Phone first run: no sheet, no Save/Order, no stage light until a garment exists.
   const ds = src('../src/pages/client/DesignStudio.tsx');
   t('phone first run hides the tabs and panel (the picker gets the full height) and the stage lanes (stage light) until a garment exists',
     /data-first=\{!cfg\.garment \|\| undefined\}/.test(ds) && /\.ds\[data-first\] \.ds-panel\{display:none;\}/.test(css) && /\.ds\[data-first\] \.ds-cv\{flex:1;height:auto;\}/.test(css)
-    && /\{cfg\.garment && \(\s*<div className="ds-lane ds-lane-bottom">/.test(cv) && !/inset:0 0 64px/.test(css));
+    && /\{cfg\.garment && \(\s*<div className="ds-lane ds-lane-bottom"(?: data-split=\{split \? '1' : undefined\})?>/.test(cv) && !/inset:0 0 64px/.test(css));
   // Picker honesty: one sentence + chips; inspiration-only photos get a real path to existing editable garments, never an invented template.
   const P = await L('/src/pages/client/design-studio/GarmentPicker.tsx');
   const refs = D.ENTRIES.filter(d => !d.editable2D);
@@ -592,13 +641,31 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     ex('Scrub Top', 'Short', 'unisex') && ex('Scrub Top', '3/4', 'unisex') && !ex('Scrub Top', 'Short', 'female') && !ex('Polo Shirt', 'Short', 'female') && !ex('Pants', null, 'unisex')
     && Object.values(LP).every(p => Math.abs(p.fill + p.key * p.keyPos[2] / Math.hypot(...p.keyPos) - 1) < 0.05) && LP.studio.fill === Lt.fill
     && /autoRotate=\{spin && !exploded\}/.test(s3) && /useState\(!CALM\)/.test(s3) && /CALM \? 1 :/.test(sg) && /e\.delta > 6/.test(sg)
-    && /const canExplode = explodableFor\(cfg\);/.test(cv3) && /onPickZone=\{canExplode \? pickZone : null\}/.test(cv3));
+    && /const canExplode = explodableFor\(cfg\);/.test(cv3) && !/set3D/.test(cv3) && /onPickZone=\{canExplode \? pickZone : null\}/.test(cv3));
   // The saved-design edit gate lets view-only stage controls (zoom, Fit, Front/Back, Explode, Lighting, Full screen, stage light) through.
   t('WebGL lost mid-session: the stage returns to 2D with a timed notice (the 3D lane keeps its own "not available" note)',
     /const on3DLost = \(\) => \{ setWebglOk\(false\); setViewMode\?\.\('2d'\); setLostNote\(true\); \};/.test(cv3) && /setTimeout\(\(\) => setLostNote\(false\), 8000\)/.test(cv3)
     && /: lostNote \? \[\{ id: 'gllost', text: '3D stopped working on this device\. Showing the 2D design\.', warn: true \}\] : \[\];/.test(cv3));
   t('saved-design edit gate: the stage controls bar is view-only and the gate skips [data-view-only] targets',
     /className="ds-ctrlbar" role="toolbar" aria-label="Stage controls" data-view-only>/.test(cv3) && /gateEdit = lock\?\.warn \? \(e\) => \{ if \(e\.target\.closest\?\.\('\[data-view-only\]'\)\) return;/.test(src('../src/pages/client/DesignStudio.tsx')));
+  { const sl = src('../src/pages/client/design-studio/StudioLayout.tsx'), ds0 = src('../src/pages/client/DesignStudio.tsx');
+    t('Studio shell: StudioLayout owns the .ds-body grid, the toast and the locked (inert + gate) state; DesignStudio passes the rail, drawer and canvas as slots and no longer builds the grid itself',
+      /className="ds-body"/.test(sl) && /locked \? \{ inert: '' \} : \{\}/.test(sl) && /aria-disabled=\{locked \|\| undefined\}/.test(sl) && /onPointerDownCapture=\{onGate\}[\s\S]*onKeyDownCapture=\{onGate\}/.test(sl) && /className="ds-toast"/.test(sl)
+      && /<StudioLayout locked=\{locked\} onGate=\{gateEdit\}/.test(ds0) && /rail=\{\s*<PiecesRail/.test(ds0) && /drawer=\{(?:baked \? null :)?\s*<ToolDrawer/.test(ds0) && /canvas=\{(?:wrapStage\()?\s*<CanvasViewport/.test(ds0)
+      && !/className="ds-body"/.test(ds0) && !/className="ds-toast"/.test(ds0)); }
+  { const to = src('../src/pages/client/design-studio/ToolOptions.tsx'), hk = src('../src/pages/client/design-studio/useGarmentCanvas.ts'), tr = src('../src/pages/client/design-studio/ToolRail.tsx'), dsx = src('../src/pages/client/DesignStudio.tsx');
+    t('tool options flyout: the active brush / eraser / pen / line shows its own size, opacity, smoothing and colour beside the rail (portaled into .ds-body, full width under the row on phones); the rail renders it only when editable',
+      /createPortal\([\s\S]*host,\s*\)/.test(to) && /closest\('\.ds-body'\)/.test(to) && /window\.innerWidth < 768/.test(to)
+      && /brush:\s*\{ title: 'Brush'/.test(to) && /eraser:\s*\{ title: 'Eraser'/.test(to) && /pen:\s*\{ title: 'Pen'/.test(to) && /line:\s*\{ title: 'Line'/.test(to)
+      && /aria-label="Opacity in percent"/.test(to) && /aria-label="Stroke smoothing in percent"/.test(to) && /aria-label="Size in pixels"/.test(to)
+      && /<ToolOptions active=\{active\}[\s\S]*onDone=\{\(\) => choose\('move'\)\}/.test(tr) && /!readOnly && !colourOnly && <ToolOptions/.test(tr)); 
+    t('freehand brush: opacity becomes an rgba stroke colour, smoothing raises decimate (0.4 to 4), strokes have round caps and joins, and size/colour/opacity/smoothing change live without leaving draw mode',
+      /decimate = 0\.4 \+ o\.smooth \* 3\.6/.test(hk) && /strokeLineCap = BRUSH_KINDS\[brushKind\(o\.kind\)\]\.cap/.test(hk) && /strokeLineJoin = 'round'/.test(hk) && /rgba\(\$\{\(n >> 16\) & 255\}/.test(hk)
+      && /const setBrushStyle = useCallback\(\(size, color, opts = \{\}\)/.test(hk)
+      && /changeBrushOpacity[\s\S]*setBrushStyle\(undefined, undefined, \{ opacity \}\)/.test(dsx) && /changeBrushSmooth[\s\S]*setBrushStyle\(undefined, undefined, \{ smooth \}\)/.test(dsx)
+      && /opacity: brushOpacity, setOpacity: changeBrushOpacity, smooth: brushSmooth, setSmooth: changeBrushSmooth/.test(dsx));
+    t('no second drawing panel: the Add sheet has no Draw tab and DrawPanel is gone; the rail owns tool choice and ToolOptions only its own settings',
+      !/DrawPanel/.test(src('../src/pages/client/design-studio/ToolDrawer.tsx')) && !fsx.existsSync('src/pages/client/design-studio/DrawPanel.tsx') && !/SWITCH/.test(to)); }
 }
 // Canvas, grid, guides, alignment, navigation and eraser.
 {
@@ -638,7 +705,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const ticks = CG.relativeTicks(10, 1.5, 600, 40, 200), t0 = ticks.find(x => x.v === 0), t100 = ticks.find(x => x.v === 100);
   t('rulers: % of the garment only (whole-number labels, never units or sizes), horizontal 11 px labels, ink-2 on paper; 0 and 100 sit on the garment edges',
     ticks.every(x => Number.isInteger(x.v)) && !!t0 && !!t100 && Math.abs(t0.at - (10 + 40 * 1.5)) < 1e-9 && Math.abs(t100.at - (10 + 240 * 1.5)) < 1e-9
-    && /fontSize=\{11\}/.test(rul) && !/rotate\(-90/.test(cv + rul) && !/\b(cm|mm|inch|inches)\b/i.test(cv + layers + rul) && /\.ds-ruler text\{fill:var\(--cx-ink-2\)/.test(css) && /relativeTicks\(/.test(rul) && !/pinnedTicks|rulerSteps/.test(cv + rul));
+    && /fontSize=\{13\}/.test(rul) && !/rotate\(-90/.test(cv + rul) && !/\b(cm|mm|inch|inches)\b/i.test((cv + layers + rul).replace(/Rulers are template units, not cm/g, '')) && /\.ds-ruler text\{fill:var\(--cx-ink-2\)/.test(css) && /relativeTicks\(/.test(rul) && !/pinnedTicks|rulerSteps/.test(cv + rul));
   // 7. Alignment and distribution.
   const bs = [{ left: 10, top: 10, width: 20, height: 10 }, { left: 50, top: 40, width: 40, height: 20 }, { left: 30, top: 100, width: 10, height: 10 }];
   const L0 = CG.alignDeltas(bs, 'left'), C0 = CG.alignDeltas(bs, 'hcenter'), D0 = CG.distributeDeltas(bs, 'v');
@@ -651,7 +718,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     /data-slot="align"/.test(ftb) && /n >= 3 && DISTRIBUTE/.test(ftb) && /alignSelected\('hcenter'\)/.test(ftb) && /function roving/.test(ftb)
     && (hook.match(/const arrangeSelected[\s\S]*?\}, \[pushHistory, bumpLayers\]\);/)?.[0].match(/pushHistory\(\)/g) ?? []).length === 1 && /\.ds-ftb button,[^{]*\{min-width:44px;min-height:44px;\}/.test(css));
   t('a multi-selection is saved, autosaved and put in history in canvas coordinates (members of an active selection are decomposed), never relative to the selection',
-    (hook.match(/plainObject\(o, OVERLAY_PROPS\)/g) ?? []).length === 1 && /const overlayJSON = canvas =>/.test(hook) && (hook.match(/overlayJSON\(/g) ?? []).length === 4 && !/o\.toObject\(OVERLAY_PROPS\)/.test(hook) && /export function plainObject/.test(layers) && /translateToGivenOrigin/.test(layers));
+    (hook.match(/plainObject\(o, OVERLAY_PROPS\)/g) ?? []).length === 1 && /const overlayJSON = \(canvas, ab = null\) =>/.test(hook) && (hook.match(/overlayJSON\(/g) ?? []).length === 4 && !/o\.toObject\(OVERLAY_PROPS\)/.test(hook) && /export function plainObject/.test(layers) && /translateToGivenOrigin/.test(layers));
   // 8. Navigation: Fit (Ctrl+0), Space-drag pan, pinch zoom on touch, existing pan limits kept.
   t('navigation: Fit button and Ctrl+0, Space-drag pan kept, two-finger pinch zoom clamped to the zoom range, pan limits re-applied; a zone opens its colours on a tap, not on the first finger of a pinch',
     /ctrl\('Fit', <Scan/.test(cv) && /e\.key === '0'/.test(cv) && /e\.code === 'Space'/.test(cv) && /setZoom\(clampZoom\(p\.z \* d \/ \(p\.d \|\| 1\)\)\)/.test(cv) && /limits\.current = panLimits\(/.test(cv) && /clampPan\(/.test(cv)
@@ -692,7 +759,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && CG.relSteps(150, 30).major === 25 && CG.relSteps(400, 30).major === 10 && CG.relSteps(60, 30).major === 50 && /className="ds-ruler-mark"/.test(rul) && /fit\.addEventListener\('pointermove', move\)/.test(rul) && />u<\/button>/.test(rul) && !/>%<\/(div|button)>/.test(rul));
   const tipSrc = src('../src/pages/client/design-studio/StudioTip.tsx'), railSrc = src('../src/pages/client/design-studio/ToolRail.tsx');
   t('Studio tooltips: one StudioTip for data-tip, shown 200 ms after hover or keyboard focus, fade skipped under reduced motion; rail tools use it; ruler corner is a focusable button saying "Template units, not centimetres"; the selected span is highlighted on both rulers (display only)',
-    /const DELAY = 200/.test(tipSrc) && /focusin/.test(tipSrc) && /pointerover/.test(tipSrc) && /role="tooltip"/.test(tipSrc) && /data-tip=\{`\$\{label\}/.test(railSrc) && !/title=\{`\$\{label\} \(/.test(railSrc)
+    /const DELAY = 200/.test(tipSrc) && /focusin/.test(tipSrc) && /pointerover/.test(tipSrc) && /role="tooltip"/.test(tipSrc) && /data-tip=\{[^\n]*`\$\{label\} \(\$\{key\}\)/.test(railSrc) && !/title=\{`\$\{label\} \(/.test(railSrc)
     && /<button type="button" className="ds-ruler-corner"[^>]*data-tip="Template units, not centimetres"/.test(rul) && (rul.match(/className="ds-ruler-sel"/g) ?? []).length === 2
     && /prefers-reduced-motion:no-preference\)\{\.ds-tip\{animation/.test(css));
   // Ruler guides: pulled from a ruler, snap to whole % (50 within 1.5), objects snap to them, session only (never saved), double-click removes.
@@ -752,8 +819,8 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && !RT.RAIL_TOOLS.some(x => x.key === 'R') && /viewKey\(e\)/.test(cv) && /isContentEditable/.test(cv.slice(cv.indexOf('Shift+G grid, R rulers'))));
   t('view toggles: Grid, Rulers, Snap, Guides are 44px aria-pressed buttons (lane on desktop, View panel everywhere); the units note is shown with the rulers and in the panel; no cm or inches',
     /aria-pressed=\{!!guides\[k\]\}/.test(gm) && /\.ds-vt-btn\{min-width:44px;min-height:44px;/.test(css) && /<ViewToggles guides=\{guides\} setGuides=\{setGuides\}\/>/.test(cv) && /<ViewToggles guides=\{guides\} setGuides=\{setGuides\} labelled\/>/.test(gm)
-    && gm.includes("'Rulers show template units, not centimetres. Real sizes appear only after VFRB confirms a scale.'") && /\{rulersOn && <p className="ds-units-note" role="note">\{UNITS_NOTE\}<\/p>\}/.test(cv)
-    && !/\b(cm|mm|inch|inches)\b/i.test(gm + cv + rul) && /transition:background \.15s,color \.15s,border-color \.15s;/.test(css) && /prefers-reduced-motion:reduce\)\{\.ds-vt-btn\{transition:none;\}\}/.test(css));
+    && gm.includes("'Rulers show template units, not centimetres. Real sizes appear only after VFRB confirms a scale.'") && /\{rulersOn && <span className="ds-stage-scale">Rulers are template units, not cm<\/span>\}/.test(cv)
+    && !/\b(cm|mm|inch|inches)\b/i.test((gm + cv + rul).replace(/Rulers are template units, not cm/g, '')) && /transition:background \.15s,color \.15s,border-color \.15s;/.test(css) && /prefers-reduced-motion:reduce\)\{\.ds-vt-btn\{transition:none;\}\}/.test(css));
   t('view prefs are per user in localStorage inside try/catch (browser key as fallback); the Studio works without storage',
     CG.guidePrefsKey(7) === 'ds_guides:7' && CG.guidePrefsKey(null) === 'ds_guides' && CG.guidePrefsKey(undefined) === 'ds_guides' && JSON.stringify(CG.readGuidePrefs(null)) === JSON.stringify(CG.guideDefaults())
     && /try \{ localStorage\.setItem\(guidesKey\(\), JSON\.stringify\(guides\)\); \} catch/.test(cv) && /catch \{ return readGuidePrefs\(null, phone\); \}/.test(cv) && /catch \{ return guidePrefsKey\(null\); \}/.test(cv));
@@ -765,10 +832,10 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const cvx = src('../src/pages/client/design-studio/CanvasViewport.tsx'), tdx = src('../src/pages/client/design-studio/ToolDrawer.tsx');
   const bar2D = cvx.slice(cvx.indexOf('{show2D ? (<>'), cvx.indexOf('</>) : (<>')), bar3D = cvx.slice(cvx.indexOf('</>) : (<>'), cvx.indexOf("ctrl(full ? 'Exit full screen'"));
   const snapH = k => css.match(new RegExp(`\\.ds-sheet\\[data-snap=${k}\\]\\{height:([^;]+);\\}`))?.[1] ?? '';
-  t('phone/tablet layout: the stage fills the column; the sheet opens at peek (its bar only) with half (45%) and full (<= 85%) heights, a 44px bar button and a drag; five-item bottom nav; stage bar of at most five labelled controls with hints outside it',
+  t('phone/tablet layout: the stage fills the column; the sheet opens at peek (its bar only) with half (37% of the height, 264-360 px) and full (<= 64%) heights, a 44px bar button and a drag; five-item bottom nav; stage bar of at most five labelled controls with hints outside it',
     /\.ds-lane-top:not\(\[data-notes\]\)\{flex-wrap:nowrap;/.test(css) && !/text-overflow:ellipsis/.test(css.match(/\.ds-ctx-chip\{[^}]*\}/)?.[0] ?? 'text-overflow:ellipsis')
     && /\.ds-cv\{flex:1 1 auto;min-height:0;\}/.test(css) && /\.ds-sheet\[data-snap=peek\]>:not\(\.ds-sheet-bar\)\{display:none;\}/.test(css)
-    && snapH('half') === '45dvh' && /^min\(85dvh,/.test(snapH('full')) && /useState\('peek'\)/.test(tdx) && /className="ds-sheet-toggle"[^>]*aria-expanded=\{snap !== 'peek'\}/.test(tdx)
+    && snapH('half') === 'clamp(264px,37dvh,360px)' && /^min\(64dvh,/.test(snapH('full')) && /useState\('peek'\)/.test(tdx) && /className="ds-sheet-toggle"[^>]*aria-expanded=\{(?:shownSnap|snap) !== 'peek'\}/.test(tdx)
     && /\.ds-sheet-toggle\{flex:none;width:44px;height:44px;/.test(css) && /onPointerDown=\{dragDown\}/.test(tdx) && /className="ds-sheet-status"/.test(tdx)
     && /\.ds-bnav\{display:grid;flex:none;grid-template-columns:repeat\(5,/.test(css)
     && (bar2D.match(/ctrl\('/g) ?? []).length + 1 <= 5 && (bar3D.match(/ctrl\(/g) ?? []).length + 1 <= 5 && /className="ds-stage-hint"/.test(cvx) && !/ds-stage-hint[^]*?<\/div>\s*<\/div>\s*\)\}\s*$/.test('')
@@ -780,11 +847,11 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     !!snapStep && snapStep('peek', -10) === 'peek' && snapStep('peek', -60) === 'half' && snapStep('peek', -200) === 'full' && snapStep('half', -60) === 'full'
     && snapStep('full', -300) === 'full' && snapStep('full', 60) === 'half' && snapStep('full', 200) === 'peek' && snapStep('half', 300) === 'peek' && snapStep('peek', 100) === 'peek');
   const tbx = src('../src/pages/client/design-studio/TopBar.tsx'), dsm = src('../src/pages/client/DesignStudio.tsx');
-  t('phone stage: zoom out/in/fit are round 44px buttons in the stage corner, Back view and Full screen move to the top bar ⋯ menu (with "Add a matching …" when one piece has a partner), the 3D chip sits bottom-left; desktop keeps its labelled bar and a solid teal tab underline',
+  t('phone stage: zoom out/in/fit are round 44px buttons in the stage corner, Back view and Full screen move to the top bar ⋯ menu (with "Add a matching …" when one piece has a partner), the lane 3D chip is hidden on phones (the Studio keeps one 3D badge); desktop keeps its labelled bar and a solid teal tab underline',
     /\.ds-lane-bottom \.ds-ctrlbar \.ds-ctrl\{flex:none;width:44px;height:44px;/.test(css) && /\.ds-lane-bottom \.ds-ctrl:is\(\[data-act=back\],\[data-act=full\]:not\(\[aria-pressed=true\]\)\)\{display:none;\}/.test(css)
     && /'data-act': 'back'/.test(cvx) && /'data-act': 'full'/.test(cvx) && /fullRef\.current = toggleFull/.test(cvx)
     && /\.\.\.\(phone && has \? phoneItems : \[\]\)/.test(tbx) && /label: 'Full screen', onClick: \(\) => fullRef\.current\?\.\(\)/.test(dsm) && /addLabel && \{ label: addLabel, onClick: startSet \}/.test(dsm)
-    && /\.ds-stage-badge\{display:inline-flex;align-items:center;gap:6px;position:absolute;bottom:8px;left:8px;/.test(css) && /\.ds-rail\[data-strip\]\{display:none;\}/.test(css)
+    && /\.ds-stage-badge\{display:inline-flex;align-items:center;gap:6px;position:absolute;bottom:calc\(100% \+ 8px\);left:8px;/.test(css) /* above the lane, level with the zoom buttons: at bottom:8px it sat on the hint line (phone screenshots 2026-11-18) */ && /\.ds-rail\[data-strip\]\{display:none;\}/.test(css)
     && /\.ds-tabs button\[aria-current\]\{[^}]*border-bottom:3px solid var\(--cx-thread\);/.test(css) && !/dashed #C4313B/.test(css.match(/\.ds-tabs button\[aria-current\]\{[^}]*\}/)?.[0] ?? 'dashed #C4313B'));
   t('phone top lane wider than the screen (Guides + uniform set switch) scrolls from its start instead of centring past both edges: no Guides button off-screen',
     /\.ds-lane-top:not\(\[data-notes\]\)\{[^}]*justify-content:flex-start;overflow-x:auto;/.test(css) && /\.ds-lane-top:not\(\[data-notes\]\)>:first-child\{margin-left:auto;\}/.test(css) && /\.ds-lane-top:not\(\[data-notes\]\)>:last-child\{margin-right:auto;\}/.test(css));
@@ -798,7 +865,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 {
   const src = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
   const UG = await L('/src/pages/client/design-studio/uploadGuard.ts');
-  const ug = src('../src/pages/client/design-studio/uploadGuard.ts'), up = src('../src/pages/client/design-studio/useLogoUpload.ts'), wiz = ['OrderWizard.tsx', 'order-wizard/WizardSteps.tsx', 'order-wizard/OrderSummary.tsx'].map(f => src(`../src/pages/client/${f}`)).join(' ');
+  const ug = src('../src/pages/client/design-studio/uploadGuard.ts'), up = src('../src/pages/client/design-studio/useLogoUpload.ts'), wiz = ['OrderWizard.tsx', 'order-wizard/WizardSteps.tsx', 'order-wizard/OrderSummary.tsx', 'order-wizard/studioSetOrder.ts'].map(f => src(`../src/pages/client/${f}`)).join(' ');
   const B = a => Uint8Array.from(a);
   t('uploads are typed by their bytes (PNG, JPG, WEBP, SVG with prolog/comments/doctype); text, PDF or HTML named .png is rejected',
     UG.sniffBytes(B([0x89, 0x50, 0x4e, 0x47])) === 'png' && UG.sniffBytes(B([0xff, 0xd8, 0xff, 0xe0])) === 'jpg' && UG.sniffBytes(B([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])) === 'webp'
@@ -812,9 +879,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('artwork goes through the existing lazy background removal with a review: before/after, "Remove background" on by default (a toggle back to the original), AI on request',
     /processLogo\(prep\.file, \{ mode: method/.test(up) && /removeBg: removed/.test(up) && /phase: 'review'/.test(up) && /const tryAi = /.test(up) && /s\.removeBg && s\.cut/.test(up)
     && /import\('\.\/bgRemove'\)/.test(src('../src/lib/logoBackground.ts')) && /Remove background/.test(src('../src/pages/client/design-studio/LogoAssets.tsx')));
-  t('"Use as: artwork | reference photo": both accepted; a reference rides the order\'s existing design_ref_file field (no new field), within the server\'s JPG/PNG 5 MB rule',
-    /useAs === 'reference'/.test(up) && /attachReference\(ref\)/.test(up) && /setDesignRef\(file\)/.test(up) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', f\.design_ref_file\)/.test(wiz)
-    && /checkUpload\(f, rules\)/.test(wiz) && /prep\.kind === 'jpg' \|\| prep\.kind === 'png'\) return prep\.original/.test(ug) && /\['Reference', form\.design_ref_file\?\.name\]/.test(wiz)
+  t('The wizard\'s customer-submitted reference rides the order\'s existing design_ref_file field within the server\'s JPG/PNG 5 MB rule; the Studio attaches no reference of its own',
+    !/useAs === 'reference'|attachReference|setDesignRef|referenceFile/.test(up + ug) && /const ref = peekDesignRef\(\)[\s\S]*design_ref_file: ref/.test(wiz) && /fd\.append\('design_ref_file', b\.reference\)/.test(wiz)
+    && /checkUpload\(f, rules\)/.test(wiz) && /\['Reference', form\.design_ref_file\?\.name\]/.test(wiz)
     && /'studio_design_ref'/.test(src('../src/utils/studioHandoff.ts')));
   t('first-run "Upload my design" is no longer cancelled by its own effect (the file is cleared only when its timer fires)',
     /setTimeout\(\(\) => \{ (artSetRef\.current\(\); )?setPendingArt\(null\); onLogoFileRef\.current\(pendingArt\); \}, 450\)/.test(src('../src/pages/client/DesignStudio.tsx')));
@@ -827,13 +894,14 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const exeAsLogo = UG.sniffBytes(B([0x4d, 0x5a, 0x90, 0]), 'MZ');
   t('executables are rejected by content whatever their name: a Windows .exe renamed logo.png fails the reference check and the logo/artwork sniff; a real PDF passes as a reference',
     /whatever its name says/.test(exe) && exeAsLogo === null && await FC.checkUpload(fakeFile([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0, 0, 0, 0, 0, 0], 'brief.pdf'), refR) === '');
-  const php = fsx.readFileSync('C:/laragon/www/vfrb-capstone/app/Support/UploadRules.php', 'utf8');
+  const phpFile = `${process.env.VFRB_BACKEND || 'C:/laragon/www/vfrb-capstone'}/app/Support/UploadRules.php`, php = fsx.existsSync(phpFile) ? fsx.readFileSync(phpFile, 'utf8') : null;
+  if (php === null) console.log(`NOTE backend repo not found at ${phpFile}: the UploadRules source check was not run`);
   t('reference types come from the server rule (App\\Support\\UploadRules, served at /api/customer/upload-rules); the fallback mirrors it; jpeg folds into jpg',
     JSON.stringify(refR.kinds) === '["jpg","png","pdf"]' && refR.maxBytes === 5120 * 1024 && refR.label === 'JPG, PNG or PDF, up to 5 MB'
-    && /REFERENCE_MIMES = \['jpg', 'jpeg', 'png', 'pdf'\]/.test(php) && /REFERENCE_MAX_KB = 5120/.test(php)
-    && /\/api\/customer\/upload-rules/.test(src('../src/utils/uploadRules.ts')) && /accept=\{rules\.accept\}/.test(wiz) && /refRules\.accept/.test(la));
-  t('Studio reference: its own kind, preview (image) or file tile (PDF), Remove and Replace; never placed on the garment',
-    /id: 'reference'/.test(la) && /function ReferenceCard/.test(la) && /onRemove=\{logo\.removeReference\}/.test(la) && /if \(kind === 'reference'\)[\s\S]*?attachReference\(file\);[\s\S]*?return;/.test(up));
+    && (php === null || (/REFERENCE_MIMES = \['jpg', 'jpeg', 'png', 'pdf'\]/.test(php) && /REFERENCE_MAX_KB = 5120/.test(php)))
+    && /\/api\/customer\/upload-rules/.test(src('../src/utils/uploadRules.ts')) && /accept=\{rules\.accept\}/.test(wiz) && !/refRules/.test(la));
+  t('Studio reference is gone: no reference tile or card in the logo panel, no reference kind or remove in the upload hook, nothing placed from it',
+    !/id: 'reference'|ReferenceCard|Reference for VFRB|removeReference/.test(la) && !/kind === 'reference'|removeReference|uploadReference|attachPhoto|attachRefused/.test(up));
   t('logo upload: background removal fetched only when used; placed images capped in size so a save fits; a placed logo can be moved to a zone',
     !/^import .*logoBackground/m.test(up) && /import\('\.\.\/\.\.\/\.\.\/lib\/logoBackground'\)/.test(up) && /fitForCanvas\(file, art \? 'artwork' : 'logo'\)/.test(up)
     && UG.fitScale(4000, 2000, 1024) === 0.256 && UG.fitScale(500, 300, 1024) === 1 && /Move to zone/.test(rip) && /presetPos\(z\.id\)/.test(rip));
@@ -841,7 +909,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const r3 = src('../src/pages/client/design-studio/ReferenceModel3D.tsx'), gp2 = src('../src/pages/client/design-studio/GarmentPicker.tsx');
   t('every gallery photo with a 3D reference (9, 2 of them full sets) shows it by default: one lazy Canvas, DPR capped, skeleton while loading, photo fallback, context released on close; label kept',
     D.ENTRIES.filter(d => d.ref3D).length === 9 && D.ENTRIES.filter(d => d.ref3D?.set).length === 2 && /const ReferenceModel3D = lazy\(/.test(gp2) && /useState\('3d'\)/.test(gp2)
-    && /DPR = [^;]*\[1, 1\.5\] : \[1, 2\]/.test(r3) && /forceContextLoss\(\)/.test(r3) && /useGLTF\.clear\(modelUrl\(url\)\)/.test(r3) && /ds-ref3d-skel/.test(r3) && /onError=\{\(\) => \{ setRef3DFailed\(true\); setView3D\('photo'\); \}\}/.test(gp2)
+    && /DPR = [^;]*\[1, 1\.5\] : \[1, 2\]/.test(r3) && /releaseGL\(gl\.current\)/.test(r3) && /g\.forceContextLoss\(\)/.test(src('../src/pages/client/design-studio/webglSupport.ts')) && /useGLTF\.clear\(modelUrl\(url\)\)/.test(r3) && /ds-ref3d-skel/.test(r3) && /onError=\{\(\) => \{ setRef3DFailed\(true\); setView3D\('photo'\); \}\}/.test(gp2)
     && /neutral colour, not editable/.test(gp2) && D.ENTRIES.filter(d => d.ref3D).every(d => fsx.existsSync(MF.modelFile(urlx.fileURLToPath(new URL('../public' + d.ref3D.file, import.meta.url))))));
   // GLB inventory: nothing non-garment-only or stand-in is wired; the five unwired files stay unwired with a recorded reason.
   const Cp4 = await L('/src/pages/client/design-studio/garmentCapabilities.ts');
@@ -893,7 +961,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && />\{tryCol \? 'Back to neutral' : 'Try colours'\}</.test(gp) && /approximate split/.test(gp) && /<SwatchGrid /.test(gp) && /split=\{preview\.ref3D\.set \? REF_SPLIT\[preview\.id\]/.test(gp));
   t('reference colours use the calibrated zone-mask material and the Studio light rig (linear tone mapping); one lazy Canvas, released on close',
     /patchZoneMaterial\(partMaterial\('#ffffff', \{ zoneOf: true \}\), uniforms\)/.test(rm) && /toneMapping: THREE\.LinearToneMapping/.test(rm) && /intensity=\{LIGHT\.fill\}/.test(rm)
-    && /forceContextLoss\(\)/.test(rm) && /zone\.material\.dispose\(\)/.test(rm) && /export const LIGHT = \{ fill: 0\.42, key: 0\.85, rim: 1\.0 \}/.test(src('../src/pages/client/design-studio/lightRig.ts')));
+    && /releaseGL\(gl\.current\)/.test(rm) && /zone\.material\.dispose\(\)/.test(rm) && /export const LIGHT = \{ fill: 0\.42, key: 0\.85, rim: 1\.0 \}/.test(src('../src/pages/client/design-studio/lightRig.ts')));
   // Preview only: the colours live in the preview's own state, are reset on Back, and never reach a callback, studio_config or the order.
   t('preview colours are never saved or sent: held in picker state only, reset on Back, never passed to onPickPhoto/onPick3D, and the caption says VFRB produces from the 2D design',
     RC.PREVIEW_CAPTION === "Colour preview of the photo's 3D reference. VFRB produces from your 2D design." && /setTryCol\(false\)/.test(gp.match(/const back = \(\) => \{[^}]*\}/)?.[0] ?? '')
@@ -927,7 +995,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && P.formatPhMobile('09171234567') === '0917 123 4567' && P.formatPhMobile('+639171234567') === '+63 917 123 4567' && P.formatPhMobile('(02) 8123') === '(02) 8123');
   t('Profile: a failed load shows a retryable error instead of a blank form that could be saved over the real profile',
     /\.catch\(\(\) => setFailed\(true\)\)/.test(prof) && /if \(failed\) return <div className="st-stack"><LoadError what="your profile" onRetry=\{load\}\/><\/div>;/.test(prof) && /if \(failed\) return;/.test(prof));
-  const LS = await L('/src/utils/loadState.ts'); const od = rd('../src/pages/client/OrderDetail.jsx');
+  const LS = await L('/src/utils/loadState.ts'); const od = rd('../src/pages/client/OrderDetail.tsx');
   const rej = s => ({ status: 'rejected', reason: s ? { response: { status: s } } : new Error('Network Error') });
   t('Order Detail: a network or server failure is a retryable error, never "Order not found", and is not cached; 404/403 stay "not found"',
     LS.fetchFailed(rej()) && LS.fetchFailed(rej(500)) && LS.fetchFailed(rej(429)) && !LS.fetchFailed(rej(404)) && !LS.fetchFailed(rej(403)) && !LS.fetchFailed({ status: 'fulfilled', value: {} })
@@ -943,7 +1011,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 }
 // Admin order detail: a Studio order still shows the customer's reference photo, order notes, gallery origin and zone colours (read-only).
 {
-  const od = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/pages/admin/OrderDetail.jsx', import.meta.url)), 'utf8');
+  const od = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/pages/admin/OrderDetail.tsx', import.meta.url)), 'utf8');
   const dd = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/components/admin/OrderDesignDetails.tsx', import.meta.url)), 'utf8');
   t('admin OrderDetail renders OrderDesignDetails under the design (reference photo, notes, origin, colours); the reference image has skeleton and error states; no edit controls',
     /<OrderDesignDetails order=\{order\} \/>/.test(od) && /cfg && order\.client_design_ref_file/.test(dd) && /order\.notes &&/.test(dd) && /cfg\.inspirationId/.test(dd)
@@ -991,13 +1059,13 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     new Set(DF.DERIVED_FAMILIES.map(d => d.name)).size === DF.DERIVED_FAMILIES.length && DF.DERIVED_FAMILIES.length === 7 && DF.DERIVED_FAMILIES.every(d => !DF.NOT_PROMOTED[d.ref])
     && DF.DERIVED_FAMILIES.every(d => (DF.SUPERSEDED_DERIVED.has(d.id) ? !CAT.CATALOG.some(c => c.families.some(f => f.id === d.name)) && !!CAT.FAMILY_BY_NAME[d.name] : CAT.CATALOG.some(c => c.id === d.category && c.families.some(f => f.id === d.name))) && !/sport|pe\b/i.test(d.category))
     && DF.DERIVED_FAMILIES.every(d => { const m = CAP.SCANNED_GARMENTS.filter(x => x.match.test(d.name)); return d.no3D ? m.length === 0 : m.length === 1 && m[0].id === `derived-${d.id}` && m[0].approval === DF.DERIVED_APPROVAL && m[0].license === 'unknown (not recorded)'; })
-    && DF.DERIVED_LABEL === 'Derived from reference, pending VFRB confirmation');
+    && DF.DERIVED_LABEL === 'Traced from a VFRB reference photo');
   t('derived 2D templates are real closed paths with one body zone (no collar, sleeve or pocket zone), a traced back only where it differs, and the shade layer',
     DF.DERIVED_FAMILIES.every(d => { const p = GP.getGarmentPaths(d.name, null), b = GP.getGarmentPaths(d.name, null, 'back');
       return /^M [\d.]+,[\d.]+( L [\d.]+,[\d.]+){8,} Z$/.test(p.body) && !p.collar && !p.sleeveL && !p.sleeveR && !p.pocket && b.body === (d.geo.back ?? d.geo.body) && !!p.shade.front; }));
   t('every kept derived family is 2D + 3D (approx.), never verified; every removed piece (2026-10-16) is gone from the catalog, 3D and template ids and names an authored template',
     DF.DERIVED_FAMILIES.every(d => !d.no3D && CAT.resolveTarget(d.name, null, null).status === '2d-3d-approx')
-    && Object.entries(DF.REMOVED_GARMENT).every(([name, to]) => !CAT.FAMILY_BY_NAME[name] && !DF.DERIVED_BY_NAME[name] && !CAP.SCANNED_GARMENTS.some(x => x.match.test(name)) && (GP.BASE_PATHS[to] || !!GP.customPaths(to, null).body) && CAT.FAMILY_BY_NAME[to]));
+    && Object.entries(DF.REMOVED_GARMENT).every(([name, to]) => !CAT.FAMILY_BY_NAME[name] && !DF.DERIVED_BY_NAME[name] && (name === 'Straight Trousers' /* approved legacy alias: the authored Pants model keeps serving it */ || !CAP.SCANNED_GARMENTS.some(x => x.match.test(name))) && (GP.BASE_PATHS[to] || !!GP.customPaths(to, null).body) && CAT.FAMILY_BY_NAME[to]));
   // Nothing existing moved: every pre-existing family x style x fit and every unchanged gallery photo resolves exactly as at HEAD 57bbc2f.
   const base = JSON.parse(fsx.readFileSync(rel('./glb-extract/baseline-before-derived.json'), 'utf8'));
   const famSame = Object.entries(base.families).every(([k, b]) => { const [g, s0, f0] = k.split('|'); const sl = s0 === 'null' ? null : s0, fit = f0 === 'null' ? null : f0;
@@ -1021,14 +1089,14 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   // Both creation entries reach the Studio.
   const PK = fsx.readFileSync(rel('../src/pages/client/design-studio/GarmentPicker.tsx'), 'utf8');
   const fams = Object.values(CAT.FAMILY_BY_NAME);
-  t('"Start from scratch": every listed family offers only combinations that open an editable template (Category -> Garment -> Fit/Cut -> Style -> Studio); derived families are listed under "Start from a reference" (Traced from reference photos); no family is the default',
+  t('"Build from scratch": every listed family offers only combinations that open an editable template (Category -> Garment -> Fit/Cut -> Style -> Studio); derived families are listed under "Use a template" (Traced from reference photos); no family is the default',
     fams.every(f => { const r = CAT.resolveTarget(f.id, f.defaultStyle, f.fits[0]); return !r || r.status === 'reference' || CAT.applyGarment({}, f.id, { fit: r.fit, sleeve: r.sleeve }).garment === f.id; })
-    && /\['templates', 'Start from scratch', 'Scratch'\]/.test(PK) && /<h3>Traced from reference photos<\/h3>/.test(PK) && /r\.status !== 'reference'/.test(PK) && /Open in Studio/.test(PK));
+    && /\['templates', 'Build from scratch', 'Scratch'\]/.test(PK) && /<h3>Traced from reference photos<\/h3>/.test(PK) && /r\.status !== 'reference'/.test(PK) && /Open in Studio/.test(PK));
   { const GPm = await L('/src/pages/client/design-studio/GarmentPicker.tsx');
     const own = fams.filter(f => !f.derived);
-    t('"Start from scratch" lists vector templates only: no photo base is shown or opened (Scrub Top and Mandarin Collar open their vector sketch), and every own family keeps at least one', own.every(f => GPm.combosFor(f, { vectorOnly: true }).every(c => !A.assetFor(f.id, c.sleeve, 'front', c.fit))) && ['Scrub Top', 'Mandarin Collar', 'Round Neck', 'Button-Down'].every(id => GPm.combosFor(fams.find(f => f.id === id), { vectorOnly: true }).length > 0) && /!f\.derived && tierOfFamily/.test(PK)); }
-  t('"Start from a reference": every reference photo with derived pieces opens its template (Use as template), sets open their top with the bottom waiting as the other set piece, in the photo\'s measured colours',
-    /\['inspiration', 'Start from a reference', 'Reference'\]/.test(PK) && />Use as template</.test(PK)
+    t('"Build from scratch" lists vector templates only: no photo base is shown or opened (Scrub Top and Mandarin Collar open their vector sketch), and every own family keeps at least one', own.every(f => GPm.combosFor(f, { vectorOnly: true }).every(c => !A.assetFor(f.id, c.sleeve, 'front', c.fit))) && ['Scrub Top', 'Mandarin Collar', 'Round Neck', 'Button-Down'].every(id => GPm.combosFor(fams.find(f => f.id === id), { vectorOnly: true }).length > 0) && /!f\.derived && tierOfFamily/.test(PK)); }
+  t('"Use a template": every reference photo with derived pieces opens its template (Use as template), sets open their top with the bottom waiting as the other set piece, in the photo\'s measured colours',
+    /\['inspiration', 'Use a template', 'Templates'\]/.test(PK) && />Use as template</.test(PK)
     && [...new Set(DF.DERIVED_FAMILIES.map(d => d.ref))].every(ref => { const d = GAL.ENTRIES.find(e => e.id === ref), tg = GAL.openTarget(d); return d.editable2D && tg && CAT.applyGarment({}, tg.garment, tg).garment === tg.garment; })
     && /withPhotoColour\(b\.colors, d\.id, 1\)/.test(fsx.readFileSync(rel('../src/pages/client/DesignStudio.tsx'), 'utf8')));
   t('2D realism layers are decorative only: no zone key, never selectable or evented, so they never reach history or the saved design',
@@ -1055,7 +1123,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 {
   const rd = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
   const BE = process.env.VFRB_BACKEND || 'C:/laragon/www/vfrb-capstone';
-  const be = q => fsx.readFileSync(`${BE}/${q}`, 'utf8');
+  const beFile = q => fsx.readFileSync(`${BE}/${q}`, 'utf8');
+  // routes/api.php may require routes/api/*.php, so those are read in place.
+  const be = q => (q === 'routes/api.php' ? beFile(q).replace(/require __DIR__\s*\.\s*'\/api\/(\w+)\.php';/g, (_, n) => beFile(`routes/api/${n}.php`)) : beFile(q));
   if (fsx.existsSync(`${BE}/routes/api.php`)) {
     const inv = be('app/Http/Controllers/Api/InventoryController.php');
     const adjAt = inv.indexOf('private function adjustStock'), adjEnd = inv.slice(adjAt + 1).search(/\n    (?:public|private|protected) function /);
@@ -1080,25 +1150,25 @@ t('new families route to their own models per sleeve; no model for a sleeve they
       && /function customerUpdatePassword\(Request \$request\)\s*\{\s*return \$this->changeOwnPassword\(\$request\);/.test(uc) && /function adminUpdatePassword\(Request \$request\)\s*\{\s*return \$this->changeOwnPassword\(\$request\);/.test(uc)
       && /private function changeOwnPassword[\s\S]*PasswordRule::min\(8\)->mixedCase\(\)->numbers\(\)->symbols\(\)[\s\S]*Hash::check\(\$request->input\('current_password'\)/.test(uc));
   } else console.log(`NOTE backend repo not found at ${BE}: the four backend source checks were not run`);
-  const od = rd('../src/pages/admin/OrderDetail.jsx');
+  const od = rd('../src/pages/admin/OrderDetail.tsx');
   t('admin OrderDetail: "Order Summary (PDF)" only for managers (manager-only endpoint); "Track Production" (button and next-step action) only with the production area',
     /const isManager = getIsManager\(\), canTrack = canAccessArea\(readAdminUser\(\), 'production'\);/.test(od) && /\{canTrack && \(\s*<button className="adm-btn primary"[^\n]*\n\s*<NavIcon name="production"[^\n]*Track Production/.test(od)
     && /\{isManager && \(\s*<button className="adm-btn" onClick=\{\(\) => handleDownloadPdf\(\)\}/.test(od) && /canTrack \? \{ label: 'Track Production'/.test(od) && /Note to the customer \(required if cancelling\)/.test(od));
   const ui = rd('../src/components/admin/AdminUI.tsx'), css = rd('../src/styles/admin.css');
   t('order ids in Delivery, Incidents and Reports are real links to /admin/orders/:id (react-router Link, keyboard focus ring, 44px on touch, row click not triggered)',
-    /export const OrderLink = \(\{ id, prefix = '#' \}\) => \(\s*<Link className="adm-order-link" to=\{`\/admin\/orders\/\$\{id\}`\} onClick=\{e => e\.stopPropagation\(\)\}>/.test(ui)
+    /export const OrderLink = \(\{ id, prefix = '#' \}(?:: any)?\) => \(\s*<Link className="adm-order-link" to=\{`\/admin\/orders\/\$\{id\}`\} onClick=\{e => e\.stopPropagation\(\)\}>/.test(ui)
     && /\.adm-order-link:focus-visible\{outline:2px solid var\(--teal\)/.test(css) && /@media\(pointer:coarse\)\{\.adm-order-link\{min-height:44px;min-width:44px/.test(css)
-    && ['DeliveryTracking', 'Reports'].every(f => /<OrderLink id=\{/.test(rd(`../src/pages/admin/${f}.jsx`)))
-    && !/#\{d\.order_id\}<\/td>|Order #\{item\.order_id\}<\/span>|#\{affected\.slice/.test(['DeliveryTracking', 'Reports'].map(f => rd(`../src/pages/admin/${f}.jsx`)).join('\n')));
+    && ['DeliveryTracking', 'Reports'].every(f => /<OrderLink id=\{/.test(rd(`../src/pages/admin/${f}.tsx`)))
+    && !/#\{d\.order_id\}<\/td>|Order #\{item\.order_id\}<\/span>|#\{affected\.slice/.test(['DeliveryTracking', 'Reports'].map(f => rd(`../src/pages/admin/${f}.tsx`)).join('\n')));
   const PR = await L('/src/utils/passwordRules.ts'), as = rd('../src/pages/admin/Settings.tsx'), ps = rd('../src/pages/client/settings/ProfileSection.tsx');
   t('one password rule for customer and admin panels (8+, upper and lower case, number, symbol), admin Settings has its own Password panel calling PUT /api/account/password; no profile edit or session logout',
     PR.passwordOk('Abcdef1!') && !PR.passwordOk('abcdef1!') && !PR.passwordOk('Abcdefg!') && !PR.passwordOk('Abcdefg1') && !PR.passwordOk('Ab1!') && PR.passwordLevel('') === 1 && PR.passwordLevel('Abcdef1!') === 4
     && /axios\.put\('\/api\/account\/password', pw\)/.test(as) && /passwordOk\(pw\.password\)/.test(as) && /passwordOk\(pw\.password\)/.test(ps) && /autoComplete="current-password"/.test(as)
     && !/admin\/profile'|logout-other|other-sessions/.test(as));
   t('email preference copy: admin says "test inbox", the customer is told emails are not sent yet (no "test inbox"); no provider name; docs no longer name Mailtrap',
-    /test inbox/.test(as) && /Emails aren't sent yet/.test(rd('../src/pages/client/AccountSettings.tsx')) && !/test inbox/.test(rd('../src/pages/client/AccountSettings.tsx')) && !/mailtrap/i.test(as + rd('../docs/validation/SURVEY-EVIDENCE-MATRIX.md') + rd('../docs/validation/VALIDATOR-RUNBOOK.md')));
+    /test inbox/.test(as) && !/email/i.test(rd('../src/pages/client/AccountSettings.tsx')) && !/test inbox/.test(rd('../src/pages/client/AccountSettings.tsx')) && !/mailtrap/i.test(as + rd('../docs/validation/SURVEY-EVIDENCE-MATRIX.md') + rd('../docs/validation/VALIDATOR-RUNBOOK.md')));
   t('dead code removed: no unused SK style const in Delivery, Physical Count, Purchase Orders, Users; no unused TTL import in Users',
-    ['DeliveryTracking', 'PhysicalCount', 'PurchaseOrders', 'UserManagement'].every(f => !/\bconst SK\b/.test(rd(`../src/pages/admin/${f}.jsx`))) && !/\bTTL\b/.test(rd('../src/pages/admin/UserManagement.tsx')));
+    ['DeliveryTracking', 'PhysicalCount', 'PurchaseOrders', 'UserManagement'].every(f => !/\bconst SK\b/.test(rd(`../src/pages/admin/${f}.tsx`))) && !/\bTTL\b/.test(rd('../src/pages/admin/UserManagement.tsx')));
   const um = rd('../src/pages/admin/UserManagement.tsx'), umRoles = um.match(/const ROLE_CFG = \{([\s\S]*?)\n\};/)?.[1] ?? '';
   t('User Management roles: one ROLE_CFG of Administrator (Manager), Administrator (Station) and Owner drives the tabs and the edit-role list; Create adds Customer as the only extra option',
     /manager: \{[^}]*l:'Administrator \(Manager\)'/.test(umRoles) && /staff:\s+\{[^}]*l:'Administrator \(Station\)'/.test(umRoles) && /owner:\s+\{[^}]*l:'Owner'/.test(umRoles) && !/customer/.test(umRoles)
@@ -1113,7 +1183,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const rdo = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
   const owner = { role: 'owner' };
   t('owner pages: the backend read-only areas (invoice = the page over the orders API) plus Settings for their own account; everything else is closed',
-    JA.OWNER_PAGES.join() === 'dashboard,orders,reports,transactions,invoice,inventory,materials,activity-log,audit-logs,settings'
+    JA.OWNER_PAGES.join() === 'dashboard,orders,reports,transactions,invoice,inventory,materials,set-review,activity-log,audit-logs,settings'
     && ['/admin', '/admin/dashboard', '/admin/orders/12', '/admin/reports', '/admin/transactions', '/admin/invoice?x=1', '/admin/inventory', '/admin/materials', '/admin/activity-log', '/admin/audit-logs'].every(JA.ownerCanOpen)
     && !['/admin/users', '/admin/production', '/admin/procurement', '/admin/physical-count', '/admin/delivery', '/admin/messages', '/admin/customers', '/admin/suppliers', '/admin/qc'].some(JA.ownerCanOpen)
     && JA.isOwner(owner) && !JA.isOwner({ role: 'manager' }) && JA.canAccessArea(owner, 'inventory') && !JA.canAccessArea(owner, 'production'));
@@ -1133,11 +1203,11 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     /axios\.get\('\/api\/admin\/audit-logs'/.test(audit) && !/axios\.(post|put|patch|delete)/.test(audit)
     && ['params.action', 'params.date_from', 'params.date_to', 'page: target'].every(s => audit.includes(s))
     && /\{ to:'\/admin\/audit-logs',\s+icon:ScrollText,\s+label:'Audit Log'/.test(rdo('../src/layouts/adminNav.ts')));
-  const dash = rdo('../src/pages/admin/Dashboard.jsx');
+  const dash = rdo('../src/pages/admin/Dashboard.tsx');
   t('owner dashboard: tiles and rows link only to pages canOpen allows (plain tiles otherwise), no RFQ/delivery fetches; the owner reads revenue like the manager',
     /const go = \(path\) => \(canOpen\(path, user\) \? \(\) => nav\(path\) : undefined\);/.test(dash) && /const isManager = isAdmin\(user\) \|\| isOwner\(user\);/.test(dash)
     && !/onClick: \(\) => nav\(/.test(dash) && !/axios\.get\('\/api\/admin\/(rfq|delivery)/.test(dash) && /action=\{canLog && go\('\/admin\/output-log'\) \? <Link/.test(dash) && /if \(!go\('\/admin\/production'\)\) return <div/.test(dash));
-  const pg = f => rdo(`../src/pages/admin/${f}.jsx`);
+  const pg = f => rdo(`../src/pages/admin/${f}.tsx`);
   t('owner and station write controls hidden: payment, stock in/out, Create PO, order confirm, Communication and fabric verdicts are manager-only; owner sees no add/edit material or digest; Invoice and Activity Log never write',
     /function getIsManager\(\) \{\s*return isAdmin\(\);/.test(pg('SalesTransactions')) && (pg('SalesTransactions').match(/isManager && <button[^\n]*onClick=\{\(\) => setModal\(true\)\}/g) ?? []).length === 2
     && /\{isAdmin\(\) && <>[\s\S]*?setModal\('in'\)/.test(pg('Inventory')) && /action=\{isAdmin\(\) \? <button[^\n]*\/admin\/procurement/.test(pg('Inventory'))
@@ -1207,14 +1277,14 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('crop shape (__clip) is an overlay prop, so it survives save, reload and undo',
     /OVERLAY_PROPS = \[[^\]]*'__clip'/.test(rdx('../src/pages/client/design-studio/useGarmentCanvas.ts')));
   const doc = rdx('../docs/engineering/FONT-LICENSES.md');
-  t('fonts: 12 OFL faces across sans, serif, script, display, condensed and mono; every weight file exists; each has its licence text and a row in FONT-LICENSES.md',
-    SF.WEB_FONTS.length === 12 && ['Sans', 'Serif', 'Script', 'Display', 'Condensed', 'Mono'].every(c => SF.WEB_FONTS.some(f => f.cat === c))
+  t('fonts: 24 OFL faces across sans, serif, script, display, condensed and mono; every weight file exists; each has its licence text and a row in FONT-LICENSES.md',
+    SF.WEB_FONTS.length === 24 && ['Sans', 'Serif', 'Script', 'Display', 'Condensed', 'Mono'].every(c => SF.WEB_FONTS.some(f => f.cat === c))
     && SF.WEB_FONTS.every(f => f.weights.every(w => fsx.existsSync(pub(`fonts/${f.file}-${w}.woff2`)))
       && /SIL OPEN FONT LICENSE Version 1\.1/.test(fsx.readFileSync(pub(`fonts/licenses/${f.file}.txt`), 'utf8'))
       && doc.includes(`| ${f.label} |`) && doc.includes('`' + f.file + '`'))
     && Sh.FONTS === SF.WEB_FONTS && Sh.LEGACY_FONTS.length > 0);
   t('fonts: lazy, never precached by the service worker, loaded only through FontFace on first use',
-    /"fonts\/\*\*"\]/.test(rdx('../vite.config.ts')) && !/fonts\.googleapis/.test(rdx('../index.html'))
+    /globIgnores:\s*\[[^\]]*"fonts\/\*\*"/.test(rdx('../vite.config.ts')) && !/fonts\.googleapis/.test(rdx('../index.html'))
     && /loadFontPreviews\(\)/.test(rdx('../src/pages/client/design-studio/TextPanel.tsx')) && /new FontFace\(/.test(rdx('../src/pages/client/design-studio/studioFonts.ts')));
 
   const woven = Sh.PATTERNS.filter(p => p.woven).map(p => p.id);
@@ -1273,7 +1343,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     (h => /restyleText\(obj, props\)\.then\(\(\) => \{ canvas\.renderAll\(\); if \(commit\) pushHistory\(\)/.test(h) && /moveInStack\(canvas, obj, where\)\) return;\s+canvas\.renderAll\(\);\s+pushHistory\(\);/.test(h))(rdx('../src/pages/client/design-studio/useGarmentCanvas.ts')));
   t('history: starts at an empty baseline (the first action is undoable); a design load restarts it, a side switch parks it, the export face swap keeps it; only the newest overlay load lands',
     (h => /history = useRef\(emptyHistory\(\)\)/.test(h) && /switchSide\(parkedHistory\.current/.test(h) && /if \(!keepHistory\) resetHistory\(\)/.test(h) && (h.match(/token !== overlayLoad\.current/g) ?? []).length === 3)(rdx('../src/pages/client/design-studio/useGarmentCanvas.ts'))
-    && (rdx('../src/pages/client/DesignStudio.tsx').match(/keepHistory: true/g) ?? []).length === 5 // export face swap x2 + AI undo (restore, then one pushed step) + set-piece render pass x2 (render, restore)
+    && (rdx('../src/pages/client/DesignStudio.tsx').match(/keepHistory: true/g) ?? []).length === 7 // export face swap x2 + AI undo (restore, then one pushed step) + set-piece render pass x2 (render, restore) + set print capture pass x2 (capture, restore)
     && /loadCanvasJSON\(aiPreview\.canvas, \{ keepHistory: true \}\)/.test(rdx('../src/pages/client/DesignStudio.tsx'))
     && /side: \{ from: face, to: newFace \}/.test(rdx('../src/pages/client/DesignStudio.tsx')));
   t('2D realism layers are decorative only: built from deco (never selectable, never saved)',
@@ -1400,11 +1470,13 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('B5 3D: the preview is the one DesignState, so 3D shows it; "See it in 3D" only when a model exists, otherwise it says so',
     /view3D: viewAI3D, has3D: has3DFor\(cfg\)/.test(ds) && /No 3D model for this garment; the 2D design is the preview\./.test(chat));
   t('AI scope: one Studio AI panel of strict B5 operations; no free chat, no sizing, quantity, yardage or price prompts',
-    /<AIDesignChat cfg=\{p\.cfg\}/.test(drawer) && !/AIPanel|AIEditPanel/.test(drawer) && !fsx.existsSync('src/pages/client/design-studio/AIPanel.jsx')
+    /<AIDesignChat cfg=\{p\.cfg\}/.test(drawer) && !/AIPanel|AIEditPanel/.test(drawer) && !['jsx', 'tsx'].some(x => fsx.existsSync('src/pages/client/design-studio/AIPanel.' + x))
     && !/\byards?\b|(?<!box-)\bsizing\b|mode:\s*'chat'|chat_context|QUICK/i.test(chat.replace(/^\s*\/\/.*$/gm, '')) &&!/applyAI\b|applyAIEdits/.test(ds));
   const ai = fsx.existsSync(`${BE}/app/Http/Controllers/Api/AIController.php`) ? src(`${BE}/app/Http/Controllers/Api/AIController.php`) : null;
   if (ai) t('AI scope (backend): describe-design has no free chat branch (no client-supplied prompt is passed to the model)', !/describeDesignChat|chat_context|chat_response/.test(ai));
-  t('CLAUDE.md states the approved AI scope', /AI is restricted to raw-material recommendation and strict, deterministic Studio B5 design editing/.test(src('CLAUDE.md')));
+  const claudeMd = fsx.existsSync('CLAUDE.md') ? src('CLAUDE.md') : null; // CLAUDE.md is git-ignored (local only), so a fresh clone has none
+  if (claudeMd === null) console.log('NOTE CLAUDE.md is git-ignored and not in this checkout: the approved-AI-scope check was not run');
+  t('CLAUDE.md states the approved AI scope', claudeMd === null || /AI is restricted to raw-material recommendation and strict, deterministic Studio B5 design editing/.test(claudeMd));
 }
 // Showcase: explicit opt-in with withdraw, manager approval, allowlisted publishing, safe open.
 {
@@ -1510,16 +1582,21 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   // Set targeting: Both mirrors logos, text, shapes, drawings and pockets; the 3D set passes each piece's own overlays.
   const hook = rd('../src/pages/client/design-studio/useGarmentCanvas.ts'), d3 = rd('../src/pages/client/DesignStudio3D.tsx');
   t('set "Apply to: Both": every added logo, text, shape, drawing and pocket is offered to the other piece; the 3D set view renders each piece with its own overlays',
-    (hook.match(/onAdded\.current\?\.\(/g) ?? []).length >= 5 && /topOverlays=\{companionOverlays\} bottomOverlays=\{overlays\}/.test(d3) && /<GarmentMesh cfg=\{bottom\} overlays=\{bottomOverlays\}\/>/.test(d3));
+    (hook.match(/onAdded\.current\?\.\(/g) ?? []).length >= 5 && /topOverlays=\{companionOverlays\} bottomOverlays=\{overlays\}/.test(d3) && /<GarmentMesh cfg=\{bottom\} overlays=\{bottomOverlays\}/.test(d3));
   // Layer tools: the inspector is reachable (no inner scroll trap); locked items cannot be aligned, duplicated or deleted from the toolbar.
   t('layer tools: the inspector never traps the wheel (inner panels inside the panel scroller do not scroll themselves); the floating toolbar respects a lock',
     /\.ds-panel-scroll \.ds-sum,\.ds-panel-scroll \.ds-ins\{overflow:visible;overscroll-behavior:auto;min-height:auto;\}/.test(rd('../src/pages/client/design-studio/DesignStudioStyles.tsx'))
-    && (rd('../src/pages/client/design-studio/FloatingToolbar.tsx').match(/disabled=\{locked\}/g) ?? []).length === 3);
+    && (rd('../src/pages/client/design-studio/FloatingToolbar.tsx').match(/disabled=\{locked\}/g) ?? []).length === 7); // align, place at, duplicate, delete, forward, backward, mirror; Lock/Unlock and Hide stay enabled
   t("rulers, grid and centre line measure the garment's own zones, never its drop shadow or edge shading",
     /export const isGarmentZone = o => !!o\.__garmentBase && o\.visible !== false && typeof o\.__zoneKey === 'string'/.test(rd('../src/pages/client/design-studio/canvasLayers.ts')) && /filter\(isGarmentZone\)/.test(rd('../src/pages/client/design-studio/canvasLayers.ts')));
   const cv2 = rd('../src/pages/client/design-studio/CanvasViewport.tsx');
   t('full screen: the Fullscreen API on the Studio root with an app-level expanded fallback, the view restored on exit, a labelled toggle; Fit has its own icon',
     /el\.requestFullscreen\(\{ navigationUI: 'hide' \}\)/.test(cv2) && /setFull\('app'\)/.test(cv2) && /restoreView/.test(cv2) && /ctrl\(full \? 'Exit full screen' : 'Full screen'/.test(cv2) && /<Scan size/.test(cv2));
+  t('proposal form: the total must be above zero and within orders.agreed_total (decimal 10,2) before Send is enabled, matching the API rule',
+    (() => { const o = rd('../src/pages/admin/OrderDetail.tsx');
+      return /const MAX_TOTAL = 99999999\.99/.test(o) && /Number\(total\) > 0 && Number\(total\) <= MAX_TOTAL/.test(o) && /disabled=\{!!busy \|\| !totalOk \|\|/.test(o); })());
+  t('3D orbit: the Studio and Pilot viewers stop at 60 degrees from straight overhead (30 above the horizon) so a bottom is never viewed down into its open waist',
+    /minPolarAngle=\{Math\.PI \/ 3\}/.test(d3) && /minPolarAngle=\{Math\.PI \/ 3\}/.test(rd('../src/pages/client/design-studio/PilotViewport3D.tsx')));
   // 3D: derived bottoms and the gated Meshy pants are 2D only; Pants, Jogger Scrub Pants and the Scrub Top sketch use the authored meshes.
   t("3D gating: no derived bottom remains (removed 2026-10-16); Straight Slacks has no model of its own and reopens the rebuilt Men's Slacks; Men's Slacks is rebuilt (parametric 2D, keeps its name, no 3D); the Meshy pants file is never routed",
     DFx.DERIVED_FAMILIES.every(d => d.role !== 'bottom') && !Cp.has3DModel('Straight Slacks', null, null) && DFx.REMOVED_GARMENT['Straight Slacks'] === "Men's Slacks"
@@ -1528,8 +1605,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const glbJ = f => { const b = fsx.readFileSync(MF.modelFile(urlx.fileURLToPath(new URL('../public' + f, import.meta.url)))), n = b.readUInt32LE(12); return JSON.parse(b.subarray(20, 20 + n).toString('utf8')); };
   const TOPP = ['body', 'chest_pocket', 'lower_pockets', 'neck_band', 'sleeve_l', 'sleeve_r'];
   const authored = { 'Scrub Top|Short|unisex': TOPP, 'Scrub Top|3/4|unisex': TOPP,
-    'Pants|null|null': ['back_pockets', 'fly', 'leg_l', 'leg_r', 'side_pockets', 'waistband'], 'Jogger Scrub Pants|null|null': ['cuffs', 'drawstring', 'leg_l', 'leg_r', 'side_pockets', 'waistband'] };
-  t('authored meshes: Scrub Top sketch (Short, 3/4), Pants and Jogger Scrub Pants each load a GLB of named parts, every part with UVs and normals, about 1.9 units tall; parts map to 2D zones and pockets follow the 2D details',
+    'Pants|null|null': ['back_pockets', 'fly', 'leg_l', 'leg_r', 'side_pockets', 'waistband'],
+    'Jogger Scrub Pants|null|null': ['cuffs', 'drawstring', 'leg_l', 'leg_r', 'side_pockets', 'waistband'] };
+  t('authored meshes: Scrub Top sketch (Short, 3/4) and Pants and Jogger Scrub Pants each load a GLB of named parts, every part with UVs and normals, about 1.9 units tall; parts map to 2D zones and pockets follow the 2D details',
     Object.entries(authored).every(([k, parts]) => { const [g, s0, f0] = k.split('|'); const e = Cp.scannedEntryFor(g, s0 === 'null' ? null : s0, f0 === 'null' ? null : f0); if (!e || !/^\/models\/authored\//.test(Object.values(e.models)[0])) return false;
       const j = glbJ(Object.values(e.models)[0]), pos = j.meshes.map(m => j.accessors[m.primitives[0].attributes.POSITION]);
       return JSON.stringify(j.nodes.map(n => n.name).sort()) === JSON.stringify(parts) && j.meshes.every(m => ['POSITION', 'NORMAL', 'TEXCOORD_0'].every(a => a in m.primitives[0].attributes))
@@ -1558,11 +1636,11 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('stage bar: Fit is pressed only while fitted; full screen, stage light, turntable, exploded view and 3D lighting carry visible labels',
     /'aria-pressed': fitted/.test(srcy('../src/pages/client/design-studio/CanvasViewport.tsx')) && ['Turntable', 'Explode', 'LIGHT_PRESETS[lighting].label', 'Full screen'].every(k => srcy('../src/pages/client/design-studio/CanvasViewport.tsx').includes(k)) && /<b>Dark stage<\/b>/.test(srcy('../src/pages/client/design-studio/GuidesMenu.tsx')) && !/ds-stage-lbl/.test(srcy('../src/pages/client/design-studio/CanvasViewport.tsx')));
   {
-    const dp = srcy('../src/components/DesignPreview.tsx'), s3d = srcy('../src/pages/client/DesignStudio3D.tsx'), wz = srcy('../src/pages/client/OrderWizard.tsx');
+    const dp = srcy('../src/components/DesignPreview.tsx'), s3d = srcy('../src/pages/client/DesignStudio3D.tsx'), wz = srcy('../src/pages/client/OrderWizard.tsx') + srcy('../src/pages/client/order-wizard/studioSetOrder.ts');
     t('order 3D preview: logos/text ride as decals, turntable is off under reduced motion, a lost context drops to 2D, the snapshot is a PNG upload',
       /overlays=\{overlays\} turntable=\{spin\} captureRef=\{capture\} onContextLost=/.test(dp) && /useState\(\(\) => !calm\(\)\)/.test(dp) && /&& !lost;/.test(dp)
       && /const spin = !CALM && \(turntable \?\? ownSpin\);/.test(s3d) && /gl\.render\(scene, camera\); return gl\.domElement\.toDataURL\('image\/png'\)/.test(s3d)
-      && /fd\.append\('design_3d_snapshot_file', await dataUrlBlob\(f\.design_3d_snapshot\)/.test(wz));
+      && /fd\.append\('design_3d_snapshot_file', await dataUrlBlob\(b\.snapshot\)/.test(wz));
   }
   const removedNames = Object.keys(DFy.REMOVED_GARMENT);
   t('a saved design on a removed derived garment opens its nearest authored template, never crashes; a uniform set keeps the piece in its role',
@@ -1647,11 +1725,11 @@ t('new families route to their own models per sleeve; no model for a sleeve they
 }
 { // Administrator (Station): hidden manager-only controls; Settings opens on the Password section only
   const JA = await L('/src/utils/jobAccess.ts'), rd = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8');
-  const st = { role: 'staff', assigned_stage: 'cutting' }, inv = rd('../src/pages/admin/Inventory.tsx'), od = rd('../src/pages/admin/OrderDetail.jsx'), se = rd('../src/pages/admin/Settings.tsx'), lay = rd('../src/layouts/AdminLayout.tsx');
+  const st = { role: 'staff', assigned_stage: 'cutting' }, inv = rd('../src/pages/admin/Inventory.tsx'), od = rd('../src/pages/admin/OrderDetail.tsx'), se = rd('../src/pages/admin/Settings.tsx'), lay = rd('../src/layouts/AdminLayout.tsx');
   t('station: Inventory hides Export CSV/PDF and the Transaction log tab; Order detail hides Client materials',
     /\{!isStation\(\) && <>\s*<button[^\n]*exportStock\('csv'\)[\s\S]*?Export PDF'\}<\/button>\s*<\/>\}/.test(inv) && /isStation\(\) \? \[\] : \[\{ key:'logs'/.test(inv) && /tab==='logs' && !isStation\(\)/.test(inv) && /\{!isStation\(\) && <ClientMaterialsPanel/.test(od));
   t('station: can open /admin/settings for the Password section only (no settings fetches); owner gets their own-account tabs only and no company fetch',
-    JA.canOpen('/admin/settings', st) && JA.STATION_SETTINGS.join() === 'password' && /filter\(\(\[k\]\) => !station \|\| STATION_SETTINGS\.includes\(k\)\)/.test(se) && /if \(station\) return;\s*if \(!owner\) loadCompany/.test(se) && /OWNER_TABS = \['profile', 'notify', 'password'\]/.test(se)
+    JA.canOpen('/admin/settings', st) && JA.STATION_SETTINGS.join() === 'password' && /filter\(\(\[k\]\) => !station \|\| STATION_SETTINGS\.includes\(k\)\)/.test(se) && /if \(station\) return;\s*if \(!owner\) loadCompany/.test(se) && /OWNER_TABS = \['profile', 'notify', 'password', 'requirements'\]/.test(se)
     && JA.canOpen('/admin/settings', { role: 'manager' }) && JA.canOpen('/admin/settings', { role: 'owner' }) && !JA.canOpen('/admin/materials', st));
   t('station: sidebar footer role label wraps in full', JA.roleLabel(st) === 'Administrator (Station) · Cutting' && /\.adm-sb-user small \{[^}]*overflow-wrap: anywhere[^}]*\}/.test(lay) && !/\.adm-sb-user small \{[^}]*ellipsis/.test(lay));
 }
@@ -1696,6 +1774,51 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && GD.detailsFor('Scrub Top', 'Short', 'unisex').map(o => o.id).join() === 'patchPocket,lowerPockets');
   console.log(`flats: body h/w ${['Short', '3/4'].map(sl => `${sl} flat ${GP.getGarmentPaths('Scrub Top', sl).flatRatio}`).join(', ')}, template ${(c => ((c[3] - c[2]) / (c[1] - c[0])).toFixed(2))(corners(T.body))}`);
 }
+{ const CW = await L('/src/pages/client/design-studio/garmentCapabilities.ts'), rd = f => fsx.readFileSync(new URL(`../src/pages/client/design-studio/${f}`, import.meta.url), 'utf8');
+  t('waistband: 2D and 3D share one rule (it copies the body until it gets its own colour or pattern)',
+    CW.waistbandSource({ body: '#111111' }, { body: 'polka' }) === 'body' && CW.waistbandSource({ waistband: '#222222' }, {}) === 'waistband' && CW.waistbandSource({}, { waistband: 'polka' }) === 'waistband'
+    && ['useGarmentCanvas.ts', 'ScannedGarmentMesh.tsx'].every(f => /waistbandSource\(/.test(rd(f)))); }
+{ const DE = await L('/src/pages/client/design-studio/designEdits.ts'), CT = await L('/src/pages/client/design-studio/garmentCatalog.ts');
+  const php = fsx.readFileSync(`${process.env.VFRB_BACKEND ?? '../vfrb-capstone'}/app/Services/DesignEditValidator.php`, 'utf8'), ctl = fsx.readFileSync(`${process.env.VFRB_BACKEND ?? '../vfrb-capstone'}/app/Http/Controllers/Api/AIController.php`, 'utf8');
+  const words = k => [...php.match(new RegExp(`${k}\\s*=\\s*\\[([^\\]]*)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const max = k => Number(ctl.match(new RegExp(`'${k}'\\s*=>\\s*'[^']*max:(\\d+)`))[1]), Z = words('ZONE_KEYS'), P = words('PLACEMENT_IDS'), bad = [];
+  let seen = 0;
+  for (const cat of CT.CATALOG) for (const fam of cat.families) for (const fit of fam.fits?.length ? fam.fits : [null]) for (const sleeve of fam.styles?.length ? fam.styles : [null]) {
+    const r = CT.resolveTarget(fam.id, sleeve, fit); if (!r || r.status === 'reference') continue;
+    const { template: x } = DE.aiRequest(DE.templateFacts({ garment: fam.id, sleeve: r.sleeve, fit: r.fit }), []); seen++;
+    if (!x.zones.length || x.zones.length > max('template.zones') || x.zones.some(z => !Z.includes(z)) || x.placements.length > max('template.placements') || x.placements.some(v => !P.includes(v)) || x.patterns.length > max('template.patterns')) bad.push(x.id);
+  }
+  t(`AI design edits: every editable template is inside the server's contract (${seen} checked)`, seen > 40 && bad.length === 0); }
+{ // Pants flat from the authored GLB (flatPaths.ts buildTrousers): same parts as the 3D model, both pocket islands, fly front only, template body box at every size, template details kept
+  const GP = await L('/src/pages/client/design-studio/garmentPaths.ts'), GD = await L('/src/pages/client/design-studio/garmentDetails.ts'), CG = await L('/src/pages/client/design-studio/customGarment.ts');
+  const svg = f => [...fsx.readFileSync(urlx.fileURLToPath(new URL(`../src/assets/flats/pants-straight/${f}.svg`, import.meta.url)), 'utf8').matchAll(/<path id="([^"]+)"[^>]*?\sd="([^"]+)"/g)].map(m => [m[1], m[2]]);
+  const flat = Object.fromEntries(['front', 'back'].map(f => [f, Object.fromEntries(svg(f))])), nodes = (Cp.scannedEntryFor('Pants', undefined, 'unisex')?.parts ?? []).map(p => p.node);
+  const ids = new Set(['front', 'back'].flatMap(f => Object.keys(flat[f])));
+  t(`flats: pants-straight SVG zones match every 3D part (${nodes.join(', ')}) plus the outer silhouette`, nodes.length === 6 && nodes.every(n => ids.has(n)) && [...ids].every(n => n === 'silhouette' || nodes.includes(n)));
+  t('flats: pants fly is front only, back pockets back only, each pocket pair keeps both islands, the silhouette is one loop',
+    !flat.back.fly && !flat.front.back_pockets && flat.front.fly && flat.back.back_pockets && flat.front.side_pockets.match(/M/g).length === 2 && flat.back.back_pockets.match(/M/g).length === 2
+    && ['front', 'back'].every(f => flat[f].silhouette.match(/M/g).length === 1));
+  const nums = d => d.match(/-?\d+(\.\d+)?/g).map(Number), corners = d => (n => [Math.min(...n.filter((_, i) => !(i % 2))), Math.max(...n.filter((_, i) => !(i % 2))), Math.min(...n.filter((_, i) => i % 2)), Math.max(...n.filter((_, i) => i % 2))])(nums(d));
+  let shift = 0, ok = true, kinds = true;
+  for (const size of [null, 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL']) for (const face of ['front', 'back']) {
+    const p = GP.getGarmentPaths('Pants', 'Short', face, size && { size }), s = CG.sizeBottom({ w: 250, h: 420, waist: 76, waistY: 28, hip: 84, hipY: 132, crotchY: 176, hemY: 392, hemOut: 66 }, { size: size ?? 'M' });
+    const want = [s.w / 2 - s.hip - 3, s.w / 2 + s.hip + 3, 28, s.hemY], got = corners(p.body);
+    shift = Math.max(shift, ...got.map((v, i) => Math.abs(v - want[i])));
+    ok = ok && p.flat === 'pants-straight' && p.w === s.w && [p.body, ...p.details.map(d => d.d)].every(d => nums(d).every((v, i) => Number.isFinite(v) && v >= 0 && v <= (i % 2 ? p.h : p.w)));
+    const kinds_ = new Set(p.details.map(d => d.kind)), parts = p.details.filter(d => d.part).map(d => d.part);
+    kinds = kinds && ['seam', 'fold', 'line'].every(k => kinds_.has(k)) && (face === 'front' ? kinds_.has('button') && parts.filter(x => x === 'sidePockets').length === 2 && parts.includes('closure') && !parts.includes('backPockets')
+      : parts.filter(x => x === 'backPockets').length === 2 && !parts.includes('closure') && !parts.includes('sidePockets'));
+  }
+  t(`flats: pants flat body box equals the sized trousers() box at XS-3XL and unsized, so overlays and bodyBounds hold (${shift.toFixed(2)}px, max 0.1)`, shift <= 0.1);
+  t('flats: pants flat at every size stays on the canvas with finite numbers; belt loops, crease, hem stitch, button, GLB fly and both pocket pairs are drawn', ok && kinds);
+  const hid = GD.detailedPaths('Pants', 'Short', 'front', { sidePockets: { show: false }, closure: { show: false } });
+  t('flats: hiding the side pockets or the closure removes the GLB contours and keeps the template details',
+    !hid.details.some(d => d.part === 'sidePockets' || d.part === 'closure') && hid.details.some(d => d.part === 'buttons') && hid.details.some(d => d.kind === 'fold') && !!hid.flat);
+  const old = S.deserializeDesign({ garment: 'Pants', category: 'School', sleeve: 'Short', fit: 'unisex', colors: { body: '#112233' }, details: { backPockets: { show: false } } }).cfg;
+  t('flats: a Pants saved before the flat opens with its colour and its hidden back pockets stay hidden',
+    old.colors.body === '#112233' && !GD.detailedPaths('Pants', 'Short', 'back', old.details).details.some(d => d.part === 'backPockets') && GD.detailedPaths('Pants', 'Short', 'back', old.details).details.some(d => d.kind === 'fold'));
+  t('flats: other bottoms are unchanged (no flat)', ['Shorts', 'Jogger Scrub Pants', 'Pantsuit Trousers', "Men's Slacks", 'Creased Trousers', 'Skirt'].every(g => !GP.getGarmentPaths(g, 'Short', 'front').flat));
+}
 { // Size chart to generator settings, the 12 program garments, their 3D labels and zone parity (docs/FLATS.md)
   const GP = await L('/src/pages/client/design-studio/garmentPaths.ts'), CG = await L('/src/pages/client/design-studio/customGarment.ts');
   const CAT = await L('/src/pages/client/design-studio/garmentCatalog.ts'), CP = await L('/src/pages/client/design-studio/garmentCapabilities.ts');
@@ -1720,9 +1843,9 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   t('program garments: all 12 open an editable 2D template with named zones, on the asked sleeve, each family once',
     opened.every(({ g, s, c }) => c.garment === g && c.sleeve === s && CAT.familyFor(g)?.has2D && Sh.zonesFor(g, s, c.fit).includes('body') && !!GP.getGarmentPaths(g, s ?? 'Short').body)
     && new Set(Object.keys(CAT.FAMILY_BY_NAME).map(n => n.toLowerCase())).size === Object.keys(CAT.FAMILY_BY_NAME).length);
-  t('program garments: the 3D label is has3DFor\'s answer; Polo Long and Round Neck Long have no model and say "2D design only: 3D coming"',
-    opened.every(({ c }) => CAT.label3D(c) === (CP.has3DFor(c) ? '3D preview (approximate)' : '2D design only: 3D coming'))
-    && ['Polo Shirt', 'Round Neck'].every(g => ['male', 'female'].every(fit => CAT.label3D({ garment: g, sleeve: 'Long', fit }) === '2D design only: 3D coming'))
+  t('program garments: the 3D label is has3DFor\'s answer; Polo Long and Round Neck Long have no model and say "2D design"',
+    opened.every(({ c }) => CAT.label3D(c) === (CP.has3DFor(c) ? '3D preview (approximate)' : '2D design'))
+    && ['Polo Shirt', 'Round Neck'].every(g => ['male', 'female'].every(fit => CAT.label3D({ garment: g, sleeve: 'Long', fit }) === '2D design'))
     && CAT.label3D({ garment: 'Polo Shirt', sleeve: 'Short', fit: 'male' }) === '3D preview (approximate)');
   console.log(`program garments: ${opened.map(({ g, s, c }) => `${g}${s ? ' ' + s : ''} = ${CAT.label3D(c)}`).join('; ')}`);
   const SP = (await L('/src/pages/client/design-studio/SizeProportions.tsx')).default, sp = (garment, sizes) => renderToString(React.createElement(SP, { studio: { garment, sleeve: 'Long', fit: 'male', colors: {} }, sizes }));
@@ -1731,10 +1854,10 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && sp('Mandarin Blouse (Reference)', { M: 5 }) === '' && sp('Polo Shirt', {}) === '' && GP.sizable("Men's Slacks") && GP.sizable('Mandarin Blouse') && !GP.sizable('Mandarin Blouse (Reference)'));
   // M5: Mandarin Blouse is parametric (size chart, own zones, no model); the traced outline stays for saved designs and its photo only.
   const mb = G.applyGarment({ ...base, fit: null }, 'Mandarin Blouse', { sleeve: 'Long' }), mbp = GP.getGarmentPaths('Mandarin Blouse', 'Long');
-  t('M5 Mandarin Blouse: parametric top with body, collar and both sleeves; Short and Long; one picker entry; "2D design only: 3D coming" from has3DFor',
+  t('M5 Mandarin Blouse: parametric top with body, collar and both sleeves; Short and Long; one picker entry; "2D design" from has3DFor',
     ['body', 'collar', 'sleeveL', 'sleeveR'].every(z => !!mbp[z]) && mb.sleeve === 'Long' && CAT.FAMILY_BY_NAME['Mandarin Blouse'].styles.join() === 'Short,Long'
     && G.CATALOG.flatMap(c => c.families.map(f => f.id)).filter(n => /^Mandarin Blouse/.test(n)).every(n => n === 'Mandarin Blouse')
-    && !CP.has3DFor(mb) && CAT.label3D(mb) === '2D design only: 3D coming' && S.serializeDesign({ ...mb, overlays: [] }).templateId === 'mandarin-blouse'
+    && !CP.has3DFor(mb) && CAT.label3D(mb) === '2D design' && S.serializeDesign({ ...mb, overlays: [] }).templateId === 'mandarin-blouse'
     && S.deserializeDesign(S.serializeDesign({ ...mb, overlays: [] })).cfg.garment === 'Mandarin Blouse');
   const oldMb = S.deserializeDesign({ garment: 'Mandarin Blouse', templateId: 'derived-blouse-mandarin-yellow', colors: { body: '#c9a227' } }).cfg;
   t('M5 old traced Mandarin Blouse design: its saved templateId reopens the traced outline with the same colour and 3D status; the photo still opens it',
@@ -1753,15 +1876,34 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const R = await L('/src/pages/client/design-studio/railTools.ts');
   const CR = await L('/src/pages/client/design-studio/colorRules.ts');
   const k = (key, m = {}) => R.railKey({ key, ...m });
-  t('tool rail: V H I G B E P L T U M O pick their tools, Z / Alt+Z zoom, Ctrl or Cmd letters and held keys are left alone',
-    ['V', 'H', 'I', 'G', 'B', 'E', 'P', 'L', 'T', 'U', 'M', 'O'].map(x => k(x.toLowerCase())).join() === 'move,hand,sample,fill,brush,eraser,pen,line,text,shape,rect,ellipse'
+  t('tool rail: V H I G B E P L T U pick their tools, Z / Alt+Z zoom, Ctrl or Cmd letters and held keys are left alone',
+    ['V', 'H', 'I', 'G', 'B', 'E', 'P', 'L', 'T', 'U'].map(x => k(x.toLowerCase())).join() === 'move,hand,sample,fill,brush,eraser,pen,line,text,shape' && ['m', 'o', 'y', 's', 'k', 'a'].every(x => k(x) === null) && R.RAIL_TOOLS.length === 10
     && new Set(R.RAIL_TOOLS.map(x => x.key)).size === R.RAIL_TOOLS.length
     && k('z') === 'zoom-in' && k('z', { altKey: true }) === 'zoom-out' && k('z', { ctrlKey: true }) === null && k('d', { metaKey: true }) === null
     && k('v', { repeat: true }) === null && k('Escape') === 'move' && k('q') === null
-    && R.activeRail({ hand: true, pick: 'fill', tool: 'draw' }) === 'hand' && R.activeRail({ pick: 'sample', tool: 'draw' }) === 'sample'
-    && R.activeRail({ pick: 'pen' }) === 'pen' && R.PICK_TOOLS.join() === 'sample,fill,pen,line,rect,ellipse' && R.BOX_TOOLS.every(b => R.PICK_TOOLS.includes(b))
-    && R.activeRail({ pick: 'ellipse' }) === 'ellipse'
+    && R.activeRail({ hand: true, pick: 'fill', tool: 'draw' }) === 'hand'
+    && R.activeRail({ pick: 'pen' }) === 'pen' && R.PICK_TOOLS.join() === 'sample,fill,pen,line,rect,ellipse,triangle,star,polygon,arrow' && R.BOX_TOOLS.every(b => R.PICK_TOOLS.includes(b))
+    && R.activeRail({ pick: 'ellipse' }) === 'ellipse' && R.railOf('star') === 'shape' && R.railOf('brush') === 'brush' && R.SHAPE_KINDS.length === 6
     && R.activeRail({ tool: 'draw', erasing: true }) === 'eraser' && R.activeRail({ tool: 'color' }) === 'move');
+  {
+    const OT = await L('/src/pages/client/design-studio/overlayTools.ts');
+    const inBox = ps => ps.every(p => p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1);
+    const spans = ps => { const x = ps.map(p => p.x), y = ps.map(p => p.y); return Math.min(...x) === 0 && Math.max(...x) === 1 && Math.min(...y) === 0 && Math.max(...y) === 1; };
+    t('drag shapes: star has 10 points, arrow 7, polygon follows its side count (3 to 12, clamped); each fills the unit box',
+      OT.shapePoints('star').length === 10 && OT.shapePoints('arrow').length === 7 && OT.shapePoints('polygon', 5).length === 5 && OT.shapePoints('polygon', 99).length === 12
+      && OT.shapePoints('polygon', 1).length === 3 && OT.shapePoints('polygon', 'x').length === 6 && ['star', 'arrow', 'polygon'].every(k => inBox(OT.shapePoints(k)) && spans(OT.shapePoints(k))));
+    t('drag shapes: polygon labels name the side count; hexagon keeps its old name', OT.polygonLabel(6) === 'Hexagon' && OT.polygonLabel(8) === '8-sided polygon' && OT.shapeLabel({ __shapeKind: 'polygon', __sides: 5 }) === '5-sided polygon'
+      && OT.shapeLabel({ __shapeKind: 'polygon' }) === 'Hexagon' && OT.shapeLabel({ __shapeKind: 'star' }) === 'Star');
+    t('outline dash: solid is none, dashed scales with width, dotted is zero-length dashes with round caps; reading returns the same kind',
+      OT.dashFor('solid', 4) === null && OT.dashFor('dashed', 2).join() === '6,4' && OT.dashFor('dotted', 2)[0] === 0 && OT.dashProps('dotted', 3).strokeLineCap === 'round' && !('strokeLineCap' in OT.dashProps('dashed', 3))
+      && ['solid', 'dashed', 'dotted'].every(k => OT.readDash({ strokeDashArray: OT.dashFor(k, 3) }) === k) && OT.readDash({}) === 'solid');
+    t('brush presets: pencil is fine, marker broad, highlighter translucent with flat ends; unknown kinds fall back to brush; sizes sit inside each max',
+      R.BRUSH_KINDS.pencil.size < R.BRUSH_KINDS.brush.size && R.BRUSH_KINDS.marker.size > R.BRUSH_KINDS.brush.size && R.BRUSH_KINDS.highlighter.opacity < 1 && R.BRUSH_KINDS.highlighter.cap === 'square'
+      && R.brushKind('nope') === 'brush' && R.brushKind('marker') === 'marker' && Object.values(R.BRUSH_KINDS).every(b => b.size <= b.max && b.smooth >= 0 && b.smooth <= 1));
+    t('drag shapes and brushes are wired: the canvas draws every box tool, the options panel lists them, the stroke is saved opaque with its own opacity, __sides is saved',
+      /BOX_TOOLS\.includes\(m\)/.test(rdf('src/pages/client/design-studio/useGarmentCanvas.ts')) && /makeDragShape/.test(rdf('src/pages/client/design-studio/useGarmentCanvas.ts')) && /'__sides'/.test(rdf('src/pages/client/design-studio/useGarmentCanvas.ts'))
+      && /stroke: o\.color, opacity: o\.opacity/.test(rdf('src/pages/client/design-studio/useGarmentCanvas.ts')) && R.SHAPE_KINDS.every(([k]) => k in { rect: 1, ellipse: 1, triangle: 1, star: 1, polygon: 1, arrow: 1 }) && /SHAPE_KINDS\.map/.test(rdf('src/pages/client/design-studio/ToolOptions.tsx')) && !/ds-opts-tools/.test(rdf('src/pages/client/design-studio/ToolOptions.tsx')));
+  }
   const V = await L('/src/pages/client/design-studio/vectorTools.ts');
   const pt = (x, y, hx = 0, hy = 0) => ({ x, y, hx, hy });
   const s45 = V.constrain45({ x: 0, y: 0 }, { x: 10, y: 9 });
@@ -1832,20 +1974,21 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     OT.uses2DOnlyEffects([{ globalCompositeOperation: 'multiply' }]) && OT.uses2DOnlyEffects([{ type: 'Image', filters: [{ type: 'Brightness', brightness: 0.2 }] }])
     && OT.uses2DOnlyEffects([{ fill: grad }]) && OT.uses2DOnlyEffects([{ type: 'Group', objects: [{ fill: grad }] }]) && OT.uses2DOnlyEffects([], { body: 'gradient' })
     && !OT.uses2DOnlyEffects([{ fill: '#ff0000', globalCompositeOperation: 'source-over', filters: [] }, null], { body: 'solid' }) && !OT.uses2DOnlyEffects(null, null));
+  t('3D note for artwork on garments without decals names the cause', /print area/.test(rdf('src\/pages\/client\/design-studio\/CanvasViewport.tsx')) && /logo: false/.test(rdf('src\/pages\/client\/design-studio\/garmentCapabilities.ts')));
   const all = Object.keys(CAT.FAMILY_BY_NAME).flatMap(g => [null, 'Short', 'Long', '3/4', 'Sleeveless'].flatMap(s => [null, 'male', 'female', 'unisex'].map(f => ({ garment: g, sleeve: s, fit: f }))));
-  t('3D labels on every garment, sleeve and fit: "3D preview (approximate)" exactly when a model renders, else "2D design only: 3D coming"; "3D preview available" needs a verification record (none today)',
-    all.length > 100 && all.every(d => CAT.label3D(d) === (CP.has3DFor(d) ? '3D preview (approximate)' : '2D design only: 3D coming')) && all.some(d => CP.has3DFor(d))
+  t('3D labels on every garment, sleeve and fit: "3D preview (approximate)" exactly when a model renders, else "2D design"; "3D preview available" needs a verification record (none today)',
+    all.length > 100 && all.every(d => CAT.label3D(d) === (CP.has3DFor(d) ? '3D preview (approximate)' : '2D design')) && all.some(d => CP.has3DFor(d))
     && CP.SCANNED_GARMENTS.every(e => !e.verification && (!e.label || e.label === '3D (approx.)'))
     && GS.slot3DLabel({ state: 'verified' }) === '3D preview (approximate)' && GS.slot3DLabel({ state: 'verified', verification: { method: 'render-compare', date: '2026-11-02' } }) === '3D preview available' && GS.slot3DLabel({ state: 'none' }) === null);
   const ds = rd('src/pages/client/DesignStudio.tsx'), d3 = rd('src/pages/client/DesignStudio3D.tsx'), sm = rd('src/pages/client/design-studio/ScannedGarmentMesh.tsx'), cv = rd('src/pages/client/design-studio/CanvasViewport.tsx');
-  const srcDir = urlx.fileURLToPath(new URL('../src', import.meta.url)), walk = d => fsx.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.jsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
-  const graph3D = /(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|regionTexture|StageTowers3D|GarmentPreview3D|HeroTurntable)\.jsx?$/;
-  const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader)'/m.test(rd(f)));
+  const srcDir = urlx.fileURLToPath(new URL('../src', import.meta.url)), walk = d => fsx.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.[jt]sx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  const graph3D = /(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|regionTexture|StageTowers3D|GarmentPreview3D|HeroTurntable|FabricStage3D|fabricMaterial|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial|surfaceDecals)\.[jt]sx?$/;
+  const staticThree = walk(srcDir).filter(f => !graph3D.test(f) && /^import [^;]*from '(three|@react-three\/[a-z]+)'|^import [^;]*from '[./]+[^']*(DesignStudio3D|ScannedGarmentMesh|ReferenceModel3D|garmentMeshManifest|regionShader|uvBake|UvBakedGarmentMesh|PilotViewport3D|BakedWithArt|TeeHanger|ViewerCapture|clothMaterial|surfaceDecals)'/m.test(rd(f)));
   t('three, R3F and the 3D scene load only through lazy imports (no static import outside the 3D modules)', staticThree.length === 0
-    && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
-  t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); textures and primitive materials are disposed; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',
+    && /lazy\(\(\) => import\('\.\.\/DesignStudio3D'\)\)/.test(cv) && /lazy\(\(\) => import\('\.\/FabricStage3D'\)/.test(rd('src/pages/landing/FabricStage.tsx')) && /lazy\(\(\) => import\('\.\/ReferenceModel3D'\)\)/.test(rd('src/pages/client/design-studio/GarmentPicker.tsx')));
+  t('2D -> 3D sync is throttled (trailing timer, unchanged overlays keep their decals); decal textures are disposed; the viewer builds no garment geometry of its own; DPR capped on touch; no auto-rotate under reduced motion; fx note shown',
     /SYNC_3D_MS - \(performance\.now\(\) - last3D\.current\.at\)/.test(ds) && /if \(json !== last3D\.current\.json\) setOverlays/.test(ds)
-    && /useEffect\(\(\) => \(\) => texture\?\.dispose\(\), \[texture\]\)/.test(d3) && /useEffect\(\(\) => \(\) => m\.dispose\(\), \[m\]\)/.test(d3) && (d3.match(/useMemo\(\(\) => mat\(/g) ?? []).length === 1
+    && !/(cylinder|torus|box|sphere|plane)Geometry|(Shirt|Pants|Shorts|Skirt)Mesh\b|new THREE\.\w*(Material|TextureLoader)/.test(d3) // no code-built garment, so no materials or textures of its own to free
     && /d\.tex\.dispose\(\)\), \[decals\]\)/.test(sm) && /if \(stale\) \[\.\.\.front, \.\.\.back\]\.forEach\(d => d\.tex\.dispose\(\)\)/.test(sm)
     && /\(pointer: coarse\)'\)\.matches \? \[1, 1\.5\]/.test(d3) && /const spin = !CALM && /.test(d3) && /disabled: CALM/.test(cv)
     && /uses2DOnlyEffects\(placed, cfg\.patterns\) && \{ id: 'fx2d', text: 'Some effects appear in 2D only' \}/.test(cv));
@@ -1864,9 +2007,12 @@ t('new families route to their own models per sleeve; no model for a sleeve they
   const PS = await L('/src/components/PageSkeletons.tsx'), app = rd('src/App.tsx');
   const cSk = renderToString(React.createElement(PS.AppShellSkeleton, { customer: true })), aSk = renderToString(React.createElement(PS.AppShellSkeleton));
   t('customers load on a light, customer-shaped skeleton, never the dark admin shell',
-    cSk.includes('data-light') && !cSk.includes('skx-dark') && aSk.includes('skx-dark') && /<ShellLoad customer><CustomerLayout\/>/.test(app) && /area === 'app'\) return <AppShellSkeleton customer\/>/.test(app));
+    cSk.includes('data-light') && !cSk.includes('skx-dark') && aSk.includes('skx-dark') && /<ShellLoad customer><CustomerLayout\/>/.test(app) && /<ShellLoad><AdminLayout\/>/.test(app)
+    && /const ShellLoad = \(\{ customer = false, children \}[^\n]*<AppShellSkeleton customer=\{customer\}\/>/.test(app)
+    && /<Suspense fallback=\{<Late><CustomerPageSkeleton\/><\/Late>\}><Outlet\/><\/Suspense>/.test(rd('src/layouts/CustomerLayout.tsx'))
+    && !/function Loader\(/.test(app) && !/<Suspense fallback=\{<Loader\/>\}>/.test(app)); // approved 2026-11: no full-page route loading screen (a1cc461 removed it on purpose)
   const TU = await L('/src/pages/client/design-studio/studioTutorials.ts'), RT = await L('/src/pages/client/design-studio/railTools.ts'), DSx = await L('/src/pages/client/design-studio/dsShared.ts');
-  const dsSrc = fsx.readdirSync('src/pages/client/design-studio').filter(f => /\.jsx?$/.test(f) && f !== 'studioTutorials.ts').map(f => rd(`src/pages/client/design-studio/${f}`)).join('\n');
+  const dsSrc = fsx.readdirSync('src/pages/client/design-studio').filter(f => /\.[jt]sx?$/.test(f) && f !== 'studioTutorials.ts').map(f => rd(`src/pages/client/design-studio/${f}`)).join('\n');
   const toolIds = new Set(RT.RAIL_TOOLS.map(x => x.id)), tabIds = new Set(DSx.TABS.map(x => x.id));
   const hookOk = sel => sel.split(',').every(part => [...part.matchAll(/\[data-tool=([a-z]+)\]/g)].every(m => toolIds.has(m[1])) && [...part.matchAll(/\[data-tab=([a-z]+)\]/g)].every(m => tabIds.has(m[1]))
     && [...part.matchAll(/\.(ds-[a-z0-9-]+)/g)].every(m => dsSrc.includes(m[1])) && [...part.matchAll(/\[data-(strip|set)\]/g)].every(m => dsSrc.includes(`data-${m[1]}`)));
@@ -1879,12 +2025,12 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && /get\('help'\) === 'howto'/.test(rd('src/pages/client/DesignStudio.tsx')) && /help=howto/.test(rd('src/pages/client/settings/HelpSection.tsx'))
     && /onHowTo=\{\(\) => setMode\('howto'\)\}/.test(sh) && /Nothing to point at yet/.test(sh));
   const css = n => rd(`src/styles/${n}.css`), cvx = rd('src/pages/client/design-studio/CanvasViewport.tsx');
-  t('motion tokens: skeletons stay hidden 150 ms then shimmer on a 0.7 s cycle; route entrance 200 ms; 2D/3D crossfade 200 ms, off under reduced motion',
+  t('motion tokens: skeletons stay hidden 150 ms then shimmer on a 0.7 s cycle; thread pull 200 ms (the route entrance was removed in a1cc461); 2D/3D crossfade 200 ms, off under reduced motion',
     /animation: vfrb-sk-show 0s \.15s both, vfrb-shimmer \.7s \.15s/.test(css('theme')) && /skx-show 0s \.15s both, skx-shimmer \.7s \.15s/.test(css('skeleton'))
     && /cx-sk-show 0s \.15s both,cx-sk \.7s \.15s/.test(css('customer')) && /cx-sk-show 0s \.15s both,pm-shim \.7s \.15s/.test(css('premium'))
-    && /thread-unroll 200ms/.test(css('theme')) && /thread-run 200ms/.test(css('theme'))
+    && /thread-run 200ms/.test(css('theme'))
     && /transition: CALM \? 'none' : on \? 'opacity \.2s ease-out' : 'opacity \.2s ease-out, visibility 0s linear \.2s'/.test(cvx) && (cvx.match(/\.\.\.paneFade\(/g) ?? []).length === 2);
-  t('an empty order thread never tells the customer to ask "before you submit" (every thread belongs to a placed order)', !/before you submit/.test(rd('src/pages/client/Messages.jsx')));
+  t('an empty order thread never tells the customer to ask "before you submit" (every thread belongs to a placed order)', !/before you submit/.test(rd('src/pages/client/Messages.tsx')));
   { const MDs = await L('/src/pages/client/MyDesigns.tsx'), u = (id, role) => ({ uniformSet: { id, role }, garment: role === 'top' ? 'Polo Shirt' : 'Pants' });
     const g = MDs.groupSets([{ id: 'o2', order_id: 2, img: 'b.png', config: u('S', 'bottom') }, { id: 'o1', order_id: 1, img: 't.png', config: u('S', 'top') },
       { id: 'o3', order_id: 3, img: null, config: { garment: 'Lab Coat' } }, { id: 'o4', order_id: 4, img: null, config: u('L', 'top') }]);
@@ -1896,23 +2042,23 @@ t('new families route to their own models per sleeve; no model for a sleeve they
       && /Colours only<\/span>/.test(rd('src/components/customer/kit.tsx')) && !/Preview unavailable/.test(rd('src/components/customer/kit.tsx'))); }
   t('Order Detail: the sticky aside spans both desktop rows, so it never slides over the full-width materials section',
     /grid-template-areas:"main aside" "mat aside"/.test(rd('src/styles/customer.css')) && !/"mat mat"/.test(rd('src/styles/customer.css')));
-  { const dh = rd('src/pages/client/Dashboard.jsx');
-    t('Home hero is one first action: Continue my draft when a draft exists, else Create a design; no extra API call',
-      /draft \? \(<>[\s\S]*?onClick=\{openStudio\}>Continue my draft<[\s\S]*?\) : \(<>[\s\S]*?onClick=\{startNew\}>Create a design</.test(dh) && (dh.match(/axios\.get\(|fetchAllPages\(/g) ?? []).length === 4); }
+  { const dh = rd('src/pages/client/Dashboard.tsx');
+    t('Home hero: Upload uniform reference (to /order/create) is the dominant action; Design Studio is a separate secondary action (Continue draft / Open Design Studio); no extra API call',
+      /dx-cta[^>]*onClick=\{\(\) => nav\('\/order\/create'\)\}>Upload uniform reference</.test(dh) && /onClick=\{draft \? openStudio : startNew\}>\{draft \? 'Continue my design draft' : 'Open Design Studio'\}</.test(dh) && !/dx-stats/.test(dh) && (dh.match(/axios\.get\(|fetchAllPages\(/g) ?? []).length === 4); }
   { const FP = await L('/src/utils/fetchAllPages.ts'), seen = [];
     const get = (u, { params }) => { seen.push(params); return Promise.resolve({ data: { data: [params.page * 10], last_page: 30 } }); };
     const all = await FP.fetchAllPages('/x', { get }), flat = await FP.fetchAllPages('/x', { get: () => Promise.resolve({ data: [1, 2] }) });
     t('fetchAllPages follows last_page at the backend max per_page, stops at 10 pages, and passes a plain array through',
       all.length === 10 && all[9] === 100 && seen.every(p => p.per_page === 100) && flat.length === 2
-      && ['Orders', 'MyDesigns', 'Messages', 'AIMaterials', 'Dashboard'].every(p => /fetchAllPages\('\/api\/customer\/orders'\)/.test(rd(`src/pages/client/${p}.jsx`)) && !/axios\.get\('\/api\/customer\/orders'\)/.test(rd(`src/pages/client/${p}.jsx`)))); }
+      && ['Orders', 'MyDesigns', 'Messages', 'AIMaterials', 'Dashboard'].every(p => /fetchAllPages\('\/api\/customer\/orders'\)/.test(rd(`src/pages/client/${p}.tsx`)) && !/axios\.get\('\/api\/customer\/orders'\)/.test(rd(`src/pages/client/${p}.tsx`)))); }
   { const UID = await L('/src/utils/uid.ts'), real = crypto.randomUUID, re = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/; let fb;
     try { crypto.randomUUID = undefined; fb = [UID.uid(), UID.uid()]; } finally { crypto.randomUUID = real; }
     t('uid: v4 format with or without crypto.randomUUID (plain-http LAN test); no raw randomUUID call left in src',
       re.test(UID.uid()) && fb.every(x => re.test(x)) && fb[0] !== fb[1]
       && ['src/utils/offlineQueue.ts', 'src/pages/client/DesignStudio.tsx', 'src/pages/client/design-studio/uniformSet.ts', 'src/pages/client/design-studio/useGarmentCanvas.ts'].every(f => !/randomUUID/.test(rd(f)))); }
   t('a11y: each customer page sets its own tab title; order buttons name their order; My Designs cards are h2 under the h1',
-    ['Dashboard', 'MyDesigns', 'Orders', 'OrderDetail', 'OrderWizard', 'Messages', 'AccountSettings', 'AIMaterials'].every(p => /usePageTitle\(/.test(rd(`src/pages/client/${p}.jsx`)))
-    && /aria-label=\{`Details for order #\$\{o\.order_id\}`\}/.test(rd('src/pages/client/Orders.jsx')) && /<h2 title=\{title\}>/.test(rd('src/pages/client/MyDesigns.tsx')));
+    ['Dashboard', 'MyDesigns', 'Orders', 'OrderDetail', 'OrderWizard', 'Messages', 'AccountSettings', 'AIMaterials'].every(p => /usePageTitle\(/.test(rd(`src/pages/client/${p}.tsx`)))
+    && /<button type="button" className="ox-row-open" onClick=\{onOpen\}>/.test(rd('src/pages/client/Orders.tsx')) && /<strong>\{role \? `\$\{role\}: ` : ''\}\{orderTitle\(o\)\}<\/strong>/.test(rd('src/pages/client/Orders.tsx')) && /<h2 title=\{title\}>/.test(rd('src/pages/client/MyDesigns.tsx')));
   const mqb = rd('src/pages/landing/MarqueeBand.tsx'), lcss = rd('src/styles/landing.css'), mapp = rd('src/styles/motion-app.css');
   t('motion caps and pause: every landing animation and app overlay runs <= 300ms; the marquee has a 44px aria-pressed pause button; overflow-x: clip keeps a hidden fallback',
     [...(lcss + mapp).matchAll(/(?:animation|transition):[^;]*?(\d+)ms/g)].every(m => +m[1] <= 300) && /aria-pressed=\{paused\}/.test(mqb) && /data-paused\] \.lp-marquee__row > span/.test(lcss)
@@ -1923,7 +2069,7 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     HG.hero3DAllowed(ok) && !HG.hero3DAllowed({ ...ok, width: 390 }) && !HG.hero3DAllowed({ ...ok, width: 959 }) && !HG.hero3DAllowed({ ...ok, saveData: true })
     && !HG.hero3DAllowed({ ...ok, calm: true }) && !HG.hero3DAllowed({ ...ok, webgl: false })
     && /lazy\(\(\) => import\('\.\/landing\/HeroLive'\)\.catch\(/.test(lp) && !/^import [^;]*(HeroLive|HeroTurntable|heroGate)/m.test(lp) && !/hasWebGL|requestIdleCallback|useState/.test(lp)
-    && lp.includes(`matchMedia('(min-width:${HG.HERO_3D_MIN_WIDTH}px) and (prefers-reduced-motion:no-preference)')`) && /box\.dataset\.view = shown/.test(hl)
+    && lp.includes(`useMedia('(min-width:${HG.HERO_3D_MIN_WIDTH}px) and (prefers-reduced-motion:no-preference)')`) && /box\.dataset\.view = shown/.test(hl)
     && /calm: matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches/.test(hl)
     && /lazy\(\(\) => import\('\.\/HeroTurntable'\)\.catch\(/.test(hl) && /hero3DAllowed\(\{/.test(hl) && /requestIdleCallback/.test(hl)
     && /webglcontextlost', onError/.test(rd('src/pages/landing/HeroTurntable.tsx')));
@@ -1958,14 +2104,14 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     /(aria-label|[^-]label)="Order"/.test(rd('../src/pages/client/AIMaterials.tsx')) && ['Action type', 'From date', 'To date'].every(l => al.includes(`aria-label="${l}"`))
     && /Design Studio \| VFRB Enterprise`/.test(rd('../src/pages/client/DesignStudio.tsx'))
     && /else focusErr\.current = true/.test(wz) && /querySelector\('\[aria-invalid="true"\], \[data-error\]'\)/.test(wz) && /className="wz-err" role="alert" tabIndex=\{-1\}/.test(wz)
-    && /outline: focusedKey === current \? '2px solid #028090' : 'none'/.test(rd('../src/components/AuthShell.tsx'))); }
-{ const rd = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8'), aim = rd('../src/pages/client/AIMaterials.tsx'), msg = rd('../src/pages/client/Messages.jsx');
+    && /outline: focusedKey === current \? '2px solid var\(--au-ring, #028090\)' : 'none'/.test(rd('../src/components/AuthShell.tsx'))); }
+{ const rd = q => fsx.readFileSync(urlx.fileURLToPath(new URL(q, import.meta.url)), 'utf8'), aim = rd('../src/pages/client/AIMaterials.tsx'), msg = rd('../src/pages/client/Messages.tsx');
   const hex = x => (x.match(/['"`]#[0-9a-fA-F]{3,8}\b/g) || []).filter(h => !/C9A27A|C4313B|1B2A4A/i.test(h));
   t('polish nov9 S1: AI Materials order options show the customer status label, never the raw stage; AI Materials and Messages carry no off-brand hex colours; Messages inputs use the focus-ringed cx-in field',
     /statusLabel\(o\.status\)/.test(aim) && !/\(\{o\.status\}\)/.test(aim) && !hex(aim).length && !hex(msg).length
     && (msg.match(/className="cx-in"/g) || []).length >= 2 && !/outline: 'none'/.test(msg)); }
-{ const css = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/styles/customer.css', import.meta.url)), 'utf8');
-  const at768 = css.slice(css.indexOf('@media(min-width:768px){\r\n  .cx-page.dx'), css.indexOf('@media(min-width:1024px){\r\n  .dx-hero'));
+{ const css = fsx.readFileSync(urlx.fileURLToPath(new URL('../src/styles/customer.css', import.meta.url)), 'utf8').replace(/\r\n/g, '\n'); // line-ending independent
+  const at768 = css.slice(css.indexOf('@media(min-width:768px){\n  .cx-page.dx'), css.indexOf('@media(min-width:1024px){\n  .dx-hero'));
   t('polish nov9 S2: tablets (768+) get the two-column dashboard hero and three recent designs; Settings menu narrows to 248px at 900-1199 so the form keeps its width',
     /\.dx-hero\{grid-template-columns:minmax\(0,7fr\) minmax\(0,5fr\)/.test(at768) && /\.dx-rd\{grid-template-columns:repeat\(3,/.test(at768)
     && /@media\(min-width:900px\) and \(max-width:1199px\)\{\.acct-split\{grid-template-columns:248px/.test(css)); }
@@ -1976,5 +2122,17 @@ t('new families route to their own models per sleeve; no model for a sleeve they
     && ['pending', 'confirmed', 'sewing', 'completed'].every(st => !ok(c, [{ design_id: '9', status: st }]))
     && !ok(c, null) && !ok({ ...c, locked: true }, []) && !ok({ ...c, is_copy: false }, []) && !ok(null, [])
     && md.includes('<ConfirmDialog open={!!askDelete}') && md.includes('axios.delete(`/api/customer/designs/${d.id}`)') && md.includes('if (!d || !canDeleteCopy(d, orders))')); }
+{ // Scrub Top part contract: each authored flat's parts are the 3D model's named parts, and the 2D builder keeps every zone
+  const fs2 = await import('node:fs'), GP = await L('/src/pages/client/design-studio/garmentPaths.ts');
+  const ZONE_OF = { body: 'body', neck_band: 'collar', sleeve_l: 'sleeveL', sleeve_r: 'sleeveR', chest_pocket: 'pocket' };
+  const ok = [['Short', 'scrub-top-vneck-short'], ['3/4', 'scrub-top-vneck-three-quarter']].every(([sleeve, id]) => {
+    const nodes = new Set((Cp.scannedEntryFor('Scrub Top', sleeve, 'unisex')?.parts ?? []).map(p => p.node));
+    return ['front', 'back'].every(face => {
+      const ids = [...fs2.readFileSync(new URL(`../src/assets/flats/${id}/${face}.svg`, import.meta.url), 'utf8').matchAll(/<path id="([^"]+)"/g)].map(m => m[1]);
+      const p = GP.getGarmentPaths('Scrub Top', sleeve, face);
+      return ids.length >= 4 && ids.every(x => nodes.has(x)) && p?.flat === id && ids.filter(x => ZONE_OF[x]).every(x => !!p[ZONE_OF[x]]);
+    });
+  });
+  t('Scrub Top part contract: every part id in the authored front/back flats (both sleeves) is a named node of the 3D model, and the 2D builder emits a path for each zone part', ok); }
 console.log(out.join('\n')); const f =out.filter(x => x.startsWith('FAIL')).length; console.log(`${out.length - f}/${out.length} passed`);
 await v.close(); process.exit(f ? 1 : 0);

@@ -12,6 +12,7 @@
 import { assetFor } from './garmentAssets';
 import { WEB_FONTS } from './studioFonts';
 import { WOVEN_PATTERNS } from './wovenPatterns';
+import { TEXTILES } from './textiles';
 import { getGarmentPaths } from './garmentPaths';
 import { deserializeDesign } from './designSerialization';
 // Pure-data capability lookup only — NOT garmentMeshManifest.js. That file also calls
@@ -41,9 +42,11 @@ export const secLabel = {
 // actually be imported without this. `parametric`/`defaultParams` are new
 // fields on hstripes/vstripes/diagonal specifically for that feature —
 // every other pattern is unaffected structurally, just relocated.
-export const ZONE_LABEL = { body:'Body', collar:'Collar', sleeve:'Sleeve', pocket:'Pocket/Trim', tipping:'Tipping' };
+export const ZONE_LABEL = { body:'Body', collar:'Collar', sleeve:'Sleeve', sleeveR:'Left sleeve', waistband:'Waistband', pocket:'Pocket/Trim', tipping:'Tipping' };
 
-export const PATTERNS = [
+// One loose shape for every pattern family (flat, parametric SVG, woven, textile) so callers can test any flag.
+export interface PatternDef { id: string; label: string; icon?: string; svg?: any; parametric?: boolean; woven?: boolean; textile?: boolean; cat?: string; defaultParams?: any; [k: string]: any }
+export const PATTERNS: PatternDef[] = [
   { id:'solid',      label:'Solid',       icon:'patternSolid', svg: null },
   { id:'hstripes',   label:'H-Stripes',   icon:'patternStripes', parametric: true,
     defaultParams: { width: 5, spacing: 5 },
@@ -63,6 +66,8 @@ export const PATTERNS = [
   { id:'gradient',   label:'Gradient',    icon:'patternGradient', svg: null }, // handled specially
   // Woven and printed patterns (wovenPatterns.js): colour 2, scale and rotation per zone, 2D only.
   ...WOVEN_PATTERNS.map(p => ({ ...p, icon: 'pattern', woven: true, svg: null })),
+  // Vector textile library (textiles.ts): original repeats with colours, scale, rotation, offset, repeat and opacity per zone, 2D only.
+  ...TEXTILES.map(t => ({ id: t.id, label: t.label, icon: 'pattern', textile: true, cat: t.cat, svg: null })),
 ];
 
 // Used by both LogoPanel (preset picker UI) and DesignStudio.jsx's
@@ -105,7 +110,11 @@ export const PH_SWATCHES = [
   { hex: '#FFB6C1', name: 'Pink'         }, { hex: '#808000', name: 'Olive'        },
 ];
 
-export const ZONE_KEYS = ['body','collar','sleeve','pocket','tipping'];
+export const ZONE_KEYS = ['body','collar','sleeve','sleeveR','waistband','pocket','tipping'];
+
+// True when the exact 3D model has a separate right-sleeve part, so the right sleeve can differ from the left in 2D and 3D.
+export const hasZone3D = (garment, sleeve, fit, zone) => ((get3DCapabilities(garment, fit, sleeve) as any).zones ?? []).includes(zone);
+export const splitSleeves = (garment, sleeve, fit) => hasZone3D(garment, sleeve, fit, 'sleeveR');
 
 // Zones a garment really has, read from its 2D sketch so 2D, summary and 3D agree.
 export function zonesFor(garment, sleeve, fit) {
@@ -129,7 +138,7 @@ export function zonesFor(garment, sleeve, fit) {
   const own = get3DCapabilities(garment, fit, sleeve); // this exact selection's model: the Scrub Top sketch's authored model has a real pocket part
   // `pocket2D`: the model's pockets are modelled shapes, but the 2D pocket colour stays offered (tagged "2D only" in the Colors panel).
   const hasPocket = !!p.pocket && (!cap.supported || (cap.zones ?? []).includes('pocket') || !!cap.pocket2D || (own.zones ?? []).includes('pocket'));
-  const has = { body: true, collar: hasCollar, sleeve: !!(p.sleeveL || p.sleeveR), pocket: hasPocket, tipping: !!p.collar };
+  const has = { body: true, collar: hasCollar, sleeve: !!(p.sleeveL || p.sleeveR), sleeveR: !!p.sleeveR && splitSleeves(garment, sleeve, fit), waistband: !!p.waistband && hasZone3D(garment, sleeve, fit, 'waistband'), pocket: hasPocket, tipping: !!p.collar };
   return ZONE_KEYS.filter(z => has[z]);
 }
 
@@ -256,7 +265,7 @@ export const TOOLS = [
   { id:'text',     icon:'text',        label:'Text',    hint:'Add names, slogans or numbers' },
   { id:'draw',     icon:'draw',        label:'Draw',    hint:'Sketch freehand on the garment' },
   { id:'layers',   icon:'layersPanel', label:'Layers',  hint:'Reorder, hide or rename items' },
-  { id:'ai',       icon:'ai',          label:'Ask AI',  hint:'Describe a change; it becomes design edits you preview first' },
+  { id:'scene',    icon:'scene',       label:'Scene',   hint:'Backdrop, lighting and turntable for the 3D preview' },
   { id:'selected', icon:'cursor',      label:'Selection', hint:'Adjust the item you picked' },
 ];
 // The panel's labelled tabs. Each owns one or more tools; the first is where the tab opens.
@@ -264,9 +273,14 @@ export const TABS = [
   { id:'type',     icon:'garmentType', label:'Garment',     tools:['type', 'color', 'pattern', 'details'] },
   { id:'add',      icon:'logo',        label:'Add',         tools:['assets', 'text', 'draw'] },
   { id:'layers',   icon:'layersPanel', label:'Layers',      tools:['layers'] },
-  { id:'ai',       icon:'ai',          label:'Ask AI',      tools:['ai'] },
+  { id:'scene',    icon:'scene',       label:'Scene',       tools:['scene'] },
 ];
 export const tabOf = tool => TABS.find(t => t.tools.includes(tool)) ?? null;
+// Desktop (>=1024px) split: the right sidebar holds only these two sections; every other tool opens in the left flyout beside the tool rail.
+// Phones and tablets keep one bottom sheet with all tabs.
+export const RIGHT_TOOLS = ['layers'];
+export const FLYOUT_TOOLS = ['type', 'color', 'pattern', 'details', 'assets', 'text', 'scene', 'selected'];
+export const isFlyoutTool = tool => FLYOUT_TOOLS.includes(tool);
 
 // 6 starter designs from VFRB's common garment types (PH institutional palette).
 // Blank-canvas start: garment is null until the customer actually drags one

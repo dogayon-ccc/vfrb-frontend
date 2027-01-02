@@ -71,23 +71,6 @@ export async function prepareUpload(file, purpose = 'artwork') {
   finally { URL.revokeObjectURL(url); }
 }
 
-// A reference photo for the order's existing reference-file field, which accepts JPG or PNG up to 5 MB: JPG/PNG originals go as they
-// are; WEBP and rasterised SVG go as PNG, or JPG when the PNG would pass 5 MB.
-export async function referenceFile(prep) {
-  if (prep.kind === 'jpg' || prep.kind === 'png') return prep.original;
-  const url = URL.createObjectURL(prep.file);
-  try {
-    const img = await decode(url);
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
-    let blob = await toBlob(c, 'image/png');
-    if (blob.size <= MAX_BYTES) return new File([blob], `${baseName(prep.original.name)}.png`, { type: 'image/png' });
-    ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-    blob = await toBlob(c, 'image/jpeg', 0.9);
-    return new File([blob], `${baseName(prep.original.name)}.jpg`, { type: 'image/jpeg' });
-  } finally { URL.revokeObjectURL(url); }
-}
-
 // Scale for an image of w × h so its long side is at most `long`: 1 when it already fits.
 export const fitScale = (w, h, long) => Math.min(1, long / Math.max(w, h, 1));
 

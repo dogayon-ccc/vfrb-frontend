@@ -18,7 +18,9 @@ import { photoFits, assetFor, templateIdFor, vectorFits } from './garmentAssets'
 import { glbSlotFor, slotLive, slotEditable3D, CAP3D } from './glbSlots';
 import { BASE_PATHS, getGarmentPaths } from './garmentPaths';
 import { get3DCapabilities, fitsFor, sleeves3DFor, has3DModel, has3DFor } from './garmentCapabilities';
+import { uvBakedAssetFor } from './studioAssets';
 import { realTrimFor, colorsForGarment } from './colorRules';
+import { bakedCombosFor } from './studioAssets';
 import { DERIVED_FAMILIES, DERIVED_BY_NAME, REMOVED_GARMENT, SUPERSEDED_DERIVED } from './derivedFamilies';
 import { CUSTOM_GARMENTS, CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, PARAM_FAMILIES, isParametric, normalizeCustom } from './customGarment';
 
@@ -30,10 +32,10 @@ import { CUSTOM_GARMENTS, CUSTOM_TOP, CUSTOM_BOTTOM, CUSTOM_SKIRT, PARAM_FAMILIE
 // dropped from the catalog along with it rather than invented a new home to keep it visible.
 const BASE_CATEGORY_DEFS = [
   { id: 'School Uniform',      icon: 'school',      garments: ['Polo Shirt', 'Round Neck', 'Pants', 'Shorts', 'Skirt', 'Pleated Skirt'] },
-  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Pants', 'Skirt'] },
-  { id: 'Medical / Scrubs',    icon: 'medical',     garments: ['Scrub Top', 'Jogger Scrub Pants', 'Lab Coat', 'Lab Coverall', 'Pants'] },
-  { id: 'Hospitality / Service', icon: 'hospitality', garments: ['Mandarin Collar', 'Button-Down', 'Polo Shirt', 'Blouse', 'Dress', 'Pants', 'Skirt'] },
-  { id: 'Industrial / Work',   icon: 'industrial',  garments: ['Button-Down', 'Polo Shirt', 'T-Shirt', 'Lab Coverall', 'Pants', 'Shorts'] },
+  { id: 'Corporate',           icon: 'corporate',   garments: ['Polo Shirt', 'Button-Down', 'Blouse', 'Blazer', 'Collarless Blazer', 'Mandarin Collar', 'T-Shirt', 'Dress', 'Notched Sheath Dress', 'Keyhole Belted Dress', 'V-Neck Button Jacket', 'Scarf-Tie Blouse', 'Double-Breasted Blazer', 'Keyhole Blouse', 'Vest Blouse', 'Ankle Trousers', 'Pants', 'Skirt'] },
+  { id: 'Medical / Scrubs',    icon: 'medical',     garments: ['Scrub Top', 'Mandarin Wrap Tunic', 'Jogger Scrub Pants', 'Lab Coat', 'Lab Coverall', 'Pants'] },
+  { id: 'Hospitality / Service', icon: 'hospitality', garments: ['Mandarin Collar', 'Mandarin Wrap Tunic', 'V-Neck Button Jacket', 'Button-Down', 'Polo Shirt', 'Blouse', 'Dress', 'Keyhole Belted Dress', 'Pants', 'Skirt'] },
+  { id: 'Industrial / Work',   icon: 'industrial',  garments: ['Utility Shirt', 'Button-Down', 'Polo Shirt', 'T-Shirt', 'Lab Coverall', 'Pants', 'Shorts'] },
 ];
 // Derived families join their category after its own garments (the picker groups them under "From reference").
 // Rebuilt parametric families (customGarment PARAM_FAMILIES) join their category the same way.
@@ -47,16 +49,26 @@ const SLEEVE_OPTS = {
   'Round Neck': ['Short', 'Long'],
   'Mandarin Collar': ['Short', 'Long'],
   'Button-Down': ['Short', 'Long'],
-  'Scrub Top': ['Short', '3/4'],
+  'Scrub Top': ['Short'],
   'Lab Coat': ['Long'],
   'Lab Coverall': ['Long'],
-  'Blazer': ['Long', '3/4'],
+  'Blazer': ['Long'],
   'Collarless Blazer': ['Long', 'Short'],
   'Blouse': ['Short'],
   'Dress': ['Short'],
+  'Notched Sheath Dress': [],
+  'V-Neck Button Jacket': ['Long'],
+  'Utility Shirt': ['Long'],
+  'Scarf-Tie Blouse': [],
+  'Keyhole Blouse': [],
+  'Vest Blouse': [],
+  'Ankle Trousers': [],
+  'Double-Breasted Blazer': [],
+  'Mandarin Wrap Tunic': ['Short'],
+  'Keyhole Belted Dress': [],
   'Pants': [], 'Shorts': [], 'Skirt': [], 'Pleated Skirt': [], 'Jogger Scrub Pants': [],
   // Build your own (customGarment.js): the top offers every sleeve the generator draws, including none.
-  [CUSTOM_TOP]: ['Short', 'Sleeveless', '3/4', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
+  [CUSTOM_TOP]: ['Short', 'Sleeveless', 'Long'], [CUSTOM_BOTTOM]: [], [CUSTOM_SKIRT]: [],
   // A derived template is one traced outline: its sleeve is part of the shape, not a style choice.
   ...Object.fromEntries(DERIVED_FAMILIES.map(d => [d.name, []])),
   ...Object.fromEntries(Object.entries(PARAM_FAMILIES).map(([name, f]) => [name, f.sleeves ?? []])),
@@ -82,7 +94,8 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
   // an approximate/incomplete region mapping (Polo, per garmentCapabilities.js's own
   // `regionAccuracy: 'approximate'`). none: no real GLB — 2D-only, honestly labelled as such,
   // never a fake preview.
-  const status3D = !cap.supported ? 'none' : cap.regionAccuracy?.startsWith('approx') ? 'partial' : 'supported';
+  const baked = bakedCombosFor(name); // flat panels with matching 3D: such a family is always offered, even if traced or 2D-only otherwise
+  const status3D = !cap.supported ? (baked.length ? 'partial' : 'none') : cap.regionAccuracy?.startsWith('approx') ? 'partial' : 'supported';
   // A family's supported zones, at its default (first) style — the real per-style zone set
   // (zonesFor(name, sleeve) in dsShared.js) can differ by sleeve length for a couple of
   // garments; this is the catalog-level summary, not a replacement for that per-style check.
@@ -94,7 +107,7 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
     displayName: name,
     has2D,
     // A fit with a registered vector template (Scrub Top unisex) is offered too: it is the sketch "Start from scratch" opens.
-    fits: [...new Set([...(cap.supported ? fitsFor(name) : photoFits(name)), ...vectorFits(name)])],
+    fits: [...new Set([...(cap.supported ? fitsFor(name) : photoFits(name)), ...vectorFits(name), ...baked.map(c => c.fit)])],
     styles,
     defaultStyle: styles[0] ?? null,
     sleeves3D: cap.supported ? sleeves3DFor(name) : [], // styles any 3D model of this family has (any fit); per-selection checks use sleeves3DFor(name, fit)
@@ -107,7 +120,7 @@ const FAMILIES = Object.fromEntries(FAMILY_NAMES.map(name => {
     supportsText: cap.supported ? !!cap.text : null,
     supportsLogo: cap.supported ? !!cap.logo : null,
     frontBack: cap.supported ? !!cap.frontBack : null,
-    derived: !!DERIVED_BY_NAME[name], // traced from a reference model, pending VFRB confirmation
+    derived: !!DERIVED_BY_NAME[name] && !baked.length, // outline traced from a reference model and no panel editor
   }];
 }));
 
@@ -125,7 +138,7 @@ export const FAMILY_BY_NAME = FAMILIES;
 // Which half of a uniform set a family is. Full-body garments (Lab Coverall) never join a set.
 export const PIECE_OF = {
   'Polo Shirt': 'top', 'T-Shirt': 'top', 'Round Neck': 'top', 'Mandarin Collar': 'top', 'Button-Down': 'top', 'Scrub Top': 'top', 'Lab Coat': 'top',
-  'Blouse': 'top', 'Blazer': 'top', 'Collarless Blazer': 'top',
+  'Blouse': 'top', 'V-Neck Button Jacket': 'top', 'Utility Shirt': 'top', 'Scarf-Tie Blouse': 'top', 'Keyhole Blouse': 'top', 'Vest Blouse': 'top', 'Ankle Trousers': 'bottom', 'Double-Breasted Blazer': 'top', 'Mandarin Wrap Tunic': 'top', 'Blazer': 'top', 'Collarless Blazer': 'top',
   'Pants': 'bottom', 'Shorts': 'bottom', 'Skirt': 'bottom', 'Pleated Skirt': 'bottom', 'Jogger Scrub Pants': 'bottom',
   [CUSTOM_TOP]: 'top', [CUSTOM_BOTTOM]: 'bottom', [CUSTOM_SKIRT]: 'bottom',
   ...Object.fromEntries(DERIVED_FAMILIES.filter(d => d.role).map(d => [d.name, d.role])),
@@ -237,6 +250,7 @@ export function resolveTarget(garment, sleeve, fit, face = 'front') {
   const asset = assetFor(garment, s, face, f);
   const exactGlb = asset && slotLive(glbSlotFor(asset.id)) ? glbSlotFor(asset.id).file : null; // the photo base's own garment-only GLB
   const sleeve3D = fam.status3D !== 'none' && (!s || sleeves3DFor(garment, f).includes(s));
+  const panel3D = !!uvBakedAssetFor(garment, s, f); // flat-panel asset: its own approximate 3D
   const edit3D = exactGlb ? slotEditable3D(glbSlotFor(asset.id)) : sleeve3D && fam.verified3D; // full 3D editing: verified GLBs only
   return {
     family: fam.id, sleeve: s, fit: f, face, assetId: asset?.id ?? null, templateId: templateIdFor(garment, s, f), photo: !!asset,
@@ -245,8 +259,8 @@ export function resolveTarget(garment, sleeve, fit, face = 'front') {
     glbSlot: asset ? glbSlotFor(asset.id) : null, // reserved path for a future garment-only GLB of this exact photo base; never implies a model exists
     glbSrc: exactGlb, // the exact GLB of this photo base, only while its slot is live
     glbStatus: asset ? (glbSlotFor(asset.id)?.state ?? 'none') : 'none',
-    edit3D, label3D: edit3D ? CAP3D.verified : sleeve3D || exactGlb ? CAP3D.approx : null, // anything not verified stays read-only
-    status: statusFor({ editable2D: fam.has2D || !!asset, has3D: sleeve3D || !!exactGlb, verified3D: edit3D }),
+    edit3D, label3D: edit3D ? CAP3D.verified : sleeve3D || exactGlb || panel3D ? CAP3D.approx : null, // anything not verified stays read-only
+    status: statusFor({ editable2D: fam.has2D || !!asset, has3D: sleeve3D || !!exactGlb || panel3D, verified3D: edit3D }),
   };
 }
 

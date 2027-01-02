@@ -27,10 +27,18 @@ export const addPieceLabel = (cfg, uset) => {
 };
 
 export function PieceActions({ cfg, uset, other = null, onStart, canSet, setView = true, showSet, onShowSet,
-  applyBoth = false, onApplyBoth = null, readOnly = false, inSheet = false }: any) {
+  applyBoth = false, onApplyBoth = null, readOnly = false, inSheet = false, onThemes = null }: any) {
   const role = cfg.garment ? pieceOf(cfg.garment) : null;
-  if (!readOnly && !role && isCompleteOutfit(cfg.garment)) return <p className="ds-rail-note" data-sheet={inSheet || undefined}>{COMPLETE_OUTFIT}: no matching piece needed.</p>;
-  if (readOnly || !role) return null;
+  if (readOnly || !cfg.garment) return null;
+  const themes = onThemes && <button type="button" className="ds-btn ds-theme-open" onClick={onThemes} aria-label="Uniform themes" title="Uniform themes">Themes</button>;
+  if (!role) {
+    return (
+      <div className="ds-rail-acts" data-sheet={inSheet || undefined}>
+        {isCompleteOutfit(cfg.garment) && <p className="ds-rail-note">{COMPLETE_OUTFIT}: no matching piece needed.</p>}
+        {themes}
+      </div>
+    );
+  }
   return (
     <div className="ds-rail-acts" data-sheet={inSheet || undefined}>
       {uset && setView && (
@@ -48,6 +56,7 @@ export function PieceActions({ cfg, uset, other = null, onStart, canSet, setView
           <span className="ds-piece-add-plus" aria-hidden="true">+</span><span>Add<span className="ds-piece-add-x"> a matching</span> {ROLE_LABEL[SET_ROLES.find(r => r !== role)].toLowerCase()}</span>
         </button>
       )}
+      {themes}
     </div>
   );
 }

@@ -3,9 +3,10 @@
 // The cache lives in node_modules/.cache/vfrb-models (never committed). Nothing here uploads, deletes or rewrites a source asset.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 
-export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
 export const CACHE = path.join(ROOT, 'node_modules', '.cache', 'vfrb-models');
 

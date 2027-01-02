@@ -86,12 +86,11 @@ export function computeResizeSnap(box, corner, targets, threshold = SNAP_THRESHO
 
 // ── Panning ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-// How far the artboard may be panned from centre: only along an axis where it overflows the viewport, by the overflow plus a
-// margin, so every edge can be brought into view and the artboard can never be lost.
-export const PAN_MARGIN = 48;
-export function panLimits({ w, h, scale, viewW, viewH, margin = PAN_MARGIN }: any) {
-  const over = (size, view) => { const o = (size * scale - view) / 2; return o > 0 ? o + margin : 0; };
-  return { x: over(w, viewW), y: over(h, viewH) };
+// How far the artboard may be dragged from centre, at any zoom: until only this many pixels stay in view, so it can never be lost.
+export const PAN_KEEP = 96;
+export function panLimits({ w, h, scale, viewW, viewH, keep = PAN_KEEP }: any) {
+  const lim = (size, view) => Math.max(0, (size * scale + view) / 2 - Math.min(keep, size * scale, view));
+  return { x: lim(w, viewW), y: lim(h, viewH) };
 }
 export const clampPan = (p, lim) => ({ x: Math.max(-lim.x, Math.min(lim.x, p.x)) || 0, y: Math.max(-lim.y, Math.min(lim.y, p.y)) || 0 });
 // Rotation snap: within `tol` degrees of a multiple of `step` the angle locks to it (0..359).

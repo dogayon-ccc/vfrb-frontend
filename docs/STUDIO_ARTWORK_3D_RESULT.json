@@ -1,0 +1,308 @@
+{
+ "polo-shirt:Polo Shirt:Short:male": {
+  "front": 450,
+  "back": 396,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 13.8,
+  "pass": true
+ },
+ "polo-shirt:Polo Shirt:Short:female": {
+  "front": 450,
+  "back": 384,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 18.2,
+  "pass": true
+ },
+ "polo-shirt-unisex-short:Polo Shirt:Short:unisex": {
+  "front": 368,
+  "back": 328,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 20.9,
+  "pass": true
+ },
+ "round-neck-fuchsia:Round Neck:Short:female": {
+  "front": 864,
+  "back": 743,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 11.3,
+  "pass": true
+ },
+ "pants-straight-authored:Pants:None:unisex": {
+  "front": 280,
+  "back": 169,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 9.2,
+  "pass": true
+ },
+ "shorts:Shorts:None:unisex": {
+  "front": 557,
+  "back": 426,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 18.3,
+  "pass": true
+ },
+ "skirt-pencil-lofted:Skirt:None:unisex": {
+  "front": 407,
+  "back": 353,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 9.4,
+  "pass": true
+ },
+ "pleated-skirt:Pleated Skirt:None:unisex": {
+  "front": 792,
+  "back": 651,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 31.0,
+  "pass": true
+ },
+ "work-shirt:Button-Down:Short:unisex": {
+  "front": 513,
+  "back": 460,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.4,
+  "pass": true
+ },
+ "button-down-utility-long:Button-Down:Long:unisex": {
+  "front": 294,
+  "back": 297,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 16.6,
+  "pass": true
+ },
+ "button-down-bir-blouse:Button-Down:Long:female": {
+  "front": 468,
+  "back": 427,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 18.3,
+  "pass": true
+ },
+ "blouse-notch-short:Blouse:Short:female": {
+  "front": 399,
+  "back": 341,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 37.4,
+  "pass": true
+ },
+ "blazer-long:Blazer:Long:female": {
+  "front": 450,
+  "back": 395,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 42.5,
+  "pass": true
+ },
+ "blazer-three-quarter:Blazer:3/4:female": {
+  "front": 345,
+  "back": 403,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 42.2,
+  "pass": true
+ },
+ "collarless-blazer-long:Collarless Blazer:Long:female": {
+  "front": 294,
+  "back": 329,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 41.4,
+  "pass": true
+ },
+ "collarless-blazer-short:Collarless Blazer:Short:female": {
+  "front": 376,
+  "back": 355,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 38.4,
+  "pass": true
+ },
+ "mandarin-tunic:Mandarin Collar:Short:female": {
+  "front": 468,
+  "back": 399,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 16.0,
+  "pass": true
+ },
+ "mandarin-shirt-long-male:Mandarin Collar:Long:male": {
+  "front": 368,
+  "back": 272,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 18.0,
+  "pass": true
+ },
+ "dress-collared-short:Dress:Short:female": {
+  "front": 290,
+  "back": 246,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 15.4,
+  "pass": true
+ },
+ "derived-blazer-open-front-black:Open-Front Blazer:None:female": {
+  "front": 1038,
+  "back": 1252,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.6,
+  "pass": true
+ },
+ "derived-blouse-asymmetric-blue:Asymmetric Collar Blouse:None:female": {
+  "front": 1823,
+  "back": 1641,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 12.7,
+  "pass": true
+ },
+ "derived-blouse-tunic-roundneck-blue:Belted Tunic Blouse:None:female": {
+  "front": 1836,
+  "back": 1594,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.1,
+  "pass": true
+ },
+ "derived-dress-butter-belted:Belted Shift Dress:None:female": {
+  "front": 539,
+  "back": 470,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 12.2,
+  "pass": true
+ },
+ "derived-dress-tunic-maternity-navy:Maternity Tunic Dress:None:female": {
+  "front": 758,
+  "back": 659,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 12.9,
+  "pass": true
+ },
+ "scrub-top:Scrub Top:Short:female": {
+  "front": 468,
+  "back": 414,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.2,
+  "pass": true
+ },
+ "scrub-top:Scrub Top:Short:male": {
+  "front": 560,
+  "back": 510,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.6,
+  "pass": true
+ },
+ "scrub-top-vneck-authored-short:Scrub Top:Short:unisex": {
+  "front": 630,
+  "back": 567,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 10.5,
+  "pass": true
+ },
+ "scrub-top-women-three-quarter:Scrub Top:3/4:female": {
+  "front": 294,
+  "back": 253,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 27.7,
+  "pass": true
+ },
+ "scrub-top-vneck-authored-three-quarter:Scrub Top:3/4:unisex": {
+  "front": 481,
+  "back": 427,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 10.3,
+  "pass": true
+ },
+ "pants-jogger-authored:Jogger Scrub Pants:None:unisex": {
+  "front": 299,
+  "back": 178,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 10.5,
+  "pass": true
+ },
+ "lab-coat-long:Lab Coat:Long:unisex": {
+  "front": 368,
+  "back": 329,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 19.7,
+  "pass": true
+ },
+ "lab-coverall:Lab Coverall:Long:unisex": {
+  "front": 204,
+  "back": 179,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 17.2,
+  "pass": true
+ },
+ "derived-jack-shirt-two-tone:Jack Shirt:None:male": {
+  "front": 1836,
+  "back": 1655,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 24.6,
+  "pass": true
+ },
+ "derived-blouse-mandarin-yellow:Mandarin Blouse (Reference):None:female": {
+  "front": 1706,
+  "back": 1520,
+  "wrong_front": 0,
+  "wrong_back": 0,
+  "pageerrors": [],
+  "seconds": 16.2,
+  "pass": true
+ }
+}

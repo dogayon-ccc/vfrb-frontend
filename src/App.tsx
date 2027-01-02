@@ -1,5 +1,6 @@
 // src/App.jsx — route config. All admin + customer pages lazy-loaded; only
 
+import { pilotEnabled } from './pages/client/design-studio/studioAssets';
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import axios from 'axios';
@@ -8,6 +9,7 @@ import { installResponseGuards, watchCrossTabSession } from './utils/session';
 // iOS has no native install prompt (Android gets one from the manifest); this fills that gap.
 import PWAPrompt from 'react-ios-pwa-prompt';
 import { MotionConfig } from 'framer-motion';
+import { AppShellSkeleton, Late } from './components/PageSkeletons';
 import StorageNotice from './components/StorageNotice';
 import RouteMeta from './components/RouteMeta';
 import BrandedStatus from './components/BrandedStatus';
@@ -45,6 +47,8 @@ import CustomerLogin    from './pages/auth/Login';
 import UpdatePrompt from './components/UpdatePrompt';
 import { areaOf } from './utils/routeArea';
 import RouteVeil from './components/RouteVeil';
+import PageLoader from './components/ui/PageLoader';
+import RouteAnnouncer from './components/RouteAnnouncer';
 import VerifyEmail      from './pages/auth/VerifyEmail';
 import GoogleComplete   from './pages/auth/GoogleComplete';
 
@@ -78,6 +82,7 @@ const AdminProductionTracking= lazy(() => import('./pages/admin/ProductionTracki
 const AdminProductionList    = lazy(() => import('./pages/admin/ProductionList'));      // BUG-FIX: list before detail
 const AdminPhysicalCount     = lazy(() => import('./pages/admin/PhysicalCount'));
 const AdminDailyOutputLog    = lazy(() => import('./pages/admin/DailyOutputLog'));
+const AdminSetReview         = lazy(() => import('./pages/admin/SetReview'));
 const AdminQCChecklist       = lazy(() => import('./pages/admin/QCChecklist'));
 
 // ── Customer Pages — all lazy ─────────────────────────────────────────────────
@@ -92,6 +97,7 @@ const CustomerSettings    = lazy(() => import('./pages/client/AccountSettings'))
 
 // ── Design Studio — separately lazy (Fabric.js + Three.js are heavy) ─────────
 const DesignStudio = lazy(() => import('./pages/client/DesignStudio'));
+const PilotStudio = pilotEnabled() ? lazy(() => import('./pages/client/PilotStudio')) : null;
 const DevLayouts = import.meta.env.DEV ? lazy(() => import('./dev/layouts/DevLayouts')) : null;
 
 // ── Auth extras — lazy ────────────────────────────────────────────────────────
@@ -133,10 +139,12 @@ function Prefetch() {
 
 // Each route gets its own boundary: router navigations run as transitions, which
 // keep the old page on screen instead of showing an already-mounted fallback.
-const SiteLoad  = ({ children }: any) => <Suspense fallback={null}>{children}</Suspense>;
+const SiteLoad  = ({ children }: any) => <Suspense fallback={<PageLoader full/>}>{children}</Suspense>;
 const SPLIT_AUTH = ['/login', '/forgot-password', '/reset-password'];
-const AuthLoad  = ({ children }: any) => <Suspense fallback={null}>{children}</Suspense>;
-const ShellLoad = ({ children }: any) => <Suspense fallback={null}>{children}</Suspense>;
+const AuthLoad  = ({ children }: any) => <Suspense fallback={<PageLoader full/>}>{children}</Suspense>;
+// Only the signed-in shell's first (cold) load shows a skeleton, after 150 ms: dark for the admin shell, light and customer-shaped for customers.
+// Route-to-route hops and the top-level boundary stay empty, so there is no full-page route loading screen.
+const ShellLoad = ({ customer = false, children }: any) => <Suspense fallback={<Late><AppShellSkeleton customer={customer}/></Late>}>{children}</Suspense>;
 
 // ── Auth guards ───────────────────────────────────────────────────────────────
 function RequireAuth({ children, role }: any) {
@@ -233,6 +241,7 @@ export default function App() {
     <BrowserRouter>
       <ScrollTop/>
       <RouteVeil/>
+      <RouteAnnouncer/>
       <RouteMeta/>
       <Prefetch/>
       <StorageNotice/>
@@ -244,7 +253,7 @@ export default function App() {
         copyDescription="Add VFRB to your home screen for faster access and a full-screen app view — no browser address bar."
         appIconPath="/apple-touch-icon.png"
       />
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageLoader full/>}>
         <Routes>
 
           {/* ── ROOT ──────────────────────────────────────────────────────── */}
@@ -299,6 +308,7 @@ export default function App() {
             {/* Month 2 operational */}
             <Route path="physical-count" element={<RequireArea area="inventory"><AdminPhysicalCount/></RequireArea>}/>
             <Route path="output-log"     element={<RequireArea area="production"><AdminDailyOutputLog/></RequireArea>}/>
+            <Route path="set-review"     element={<RequireManager><AdminSetReview/></RequireManager>}/>
             <Route path="qc"             element={<RequireArea area="production"><AdminQCChecklist/></RequireArea>}/>
 
             <Route path="settings"  element={<AdminSettings/>}/>
@@ -317,7 +327,7 @@ export default function App() {
 
           {/* ── CUSTOMER PORTAL — root-level paths, no /client or /customer prefix ── */}
           <Route element={
-            <RequireAuth role="customer"><ShellLoad><CustomerLayout/></ShellLoad></RequireAuth>
+            <RequireAuth role="customer"><ShellLoad customer><CustomerLayout/></ShellLoad></RequireAuth>
           }>
             <Route path="dashboard"   element={<CustomerDashboard/>}/>
             <Route path="my-designs"  element={<CustomerMyDesigns/>}/>
@@ -335,11 +345,17 @@ export default function App() {
           {/* ── DESIGN STUDIO — full-screen, outside CustomerLayout ───────── */}
           <Route path="/design-studio" element={
             <RequireAuth role="customer">
-              <Suspense fallback={null}><DesignStudio/></Suspense>
+              <Suspense fallback={<PageLoader full label="Loading Design Studio"/>}><DesignStudio/></Suspense>
             </RequireAuth>
           }/>
 
-          {DevLayouts && <Route path="/dev/layouts" element={<Suspense fallback={null}><DevLayouts/></Suspense>}/>}
+          {PilotStudio && <Route path="/design-studio/pilot" element={
+            <RequireAuth role="customer">
+              <Suspense fallback={<PageLoader full/>}><PilotStudio/></Suspense>
+            </RequireAuth>
+          }/>}
+
+          {DevLayouts && <Route path="/dev/layouts" element={<Suspense fallback={<PageLoader full/>}><DevLayouts/></Suspense>}/>}
 
           {/* ── 404 ───────────────────────────────────────────────────────── */}
           <Route path="*" element={<NotFound/>}/>

@@ -1,18 +1,29 @@
 // Fabric.js canvas hook for Design Studio. Extracted from DesignStudio.jsx.
-import { useRef, useState, useCallback, useEffect, useLayoutEffect } from 'react';
-import { T2, LOGO_PRESETS, PATTERNS } from './dsShared';
+import { useRef, useState, useCallback, useEffect, useLayoutEffect, useMemo } from 'react';
+import { remapOverlays, remapPlain, stampArtboard } from './overlayRemap';
+import { zonesResolver } from './zoneResolver';
+import { spotsFor, checkSpot, placeAtPatch } from './placeAt';
+import { placeInZone, snapInside, ZONE_LABEL } from './zoneMap';
+import { layoutPlacement, layoutsFor } from './layoutLibrary';
+import { T2, LOGO_PRESETS, PATTERNS, splitSleeves, hasZone3D } from './dsShared';
+import { withRightSleeve } from './colorRules';
+import { waistbandSource } from './garmentCapabilities';
 import { getGarmentPaths } from './garmentPaths';
 import { detailedPaths } from './garmentDetails';
 import { addFabricShading } from './fabricShading';
+import { membersOf, expandSelection, canGroup as canGroupObjs, canUngroup as canUngroupObjs, groupObjects, ungroupObjects, groupIdOf, layerIdsFor } from './layerGroups';
 import { assetFor, tintedCanvas } from './garmentAssets';
 import { snapTargets, computeSnap, snapThreshold, computeResizeSnap, movingEdges, snapAngle } from './snapGuides';
 import { placementTargets, readoutPct, alignDeltas, distributeDeltas, gridSpec, guideLines, fixedGuides, nudgePct } from './canvasGuides';
 import { installStageLayers, drawPlacementGhosts, applyErase, garmentBox, plainObject } from './canvasLayers';
-import { reviveOverlays, restyleText, changesLayout, makeShape, shapeLabel, moveInStack, installTouchHandles, makePocket, recolorPocket } from './overlayTools';
+import { reviveOverlays, restyleText, changesLayout, makeShape, makeDragShape, shapePoints, POLY_KINDS, shapeLabel, moveInStack, installTouchHandles, makePocket, recolorPocket } from './overlayTools';
+import { BOX_TOOLS, BRUSH_KINDS, brushKind } from './railTools';
 import { pocketSpot, mirroredX, pocketLabel } from './pocketTools';
 import { pieceOf } from './garmentCatalog';
 import { wovenFill } from './wovenPatterns';
-import { loadFont, webFontFor, defaultWeight } from './studioFonts';
+import { textileFill, textileParams } from './textiles';
+import { loadFont, webFontFor, defaultWeight, WEB_FONTS } from './studioFonts';
+const webFontFamilyCss = (label) => WEB_FONTS.find(f => f.family === label)?.css ?? undefined;
 import { sketchInk } from './sketchLine';
 import { pathData, constrain45, closesAt, trimDoubleClick, dragBox } from './vectorTools';
 import { emptyHistory, entry, pushStep, stepHistory, canStep, switchSide, lookOf, sameLook, syncLook, lookToApply, foldSince } from './editHistory';
@@ -50,34 +61,13 @@ function zoneAt(canvas, e) {
     .find(o => o.containsPoint(scene) && !canvas.isTargetTransparent(o, vp.x, vp.y));
 }
 
-// Eyedropper: the exact fill of a shape or text, else the on-screen pixel of art, else the garment part (its saved colour wins over shading).
-function sampleAt(canvas, e) {
-  const scene = canvas.getScenePoint?.(e) ?? canvas.getPointer(e);
-  const vp = canvas.getViewportPoint?.(e) ?? scene;
-  const top = canvas.getObjects().filter(o => !o.__garmentBase && !o.__hoverGlow && o.visible !== false).reverse()
-    .find(o => o.containsPoint(scene) && !canvas.isTargetTransparent(o, vp.x, vp.y));
-  if (typeof top?.fill === 'string' && /^#|^rgb/.test(top.fill)) return { hex: toHex(top.fill) };
-  return { zone: top ? null : zoneAt(canvas, e)?.__zoneKey ?? null, hex: pixelAt(canvas.lowerCanvasEl, e) };
-}
-function pixelAt(el, e) {
-  const pt = e.changedTouches?.[0] ?? e.touches?.[0] ?? e, r = el.getBoundingClientRect();
-  try {
-    const d = el.getContext('2d').getImageData(Math.floor((pt.clientX - r.left) * el.width / r.width), Math.floor((pt.clientY - r.top) * el.height / r.height), 1, 1).data;
-    return d[3] < 8 ? null : toHex(`rgb(${d[0]},${d[1]},${d[2]})`);
-  } catch { return null; } // a cross-origin image without CORS taints the canvas: nothing to read
-}
-const toHex = c => {
-  const m = c.match(/\d+/g);
-  return c.startsWith('#') ? c.slice(0, 7).toLowerCase() : '#' + m.slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('');
-};
-
-const OVERLAY_PROPS = ['__logo','__artwork','__text','__draw','__shape','__layerId','__layerName','__locked','__erase','__curve','__shapeKind','__clip','__pocket','__pocketPanels','__pocketColor','lockMovementX','lockMovementY','lockRotation','lockScalingX','lockScalingY','hasControls'];
+const OVERLAY_PROPS = ['__logo','__artwork','__text','__draw','__shape','__layerId','__layerName','__locked','__erase','__curve','__shapeKind','__sides','__clip','__pocket','__pocketPanels','__pocketColor','__zone','__unmapped','__origin','__groupId','lockMovementX','lockMovementY','lockRotation','lockScalingX','lockScalingY','hasControls'];
 // The customer's overlays as saved JSON, in canvas coordinates (plainObject decomposes active-selection members). One serialiser
 // for history, saves and exports.
-const overlayJSON = canvas => canvas.getObjects()
+const overlayJSON = (canvas, ab = null) => canvas.getObjects()
   .filter(o => !o.__garmentBase && !o.__hoverGlow)
   .filter(o => typeof o.toObject === 'function')
-  .map(o => plainObject(o, OVERLAY_PROPS));
+  .map(o => stampArtboard(plainObject(o, OVERLAY_PROPS), ab));
 
 // Composites front+back PNGs side by side; falls back to one side if the other fails to load.
 const FRONT_BACK_GAP = 36;
@@ -109,12 +99,13 @@ export function compositeFrontBack(frontUrl, backUrl) {
 }
 
 // customKey: the build-your-own shape (cfg.custom) as a string, so a slider change redraws the base like a garment change does.
-export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patterns, patternParams, onSelect, onZoneClick, fit, details, customKey = '', onRestoreLook = null) {
+export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patterns, patternParams, onSelect, onZoneClick, fit, details, customKey = '', onRestoreLook = null, fabricLook = 'plain') {
   const fc = useRef(null);
   // Called with (overlay JSON, garment canvas size) after the customer adds a logo or text; the uniform set's "Apply to: Both" mirrors it.
   const onAdded = useRef(null);
   const hoverEl = useRef(null);
   const fabricReady = useRef(false);
+  const fabricRef = useRef<any>(null); // the loaded fabric namespace, for callbacks declared outside the init effect
   const disposePending = useRef(null); // in-flight dispose() Promise, guards StrictMode double-mount
 
   // Starts at an empty baseline so the first action can be undone; a design load restarts it (resetHistory), a side switch parks it.
@@ -136,17 +127,19 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   const redrawToken = useRef(0);
   // Overlay loads (reload, face switch, undo/redo) finish asynchronously (enliven, then web fonts); only the newest may land.
   const overlayLoad = useRef(0);
+  const pendingLoad = useRef<any>(null);
   // Latest props for exportFace, which polls across a face switch.
   const latest = useRef({ garment, sleeve, face, fit });
   latest.current = { garment, sleeve, face, fit };
   // The garment's box in canvas px, published after each base draw (the rulers measure 0-100 % of it).
   const [garmentRect, setGarmentRect] = useState(null);
+  const artboard = useRef<{ w: number; h: number; key: string; face?: string } | null>(null); // last artboard size, for the garment-switch remap
   const publishGarment = useCallback((c) => {
     const g = c ? garmentBox(c) : null;
     setGarmentRect(p => (p && g && ['left', 'top', 'width', 'height'].every(k => Math.abs(p[k] - g[k]) < 0.5) ? p : g));
   }, []);
   const eraser = useRef(false); // Draw tool in eraser mode: a stroke cuts the customer's drawings and art, never the garment
-  const pick = useRef(null); // Eyedropper ('sample'), paint bucket ('fill'), Pen or Line: taps never select or move a design item
+  const pick = useRef(null); // Paint bucket ('fill'), Pen or Line: taps never select or move a design item
   // Pen/Line work in progress; previewed on the interaction layer only, so nothing unfinished is saved or undoable.
   const vec = useRef({ anchors: [], drag: false, cursor: null, line: null, box: null });
   const vecApi = useRef(null); // { finish, back, cancel, busy } bound inside the canvas setup
@@ -170,13 +163,13 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     if (!canvasRef.current) return;
     let cancelled = false;
 
-    import('fabric').then(async (mod) => { const fabric = mod.fabric ?? mod.default ?? mod;
+    import('fabric').then(async (mod) => { const fabric = mod.fabric ?? mod.default ?? mod; fabricRef.current = fabric;
       if (disposePending.current) { try { await disposePending.current; } catch {} }
       if (cancelled || !canvasRef.current) return;
       const paths = getGarmentPaths(garment, sleeve, face);
 
       installTouchHandles(fabric);
-      canvasRef.current.getContext('2d', { willReadFrequently: true }); // the eyedropper and hit tests read pixels back
+      canvasRef.current.getContext('2d', { willReadFrequently: true }); // hit tests read pixels back
       fc.current = new fabric.Canvas(canvasRef.current, {
         width: paths.w, height: paths.h,
         backgroundColor: 'transparent',
@@ -214,11 +207,13 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         };
         draw(initPaths.body,    colors.body,                     'body');
         draw(initPaths.collar,  colors.collar ?? colors.body,    'collar');
+        if (hasZone3D(garment, sleeve, fit, 'waistband')) draw(initPaths.waistband, colors.waistband ?? colors.body, 'waistband');
+        const split = splitSleeves(garment, sleeve, fit);
         draw(initPaths.sleeveL, colors.sleeve ?? colors.body,    'sleeve');
-        draw(initPaths.sleeveR, colors.sleeve ?? colors.body,    'sleeve');
+        draw(initPaths.sleeveR, split ? withRightSleeve(colors, colors.body).sleeveR : colors.sleeve ?? colors.body, split ? 'sleeveR' : 'sleeve');
         draw(initPaths.pocket,  colors.pocket  ?? colors.collar ?? colors.body, 'pocket');
         insertDetails(fabric, c, initPaths.details, zi, colors.body);
-        addFabricShading(fabric, c, initPaths, face, zones, () => fc.current === c && redrawToken.current === 0);
+        addFabricShading(fabric, c, initPaths, face, zones, () => fc.current === c && redrawToken.current === 0, fabricLook);
         c.setWidth(initPaths.w);
         c.setHeight(initPaths.h);
         c.renderAll();
@@ -262,7 +257,6 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
       // handle or the first finger of a pinch, which on a phone used to open the colour sheet under the second finger).
       let tap = null;
       fc.current.on('mouse:down', (opt) => {
-        if (pick.current?.mode === 'sample') { tap = null; pick.current.onSample(sampleAt(fc.current, opt.e)); return; }
         if (vecDown(opt)) { tap = null; return; }
         tap = opt.target && !opt.target.__zoneKey ? null : { p: fc.current.getViewportPoint(opt.e), zone: zoneAt(fc.current, opt.e)?.__zoneKey };
       });
@@ -396,8 +390,17 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         if (isOverlay(obj)) { pushHistory(); bumpLayers(); }
       });
 
-      fc.current.on('selection:created', e => onSelect(e.selected?.[0] ?? null));
-      fc.current.on('selection:updated', e => onSelect(e.selected?.[0] ?? null));
+      // Clicking one member of a group selects the whole group as one multi-selection (layerGroups.ts).
+      const growing = { on: false };
+      const growGroup = () => {
+        const c = fc.current; if (!c || growing.on) return;
+        const sel = c.getActiveObjects(), want = expandSelection(c.getObjects(), sel);
+        if (want.length === sel.length || !want.some(o => groupIdOf(o))) return;
+        growing.on = true;
+        try { c.discardActiveObject(); c.setActiveObject(new fabric.ActiveSelection(want, { canvas: c })); c.requestRenderAll(); } finally { growing.on = false; }
+      };
+      fc.current.on('selection:created', e => { growGroup(); onSelect(e.selected?.[0] ?? null); });
+      fc.current.on('selection:updated', e => { growGroup(); onSelect(e.selected?.[0] ?? null); });
       fc.current.on('selection:cleared',  () => onSelect(null));
       fc.current.on('object:added', e => freezeObj(e.target));
 
@@ -413,7 +416,7 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
       // Pen: click = corner, drag = curve, first point closes, Enter / double-click / Esc finishes. Line: drag; Shift = 45 deg.
       // Rectangle and Ellipse: drag a box; Shift = square or circle.
-      const VEC_MODES = ['pen', 'line', 'rect', 'ellipse'], isBox = m => m === 'rect' || m === 'ellipse';
+      const VEC_MODES = ['pen', 'line', ...BOX_TOOLS], isBox = m => BOX_TOOLS.includes(m);
       const vecMode = () => (VEC_MODES.includes(pick.current?.mode) ? pick.current.mode : null);
       const vecStyle = () => pick.current?.style?.() ?? { color: T2, width: 4 };
       const onePx = () => 1 / (fc.current.viewportTransform[0] * (snapOpts.current.scale || 1));
@@ -431,7 +434,10 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         if (v.line) stroke([corner(v.line.from), corner(v.line.to)], width, color);
         if (v.box) {
           const b = dragBox(v.box.from, v.box.to, v.box.square), outline = new Path2D();
-          if (vecMode() === 'ellipse') outline.ellipse(b.left + b.width / 2, b.top + b.height / 2, b.width / 2, b.height / 2, 0, 0, Math.PI * 2);
+          const m = vecMode();
+          if (m === 'ellipse') outline.ellipse(b.left + b.width / 2, b.top + b.height / 2, b.width / 2, b.height / 2, 0, 0, Math.PI * 2);
+          else if (m === 'triangle') { outline.moveTo(b.left + b.width / 2, b.top); outline.lineTo(b.left + b.width, b.top + b.height); outline.lineTo(b.left, b.top + b.height); outline.closePath(); }
+          else if (POLY_KINDS.includes(m)) shapePoints(m, vecStyle().sides).forEach((q, i) => (i ? outline.lineTo : outline.moveTo).call(outline, b.left + q.x * b.width, b.top + q.y * b.height)), outline.closePath();
           else outline.rect(b.left, b.top, b.width, b.height);
           ctx.globalAlpha = 0.55; ctx.fillStyle = color; ctx.fill(outline); ctx.globalAlpha = 1;
           ctx.setLineDash([4 * px, 3 * px]); ctx.lineWidth = px; ctx.strokeStyle = '#e11d74'; ctx.stroke(outline);
@@ -469,10 +475,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         import('fabric').then((mod) => {
           const fabric = mod.fabric ?? mod.default ?? mod, c = fc.current;
           if (!c) return;
-          const { color } = vecStyle();
-          const shape = makeShape(fabric, kind, { left: b.left + b.width / 2, top: b.top + b.height / 2, originX: 'center', originY: 'center',
-            fill: color, stroke: 'rgba(0,0,0,.25)', strokeWidth: 1, __shape: true, __layerId: uid() }, color);
-          shape.set(kind === 'ellipse' ? { rx: b.width / 2, ry: b.height / 2 } : { width: b.width, height: b.height });
+          const { color, sides } = vecStyle();
+          const shape = makeDragShape(fabric, kind, b, { left: b.left + b.width / 2, top: b.top + b.height / 2, originX: 'center', originY: 'center',
+            fill: color, stroke: 'rgba(0,0,0,.25)', strokeWidth: 1, __shape: true, __layerId: uid() }, color, sides);
           shape.setCoords();
           c.add(shape);
           c.renderAll();
@@ -540,7 +545,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
           if (n) { pushHistory(); bumpLayers(); }
           return;
         }
-        keepDrawing(path, 'Drawing');
+        const o = brushOpts.current, k = BRUSH_KINDS[brushKind(o.kind)];
+        path.set({ stroke: o.color, opacity: o.opacity }); // the live trail is translucent; the layer is opaque ink with its own opacity
+        keepDrawing(path, k.layer);
       });
     }).catch(err => { console.error('[DesignStudio] fabric load error:', err); if (!cancelled) setInitFailed(true); });
 
@@ -572,6 +579,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
     import('fabric').then((mod) => { const fabric = mod.fabric ?? mod.default ?? mod;
       const paths = detailedPaths(garment, sleeve, face, details);
+      const key = `${garment}|${sleeve}|${fit}`; // front/back keep their overlays untouched; only a different garment moves them
+      if (artboard.current && artboard.current.key !== key) remapOverlays(canvas, artboard.current, { w: paths.w, h: paths.h, key, face }, zonesResolver);
+      artboard.current = { w: paths.w, h: paths.h, key, face };
       canvas.getObjects().filter(o => o.__garmentBase || o.__hoverGlow).forEach(o => canvas.remove(o));
 
       // Photo base: one recoloured cut-out in the body zone, same canvas size as the vector template so logo/text placement is unchanged.
@@ -598,7 +608,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
       const zones = [];
       const makeZone = (d, fill, zoneKey) => {
         if (!d) return;
-        const patDef = PATTERNS.find(p => p.id === (patterns?.[zoneKey] ?? 'solid'));
+        const key = zoneKey === 'waistband' ? waistbandSource(colors, patterns) : zoneKey;
+        const pick = o => (key === 'sleeveR' ? o?.sleeveR ?? o?.sleeve : o?.[key]);
+        const patDef = PATTERNS.find(p => p.id === (pick(patterns) ?? 'solid'));
         const zonePath = new fabric.Path(d, {
           fill,
           stroke: zoneKey === 'body' ? 'rgba(0,0,0,.14)' : sketchInk(fill),
@@ -606,13 +618,18 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
           strokeDashArray: zoneKey === 'pocket' ? [3, 2] : undefined,
           selectable:false, evented:true, __garmentBase:true, __zoneKey:zoneKey,
         });
+        // A textile that does not repeat both ways leaves the rest of the zone unpainted: a solid base underneath keeps it cloth-coloured.
+        if (patDef?.textile) { const tp = textileParams(pick(patternParams), fill); if (!(tp.rx && tp.ry)) canvas.insertAt(zi++, new fabric.Path(d, { fill: tp.bg, stroke: 'transparent', selectable: false, evented: false, __garmentBase: true })); }
         canvas.insertAt(zi++, zonePath);
         zones.push({ obj: zonePath, d });
         if (patDef?.woven) {
-          const woven = wovenFill(fabric, patDef.id, fill, patternParams?.[zoneKey]);
+          const woven = wovenFill(fabric, patDef.id, fill, pick(patternParams));
           if (woven) zonePath.set('fill', woven);
+        } else if (patDef?.textile) {
+          const textile = textileFill(fabric, patDef.id, fill, pick(patternParams));
+          if (textile) zonePath.set('fill', textile);
         } else if (patDef?.svg) {
-          const zoneParams = patternParams?.[zoneKey] ?? patDef.defaultParams;
+          const zoneParams = pick(patternParams) ?? patDef.defaultParams;
           const svgStr = patDef.svg(fill, zoneParams?.width, zoneParams?.spacing);
           const blob = new Blob([svgStr], { type:'image/svg+xml' });
           const url = URL.createObjectURL(blob);
@@ -634,8 +651,10 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
       makeZone(paths.body,    colors.body,                    'body');
       makeZone(paths.collar,  colors.collar ?? colors.body,   'collar');
+      if (hasZone3D(garment, sleeve, fit, 'waistband')) makeZone(paths.waistband, colors.waistband ?? colors.body, 'waistband');
+      const split = splitSleeves(garment, sleeve, fit);
       makeZone(paths.sleeveL, colors.sleeve ?? colors.body,   'sleeve');
-      makeZone(paths.sleeveR, colors.sleeve ?? colors.body,   'sleeve');
+      makeZone(paths.sleeveR, split ? withRightSleeve(colors, colors.body).sleeveR : colors.sleeve ?? colors.body, split ? 'sleeveR' : 'sleeve');
       makeZone(paths.pocket,  colors.pocket ?? colors.collar ?? colors.body, 'pocket');
       const baseEnd = insertDetails(fabric, canvas, paths.details, zi, colors.body);
 
@@ -656,21 +675,21 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
       }
 
       // Fabric realism (drop shadow, woven grain, edge shading or the derived model's own lighting): fabricShading.js.
-      addFabricShading(fabric, canvas, paths, face, zones, () => fc.current === canvas && redrawToken.current === vectorToken);
+      addFabricShading(fabric, canvas, paths, face, zones, () => fc.current === canvas && redrawToken.current === vectorToken, fabricLook);
 
       canvas.setWidth(paths.w);
       canvas.setHeight(paths.h);
       canvas.renderAll();
       publishGarment(canvas);
     }).catch(() => {});
-  }, [garment, sleeve, face, colors, patterns, patternParams, fit, details, customKey, ready, publishGarment]);
+  }, [garment, sleeve, face, colors, patterns, patternParams, fit, details, customKey, ready, publishGarment, fabricLook]);
 
   // History helpers — declared before addLogo/addText/deleteSelected, which depend on pushHistory
   const pushHistory = useCallback(() => {
     if (historyLock.current) return;
     const canvas = fc.current;
     if (!canvas) return;
-    const snapshot = overlayJSON(canvas);
+    const snapshot = overlayJSON(canvas, artboard.current);
     // A colour change still waiting on its debounce becomes its own step first, so it never merges into this one.
     const h = history.current.stack.length ? syncLook(history.current, liveLook.current) : history.current;
     history.current = pushStep(h, entry(snapshot, liveLook.current));
@@ -715,10 +734,10 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     const look = lookToApply(target, liveLook.current);
     if (look && restoreLook.current) { awaitLook.current = look; restoreLook.current(look); }
     const canvas = fc.current;
-    const snapshot = target?.o ?? [];
+    const snapshot = remapPlain(target?.o ?? [], artboard.current, zonesResolver); // history keeps the artboard each step was drawn on
     if (!canvas) return;
     // A colour-only step leaves the overlays alone (no rebuild, no flicker, the selection stays).
-    if (!historyLock.current && JSON.stringify(overlayJSON(canvas)) === JSON.stringify(snapshot)) return;
+    if (!historyLock.current && JSON.stringify(overlayJSON(canvas, artboard.current)) === JSON.stringify(snapshot)) return;
     historyLock.current = true;
     // Undo/redo rebuilds every overlay; keep the same element selected (by layer id) so editing continues.
     const activeId = canvas.getActiveObject()?.__layerId ?? null;
@@ -796,7 +815,7 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     if (!canvas) return;
     const paths = getGarmentPaths(garment, sleeve);
     const web = webFontFor(fontCss), weight = web ? defaultWeight(web) : 'bold';
-    Promise.all([import('fabric'), loadFont(fontCss, weight)]).then(([mod]) => { const fabric = mod.fabric ?? mod.default ?? mod;
+    return Promise.all([import('fabric'), loadFont(fontCss, weight)]).then(([mod]) => { const fabric = mod.fabric ?? mod.default ?? mod;
       const t = new fabric.IText(text, {
         left: pos ? pos.x : paths.w / 2, top: pos ? pos.y : paths.h * 0.4,
         originX: 'center', originY: 'center', fontSize: sizePx ?? 18,
@@ -817,11 +836,11 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
   // pos: optional {x,y} in canvas-logical space from a drag-drop; falls
   // back to dead-center when placed via the keyboard-accessible path.
-  const addShape = useCallback((kind, color = T2, pos = null) => {
+  const addShape = useCallback((kind, color = T2, pos = null, opts = null) => {
     const canvas = fc.current;
     if (!canvas) return;
     const paths = getGarmentPaths(garment, sleeve);
-    import('fabric').then((mod) => { const fabric = mod.fabric ?? mod.default ?? mod;
+    return import('fabric').then((mod) => { const fabric = mod.fabric ?? mod.default ?? mod;
       const common = {
         left: pos ? pos.x : paths.w / 2, top: pos ? pos.y : paths.h / 2,
         originX: 'center', originY: 'center',
@@ -829,6 +848,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         __shape: true, __layerId: uid(),
       };
       const shape = makeShape(fabric, kind, common, color); // overlayTools.js
+      if (opts?.w) { shape.set({ scaleX: opts.w / (shape.width || 1) }); shape.set({ scaleY: opts.h && shape.height ? opts.h / shape.height : kind === 'line' ? 1 : shape.scaleX }); }
+      if (opts?.name) shape.set({ __layerName: opts.name });
+      if (opts?.angle) shape.set({ angle: opts.angle });
       canvas.add(shape);
       canvas.setActiveObject(shape);
       canvas.renderAll();
@@ -978,6 +1000,27 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     bumpLayers();
   }, [pushHistory, bumpLayers]);
 
+  // "Place at": named spots on the drawn garment for the selected element (zones of the current template; blocked spots say why).
+  const spotsForSelected = useCallback(() => {
+    const obj = fc.current?.getActiveObject(), ab = artboard.current;
+    if (!obj || !ab || obj.type === 'activeselection' || obj.__garmentBase || obj.__pocket) return [];
+    const zones = zonesResolver(ab.key, ab.face ?? 'front');
+    if (!zones) return [];
+    const w = (obj.width ?? 1) * (obj.scaleX ?? 1), h = (obj.height ?? 1) * (obj.scaleY ?? 1);
+    return spotsFor(zones, ab.face ?? 'front').map(s => checkSpot(zones, s, w, h));
+  }, []);
+  const placeAtSelected = useCallback((id) => {
+    const canvas = fc.current, obj = canvas?.getActiveObject();
+    if (!obj || obj.__garmentBase || obj.__locked || obj.type === 'activeselection') return;
+    const spot = spotsForSelected().find(s => s.id === id);
+    if (!spot || !spot.ok) return;
+    obj.set(placeAtPatch(obj, spot));
+    obj.setCoords();
+    canvas.renderAll();
+    pushHistory();
+    bumpLayers();
+  }, [pushHistory, bumpLayers, spotsForSelected]);
+
   // Several selected elements: align to the selection's bounds, or distribute 3+ with equal gaps. The selection is dissolved so
   // each member is moved in canvas px, then re-made; one undo step.
   const arrangeSelected = useCallback((kind, where) => {
@@ -1019,6 +1062,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   // Renders one face for export at a fixed output height once that face has finished drawing: the canvas is on
   // `targetFace`, sized for it, every garment image has loaded and the object list is stable. Hover glow and the
   // selection box are never part of the file. Returns a transparent PNG data URL, or null if the face never settles.
+  // Canvas size and the drawn garment's box per face, captured as each face is exported (print placement is a share of that box).
+  const faceMetrics = useRef({});
+  const getFaceMetrics = useCallback(face => faceMetrics.current[face] ?? null, []);
   const exportFace = useCallback(async (targetFace, outHeight = 1600) => {
     const sig = c => c.getObjects().map(o => (o.__garmentBase ? 'g' : o.__hoverGlow ? 'h' : 'o') + (o._element && !o._element.complete ? '!' : '')).join('');
     let prev = null;
@@ -1033,6 +1079,7 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     }
     const canvas = fc.current;
     if (!canvas || latest.current.face !== targetFace) return null;
+    faceMetrics.current[targetFace] = { canvas: { w: canvas.getWidth(), h: canvas.getHeight() }, box: garmentBox(canvas) };
     const active = canvas.getActiveObject();
     const glow = canvas.getObjects().filter(o => o.__hoverGlow);
     if (active) canvas.discardActiveObject();
@@ -1047,17 +1094,31 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
   // Toggles Fabric's PencilBrush. Caller must setDrawMode(false) on tab-exit
   // to restore normal selection.
-  const setDrawMode = useCallback((enabled, size = 4, color = '#02C39A', erase = false) => {
+  // Freehand brush: the one place that turns the options (size, colour, opacity, smoothing) into Fabric's PencilBrush.
+  // Smoothing raises `decimate` (points closer than that are dropped before the path is curve-fitted), so a shaky hand gives a clean line.
+  const brushOpts = useRef({ size: 4, color: '#02C39A', opacity: 1, smooth: 0.5, erase: false, kind: 'brush' });
+  const toRgba = (hex, a) => { const m = /^#([0-9a-f]{6})$/i.exec(hex ?? ''); if (!m || a >= 1) return hex; const n = parseInt(m[1], 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
+  const styleBrush = (brush) => {
+    const o = brushOpts.current;
+    brush.width = o.erase ? Math.max(o.size * 3, 12) : o.size;
+    brush.color = o.erase ? 'rgba(27,36,40,.28)' : toRgba(o.color, o.opacity); // the eraser stroke shows as a soft trail while drawn
+    brush.decimate = 0.4 + o.smooth * 3.6;
+    brush.strokeLineCap = BRUSH_KINDS[brushKind(o.kind)].cap;
+    brush.strokeLineJoin = 'round';
+  };
+
+  // Toggles Fabric's PencilBrush. Caller must setDrawMode(false) on tab-exit to restore normal selection.
+  const setDrawMode = useCallback((enabled, size = 4, color = '#02C39A', erase = false, opts = {}) => {
     const canvas = fc.current;
     if (!canvas) return;
     eraser.current = enabled && erase;
+    brushOpts.current = { ...brushOpts.current, size, color, erase, ...opts };
     import('fabric').then((mod) => { const fabric = mod.fabric ?? mod.default ?? mod;
       if (enabled) {
         if (!canvas.freeDrawingBrush || !(canvas.freeDrawingBrush instanceof fabric.PencilBrush)) {
           canvas.freeDrawingBrush = new fabric.PencilBrush(canvas);
         }
-        canvas.freeDrawingBrush.width = erase ? Math.max(size * 3, 12) : size;
-        canvas.freeDrawingBrush.color = erase ? 'rgba(27,36,40,.28)' : color; // the eraser stroke shows as a soft trail while drawn
+        styleBrush(canvas.freeDrawingBrush);
         canvas.discardActiveObject();
         canvas.selection = false;
         canvas.isDrawingMode = true;
@@ -1070,9 +1131,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   }, []);
 
   // `style` (Pen/Line) returns the active { color, width } when a path is drawn.
-  const setPickMode = useCallback((mode, onSample = null, style = null) => {
+  const setPickMode = useCallback((mode, style = null) => {
     if (pick.current?.mode !== mode) vecApi.current?.cancel();
-    pick.current = mode ? { mode, onSample, style } : null;
+    pick.current = mode ? { mode, style } : null;
     if (penKeys.current) { window.removeEventListener('keydown', penKeys.current, true); penKeys.current = null; }
     if (mode === 'pen') { // captured first, so Esc keeps the Pen and Backspace never deletes a selected item mid-path
       penKeys.current = (e) => {
@@ -1095,14 +1156,13 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     canvas.requestRenderAll();
   }, []);
 
-  const setBrushStyle = useCallback((size, color) => {
+  const setBrushStyle = useCallback((size, color, opts = {}) => {
     const canvas = fc.current;
-    if (!canvas?.freeDrawingBrush) return;
-    if (size  != null) canvas.freeDrawingBrush.width = size;
-    if (color != null) canvas.freeDrawingBrush.color = color;
+    brushOpts.current = { ...brushOpts.current, ...(size != null ? { size } : {}), ...(color != null ? { color } : {}), ...opts };
+    if (canvas?.freeDrawingBrush) styleBrush(canvas.freeDrawingBrush);
   }, []);
 
-  const exportOverlays = useCallback(() => (fc.current ? overlayJSON(fc.current) : []), []);
+  const exportOverlays = useCallback(() => (fc.current ? overlayJSON(fc.current, artboard.current) : []), []);
 
   // opaqueBg: hex color to temporarily paint behind the export, or null to
   // keep transparent (Download Image button). The 2D canvas is always
@@ -1135,14 +1195,16 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   const getCanvasJSON = useCallback(() => {
     const canvas = fc.current;
     if (!canvas) return [];
-    return overlayJSON(canvas);
+    return overlayJSON(canvas, artboard.current);
   }, []);
 
   // keepHistory: the export's temporary face swap, which must not cost the customer their undo history.
   // side { from, to }: the customer switching garment sides; each side resumes its own history.
-  const loadCanvasJSON = useCallback((objects, { keepHistory = false, side = null } = {}) => {
+  const loadCanvasJSON = useCallback((rawObjects, { keepHistory = false, side = null } = {}) => {
     const canvas = fc.current;
-    if (!canvas || !Array.isArray(objects)) return;
+    if (!Array.isArray(rawObjects)) return;
+    if (!canvas) { pendingLoad.current = [rawObjects, { keepHistory, side }]; return; } // canvas still initialising: replay once ready, never drop saved artwork
+    const objects = remapPlain(rawObjects, artboard.current, zonesResolver); // the other side's JSON may predate a garment switch
     if (side) {
       const s = switchSide(parkedHistory.current, side.from, history.current, side.to, entry(objects, liveLook.current));
       parkedHistory.current = s.parked;
@@ -1170,6 +1232,12 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     }).catch(() => {});
   }, [bumpLayers, resetHistory]);
 
+  useEffect(() => {
+    if (!ready || !pendingLoad.current) return;
+    const [objs, opts] = pendingLoad.current; pendingLoad.current = null;
+    loadCanvasJSON(objs, opts);
+  }, [ready, loadCanvasJSON]);
+
   // Forces a resize+redraw after e.g. an onboarding overlay closes and reveals the canvas
   // Re-paint after e.g. the onboarding overlay closes. Does NOT touch
   // canvas.setWidth/setHeight — that used to blow the canvas up to the
@@ -1178,6 +1246,23 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   // regardless of whether an overlay was covering the canvas. Real bug:
   // confirmed from screenshots — dismissing onboarding left a tiny
   // garment stranded in the corner of a hugely oversized blank canvas.
+  // Group / ungroup the current selection: one undo step each; members keep their own layer ids and zones.
+  const [selTick, setSelTick] = useState(0);
+  const groupSelected = useCallback(() => {
+    const c = fc.current; if (!c) return false;
+    const changed = groupObjects(c.getObjects(), c.getActiveObjects(), uid());
+    if (!changed.length) return false;
+    pushHistory(); bumpLayers(); setSelTick(n => n + 1); return true;
+  }, [pushHistory, bumpLayers]);
+  const ungroupSelected = useCallback(() => {
+    const c = fc.current; if (!c) return false;
+    const changed = ungroupObjects(c.getObjects(), c.getActiveObjects());
+    if (!changed.length) return false;
+    pushHistory(); bumpLayers(); setSelTick(n => n + 1); return true;
+  }, [pushHistory, bumpLayers]);
+  const selectedLayerIds = new Set<string>((fc.current?.getActiveObjects?.() ?? []).map(o => o.__layerId).filter(Boolean));
+  const selectionState = (() => { void selTick; const c = fc.current; const sel = c?.getActiveObjects?.() ?? []; return { count: sel.length, canGroup: !!c && canGroupObjs(c.getObjects(), sel), canUngroup: canUngroupObjs(sel) }; })();
+
   const resizeCanvas = useCallback(() => {
     fc.current?.renderAll();
   }, []);
@@ -1186,9 +1271,57 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     fc.current?.getObjects().find(o => o.__layerId === id) ?? null
   , []);
 
-  const layers = (fc.current?.getObjects() ?? [])
-    .filter(o => !o.__garmentBase && !o.__hoverGlow)
-    .filter(o => typeof o.toObject === 'function')
+  const overlayObjs = (fc.current?.getObjects() ?? []).filter(o => !o.__garmentBase && !o.__hoverGlow && typeof o.toObject === 'function');
+  const layerRow = o => {
+    if (!o.__layerId) o.__layerId = uid();
+    const kind = o.__pocket ? 'pocket' : o.__shape ? 'shape' : o.__draw ? 'drawing' : o.__artwork ? 'artwork' : (o.__logo ? 'logo' : 'text');
+    return { id: o.__layerId, type: kind, name: o.__layerName || (kind === 'pocket' ? pocketLabel(o.__pocket) : kind === 'drawing' ? 'Drawing' : kind === 'artwork' ? 'Artwork' : kind === 'logo' ? 'Logo' : kind === 'shape' ? shapeLabel(o) : 'Text'),
+      visible: o.visible !== false, locked: !!o.__locked, opacity: o.opacity ?? 1, blend: ['multiply', 'screen', 'overlay'].includes(o.globalCompositeOperation) ? o.globalCompositeOperation : 'normal', groupId: groupIdOf(o) };
+  };
+  // Artwork parked by a garment switch: still saved, hidden, listed apart from the layers until it is reassigned or its garment returns.
+  const unmapped = overlayObjs.filter(o => o.__unmapped).map(o => ({ ...layerRow(o), homeGarment: String(o.__origin?.key ?? '').split('|')[0] || null, homeZone: o.__origin?.zone ? (ZONE_LABEL[o.__origin.zone] ?? o.__origin.zone) : null, homeFace: o.__origin?.face ?? null }));
+  const zoneChoices = (() => { const a = artboard.current; const z = a ? zonesResolver(a.key, a.face ?? 'front') : null; return z ? Object.keys(z).map(k => ({ key: k, label: ZONE_LABEL[k] ?? k })) : []; })();
+  const reassignUnmapped = useCallback((id, zoneKey) => {
+    const canvas = fc.current, obj = findLayer(id), a = artboard.current;
+    const zone = a ? zonesResolver(a.key, a.face ?? 'front')?.[zoneKey] : null;
+    if (!canvas || !obj || !obj.__unmapped || !zone) return false;
+    obj.set(placeInZone(obj, zone)); obj.setCoords();
+    canvas.requestRenderAll(); pushHistory(); bumpLayers();
+    return true;
+  }, [findLayer, pushHistory, bumpLayers]);
+  const ab = artboard.current, layoutKey = ab ? `${ab.key}|${ab.face ?? 'front'}` : '';
+  const layoutList = useMemo(() => layoutsFor(ab ? zonesResolver(ab.key, ab.face ?? 'front') : null, ab?.face ?? 'front'), [layoutKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Places a ready-made layout: each part becomes its own editable layer, in order (back to front), and the whole thing is ONE undo step.
+  const placeLayout = useCallback(async (layout) => {
+    const a = artboard.current, zones = a ? zonesResolver(a.key, a.face ?? 'front') : null;
+    if (!zones) return 0;
+    const items = layoutPlacement(layout, zones, snapInside);
+    if (!items.length) return 0;
+    const wasLocked = historyLock.current;
+    historyLock.current = true;
+    try {
+      for (const it of items) {
+        const name = `${layout.name} · ${it.name}`;
+        if (it.kind === 'shape') await addShape(it.shape, it.color, { x: it.x, y: it.y }, { w: it.width, h: it.height, name, angle: it.angle });
+        else await addText(it.text, it.color, webFontFamilyCss(it.font), it.size, { x: it.x, y: it.y }, { __layerName: name, angle: it.angle ?? 0 });
+      }
+    } finally { historyLock.current = wasLocked; }
+    pushHistory();
+    return items.length;
+  }, [addShape, addText, pushHistory]);
+  const duplicateLayer = useCallback((id) => {
+    const canvas = fc.current, obj = findLayer(id);
+    if (!canvas || !obj) return;
+    canvas.setActiveObject(obj); duplicateSelected();
+  }, [findLayer, duplicateSelected]);
+  const setLayerBlend = useCallback((id, mode) => {
+    const canvas = fc.current, obj = findLayer(id);
+    if (!canvas || !obj || obj.__locked) return;
+    obj.set('globalCompositeOperation', mode === 'multiply' || mode === 'screen' || mode === 'overlay' ? mode : 'source-over');
+    canvas.requestRenderAll(); pushHistory(); bumpLayers();
+  }, [findLayer, pushHistory, bumpLayers]);
+  const layers = overlayObjs
+    .filter(o => !o.__unmapped)
     .map(o => {
       if (!o.__layerId) o.__layerId = uid(); // lazy-assign for legacy objects
       const kind = o.__pocket ? 'pocket' : o.__shape ? 'shape' : o.__draw ? 'drawing' : o.__artwork ? 'artwork' : (o.__logo ? 'logo' : 'text');
@@ -1199,23 +1332,33 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
         visible: o.visible !== false,
         locked: !!o.__locked,
         opacity: o.opacity ?? 1,
+        blend: ['multiply', 'screen', 'overlay'].includes(o.globalCompositeOperation) ? o.globalCompositeOperation : 'normal',
+        groupId: groupIdOf(o),
       };
     })
     .reverse(); // canvas array is back→front; panel shows front-most first
 
-  const selectLayer = useCallback((id) => {
+  // additive (Shift/Ctrl-click in the panel) adds the layer, and its whole group, to the current selection.
+  const selectLayer = useCallback((id, additive = false) => {
     const canvas = fc.current;
     const obj = findLayer(id);
     if (!canvas || !obj) return;
-    canvas.setActiveObject(obj);
+    if (additive) {
+      const cur = canvas.getActiveObjects(), next = cur.includes(obj) ? cur.filter(o => o !== obj) : [...cur, obj];
+      canvas.discardActiveObject();
+      if (next.length === 1) canvas.setActiveObject(next[0]);
+      else if (next.length > 1) canvas.setActiveObject(new fabricRef.current.ActiveSelection(expandSelection(canvas.getObjects(), next), { canvas }));
+    } else canvas.setActiveObject(obj);
     canvas.renderAll();
+    setSelTick(n => n + 1);
   }, [findLayer]);
 
   const toggleLayerVisibility = useCallback((id) => {
     const canvas = fc.current;
     const obj = findLayer(id);
     if (!canvas || !obj) return;
-    obj.set('visible', !(obj.visible !== false));
+    const show = !(obj.visible !== false), gid = groupIdOf(obj);
+    (gid ? membersOf(canvas.getObjects(), gid) : [obj]).forEach(m => m.set('visible', show)); // a group hides and shows as one
     canvas.renderAll();
     pushHistory();
     bumpLayers();
@@ -1233,9 +1376,10 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     const canvas = fc.current;
     const obj = findLayer(id);
     if (!canvas || !obj) return;
-    if (obj.__locked) return;
-    if (canvas.getActiveObject() === obj) canvas.discardActiveObject();
-    canvas.remove(obj);
+    const gid = groupIdOf(obj), gone = (gid ? membersOf(canvas.getObjects(), gid) : [obj]).filter(m => !m.__locked);
+    if (!gone.length || obj.__locked) return;
+    canvas.discardActiveObject();
+    gone.forEach(m => canvas.remove(m));
     canvas.renderAll();
     pushHistory();
     bumpLayers();
@@ -1260,9 +1404,11 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
     const canvas = fc.current;
     const obj = findLayer(id);
     if (!canvas || !obj) return;
-    const lock = !obj.__locked;
-    obj.__locked = lock;
-    obj.set({ lockMovementX: lock, lockMovementY: lock, lockRotation: lock, lockScalingX: lock, lockScalingY: lock, hasControls: !lock });
+    const lock = !obj.__locked, gid = groupIdOf(obj);
+    for (const m of gid ? membersOf(canvas.getObjects(), gid) : [obj]) {
+      m.__locked = lock;
+      m.set({ lockMovementX: lock, lockMovementY: lock, lockRotation: lock, lockScalingX: lock, lockScalingY: lock, hasControls: !lock });
+    }
     canvas.renderAll();
     pushHistory();
     bumpLayers();
@@ -1303,7 +1449,7 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
 
   const setSnapOptions = useCallback((o) => { snapOpts.current = { ...snapOpts.current, ...o }; fc.current?.requestRenderAll(); }, []);
 
-  // AI design edits: the same preset anchors addLogo uses, on this garment's real paths; null for an unknown preset.
+  // Preset anchors: the same preset anchors addLogo uses, on this garment's real paths; null for an unknown preset.
   // g/s: the garment a just-switched design is moving to (the AI start path), before this hook sees it.
   const presetPos = useCallback((presetId, g = garment, s = sleeve) => {
     const p = LOGO_PRESETS.find(x => x.id === presetId);
@@ -1350,9 +1496,9 @@ export function useGarmentCanvas(canvasRef, garment, sleeve, face, colors, patte
   }, []);
 
   return {
-    onAdded, addLogo, addText, addShape, addPocket, setPocketColor, mirrorSelected, updateSelected, arrangeLayer, deleteSelected, duplicateSelected, alignSelected, arrangeSelected, nudgeSelected, exportOverlays, exportPNG, exportFace, getCanvasJSON, loadCanvasJSON,
+    onAdded, addLogo, addText, addShape, addPocket, setPocketColor, mirrorSelected, updateSelected, arrangeLayer, deleteSelected, duplicateSelected, alignSelected, spotsForSelected, placeAtSelected, arrangeSelected, nudgeSelected, exportOverlays, exportPNG, exportFace, getFaceMetrics, getCanvasJSON, loadCanvasJSON,
     pushHistory, markHistory, settleHistory, undo, redo, canUndo, canRedo, editTick, resizeCanvas,
-    layers, selectLayer, toggleLayerVisibility, toggleLayerLock, toggleSelectedLock, setLayerOpacity, renameLayer, deleteLayer, reorderLayers,
+    layers, unmapped, zoneChoices, reassignUnmapped, layoutList, placeLayout, duplicateLayer, setLayerBlend, selectLayer, groupSelected, ungroupSelected, selectionState, selectedLayerIds, toggleLayerVisibility, toggleLayerLock, toggleSelectedLock, setLayerOpacity, renameLayer, deleteLayer, reorderLayers,
     setDrawMode, setPickMode, setBrushStyle, initFailed,
     setSnapOptions, garmentRect, clearSelection, setOverlaysFrozen,
     presetPos, textItems, editText, showZoneOutline,

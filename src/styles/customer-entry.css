@@ -1,0 +1,17 @@
+/* My Designs sort and grid, Orders sections. Customer tokens only. */
+/* My Designs: search, sort and chips on one tool row; cards never narrower than 250px where the width allows. */
+.mx-tools-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mx-tools-row .mx-search{flex:1 1 220px;max-width:420px}
+.mx-sort{flex:0 0 auto;min-width:168px}
+/* Phones keep customer.css's one-column list cards; from 768px the cards fill the row, never narrower than 250px. */
+@media(min-width:768px){.cx-page .cx-dgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}}
+.mx-count{margin:0 0 10px;font-size:13px;color:var(--cx-ink-2)}
+
+/* Orders: active work first, finished orders after. */
+.ox-sec+.ox-sec{margin-top:22px}
+.ox-sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+.ox-sec-h h2{margin:0;font-size:16px;font-weight:800}
+.ox-sec-h small{font-size:13px;color:var(--cx-ink-2)}
+.ox-reply{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:700;color:var(--attention-ink)}
+.ox-reply::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--attention)}
+.dx-attn{margin-bottom:18px}

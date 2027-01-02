@@ -13,11 +13,16 @@ import { useRovingGroups } from './design-studio/rovingKeys';
 import { analyzeImageFile, REF_NOT_FULL_SET } from './design-studio/referenceSketch';
 import { checkPerson, personGate } from './design-studio/personDetector';
 import { garmentLabel } from '../../utils/designName';
+import './design-studio/pilotStudio.css';
+import { uvBakedAssetFor, bakedAssetForDesign, panelArtBytes, PANEL_ART_MAX_BYTES, type PanelArt } from './design-studio/studioAssets';
+import type { PanelWorkspaceHandle } from './design-studio/PanelWorkspace';
+import { default2dMode } from './design-studio/panelMode';
+const PanelWorkspace = lazy(() => import('./design-studio/PanelWorkspace'));
 import {
-  useState, useEffect, useRef, useCallback, useMemo,
+  useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense,
 } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import axios from 'axios';
 import { NavIcon } from '../../components/ui/icons';
 import { ConfirmDialog } from '../../components/ui';
@@ -28,6 +33,8 @@ import { useGarmentCanvas, compositeFrontBack } from './design-studio/useGarment
 import { hasBackView, templateIdFor, assetFor } from './design-studio/garmentAssets';
 import { getGarmentPaths, setCustomSpec } from './design-studio/garmentPaths';
 import { EXPORT_FACE_HEIGHT, designPng, designPdf, downloadBlobOrUrl, fitDraftPreview } from './design-studio/designExport';
+import PrintFilesDialog from './design-studio/PrintFilesDialog';
+import { renderBakedFaces, partColourRow } from './design-studio/panelFlat';
 import { ENTRIES as GALLERY } from './design-studio/designGallery';
 import CanvasViewport from './design-studio/CanvasViewport';
 import TopBar from './design-studio/TopBar';
@@ -36,34 +43,42 @@ import { isEditableSelection } from './design-studio/RightInfoPanel';
 import { useLogoUpload } from './design-studio/useLogoUpload';
 import InspoGallery from './design-studio/InspoGallery';
 import ShowcaseGallery from './design-studio/ShowcaseGallery';
-import { T2, INIT_CFG, FONTS, PATTERNS, zonesFor, REF_PHOTO_TOOLS } from './design-studio/dsShared';
-import { templateFacts, checkEdit, applyStateEdits } from './design-studio/designEdits';
+import { T2, INIT_CFG, FONTS, PATTERNS, zonesFor, REF_PHOTO_TOOLS, isFlyoutTool } from './design-studio/dsShared';
 import { describePatterns } from './design-studio/wovenPatterns';
 import { deserializeDesign, serializeDesign, draftLabel } from './design-studio/designSerialization';
 import { saveStatus, confirmedSave, saveErrorReason } from './design-studio/saveStatus';
-import { applyGarment, pieceOf, isCompleteOutfit } from './design-studio/garmentCatalog';
+import { applyGarment, pieceOf, isCompleteOutfit, familyFor, FAMILY_BY_NAME } from './design-studio/garmentCatalog';
+import { withSleeve } from './design-studio/PartControls';
+import PanelSleeveSwitch from './design-studio/PanelSleeveSwitch';
 import { openTarget } from './design-studio/designGallery';
 import { withPhotoColour } from './design-studio/photoColours';
-import { landingViewFor } from './design-studio/studioView';
+import { landingViewFor, type ViewMode } from './design-studio/studioView';
 import DraftStrip from './design-studio/DraftStrip';
 import GarmentPicker from './design-studio/GarmentPicker';
+import StartHub from './design-studio/StartHub';
+import { pickerTabFor } from './design-studio/pickerTab';
 import { selectFamily } from './design-studio/selectGarment';
 import { X } from 'lucide-react';
 import { has3DFor } from './design-studio/garmentCapabilities';
 import { hasWebGL } from './design-studio/webglSupport';
 import Capability3D from './design-studio/Capability3D';
+import StudioLayout from './design-studio/StudioLayout';
 import { cap3D } from './design-studio/garmentCatalog';
 import { describeDetails } from './design-studio/garmentDetails';
 import { describePockets } from './design-studio/pocketTools';
 import { describeCustom, isCustom, isParametric, CUSTOM_TOP } from './design-studio/customGarment';
 import { readTrace, writeTrace, normalizeTrace } from './design-studio/traceGuide';
+import ThemeDrawer from './design-studio/ThemeDrawer';
+import { themeColors, variantColors } from './design-studio/uniformThemes';
 import { DEFAULT_PIECE, ROLE_LABEL, otherRole, normalizeSet, withSet, mirrorStyle, mirrorOverlay, orderQueue, remainingPiece } from './design-studio/uniformSet';
 import PiecesRail, { PieceActions, addPieceLabel } from './design-studio/PiecesRail';
 import StudioHelp from './design-studio/StudioHelp';
 import { paintZone } from './design-studio/colorRules';
 import { uid } from '../../utils/uid';
+import { BRUSH_KINDS, BOX_TOOLS } from './design-studio/railTools';
+import { SIDES } from './design-studio/overlayTools';
 
-const SYNC_3D_MS = 300; // 2D -> 3D refresh window while the 3D view is open
+const SYNC_3D_MS = 300; // 2D -> 3D refresh window while a 3D pane (3D or Split) is open
 
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────
@@ -78,6 +93,13 @@ export default function DesignStudio() {
   const canvasWrapRef = useRef(null);
 
   const [cfg,        setCfg]        = useState(INIT_CFG);
+  const faceJSON = useRef({ front: [], back: [] }); // TASK O: per-face canvas state
+  // Silhouette logos, text or patterns keep a design in the classic editor, so switching never hides them.
+  const liveArtRef = useRef<() => unknown[]>(() => []);
+  const [panelKey, setPanelKey] = useState(0);     // artwork restored from a draft or saved design: reopen the panels with it
+  const baked = useMemo(() => bakedAssetForDesign(cfg as any, { front: [...faceJSON.current.front, ...liveArtRef.current()], back: faceJSON.current.back }),
+    [cfg.garment, cfg.sleeve, cfg.fit, cfg.patterns, (cfg as any).inspirationId, (cfg as any).assetId, panelKey]); // eslint-disable-line react-hooks/exhaustive-deps -- panelKey: a restored design's artwork has just been read
+  const bakedRef = useRef(baked); bakedRef.current = baked;
   useRovingGroups();
   useEffect(() => {
     document.title = `${cfg.name?.trim() || 'New design'} · Design Studio | VFRB Enterprise`;
@@ -86,8 +108,14 @@ export default function DesignStudio() {
   const [zoom,       setZoom]       = useState(1);
   const [tool,       setTool]       = useState('type');
   const [assetsTab,  setAssetsTab]  = useState('logo');
-  const [viewMode,   setViewMode]   = useState('2d');
+  // Desktop: the left flyout (Garment, Add, Text, Scene, Selection) is open or not; the right panel is Layers only (ToolDrawer).
+  const [flyOpen, setFlyOpen] = useState(false);
+  const [viewMode,   setViewMode]   = useState<ViewMode>('2d');
+  useEffect(() => { if (baked && viewMode !== '2d') setViewMode('2d'); }, [baked, viewMode]); // a baked garment has its own Panels/Split/3D switch in the workspace
   const [showSet, setShowSet] = useState(false); // both pieces drawn together, read-only
+  const [bakedMode, setBakedMode] = useState<'pattern' | 'split' | '3d'>(default2dMode); // baked-panel workspace view; the top bar's 2D/3D switch drives it
+  // The silhouette stage's Navigator portals out of the stage into the pieces column; hide that slot while the panel workspace owns the screen.
+  useEffect(() => { document.body.toggleAttribute('data-baked-studio', !!baked && !showSet); return () => document.body.removeAttribute('data-baked-studio'); }, [baked, showSet]);
   const [snapshot,   setSnapshot]   = useState(null);
   const [overlays,   setOverlays]   = useState(null);
   // FIX (BUG-007): once the 3D view has been requested once, keep it mounted
@@ -96,7 +124,12 @@ export default function DesignStudio() {
   // it just never gets torn down again afterward.
   const [has3DLoaded, setHas3DLoaded] = useState(false);
   const [face,       setFace]       = useState('front');   // front / back
-  const faceJSON = useRef({ front: [], back: [] }); // TASK O: per-face canvas state
+  // Baked-panel garments (studioAssets.ts): artwork lives on the flat panels in PanelWorkspace, not on the silhouette canvas.
+  const panelArtRef = useRef<PanelArt | null>(null);
+  const panelApi = useRef<PanelWorkspaceHandle>(null);
+  const [panelCan, setPanelCan] = useState({ undo: false, redo: false });
+  const [panelTick, setPanelTick] = useState(0);   // artwork changed: re-run the save checks
+  const restorePanelArt = useCallback((art: PanelArt | null) => { panelArtRef.current = art; setPanelKey(k => k + 1); }, []);
   // Uniform set (top + bottom). The active piece lives in cfg + canvas; the other piece is a serialized snapshot.
   const [uset, setUset] = useState(() => {
     try { return normalizeSet(JSON.parse(sessionStorage.getItem('studio_config') || 'null')?.uniformSet); } catch { return null; }
@@ -128,7 +161,7 @@ export default function DesignStudio() {
   // One picker, two doors: the Inspo button opens it on Inspiration, "Change garment" on Templates.
   const [pickerTab, setPickerTab] = useState('inspiration');
   const openInspo = useCallback((v) => { setPickerTab('inspiration'); toggleInspo(v); }, [toggleInspo]);
-  const changeGarment = useCallback(() => { setPickerTab('templates'); toggleInspo(true); }, [toggleInspo]);
+  const changeGarment = useCallback(() => { setPickerTab(pickerTabFor(cfg as any)); toggleInspo(true); }, [toggleInspo, (cfg as any).inspirationId]);
   const toggleShowcase = useCallback((v) => {
     setShowShowcase(prev => { const next = typeof v === 'function' ? v(prev) : v; if (next) setShowInspo(false); return next; });
   }, []);
@@ -184,9 +217,9 @@ export default function DesignStudio() {
   const pickRef = useRef(null); // tool rail state read by the canvas tap handler, which is bound once
   const [sheetPing, setSheetPing] = useState(0);
   // BUG 2 FIX: pass canvasEl (ref object), not canvasEl.current (null at render)
-  const { onAdded, addLogo, addText, addShape, addPocket, setPocketColor, mirrorSelected, updateSelected, arrangeLayer, deleteSelected, duplicateSelected, alignSelected, arrangeSelected, nudgeSelected, exportOverlays, exportPNG, exportFace, getCanvasJSON, loadCanvasJSON,
+  const { onAdded, addLogo, addText, addShape, addPocket, setPocketColor, mirrorSelected, updateSelected, arrangeLayer, deleteSelected, duplicateSelected, alignSelected, spotsForSelected, placeAtSelected, arrangeSelected, nudgeSelected, exportOverlays, exportPNG, exportFace, getFaceMetrics, getCanvasJSON, loadCanvasJSON,
           pushHistory, markHistory, settleHistory, undo, redo, canUndo, canRedo, editTick, initFailed,
-          layers, selectLayer, toggleLayerVisibility, toggleLayerLock, toggleSelectedLock, setLayerOpacity, renameLayer, deleteLayer, reorderLayers,
+          layers, unmapped, zoneChoices, reassignUnmapped, layoutList, placeLayout, duplicateLayer, setLayerBlend, selectLayer, groupSelected, ungroupSelected, selectionState, selectedLayerIds, toggleLayerVisibility, toggleLayerLock, toggleSelectedLock, setLayerOpacity, renameLayer, deleteLayer, reorderLayers,
           setDrawMode, setPickMode, setBrushStyle, setSnapOptions, garmentRect, clearSelection, setOverlaysFrozen, presetPos, textItems, editText, showZoneOutline } =
     useGarmentCanvas(
       canvasEl,
@@ -200,6 +233,7 @@ export default function DesignStudio() {
       // A tapped zone opens Colours on it; a tapped pocket, button or closure detail ('detail:<part>') opens Details on that part.
       (zone) => {
         const pk = pickRef.current; // paint bucket: the tapped part takes the active colour, one undo step like the Colours panel
+        if (pk?.pick === 'sample' && !zone.startsWith('detail:')) { const c = pk.colors?.[zone]; if (/^#[0-9a-f]{6}$/i.test(c ?? '')) pk.setColor(c.toLowerCase()); return; } // eyedropper: the part's colour becomes the active colour
         if (pk?.pick === 'fill' && !zone.startsWith('detail:')) { if (!pk.final) setCfg(p => ({ ...p, colors: paintZone(p.colors, zone, pk.color) })); return; }
         setSheetPing(n => n + 1); // phones: a tapped part raises the sheet, even when that part was already open
         if (zone.startsWith('detail:')) { setDetailFocus(zone.slice(7)); setTool('details'); } else { setActiveZone(zone); setTool('color'); } },
@@ -208,8 +242,16 @@ export default function DesignStudio() {
       customKey,
       // Undo/redo of a colour, pattern or detail step puts that look back on the same garment.
       (look) => setCfg(p => ({ ...p, colors: look.colors, patterns: look.patterns, patternParams: look.patternParams, details: look.details }))
+      ,
+      (cfg as any).fabricLook
     );
 
+  liveArtRef.current = getCanvasJSON ? () => getCanvasJSON() ?? [] : liveArtRef.current;
+  // A baked-model identity never follows a design onto a garment, fit or sleeve that model does not cover.
+  useEffect(() => {
+    const id = (cfg as any).assetId;
+    if (id && uvBakedAssetFor(cfg.garment, cfg.sleeve, cfg.fit, true)?.id !== id) setCfg(({ assetId, assetVersion, mappingHash, ...p }: any) => p); // eslint-disable-line @typescript-eslint/no-unused-vars
+  }, [cfg.garment, cfg.sleeve, cfg.fit, (cfg as any).assetId]); // eslint-disable-line react-hooks/exhaustive-deps
   const zone = zonesFor(cfg.garment, cfg.sleeve, cfg.fit).includes(activeZone) ? activeZone : 'body';
   // While Colours is open the zone being coloured is outlined on the garment; redrawn after a base redraw (which clears it).
   const outlined = tool === 'color' ? zone : null;
@@ -223,14 +265,25 @@ export default function DesignStudio() {
   useEffect(() => {
     if (isEditableSelection(selObj)) {
       if (tool === 'selected' || tool === 'draw') return;
-      priorTool.current = tool;
+      priorTool.current = tool; flyBeforeSel.current = flyOpen;
       setTool('selected');
-    } else if (tool === 'selected') setTool(priorTool.current);
+    } else if (tool === 'selected') { quietFly.current = true; setFlyOpen(flyBeforeSel.current); setTool(priorTool.current); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selObj]);
 
+  // Picking a flyout tool (from the rail, the canvas or code) opens the flyout; leaving Draw or deselecting an item does not reopen it by itself.
+  const flyBeforeSel = useRef(false), quietFly = useRef(false), prevTool = useRef(tool), firstTool = useRef(true);
   useEffect(() => {
-    if (viewMode === '3d' && !has3DFor(cfg)) setViewMode('2d');
+    const prev = prevTool.current; prevTool.current = tool;
+    if (firstTool.current) { firstTool.current = false; return; }
+    if (quietFly.current) { quietFly.current = false; return; }
+    if (prev === 'draw') return;
+    if (isFlyoutTool(tool)) setFlyOpen(true);
+  }, [tool]);
+  const openFly = (t: string, sub?: string) => { if (sub) setAssetsTab(sub); setTool(t); setFlyOpen(true); };
+
+  useEffect(() => {
+    if (viewMode !== '2d' && !has3DFor(cfg)) setViewMode('2d');
   // eslint-disable-next-line react-hooks/exhaustive-deps -- has3DFor reads exactly these fields
   }, [cfg.garment, cfg.sleeve, cfg.fit, cfg.inspirationId, viewMode]);
   // A garment lands in 2D unless its 3D is verified (studioView.js); the customer can opt into 3D.
@@ -242,7 +295,7 @@ export default function DesignStudio() {
   }, [cfg.garment]);
   useEffect(() => { keep3DRef.current = false; }, [viewMode]);
   // 3D takes the whole stage: chrome steps aside, Exit 3D (or Esc) returns to designing.
-  const set2DPreview = showSet && viewMode !== '3d';
+  const set2DPreview = showSet && viewMode === '2d';
   const immersive = (viewMode === '3d' && has3DLoaded && has3DFor(cfg) && hasWebGL()) || set2DPreview;
   useEffect(() => {
     if (!immersive) return undefined;
@@ -274,7 +327,7 @@ export default function DesignStudio() {
   // Throttled (trailing, SYNC_3D_MS): a colour drag in 3D re-encodes and re-uploads at most once per window, and unchanged overlays keep their decals.
   const last3D = useRef({ at: 0, json: '' });
   useEffect(() => {
-    if (viewMode !== '3d') return undefined;
+    if (viewMode === '2d') return undefined;
     const push = () => {
       faceJSON.current[face] = getCanvasJSON() ?? [];
       setSnapshot(exportPNG(cfg.colors.body));
@@ -286,11 +339,16 @@ export default function DesignStudio() {
     if (wait <= 0) { push(); return undefined; }
     const t = setTimeout(push, wait);
     return () => clearTimeout(t);
-  }, [viewMode, exportPNG, getCanvasJSON, face, cfg.colors.body]);
+  }, [viewMode, editTick, exportPNG, getCanvasJSON, face, cfg.colors.body]);
 
   // ── FREEFORM DRAWING state (Sept 9 2026) ─────────────────────
   const [brushSize,  setBrushSize]  = useState(5);
+  const [brushOpacity, setBrushOpacity] = useState(1);
+  const [brushSmooth, setBrushSmooth] = useState(0.5);
   const [brushColor, setBrushColorState] = useState(T2);
+  const [brushKind, setBrushKindState] = useState('brush');
+  const [shapeSides, setShapeSides] = useState(SIDES.def);
+  const kindMemo = useRef({});
   const [erasing, setErasing] = useState(false); // Draw tool: pen or eraser (the eraser cuts the customer's strokes and art only)
 
   // Enter/exit drawing mode as the user switches tabs — only 'draw' should
@@ -298,7 +356,7 @@ export default function DesignStudio() {
   // normal selection back (this is what makes clicking a garment zone,
   // dragging a logo, etc. keep working once the user leaves the Draw tab).
   useEffect(() => {
-    setDrawMode(tool === 'draw', brushSize, brushColor, erasing);
+    setDrawMode(tool === 'draw', brushSize, brushColor, erasing, { opacity: brushOpacity, smooth: brushSmooth, kind: brushKind });
     // Only re-run on tab change — brushSize/brushColor changes while
     // already drawing are pushed live via setBrushStyle below instead of
     // re-toggling isDrawingMode (which would interrupt an in-progress
@@ -308,18 +366,21 @@ export default function DesignStudio() {
 
   const changeBrushSize = (size) => { setBrushSize(size); setBrushStyle(size, undefined); };
   const changeBrushColor = (color) => { setBrushColorState(color); setBrushStyle(undefined, color); };
+  const changeBrushOpacity = (opacity) => { setBrushOpacity(opacity); setBrushStyle(undefined, undefined, { opacity }); };
+  const changeBrushSmooth = (smooth) => { setBrushSmooth(smooth); setBrushStyle(undefined, undefined, { smooth }); };
+  const changeBrushKind = (kind) => {
+    kindMemo.current[brushKind] = { size: brushSize, opacity: brushOpacity, smooth: brushSmooth };
+    const next = kindMemo.current[kind] ?? BRUSH_KINDS[kind];
+    setBrushKindState(kind); setBrushSize(next.size); setBrushOpacity(next.opacity); setBrushSmooth(next.smooth);
+    setBrushStyle(next.size, undefined, { opacity: next.opacity, smooth: next.smooth, kind });
+  };
 
-  // Tool rail: eyedropper and paint bucket share the brush colour as the active colour; drawing turns them off.
+  // Tool rail: paint bucket, Pen and Line use the brush colour; drawing turns them off.
   const [pick, setPick] = useState(null);
-  const [pickNote, setPickNote] = useState('');
-  pickRef.current = { pick, color: brushColor, size: brushSize, colors: cfg.colors, final: locked };
+  pickRef.current = { pick, color: brushColor, setColor: changeBrushColor, size: brushSize, sides: shapeSides, colors: cfg.colors, final: locked };
   useEffect(() => { if (tool === 'draw') setPick(null); }, [tool]);
   useEffect(() => {
-    setPickMode(pick, (r) => {
-      const hex = (r?.zone && pickRef.current.colors?.[r.zone]) || r?.hex;
-      if (hex) changeBrushColor(hex);
-      setPickNote(hex ? `Active colour ${hex.toUpperCase()}` : 'No colour to pick there');
-    }, () => ({ color: pickRef.current.color, width: pickRef.current.size }));
+    setPickMode(pick, () => ({ color: pickRef.current.color, width: pickRef.current.size, sides: pickRef.current.sides }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pick, setPickMode, cfg.garment, face]);
 
@@ -337,8 +398,9 @@ export default function DesignStudio() {
       if (typing) return;
       const field = t?.tagName === 'INPUT' || t?.tagName === 'SELECT';
       if (lockRef.current?.warn && mod && /^[zy]$/i.test(e.key)) { e.preventDefault(); setWarnAsk(true); return; }
-      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); return; }
-      if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); return; }
+      // A panel garment keeps its own timeline (artwork and part colours), so the keys go there.
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); if (bakedRef.current) panelApi.current?.undo(); else undo(); return; }
+      if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); if (bakedRef.current) panelApi.current?.redo(); else redo(); return; }
       if (field || !selObj || selObj.__garmentBase || selObj.isEditing) return;
       if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); duplicateSelected(); return; }
       // Ctrl+] / Ctrl+[ forward / backward, with Shift to the front / back; Ctrl+Shift+L lock; Ctrl+Shift+H hide.
@@ -365,9 +427,12 @@ export default function DesignStudio() {
   }, [getCanvasJSON]);
   // While a face or piece swap is mid-way the canvas is not the face in `face`: the save chip check and autosave wait for it to end.
   const swapping = useRef(0);
+  // True while the canvas content is being replaced (a side switch, a draft load); the Layers list is dimmed and inert until it settles,
+  // so rows from the previous side are never shown as live.
+  const [swapBusy, setSwapBusy] = useState(false);
   const whileSwapping = useCallback(async (fn) => {
-    swapping.current += 1;
-    try { return await fn(); } finally { swapping.current -= 1; }
+    swapping.current += 1; setSwapBusy(true);
+    try { return await fn(); } finally { swapping.current -= 1; if (swapping.current === 0) setSwapBusy(false); }
   }, []);
 
   const switchFace = useCallback((newFace) => {
@@ -388,6 +453,11 @@ export default function DesignStudio() {
   // re-add objects onto whatever face we've since moved to. Real bug, caught
   // via screenshot: an emoji added on front leaked onto the back export.
   const exportFrontBack = useCallback(() => whileSwapping(async () => {
+    // Baked-panel garment: the picture is drawn from the panels, so no face swap on the hidden silhouette canvas is needed.
+    if (bakedRef.current) {
+      const f = await renderBakedFaces(bakedRef.current, cfg.colors, (cfg as any).details ?? {}, panelArtRef.current, 1200, '#ffffff');
+      return compositeFrontBack(f.front, f.back);
+    }
     const originalFace = face;
     let activeFace = originalFace;
     faceJSON.current[activeFace] = getCanvasJSON() ?? [];
@@ -411,44 +481,8 @@ export default function DesignStudio() {
     if (activeFace !== originalFace) await capture(originalFace);
 
     return compositeFrontBack(frontUrl, backUrl);
-  }), [face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportPNG, cfg.garment, cfg.sleeve, cfg.fit]);
+  }), [face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportPNG, cfg]);
 
-  // AI design edits (B5). Every operation is re-checked against the template it lands on (the current one, or the template a
-  // from-scratch brief maps to). Preview applies them to the one DesignState, so the 2D canvas and the 3D view show the same thing;
-  // Undo restores the exact design and overlays from before; Keep makes the edit part of the design. One preview at a time.
-  const [aiPreview, setAiPreview] = useState(null); // { cfg, canvas, result } while an AI edit is previewed
-  const previewAI = useCallback(({ start = null, ops = [] }: any) => {
-    if (aiPreview) return { applied: 0, skipped: [{ why: 'keep or undo the current preview first' }] };
-    const base = start ?? cfg;
-    const facts = templateFacts(base), ids = start ? [] : textItems().map(t => t.id);
-    const ok = [], skipped = [];
-    ops.forEach(op => { const why = checkEdit(op, facts, ids); (why ? skipped : ok).push(why ? { op, why } : op); });
-    if (!ok.length && !start) return { applied: 0, skipped };
-    const result = applyStateEdits(base, ok);
-    setAiPreview({ cfg, canvas: getCanvasJSON(), result, mark: markHistory() });
-    setCfg(result);
-    const font = FONTS.find(f => f.id === 'inter').css;
-    const ink = parseInt((result.colors?.body ?? '#000000').slice(1), 16) > 0x7fffff ? '#111827' : '#FFFFFF'; // readable on the body colour
-    const texts = () => ok.forEach(op => {
-      if (op.op === 'add_text') addText(op.text, ink, font, 22, presetPos(op.placement, result.garment, result.sleeve));
-      if (op.op === 'edit_text') editText(op.target, { text: op.text });
-      if (op.op === 'move_text') editText(op.target, { presetId: op.placement });
-    });
-    if (start) setTimeout(texts, 250); else texts(); // a new template draws its base first
-    setAiPulse(true); setTimeout(() => setAiPulse(false), 1200);
-    return { applied: ok.length, skipped };
-  }, [aiPreview, cfg, textItems, getCanvasJSON, markHistory, addText, editText, presetPos]);
-  const undoAI = useCallback(() => {
-    if (!aiPreview) return;
-    setCfg(aiPreview.cfg);
-    loadCanvasJSON(aiPreview.canvas, { keepHistory: true });
-    settleHistory(aiPreview.mark, false); // Cancel leaves no undo step behind
-    setAiPreview(null);
-  }, [aiPreview, loadCanvasJSON, settleHistory]);
-  const keepAI = useCallback(() => { settleHistory(aiPreview?.mark, true); setAiPreview(null); }, [aiPreview, settleHistory]);
-  // Changes made by hand during a preview are lost on Undo; the panel says so.
-  const aiEditedSince = !!aiPreview && cfg !== aiPreview.result;
-  const viewAI3D = useCallback(() => { if (has3DFor(cfg)) { setHas3DLoaded(true); setViewMode('3d'); } }, [cfg]);
 
   // ── Draft restore on mount ────────────────────────────────────────────────
   // REGRESSION FIX: this used to apply the saved draft's garment straight into
@@ -462,15 +496,20 @@ export default function DesignStudio() {
   // set the config the caller wants — an unrelated older DB draft must not
   // override that on the very next mount).
   const [pendingDraft, setPendingDraft] = useState(null);
-  useEffect(() => {
-    if (sessionStorage.getItem('studio_config')) return;
+  const [draftState, setDraftState] = useState<'loading' | 'ready' | 'error'>('loading'); // Blank Builder: loading | ready | error
+  const [hubHome, setHubHome] = useState(false); // the start screen shows its own draft panel, so the strip stays off it
+  const loadDraft = useCallback(() => {
+    if (sessionStorage.getItem('studio_config')) { setDraftState('ready'); return; }
+    setDraftState('loading');
     axios.get('/api/customer/drafts/latest')
       .then(r => {
         const draft = r.data?.draft;
         if (draft?.studio_config?.garment) setPendingDraft(draft);
+        setDraftState('ready');
       })
-      .catch(() => {});
+      .catch(() => setDraftState('error'));
   }, []);
+  useEffect(() => { loadDraft(); }, [loadDraft]);
 
   // ── Restore canvas overlays when sessionStorage already has a config ─────
   // BUG FIX (this session): INIT_CFG (dsShared.js) restores cfg fields
@@ -495,8 +534,9 @@ export default function DesignStudio() {
     let raw = null;
     try { raw = sessionStorage.getItem('studio_config'); } catch { /* private mode */ }
     if (!raw) return;
-    const { frontOverlays, backOverlays } = deserializeDesign(raw);
+    const { frontOverlays, backOverlays, panelArt } = deserializeDesign(raw);
     faceJSON.current = { front: frontOverlays, back: backOverlays };
+    restorePanelArt(panelArt);
     const toLoad = faceJSON.current[face] ?? [];
     const loaded = whileSwapping(async () => {
       if (!toLoad.length) return;
@@ -528,10 +568,11 @@ export default function DesignStudio() {
   // save time (deserializeDesign falls back frontOverlays -> overlays for older drafts).
   const restoreDraft = useCallback(() => {
     if (!pendingDraft) return;
-    const { cfg: restored, frontOverlays, backOverlays } = deserializeDesign(pendingDraft.studio_config);
+    const { cfg: restored, frontOverlays, backOverlays, panelArt } = deserializeDesign(pendingDraft.studio_config);
     setCfg(p => ({ ...p, ...restored }));
     setUset(normalizeSet(pendingDraft.studio_config?.uniformSet));
     faceJSON.current = { front: frontOverlays, back: backOverlays };
+    restorePanelArt(panelArt);
     const toLoad = faceJSON.current[face] ?? [];
     if (toLoad.length > 0) whileSwapping(async () => {
       await new Promise(r => setTimeout(r, 350));
@@ -552,22 +593,42 @@ export default function DesignStudio() {
 
   // First run: open a gallery photo exactly like the Inspo gallery does (same target rules), then show the garment's properties.
   // "Use as template": the photo's garment and fit in the photo's colour; a reference set also opens its bottom as the other set piece.
+  // A template whose garment has a flat-panel asset opens in the panel editor; the photo only supplies colours (the classic editor keeps the photo as its reference).
+  const panelReady = (c) => !!uvBakedAssetFor(c.garment, c.sleeve, c.fit);
   const pickPhoto = useCallback((d, filters) => {
     const t = openTarget(d, filters);
     if (!t) return;
-    setCfg(p => { const c = applyGarment(p, t.garment, { ...t, inspirationId: d.id }); return { ...c, colors: withPhotoColour(c.colors, d.id, 0) }; });
+    setCfg(p => { const c = applyGarment(p, t.garment, { ...t, inspirationId: d.id }); return { ...c, inspirationId: panelReady(c) ? null : c.inspirationId, colors: withPhotoColour(c.colors, d.id, 0) }; });
     if (d.pieces?.bottom && !uset && pieceOf(t.garment) === 'top') {
-      const b = applyGarment(cfg, d.pieces.bottom, { category: t.category, inspirationId: d.id });
+      const b0 = applyGarment(cfg, d.pieces.bottom, { category: t.category, inspirationId: d.id });
+      const b = { ...b0, inspirationId: panelReady(b0) ? null : b0.inspirationId };
       const bottom = serializeDesign({ ...b, colors: withPhotoColour(b.colors, d.id, 1) }, { overlays: [], frontOverlays: [], backOverlays: [] });
       setUset({ id: uid(), active: 'top', pieces: { top: null, bottom } });
     }
   }, [uset, cfg]);
   const prevGarment = useRef(cfg.garment);
   useEffect(() => {
-    if (!prevGarment.current && cfg.garment && tool === 'type') setTool('color');
+    // With a reference guide, stay on the Garment panel, where its controls are.
+    if (!prevGarment.current && cfg.garment && tool === 'type') { if (trace) setFlyOpen(true); else setTool('color'); }
     prevGarment.current = cfg.garment;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg.garment]);
+  const leaveStudio = useCallback(() => nav('/dashboard'), [nav]);
+  // "Start from a 3D model": the same garment selection as the picker, landing on the 3D view (panel garments open Split).
+  const openModel = useCallback((card, category, fit) => {
+    selectFamily(setCfg, FAMILY_BY_NAME[card.family], category, { sleeve: card.sleeve, fit });
+    if (card.kind === 'panels') { setBakedMode('split'); return; }
+    if (hasWebGL()) { keep3DRef.current = true; setHas3DLoaded(true); setViewMode('3d'); }
+  }, []);
+  // A full set from the start screen: the top opens on the canvas and the bottom waits as the other piece.
+  const openSet = useCallback((s) => {
+    if (uset) return;
+    const b = applyGarment({ ...cfg, inspirationId: null, details: {} }, s.bottom.garment, { category: s.category, fit: s.bottom.fit });
+    setUset({ id: uid(), active: 'top', pieces: { top: null, bottom: serializeDesign(b, { overlays: [], frontOverlays: [], backOverlays: [] }) } });
+    selectFamily(setCfg, FAMILY_BY_NAME[s.top.garment], s.category, { fit: s.top.fit, sleeve: s.top.sleeve });
+  }, [cfg, uset]);
+  // "Start from a reference photo": a suggested garment, selected exactly like a picker choice.
+  const pickMatch = useCallback((garment, category, sleeve) => selectFamily(setCfg, FAMILY_BY_NAME[garment], category, { sleeve }), []);
   // "Upload my design": the file waits until a garment is chosen, then goes through the normal upload as artwork.
   const [pendingArt, setPendingArt] = useState(null);
   const [artScope, setArtScope] = useState(null); // what the uploaded photo shows: 'top' | 'bottom' | 'set' | null (not said)
@@ -577,11 +638,6 @@ export default function DesignStudio() {
   pendingArtRef.current = pendingArt;
   const startUpload = useCallback((file) => { logoUpload.setKind('artwork'); setArtScope(null); setArtRefused(null); setPendingArt(file); }, [logoUpload]);
   const uploadSketch = useRef(null); // set while a Custom Top exists only for a pending photo: { offer } is the draft offer it retired
-  const attachRefusedArt = useCallback(async () => {
-    const bad = await logoUpload.attachPhoto(pendingArt);
-    if (bad) { flashError(bad); return; }
-    setPendingArt(null); setArtRefused(null);
-  }, [logoUpload, pendingArt, flashError]);
   // From the picker: the photo is checked first, so a refused one never creates a garment. An accepted one opens a custom top for the review.
   const sketchPending = useCallback(async () => {
     setArtRefused(null); setArtChecking(true);
@@ -626,7 +682,7 @@ export default function DesignStudio() {
   // goes through it, and no save can lose the face you're not looking at.
   const pieceSnapshot = useCallback((previewPng) => {
     faceJSON.current[face] = getCanvasJSON() ?? [];
-    return serializeDesign(cfg, {
+    return serializeDesign({ ...cfg, panelArt: panelArtRef.current }, {
       overlays:      faceJSON.current.front,
       frontOverlays: faceJSON.current.front,
       backOverlays:  faceJSON.current.back,
@@ -636,9 +692,11 @@ export default function DesignStudio() {
 
   // Put a piece (serialized snapshot, or a fresh default garment for that role) on the canvas, front view.
   const loadPiece = useCallback((snap, role) => {
-    const { cfg: c, frontOverlays, backOverlays } = deserializeDesign(snap ?? { garment: DEFAULT_PIECE[role], category: cfg.category });
-    setCfg(p => ({ ...p, ...c, name: p.name?.trim() ? p.name : c.name, inspirationId: c.inspirationId ?? null }));
+    const { cfg: c, frontOverlays, backOverlays, panelArt } = deserializeDesign(snap ?? { garment: DEFAULT_PIECE[role], category: cfg.category });
+    // The outgoing piece's baked-asset identity must not follow the design onto a different garment.
+    setCfg(({ assetId, assetVersion, mappingHash, ...p }: any) => ({ ...p, ...c, name: p.name?.trim() ? p.name : c.name, inspirationId: c.inspirationId ?? null })); // eslint-disable-line @typescript-eslint/no-unused-vars
     faceJSON.current = { front: frontOverlays, back: backOverlays };
+    restorePanelArt(panelArt);
     // Already on the front: swap the overlays at once (the base redraw keeps them), so the previous piece's
     // text and logos never sit on the new garment. A face change still waits for the front to draw.
     const want = faceJSON.current.front ?? [];
@@ -660,17 +718,19 @@ export default function DesignStudio() {
   const pairWith = useCallback((fam, category, pick = {}) => {
     const role = pieceOf(cfg.garment), other = role && otherRole(role);
     if (!role || uset || pieceOf(fam.id) !== other) return;
+    if (swapping.current) { flashError(STILL_LOADING); return; }
     const piece = applyGarment({ ...cfg, inspirationId: null, details: {} }, fam.id, { ...(category ? { category } : {}), ...pick });
     setUset({ id: uid(), active: other, pieces: { [role]: pieceSnapshot(), [other]: null } });
     loadPiece(serializeDesign(piece, { overlays: [], frontOverlays: [], backOverlays: [] }), other);
-  }, [cfg, uset, pieceSnapshot, loadPiece]);
+  }, [cfg, uset, pieceSnapshot, loadPiece, flashError]);
 
   const switchPiece = useCallback((role) => {
     if (!uset || role === uset.active) return;
+    if (swapping.current) { flashError(STILL_LOADING); return; } // mid-swap the canvas is not the active piece: snapshotting it now would overwrite that piece
     const target = uset.pieces[role];
     setUset({ ...uset, active: role, pieces: { ...uset.pieces, [uset.active]: pieceOf(cfg.garment) === uset.active ? pieceSnapshot() : uset.pieces[uset.active] } });
     loadPiece(target, role);
-  }, [uset, cfg.garment, pieceSnapshot, loadPiece]);
+  }, [uset, cfg.garment, pieceSnapshot, loadPiece, flashError]);
 
   // "Apply to: Both": colour and pattern edits, and each logo or text added, also go onto the other piece's saved snapshot.
   // The first change after a piece switch is that piece loading, not an edit, so it only arms the mirror.
@@ -697,9 +757,12 @@ export default function DesignStudio() {
   // their sleeve and fit (each renders its own GLB with its own colours; no fused set model and no substitute).
   const companion = useMemo(() => {
     const snap = uset && uset.pieces[otherRole(uset.active)];
-    return snap?.garment ? { cfg: deserializeDesign(snap).cfg, role: otherRole(uset.active) } : null;
+    if (!snap?.garment) return null;
+    const other = deserializeDesign(snap);
+    return { cfg: { ...other.cfg, panelArt: other.panelArt, frontOverlays: other.frontOverlays, backOverlays: other.backOverlays }, role: otherRole(uset.active) };
   }, [uset]);
-  const setCompanion = uset && pieceOf(cfg.garment) === uset.active ? companion : null;
+  // The set preview needs the active piece's silhouette artwork too, to know which editor drew it.
+  const setCompanion = uset && companion && pieceOf(cfg.garment) === uset.active ? { ...companion, activeFaces: baked ? null : { front: [...faceJSON.current.front, ...liveArtRef.current()], back: faceJSON.current.back } } : null;
   const railCompanion = uset && pieceOf(railCfg.garment) === uset.active ? companion : null;
 
   // Phones and tablets: More > View opens the stage's View menu.
@@ -707,8 +770,30 @@ export default function DesignStudio() {
   // StudioHelp: null | 'tour' | 'keys' | 'howto' | 'tut:<id>'; ?help=howto (Settings > Help) opens the guide list.
   const [help, setHelp] = useState(() => (new URLSearchParams(location.search).get('help') === 'howto' ? 'howto' : null));
 
-  const pieceProps = { cfg: railCfg, uset, onSwitch: switchPiece, onStart: startSet, applyBoth, onApplyBoth: setApplyBoth,
-    canSet: !!railCompanion, setView: viewMode !== '3d', showSet: showSet && viewMode !== '3d', onShowSet: setShowSet };
+  // Uniform themes: colours go onto mapped zones only; opening a garment is refused while flat-panel artwork would be stranded.
+  const [themesOpen, setThemesOpen] = useState(false);
+  const themeOnto = (snap, theme) => ({ ...mirrorStyle(snap, { ...theme, colors: {} }, zonesFor(snap.garment, snap.sleeve ?? null, snap.fit ?? null), !assetFor(snap.garment, snap.sleeve, 'front', snap.fit)),
+    colors: themeColors(snap.colors, theme.colors) });
+  const applyTheme = (theme) => setCfg(c => themeOnto(c, theme));
+  const applyThemeBoth = (theme) => {
+    const other = uset && otherRole(uset.active), snap = uset?.pieces[other];
+    mirrorKey.current = null; // the colour change below is this action, not an edit to mirror a second time
+    applyTheme(theme);
+    if (snap?.garment) setUset(u => (u ? { ...u, pieces: { ...u.pieces, [other]: themeOnto(snap, theme) } } : u));
+  };
+  // Design variants recolour parts of the current garment; "both" repeats it on the set's other piece with that piece's own main colour.
+  const applyVariant = (keys, accent, both) => {
+    const recolour = (s) => ({ ...s, colors: variantColors(s.colors, keys, accent) });
+    if (both && uset) { mirrorKey.current = null; setUset(u => { const o = u && otherRole(u.active), snap = u?.pieces[o]; return snap?.garment ? { ...u, pieces: { ...u.pieces, [o]: recolour(snap) } } : u; }); }
+    setCfg(recolour);
+  };
+  const openTheme = (theme) => {
+    if (theme.garment !== cfg.garment && panelArtRef.current) { flashError('Delete the text and logos on the flat pieces first. They cannot move to another garment.'); return false; }
+    setCfg(c => themeOnto(applyGarment(c, theme.garment, { ...(theme.category ? { category: theme.category } : {}), sleeve: theme.sleeve, fit: theme.fit, ...(theme.custom ? { custom: theme.custom } : {}) }), theme));
+    return true;
+  };
+  const pieceProps = { onThemes: locked || colorOnly ? null : () => setThemesOpen(true), cfg: railCfg, uset, onSwitch: switchPiece, onStart: startSet, applyBoth, onApplyBoth: setApplyBoth,
+    canSet: !!railCompanion, setView: viewMode === '2d', showSet: showSet && viewMode === '2d', onShowSet: setShowSet };
   // Phones: stage actions that left the stage go in the top bar's ⋯ menu.
   const fullRef = useRef(null);
   const addLabel = locked || colorOnly ? null : addPieceLabel(cfg, uset);
@@ -717,6 +802,8 @@ export default function DesignStudio() {
       disabled: face !== 'back' && !hasBackView(cfg.garment, cfg.sleeve, cfg.fit) },
     { label: 'Full screen', onClick: () => fullRef.current?.() },
     addLabel && { label: addLabel, onClick: startSet },
+    !!railCompanion && { label: 'Preview the set', onClick: () => { setViewMode('2d'); setShowSet(true); } },
+    cfg.garment && !locked && !colorOnly && { label: 'Uniform themes', onClick: () => setThemesOpen(true) },
   ];
 
   // ── Account draft write — the one payload for manual Save, autosave and Order ──
@@ -735,7 +822,7 @@ export default function DesignStudio() {
     }
     const { data } = await axios.post('/api/customer/drafts', {
       studio_config,
-      preview_dataurl: await fitDraftPreview(exportPNG()),
+      preview_dataurl: await fitDraftPreview(panelApi.current?.preview('front') ?? exportPNG()),
       label:           draftLabel(cfg),
     });
     if (!confirmedSave(data, 'draft_id')) throw new Error('save not confirmed'); // a 200 the server did not really store is a failure
@@ -778,7 +865,7 @@ export default function DesignStudio() {
     };
     autoSaveTimer.current = setTimeout(autosave, saveSoon.current ? 1500 : 30_000); // soon: after the kept piece has drawn, for the thumbnail
     return () => { clearTimeout(dirtyCheck); clearTimeout(autoSaveTimer.current); };
-  }, [cfg, locked, editTick]);
+  }, [cfg, locked, editTick, panelTick]);
   const status = cfg.garment ? { ...saveStatus({ saving, saveErr, auto: autoState, draftSaved, saved }), why: saveErr ? saveWhy : '' } : null;
 
   // Back to a blank Studio: canvas, browser copy and, only when it holds this design, the account draft. A saved design's row is never touched.
@@ -791,14 +878,13 @@ export default function DesignStudio() {
     setTrace(null);
     clearStudioHandoff({ keepRef });
     setCfg(INIT_CFG()); // the whole design, so its name and colours never carry onto the next garment
-    if (!keepRef) logoUpload.removeReference();
     setAutoState(null);
     await saveInFlight.current?.catch(() => {}); // a save still on the wire would recreate the draft after the delete
     const ownsDraft = !lockRef.current?.designId && (lastSavedFp.current || accountCopy.current);
     setLock(null); setStudioLock(null);
     lastSavedFp.current = baseFp.current = null; accountCopy.current = false;
     if (ownsDraft) await axios.delete('/api/customer/drafts/latest').catch(() => flashError('The garment was removed here, but your account draft could not be deleted. Discard it from My Designs.'));
-  }, [whileSwapping, loadCanvasJSON, settleOverlays, setTrace, logoUpload, flashError]);
+  }, [whileSwapping, loadCanvasJSON, settleOverlays, setTrace, flashError]);
   const pieceLeft = uset && remainingPiece(uset);
   const removeGarment = useCallback(() => {
     setAskRemove(false); setUset(null); setShowSet(false); setApplyBoth(false);
@@ -850,7 +936,12 @@ export default function DesignStudio() {
   const renderOtherPiece = useCallback(piece => whileSwapping(async () => {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const keep = { cfg, face, faces: { ...faceJSON.current, [face]: getCanvasJSON() ?? [] } };
-    const { cfg: c, frontOverlays, backOverlays } = deserializeDesign(piece);
+    const { cfg: c, frontOverlays, backOverlays, panelArt } = deserializeDesign(piece);
+    const otherBaked = bakedAssetForDesign(c as any, { front: frontOverlays, back: backOverlays });
+    if (otherBaked) {
+      try { const f = await renderBakedFaces(otherBaked, c.colors, (c as any).details ?? {}, panelArt, 1200, '#ffffff'); return await compositeFrontBack(f.front, f.back); }
+      catch { return null; }
+    }
     const shoot = async (f, want) => {
       setFace(f);
       await wait(150);
@@ -879,11 +970,43 @@ export default function DesignStudio() {
     }
   }), [cfg, face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportFace]);
 
+  // Print capture of the set's other piece: the same draw-swap-restore pass as renderOtherPiece, but it keeps each face's transparent
+  // render, its overlay JSON and its metrics (what the print files are cut from) instead of one composite preview.
+  const capturePieceForPrint = useCallback(piece => whileSwapping(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const keep = { cfg, face, faces: { ...faceJSON.current, [face]: getCanvasJSON() ?? [] } };
+    const { cfg: c, frontOverlays, backOverlays } = deserializeDesign(piece);
+    const out = { faces: [] as any[], facesJSON: { front: [...(frontOverlays ?? [])], back: [...(backOverlays ?? [])] }, metrics: {} as any };
+    const shoot = async (f, want) => {
+      setFace(f); await wait(150);
+      loadCanvasJSON(want, { keepHistory: true }); await settleOverlays(want);
+      const url = await exportFace(f, EXPORT_FACE_HEIGHT);
+      out.metrics[f] = getFaceMetrics(f);
+      return url;
+    };
+    try {
+      keep3DRef.current = true; setRailCfg(keep.cfg);
+      setCfg(p => ({ ...p, ...c, inspirationId: (c as any).inspirationId ?? null }));
+      const fu = await shoot('front', frontOverlays ?? []);
+      if (fu) out.faces.push({ face: 'front', label: 'Front', url: fu });
+      if (fu && hasBackView(c.garment, c.sleeve, c.fit)) { const bu = await shoot('back', backOverlays ?? []); if (bu) out.faces.push({ face: 'back', label: 'Back', url: bu }); }
+      return out.faces.length && out.faces.length === (hasBackView(c.garment, c.sleeve, c.fit) ? 2 : 1) ? { capture: out, printSizes: (c as any).printSizes ?? {}, garment: c.garment } : null;
+    } catch { return null; } finally {
+      keep3DRef.current = true; setCfg(keep.cfg); faceJSON.current = keep.faces; setFace(keep.face); await wait(150);
+      const back = keep.faces[keep.face] ?? []; loadCanvasJSON(back, { keepHistory: true }); await settleOverlays(back);
+      await exportFace(keep.face, 1); setRailCfg(null);
+    }
+  }), [cfg, face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportFace, getFaceMetrics]);
+
   // Order This → pass design to OrderWizard
   // Export files: each face is rendered at EXPORT_FACE_HEIGHT after it has fully drawn (exportFace), then the
   // live canvas returns to the face the customer was on. Photo bases have no back, so they export front only.
   const [exporting, setExporting] = useState(null);
   const captureExportFaces = useCallback(() => whileSwapping(async () => {
+    if (bakedRef.current) { // the silhouette canvas holds none of a baked garment's part colours or artwork
+      const f = await renderBakedFaces(bakedRef.current, cfg.colors, (cfg as any).details ?? {}, panelArtRef.current, EXPORT_FACE_HEIGHT);
+      return [{ label: 'Front', url: f.front }, { label: 'Back', url: f.back }];
+    }
     const originalFace = face;
     let activeFace = originalFace;
     faceJSON.current[activeFace] = getCanvasJSON() ?? [];
@@ -909,7 +1032,7 @@ export default function DesignStudio() {
       await settleOverlays(faceJSON.current[originalFace] ?? []);
     }
     return faces.every(f => f.url) ? faces : null;
-  }), [face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportFace, cfg.garment, cfg.sleeve, cfg.fit]);
+  }), [face, getCanvasJSON, loadCanvasJSON, settleOverlays, whileSwapping, exportFace, cfg]);
 
   const exportName = ext => `vfrb-${(cfg.name?.trim() || cfg.garment || 'design').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${new Date().toLocaleDateString('en-CA')}.${ext}`; // local YYYY-MM-DD
 
@@ -934,18 +1057,19 @@ export default function DesignStudio() {
       // Same zone list the dock shows: tipping only when the customer actually coloured it.
       const zones = zonesFor(cfg.garment, cfg.sleeve, cfg.fit).filter(z => (z !== 'tipping' || cfg.colors.tipping) && (z !== 'pocket' || cfg.details?.patchPocket?.show !== false));
       const photo = GALLERY.find(d => d.id === cfg.inspirationId);
-      const counts = { front: (faceJSON.current.front ?? []).length, back: (faceJSON.current.back ?? []).length };
+      const placed = bakedRef.current ? (panelArtRef.current ?? { front: [], back: [] }) : faceJSON.current;
+      const counts = { front: (placed.front ?? []).length, back: (placed.back ?? []).length };
       const rows = [
         ['Garment', [cfg.garment, cfg.sleeve && `${cfg.sleeve} sleeve`, cfg.fit && cfg.fit !== 'unisex' ? cfg.fit : null].filter(Boolean).join(', ')],
         ['Category', cfg.category],
-        ['Colours', zones.map(z => `${z}: ${cfg.colors[z] ?? '-'}`).join('  ')],
-        ['Patterns', describePatterns(cfg.patterns, cfg.patternParams, cfg.colors, id => PATTERNS.find(p => p.id === id)?.label ?? id).join('  ') || 'Solid'],
-        ...(isParametric(cfg.garment) ? [[isCustom(cfg.garment) ? 'Custom sketch' : 'Measurements', describeCustom(cfg.garment, cfg.custom).join('  ')]] : []),
-        ['Details', describeDetails(cfg.details).join('  ') || 'As the template'],
+        ['Colours', bakedRef.current ? partColourRow(bakedRef.current, cfg.colors, (cfg as any).details ?? {}) : zones.map(z => `${z}: ${cfg.colors[z] ?? '-'}`).join('  ')],
+        ...(bakedRef.current ? [] : [['Patterns', describePatterns(cfg.patterns, cfg.patternParams, cfg.colors, id => PATTERNS.find(p => p.id === id)?.label ?? id).join('  ') || 'Solid']]), // sketch-only settings mean nothing on a panel garment
+        ...(!bakedRef.current && isParametric(cfg.garment) ? [[isCustom(cfg.garment) ? 'Custom sketch' : 'Measurements', describeCustom(cfg.garment, cfg.custom).join('  ')]] : []),
+        ...(bakedRef.current ? [] : [['Details', describeDetails(cfg.details).join('  ') || 'As the template']]),
         ...(describePockets(faceJSON.current).length ? [['Added pockets (2D)', describePockets(faceJSON.current).join('  ')]] : []),
         ['Placed items', `Front ${counts.front}${faces.length > 1 ? `, back ${counts.back}` : ''}`],
         ['Views', faces.map(f => f.label).join(', ') + (faces.length === 1 ? ' (no back view for this garment)' : '')],
-        ['Template', templateIdFor(cfg.garment, cfg.sleeve, cfg.fit) ?? 'Vector template'],
+        ['Template', bakedRef.current ? `${bakedRef.current.id} (not calibrated)` : templateIdFor(cfg.garment, cfg.sleeve, cfg.fit) ?? 'Vector template'],
         ...(photo ? [['Inspired by', photo.name]] : []),
       ];
       const pdf = await designPdf(faces, { name: cfg.name?.trim(), garment: cfg.garment, date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }), rows });
@@ -954,6 +1078,49 @@ export default function DesignStudio() {
     finally { setExporting(null); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [captureExportFaces, cfg, exporting, flashError]);
+
+  // Production print files (300 DPI PNGs + production sheet). The dialog edits cfg.printSizes (saved with the design); a final design
+  // is read-only, so its sizes live only in this dialog.
+  const [printDlg, setPrintDlg] = useState(null);
+  const [localSizes, setLocalSizes] = useState({});
+  const [otherPrint, setOtherPrint] = useState<null | { role: string; garment: string; capture: any; sizes: Record<string, number> }>(null);
+  const openPrintFiles = useCallback(async () => {
+    if (!cfg.garment || exporting) return;
+    const otherSpec = uset && uset.pieces[otherRole(uset.active)];
+    if (bakedRef.current || (otherSpec?.garment && bakedAssetForDesign(otherSpec, { front: otherSpec.frontOverlays, back: otherSpec.backOverlays }))) {
+      flashError('Print files are not available for this garment: its panels are not calibrated to real sizes. Use PNG or PDF export.');
+      return;
+    }
+    setExporting('print');
+    try {
+      const faces = await captureExportFaces();
+      if (!faces) throw new Error('render');
+      const tagged = faces.map((f, i) => ({ ...f, face: i === 0 ? 'front' : 'back' }));
+      setLocalSizes((cfg as any).printSizes ?? {});
+      setOtherPrint(null);
+      const otherSnap = uset?.pieces?.[otherRole(uset.active)];
+      if (otherSnap?.garment) {
+        const cap = await capturePieceForPrint(otherSnap);
+        if (!cap) throw new Error('render');
+        setOtherPrint({ role: otherRole(uset.active), garment: cap.garment, capture: cap.capture, sizes: cap.printSizes });
+      }
+      setPrintDlg({
+        faces: tagged,
+        facesJSON: { front: [...(faceJSON.current.front ?? [])], back: [...(faceJSON.current.back ?? [])] },
+        metrics: { front: getFaceMetrics('front'), back: getFaceMetrics('back') },
+      });
+    } catch { flashError('Could not prepare the print files. Please try again.'); }
+    finally { setExporting(null); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [captureExportFaces, capturePieceForPrint, uset, cfg, exporting, flashError, getFaceMetrics]);
+  const onPrintSizes = useCallback((role, fn) => {
+    if (otherPrint && role === otherPrint.role) {
+      // The other piece keeps its sizes inside the set snapshot, so they come back with the saved design.
+      setOtherPrint(o => { if (!o) return o; const next = fn(o.sizes); if (!locked) setUset(u => (u ? { ...u, pieces: { ...u.pieces, [role]: u.pieces[role] && { ...u.pieces[role], printSizes: next } } } : u)); return { ...o, sizes: next }; });
+      return;
+    }
+    setLocalSizes(prev => { const next = fn(prev); if (!locked) setCfg(p => ({ ...p, printSizes: next })); return next; });
+  }, [locked, otherPrint]);
 
   const orderThis = useCallback(async () => {
     if (!cfg.garment || ordering || locked) return;
@@ -1047,23 +1214,59 @@ export default function DesignStudio() {
   // "in progress" immediately rather than waiting on the async work to resolve.
 
 
+  // A baked-panel garment edits on its flat panels with the 3D beside them; the silhouette canvas stays mounted (hidden) so the rest of the Studio keeps its canvas.
+  const setBakedColors = useCallback((fn) => setCfg(c => ({ ...c, colors: fn(c.colors) })), []);
+  const setBakedDetails = useCallback((fn) => setCfg(c => ({ ...c, details: fn((c as any).details ?? {}) })), []);
+  const onPanelArt = useCallback((art: PanelArt) => {
+    panelArtRef.current = art.front.length || art.back.length ? art : null;
+    setPanelTick(t => t + 1);
+    return panelArtBytes(art) > PANEL_ART_MAX_BYTES ? 'full' as const : 'saved' as const;
+  }, []);
+  // The silhouette stage must keep ONE position in the tree: its Fabric canvas is created once on mount, so moving the stage (as a wrapper did) remounts a fresh <canvas>
+  // the old Fabric instance is not bound to, and the next garment draws nothing. A baked garment shows the panel workspace and parks the stage off-screen at full size;
+  // Preview the set swaps them back so the set view (which lives in the stage) is visible.
+  const wrapStage = (stage) => {
+    const stageAway = !!baked && !showSet, wsAway = showSet;
+    return (
+      <>
+        {baked ? (
+          <div className={`ds-panelws${wsAway ? ' ds-away' : ''}`} aria-hidden={wsAway || undefined} {...(wsAway ? ({ inert: '' } as object) : null)}>
+            <Suspense fallback={<p className="ps-state">Loading the garment panels</p>}>
+              <PanelWorkspace key={`${baked.id}:${panelKey}`} embedded persist="design" asset={baked} handleRef={panelApi} readOnly={locked}
+                mode={bakedMode} onMode={setBakedMode} onHistory={setPanelCan} trace={trace} setTrace={setTrace}
+                look={(cfg as any).fabricLook} onLook={(id: string) => setCfg((c: any) => ({ ...c, fabricLook: id }))}
+                colors={cfg.colors} setColors={setBakedColors} details={(cfg as any).details ?? {}} setDetails={setBakedDetails}
+                initialArt={panelArtRef.current} onArt={onPanelArt} title={garmentLabel(cfg.garment)} subtitle="Base-size preview only. Garment size is chosen separately in the bulk order."
+                headerExtra={<PanelSleeveSwitch garment={cfg.garment} sleeve={cfg.sleeve} fit={cfg.fit} disabled={locked || colorOnly}
+                  onPick={(sv: string) => { if (panelArtRef.current) flashError('Delete the text and logos on the flat pieces first. They cannot move to another sleeve.'); else setCfg((c: any) => withSleeve(c, sv, familyFor(c.garment), !!uvBakedAssetFor(c.garment, sv, c.fit))); }}/>}/>
+            </Suspense>
+          </div>
+        ) : null}
+        <div className={`ds-stage-host${stageAway ? ' ds-away' : ''}`} aria-hidden={stageAway || undefined} {...(stageAway ? ({ inert: '' } as object) : null)}>{stage}</div>
+      </>
+    );
+  };
+
   return (
     <>
       <DesignStudioStyles/>
+      {printDlg && <PrintFilesDialog pieces={[{ role: pieceOf(cfg.garment) === 'bottom' ? 'bottom' : 'top', garment: cfg.garment, capture: printDlg, sizes: localSizes } as any, ...(otherPrint ? [otherPrint as any] : [])].sort((a, b) => (a.role === 'top' ? -1 : 1) - (b.role === 'top' ? -1 : 1))} onSizes={onPrintSizes} onClose={() => { setPrintDlg(null); setOtherPrint(null); }}
+        meta={{ name: cfg.name?.trim() ?? '', garment: cfg.garment, date: new Date().toLocaleDateString('en-PH', { year: 'numeric', month: 'long', day: 'numeric' }) }}
+        fileBase={exportName('png').replace(/\.png$/, '')}/>}
 
       <div className="ds" data-immersive={immersive || undefined} data-locked={locked || undefined} data-first={!cfg.garment || undefined} style={{ position:'relative' }}>
 
         {/* ── TOP BAR ── */}
-        <TopBar nav={nav} cfg={cfg} setCfg={locked ? () => {} : setCfg} undo={lock?.warn ? () => setWarnAsk(true) : undo} redo={lock?.warn ? () => setWarnAsk(true) : redo}
-          canUndo={canUndo && !locked} canRedo={canRedo && !locked} status={locked ? null : status}
-          viewMode={viewMode} setViewMode={setViewMode} setHas3DLoaded={setHas3DLoaded}
+        <TopBar nav={nav} cfg={cfg} setCfg={locked ? () => {} : setCfg} undo={lock?.warn ? () => setWarnAsk(true) : baked ? () => panelApi.current?.undo() : undo} redo={lock?.warn ? () => setWarnAsk(true) : baked ? () => panelApi.current?.redo() : redo}
+          canUndo={(baked ? panelCan.undo : canUndo) && !locked} canRedo={(baked ? panelCan.redo : canRedo) && !locked} status={locked ? null : status}
+          panels={!!baked} viewMode={baked ? (bakedMode === 'pattern' ? '2d' : bakedMode) : viewMode} setViewMode={baked ? ((m: any) => setBakedMode(m === '2d' ? 'pattern' : m)) : setViewMode} setHas3DLoaded={setHas3DLoaded}
           showShowcase={showShowcase} setShowShowcase={toggleShowcase} showcaseCount={locked || colorOnly ? 0 : showcaseCount}
-          saveDesign={saveDesign} saving={saving} saved={saved} draftSaved={draftSaved} orderThis={orderThis} ordering={ordering}
-          downloadImage={downloadImage} downloadPdf={downloadPdf} exporting={exporting}
+          onChangeGarment={changeGarment} saveDesign={saveDesign} saving={saving} saved={saved} draftSaved={draftSaved} orderThis={orderThis} ordering={ordering}
+          downloadImage={downloadImage} downloadPdf={downloadPdf} openPrintFiles={openPrintFiles} exporting={exporting}
           lock={locked ? lock : null} onReorder={reorderThis} onDuplicate={duplicateToEdit} copying={copying} phoneItems={phoneItems}/>
 
         {/* ── DRAFT OFFER ── in the page flow under the bar, so it can never cover menus or stage controls */}
-        {pendingDraft && !cfg.garment && layers.length === 0 && (
+        {pendingDraft && !hubHome && !cfg.garment && layers.length === 0 && (
           <DraftStrip draft={pendingDraft} hasWork={!!cfg.name?.trim() || layers.length > 0} onRestore={restoreDraft} onDismiss={dismissDraft} onDiscard={discardPending}/>
         )}
 
@@ -1084,55 +1287,46 @@ export default function DesignStudio() {
           </div>
         )}
 
-        {/* ── BODY ── */}
-        <div className="ds-body" inert={locked ? '' : undefined} aria-disabled={locked || undefined}
-          onPointerDownCapture={gateEdit} onMouseDownCapture={gateEdit} onClickCapture={gateEdit} onKeyDownCapture={gateEdit}>
-          <AnimatePresence>
-            {toast && (
-              <motion.div key="toast" className="ds-toast" role="status"
-                initial={reduceMotion ? false : { opacity:0, y:12, scale:.96 }} animate={{ opacity:1, y:0, scale:1 }} exit={reduceMotion ? { opacity:0 } : { opacity:0, y:8 }}
-                transition={{ duration: reduceMotion ? 0 : .2 }}>
-                <NavIcon name={toastErr ? 'warning' : 'success'} size={16}/> {toast}
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* ── BODY ── the shell owns the grid; the three zones are slots */}
+        <StudioLayout locked={locked} onGate={gateEdit} toast={toast} toastErr={toastErr} reduceMotion={reduceMotion}
+          rail={
+            <PiecesRail {...pieceProps} other={railCompanion} readOnly={colorOnly}
+              dock={{ layers, selectedId: selObj?.__layerId, onSelect: selectLayer, onToggleVisibility: toggleLayerVisibility, onAdd: () => setTool('assets'), onOpenLayers: () => setTool('layers') }}
+              help={{ onTour: () => setHelp('tour'), onKeys: () => setHelp('keys'), onHowTo: () => setHelp('howto') }}/>}
+          drawer={baked ? null :
+            <ToolDrawer layersBusy={swapBusy} face={face} onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
+              flyOpen={flyOpen} setFlyOpen={setFlyOpen} drawing={tool === 'draw' || pick === 'pen' || pick === 'line'}
+              optsOpen={tool === 'draw' || pick === 'pen' || pick === 'line' || BOX_TOOLS.includes(pick)} endOpts={() => { setPick(null); if (tool === 'draw') setTool('assets'); }}
+              activeZone={zone} setActiveZone={setActiveZone} detailFocus={detailFocus}
+              addText={addText} addShape={addShape} addPocket={addPocket} setPocketColor={setPocketColor} mirrorSelected={mirrorSelected} updateSelected={updateSelected} arrangeLayer={arrangeLayer}
+              assetsTab={assetsTab} setAssetsTab={setAssetsTab} logoUpload={logoUpload}
+              setShowInspo={openInspo} setShowShowcase={toggleShowcase} onChangeGarment={changeGarment}
+              brushSize={brushSize} brushColor={brushColor} erasing={erasing} setErasing={setErasing} garmentRect={garmentRect}
+              changeBrushSize={changeBrushSize} changeBrushColor={changeBrushColor} textItems={textItems} layers={layers} unmapped={unmapped} layoutList={layoutList} placeLayout={placeLayout} duplicateLayer={duplicateLayer} setLayerBlend={setLayerBlend} groupSelected={groupSelected} ungroupSelected={ungroupSelected} selectionState={selectionState} selectedLayerIds={selectedLayerIds} zoneChoices={zoneChoices} reassignUnmapped={reassignUnmapped} selObj={selObj} alignSelected={alignSelected}
+              selectLayer={selectLayer} toggleLayerVisibility={toggleLayerVisibility}
+              toggleLayerLock={toggleLayerLock} toggleSelectedLock={toggleSelectedLock} setLayerOpacity={setLayerOpacity}
+              pushHistory={pushHistory} presetPos={presetPos} nudgeSelected={nudgeSelected}
+              renameLayer={renameLayer} deleteLayer={deleteLayer} reorderLayers={reorderLayers} pieceRole={uset?.active ?? null} trace={trace} setTrace={setTrace} status={locked ? null : status} onRemoveGarment={() => setAskRemove(true)}
+              garmentExtra={<PieceActions {...pieceProps} other={railCompanion} readOnly={colorOnly} inSheet/>} sheetPing={sheetPing}
+              more={{ onView: () => setViewOpen(true), onCopy: duplicateToEdit, canCopy: !!lock?.designId, copying, onTour: () => setHelp('tour'), onHowTo: () => setHelp('howto') }}/>}
+          canvas={wrapStage(
+            <CanvasViewport panelArt={panelArtRef.current} updateSelected={updateSelected} pushHistory={pushHistory} cfg={cfg} setCfg={setCfg} canvasWrapRef={canvasWrapRef} canvasEl={canvasEl} initFailed={initFailed}
+              aiPulse={aiPulse} face={face} switchFace={switchFace} fullRef={fullRef}
+              selObj={selObj} deleteSelected={deleteSelected} duplicateSelected={duplicateSelected} alignSelected={alignSelected} spotsForSelected={spotsForSelected} placeAtSelected={placeAtSelected} arrangeSelected={arrangeSelected} arrangeLayer={arrangeLayer} mirrorSelected={mirrorSelected} toggleSelectedLock={toggleSelectedLock} toggleLayerVisibility={toggleLayerVisibility} garmentRect={garmentRect}
+              viewMode={viewMode} has3DLoaded={has3DLoaded} onLogoFile={onLogoFile} onPickZone={setActiveZone}
+              onUndo={locked ? null : lock?.warn ? () => setWarnAsk(true) : undo}
+              rail={locked || baked ? null : { history: { undo: lock?.warn ? () => setWarnAsk(true) : undo, redo: lock?.warn ? () => setWarnAsk(true) : redo, canUndo, canRedo }, onShapes: () => setAssetsTab('shapes'), tool, setTool, flyTool: flyOpen && tool !== 'draw' ? tool : null, openFly, closeFly: () => setFlyOpen(false), pick, setPick, erasing, setErasing, color: brushColor, setColor: changeBrushColor, size: brushSize, setSize: changeBrushSize, opacity: brushOpacity, setOpacity: changeBrushOpacity, smooth: brushSmooth, setSmooth: changeBrushSmooth, brushKind, setBrushKind: changeBrushKind, sides: shapeSides, setSides: setShapeSides, colourOnly: colorOnly }}
+              zoom={zoom} setZoom={setZoom} snapshot={snapshot} overlays={overlays}
+              blank={<StartHub onPickSet={openSet} skip={!!pendingArt || !!uset} draft={pendingDraft} draftState={draftState} onRetryDraft={loadDraft} onDiscardDraft={discardPending} onHome={setHubHome} onRestore={restoreDraft} onExit={leaveStudio} trace={trace} setTrace={REF_PHOTO_TOOLS ? setTrace : undefined} onOpenModel={openModel} onPickGarment={pickMatch}
+                renderPicker={(view, back) => <GarmentPicker key={view} tab={view} inline onExit={back} exitLabel={back === leaveStudio ? 'Back to dashboard' : 'Back to the ways to start'} cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
+                  onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
+                  onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}
+                  onUpload={null} pendingArt={pendingArt} onCancelArt={() => { setPendingArt(null); setArtRefused(null); }} onSketchArt={REF_PHOTO_TOOLS ? sketchPending : null}
+                  artRefused={artRefused} artChecking={artChecking}
+                  artScope={artScope} onArtScope={uset ? null : setArtScope}/>}/>} setViewMode={setViewMode}
+              viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>)}/>
 
-          <PiecesRail {...pieceProps} other={railCompanion} readOnly={colorOnly}
-            dock={{ layers, selectedId: selObj?.__layerId, onSelect: selectLayer, onToggleVisibility: toggleLayerVisibility, onAdd: () => setTool('assets'), onOpenLayers: () => setTool('layers') }}
-            help={{ onTour: () => setHelp('tour'), onKeys: () => setHelp('keys'), onHowTo: () => setHelp('howto') }}/>
-
-          {/* ── TOOL STRIP + PANEL DRAWER ── */}
-          <ToolDrawer onlyTools={colorOnly ? ['color'] : null} tool={tool} setTool={setTool} onOpenTool={setTool} cfg={cfg} setCfg={setCfg}
-            activeZone={zone} setActiveZone={setActiveZone} detailFocus={detailFocus}
-            addText={addText} addShape={addShape} addPocket={addPocket} setPocketColor={setPocketColor} mirrorSelected={mirrorSelected} updateSelected={updateSelected} arrangeLayer={arrangeLayer}
-            assetsTab={assetsTab} setAssetsTab={setAssetsTab} logoUpload={logoUpload}
-            setShowInspo={openInspo} setShowShowcase={toggleShowcase} onChangeGarment={changeGarment}
-            brushSize={brushSize} brushColor={brushColor} erasing={erasing} setErasing={setErasing} garmentRect={garmentRect}
-            changeBrushSize={changeBrushSize} changeBrushColor={changeBrushColor}
-            ai={{ preview: previewAI, undo: undoAI, keep: keepAI, previewing: !!aiPreview, editedSince: aiEditedSince, view3D: viewAI3D, has3D: has3DFor(cfg) }} textItems={textItems} layers={layers} selObj={selObj} alignSelected={alignSelected}
-            selectLayer={selectLayer} toggleLayerVisibility={toggleLayerVisibility}
-            toggleLayerLock={toggleLayerLock} toggleSelectedLock={toggleSelectedLock} setLayerOpacity={setLayerOpacity}
-            pushHistory={pushHistory} presetPos={presetPos} nudgeSelected={nudgeSelected}
-            renameLayer={renameLayer} deleteLayer={deleteLayer} reorderLayers={reorderLayers} pieceRole={uset?.active ?? null} trace={trace} setTrace={setTrace} status={locked ? null : status} onRemoveGarment={() => setAskRemove(true)}
-            garmentExtra={<PieceActions {...pieceProps} other={railCompanion} readOnly={colorOnly} inSheet/>} sheetPing={sheetPing}
-            more={{ onView: () => setViewOpen(true), onCopy: duplicateToEdit, canCopy: !!lock?.designId, copying, onTour: () => setHelp('tour'), onHowTo: () => setHelp('howto') }}/>
-
-          {/* ── CANVAS AREA ── */}
-          <CanvasViewport cfg={cfg} setCfg={setCfg} canvasWrapRef={canvasWrapRef} canvasEl={canvasEl} initFailed={initFailed}
-            aiPulse={aiPulse} face={face} switchFace={switchFace} fullRef={fullRef}
-            selObj={selObj} deleteSelected={deleteSelected} duplicateSelected={duplicateSelected} alignSelected={alignSelected} arrangeSelected={arrangeSelected} garmentRect={garmentRect}
-            viewMode={viewMode} has3DLoaded={has3DLoaded} onLogoFile={onLogoFile} onPickZone={setActiveZone}
-            onUndo={locked ? null : lock?.warn ? () => setWarnAsk(true) : undo}
-            rail={locked ? null : { history: { undo: lock?.warn ? () => setWarnAsk(true) : undo, redo: lock?.warn ? () => setWarnAsk(true) : redo, canUndo, canRedo }, onShapes: () => setAssetsTab('shapes'), tool, setTool, pick, setPick, erasing, setErasing, color: brushColor, setColor: changeBrushColor, size: brushSize, setSize: changeBrushSize, note: pickNote, colourOnly: colorOnly }}
-            zoom={zoom} setZoom={setZoom} snapshot={snapshot} overlays={overlays}
-            blank={<GarmentPicker inline cfg={cfg} pieceRole={uset?.active ?? (pendingArt && artScope ? (artScope === 'bottom' ? 'bottom' : 'top') : null)} onPickPhoto={pickPhoto}
-              onPick3D={(d, f) => { keep3DRef.current = true; pickPhoto(d, f); setHas3DLoaded(true); setViewMode('3d'); }}
-              onPickFamily={(fam, category, pick) => selectFamily(setCfg, fam, category, pick)}
-              onUpload={null} pendingArt={pendingArt} onCancelArt={() => { setPendingArt(null); setArtRefused(null); }} onSketchArt={REF_PHOTO_TOOLS ? sketchPending : null}
-              artRefused={artRefused} artChecking={artChecking} onAttachRefused={attachRefusedArt} referenceName={logoUpload.reference?.name}
-              artScope={artScope} onArtScope={uset ? null : setArtScope}/>} setViewMode={setViewMode}
-            viewOpen={viewOpen} setViewOpen={setViewOpen} setCompanion={setCompanion} showSet={showSet} setSnapOptions={setSnapOptions} trace={trace} clearSelection={clearSelection}/>
-        </div>
+        {themesOpen && <ThemeDrawer cfg={cfg} uset={uset} onVariant={applyVariant} onApply={applyTheme} onApplyBoth={applyThemeBoth} onOpen={openTheme} onClose={() => setThemesOpen(false)}/>}
 
         <StudioHelp mode={help} setMode={setHelp} ready={!!cfg.garment && !locked && !initFailed && !showInspo && !showShowcase}/>
 

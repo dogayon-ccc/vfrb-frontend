@@ -11,6 +11,7 @@
 //   GET /api/customer/orders — a submitted Studio design is archived only when its order completes, so until then it shows from its order.
 import { discardDraft, DISCARD_DRAFT } from '../../utils/studioHandoff';
 import { getStorageUrl } from '../../utils/fileUrl';
+import { studioPieces, reorderSnapshot } from '../../utils/orderPieces';
 import { fetchAllPages } from '../../utils/fetchAllPages';
 import { setStudioLock } from '../../utils/studioLock';
 import { useEffect, useState } from 'react';
@@ -18,6 +19,9 @@ import usePageTitle from '../../hooks/usePageTitle';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Palette } from 'lucide-react';
+import { startBlankStudio } from '../../utils/designEntry';
+import { DESIGN_SORTS, sortDesigns, isStarter, editedLine } from '../../utils/designList';
+import '../../styles/customer-entry.css';
 import axios from 'axios';
 import EmptyState from '../../components/EmptyState';
 import { Card, Button, Badge, PageHeader, Skeleton, ActionMenu, ConfirmDialog } from '../../components/ui';
@@ -33,7 +37,7 @@ function DesignCard({ img, garment, colors, title, meta, badge, tone, primary, s
   return (
     <Card as={motion.article} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
       padding="none" className="mx-card" bodyClassName="mx-card-in">
-      <button type="button" className="mx-stage" onClick={primary?.onClick} disabled={primary?.disabled} aria-label={`${primary?.label ?? 'Open'}: ${title}`}>
+      <button type="button" className="mx-stage" onClick={primary?.onClick} disabled={primary?.disabled} aria-label={`${primary?.label ?? 'Open'}: ${title}`} aria-hidden="true" tabIndex={-1}>
         {pieces?.length > 1 ? <SetThumb pieces={pieces} name={title} what={what} />
           : <DesignThumb src={img} garment={garment} colors={colors} name={title} what={what} scale={2.3} />}
         <span className="mx-badge"><Badge tone={tone}>{badge}</Badge></span>
@@ -130,6 +134,7 @@ export default function MyDesigns() {
   const [sp] = useSearchParams();
   const [tab, setTab] = useState(() => ['draft', 'ordered', 'inspo'].includes(sp.get('tab')) ? sp.get('tab') : 'all');
   const [q, setQ] = useState('');
+  const [sort, setSort] = useState('recent');
 
   const load = () => {
     setLoading(true); setError(false);
@@ -139,7 +144,7 @@ export default function MyDesigns() {
       if (p.status === 'fulfilled') {
         setPast(rows.filter(x => x.is_archived && !x.is_copy && x.config?.garment));
         setCopies(rows.filter(x => x.is_copy && x.config?.garment));
-        setTpl(rows.filter(x => !x.is_archived && x.config?.garment));
+        setTpl(rows.filter(isStarter));
       }
       // Only with the design list loaded, so an archived design is never shown twice.
       setInOrder(o.status === 'fulfilled' && p.status === 'fulfilled' ? inOrderDesigns(o.value, rows) : []);
@@ -150,7 +155,7 @@ export default function MyDesigns() {
   };
   useEffect(load, []);
 
-  const openStudioBlank = () => { sessionStorage.removeItem('studio_config'); setStudioLock(null); nav('/design-studio'); };
+  const openStudioBlank = () => startBlankStudio(nav);
   const continueDraft = () => { sessionStorage.setItem('studio_config', JSON.stringify(draft.studio_config)); setStudioLock(null); nav('/design-studio'); };
   // Through the Studio: it applies the full-set rule and renders every piece, so each order carries its own design image.
   const orderDraft = () => { sessionStorage.setItem('studio_config', JSON.stringify(draft.studio_config)); setStudioLock(null); nav('/design-studio', { state: { autoOrder: true } }); };
@@ -167,8 +172,8 @@ export default function MyDesigns() {
     finally { setDeleting(false); setAskDelete(null); }
   };
   const useTemplate = (d) => { sessionStorage.setItem('studio_config', JSON.stringify(d.config)); setStudioLock(null); nav('/design-studio'); };
-  const open = (d) => { setActErr(''); if (!openDesign(d, nav)) setActErr('Could not open the design in this browser. Try again.'); };
-  const reorder = (d) => { setActErr(''); if (!reorderDesign(d, nav)) setActErr('Could not start the order in this browser. Try again.'); };
+  const open = (d) => { setActErr(''); if (!openDesign(studioPieces(d.config).length === 2 ? { ...d, config: reorderSnapshot(d, orders ?? []) } : d, nav)) setActErr('Could not open the design in this browser. Try again.'); };
+  const reorder = (d) => { setActErr(''); if (!reorderDesign({ ...d, config: reorderSnapshot(d, orders ?? []) }, nav)) setActErr('Could not start the order in this browser. Try again.'); };
   const duplicate = async (d) => {
     setBusy(d.id); setActErr('');
     try { open(await duplicateDesign(d)); } catch { setActErr('Could not make a copy. Check your connection and try again.'); setBusy(null); }
@@ -182,14 +187,58 @@ export default function MyDesigns() {
   const titleOf = (c, label, fallback) => garmentLabel(savedDesignName(c) || label || fallback);
   const draftTitle = draft ? titleOf(cfg, draft.label, cfg.garment || 'Untitled design') : '';
   const showDraft = draft && (tab === 'all' || tab === 'draft') && hit(draftTitle, cfg.garment, cfg.category);
+  const withEdited = (base, d) => [base, editedLine(d, reltime)].filter(Boolean).join(' · ');
   const shownCopies = tab === 'all' || tab === 'draft' ? copies.filter(d => hit(titleOf(d.config, d.label), d.label, d.garment, d.category)) : [];
   const shownPast = past.filter(d => hit(titleOf(d.config, d.label), d.label, d.garment, d.category));
   const showPast = tab === 'all' || tab === 'ordered';
   const shownInOrder = inOrderCards.filter(d => hit(titleOf(d.config), ...(d.members ?? [d]).flatMap(m => [m.config.garment, m.config.category, `#${m.order_id}`])));
-  const shownTpl = tab === 'inspo' ? tpl.filter(d => hit(d.label, d.garment, d.category)) : [];
+  const shownTpl = sortDesigns(tab === 'inspo' ? tpl.filter(d => hit(d.label, d.garment, d.category)) : [], sort);
   const noMatch = q.trim() && !showDraft && !shownCopies.length && !(showPast && (shownPast.length || shownInOrder.length)) && !shownTpl.length;
   const empty = !loading && !error && total === 0;
+  const nShown = (showDraft ? 1 : 0) + shownCopies.length + (showPast ? shownPast.length + shownInOrder.length : 0) + shownTpl.length;
+  
   const tabEmpty = !loading && !error && total > 0 && ((tab === 'draft' && !nDraft) || (tab === 'ordered' && !nOrdered) || (tab === 'inspo' && !nInspo));
+
+  // Both garments of a Studio set order, from what the server stored (studio_config.studioSet), for the two-garment thumbnail.
+  const livePieces = (d) => { const sp = studioPieces(d.config); return sp.length === 2 ? sp.map(p => ({ role: p.role, src: getStorageUrl(p.preview), garment: p.garment, sleeve: p.config.sleeve, custom: p.config.custom, colors: p.config.colors })) : null; };
+  const copyCard = (d, i) => (
+            <DesignCard key={`c${d.id}`} i={i} img={null} garment={d.garment} colors={d.config?.colors}
+              title={titleOf(d.config, d.label, d.garment || 'Design')} meta={withEdited(d.order_id ? `Copy of a design from order #${d.order_id}` : 'Copy', d)}
+              badge="Copy" tone={DRAFT} primary={{ label: 'Edit colors', onClick: () => open(d) }} secondary={{ label: 'Order this', onClick: () => reorder(d) }}
+              tertiary={canDeleteCopy(d, orders) && { label: 'Delete copy', tone: 'danger', onClick: () => setAskDelete(d) }} />
+  );
+  const inOrderCard = (d, i) => {
+            const st = x => STATUS[x.status]?.label ?? 'Pending';
+            if (!d.members) { const sp = livePieces(d); return (
+              <DesignCard key={d.id} i={i} img={sp ? undefined : d.img} pieces={sp ?? undefined} garment={d.config.garment} colors={d.config.colors} what="Submitted design"
+                title={titleOf(d.config, null, d.config.garment)} meta={`${sp ? 'Uniform set · ' : ''}Order #${d.order_id} · ${st(d)}`}
+                badge="In an order" tone={ORDERED}
+                primary={{ label: 'View order', onClick: () => nav(`/orders/${d.order_id}`) }}
+                secondary={{ label: sp ? 'Reorder the set' : 'Reorder', onClick: () => reorder(d) }} />
+            ); }
+            const [top, bot] = d.members, sts = [...new Set(d.members.map(st))];
+            return (
+              <DesignCard key={d.id} i={i} pieces={d.pieces} what="Submitted design"
+                title={titleOf(d.config, null, d.config.garment)} meta={`Uniform set · orders #${top.order_id} + #${bot.order_id} · ${sts.join(' / ')}`}
+                badge="In an order" tone={ORDERED}
+                primary={{ label: 'View order', onClick: () => nav(`/orders/${top.order_id}`) }}
+                secondary={{ label: `Bottom #${bot.order_id}`, ariaLabel: `Bottom #${bot.order_id}, view order`, onClick: () => nav(`/orders/${bot.order_id}`) }}
+                tertiary={{ label: 'Reorder the set', onClick: () => reorder(top) }} />
+            );
+  };
+  const pastCard = (d, i) => (
+            <DesignCard key={`p${d.id}`} i={i} img={livePieces(d) ? undefined : d.photo_path} pieces={livePieces(d) ?? undefined} garment={d.garment} colors={d.config?.colors}
+              title={titleOf(d.config, d.label, d.garment || 'Design')} meta={withEdited([d.category, sleeveText(d.sleeve)].filter(Boolean).join(' · '), d) || fmtDate(d.updated_at ?? d.created_at)}
+              badge={d.locked ? 'Ordered · view only' : 'Ordered before'} tone={d.locked ? FINAL : ORDERED}
+              primary={{ label: 'Reorder', onClick: () => reorder(d) }}
+              secondary={{ label: busy === d.id ? 'Copying…' : 'Duplicate to edit', onClick: () => duplicate(d), disabled: !!busy }}
+              tertiary={{ label: d.locked ? 'View in Studio' : 'Open in Studio', onClick: () => open(d) }} />
+  );
+  const gallery = sortDesigns([
+    ...shownCopies.map(d => ({ ...d, node: copyCard })),
+    ...(showPast ? shownInOrder.map(d => ({ ...d, node: inOrderCard })) : []),
+    ...(showPast ? shownPast.map(d => ({ ...d, node: pastCard })) : []),
+  ], sort);
 
   return (
     <div className="cx-page">
@@ -200,7 +249,13 @@ export default function MyDesigns() {
 
       {!loading && !error && (total > 0 || nInspo > 0) && (
         <div className="mx-tools">
-          <input type="search" className="cx-in mx-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search designs" aria-label="Search designs" />
+          <div className="mx-tools-row">
+            <input type="search" className="cx-in mx-search" value={q} onChange={e => setQ(e.target.value)} placeholder="Search designs" aria-label="Search designs" />
+            <label htmlFor="md-sort" className="sr-only">Sort designs</label>
+            <select id="md-sort" className="cx-in cx-sel mx-sort" value={sort} onChange={e => setSort(e.target.value)}>
+              {DESIGN_SORTS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </div>
           <Chips label="Filter designs" value={tab} onChange={setTab}
             items={[{ id: 'all', label: 'All', count: total }, { id: 'draft', label: 'Drafts', count: nDraft }, { id: 'ordered', label: 'Ordered before', count: nOrdered }, ...(nInspo ? [{ id: 'inspo', label: 'Inspiration', count: nInspo }] : [])]} />
         </div>
@@ -213,7 +268,7 @@ export default function MyDesigns() {
       {error && <EmptyState illustration="error" headline="Couldn't load your designs" sub="Check your connection and try again." cta={{ label: 'Retry', onClick: load }} />}
       {empty && tab !== 'inspo' && (
         <Card padding="lg" className="mx-start" title="Create your first uniform design" subtitle="Designs you save appear here, ready to edit or order in bulk.">
-          <Button variant="primary" size="lg" icon="designStudio" onClick={openStudioBlank}>Open Design Studio</Button>
+          <Button variant="primary" size="lg" icon="designStudio" onClick={openStudioBlank}>Start a new design</Button>
           <ol className="mx-steps">
             {STEPS.map(([t, d], n) => <li key={t}><span aria-hidden="true">{n + 1}</span><strong>{t}</strong><p>{d}</p></li>)}
           </ol>
@@ -227,49 +282,19 @@ export default function MyDesigns() {
       <ConfirmDialog open={!!askDelete} {...DELETE_COPY} busy={deleting} onCancel={() => setAskDelete(null)} onConfirm={confirmDelete}/>
       {noMatch && <EmptyState illustration="order" headline="No designs match your search" sub="Try a different garment name." />}
 
+      {q.trim() && !loading && !error && nShown > 0 && <p className="mx-count" role="status">{nShown} {nShown === 1 ? 'design matches' : 'designs match'} your search</p>}
+
       {!loading && !error && (total > 0 || (tab === 'inspo' && nInspo > 0)) && !noMatch && (
         <div className="cx-dgrid">
           {tab !== 'inspo' && <button type="button" className="cx-newtile" onClick={openStudioBlank}>
-            <Palette size={22} aria-hidden="true" /> <strong>Start a new design</strong><span>Pick a garment and make it yours</span>
+            <Palette size={22} aria-hidden="true" /> <strong>Start a new design</strong><span>Opens the Design Studio</span>
           </button>}
           {showDraft && (
             <DesignCard i={0} img={draft.preview_dataurl} garment={cfg.garment} colors={cfg.colors} pieces={draftPieces(cfg, draft.preview_dataurl)}
               title={draftTitle} meta={`${cfg.category ?? 'Design'} · edited ${reltime(draft.updated_at)}`}
               badge="Draft" tone={DRAFT} primary={{ label: 'Continue editing', onClick: continueDraft }} secondary={{ label: 'Order this', onClick: orderDraft }} tertiary={{ label: 'Discard draft', tone: 'danger', onClick: () => setAskDiscard(true) }} />
           )}
-          {shownCopies.map((d, i) => (
-            <DesignCard key={d.id} i={i + 1} img={null} garment={d.garment} colors={d.config?.colors}
-              title={titleOf(d.config, d.label, d.garment || 'Design')} meta={d.order_id ? `Copy of a design from order #${d.order_id}` : 'Copy'}
-              badge="Copy" tone={DRAFT} primary={{ label: 'Edit colors', onClick: () => open(d) }} secondary={{ label: 'Order this', onClick: () => reorder(d) }}
-              tertiary={canDeleteCopy(d, orders) && { label: 'Delete copy', tone: 'danger', onClick: () => setAskDelete(d) }} />
-          ))}
-          {showPast && shownInOrder.map((d, i) => {
-            const st = x => STATUS[x.status]?.label ?? 'Pending';
-            if (!d.members) return (
-              <DesignCard key={d.id} i={i + 1} img={d.img} garment={d.config.garment} colors={d.config.colors} what="Submitted design"
-                title={titleOf(d.config, null, d.config.garment)} meta={`Order #${d.order_id} · ${st(d)}`}
-                badge="In an order" tone={ORDERED}
-                primary={{ label: 'View order', onClick: () => nav(`/orders/${d.order_id}`) }}
-                secondary={{ label: 'Reorder', onClick: () => reorder(d) }} />
-            );
-            const [top, bot] = d.members, sts = [...new Set(d.members.map(st))];
-            return (
-              <DesignCard key={d.id} i={i + 1} pieces={d.pieces} what="Submitted design"
-                title={titleOf(d.config, null, d.config.garment)} meta={`Uniform set · orders #${top.order_id} + #${bot.order_id} · ${sts.join(' / ')}`}
-                badge="In an order" tone={ORDERED}
-                primary={{ label: 'View order', onClick: () => nav(`/orders/${top.order_id}`) }}
-                secondary={{ label: `Bottom #${bot.order_id}`, ariaLabel: `Bottom #${bot.order_id}, view order`, onClick: () => nav(`/orders/${bot.order_id}`) }}
-                tertiary={[{ label: 'Reorder the top', onClick: () => reorder(top) }, { label: 'Reorder the bottom', onClick: () => reorder(bot) }]} />
-            );
-          })}
-          {showPast && shownPast.map((d, i) => (
-            <DesignCard key={d.id} i={i + 1} img={d.photo_path} garment={d.garment} colors={d.config?.colors}
-              title={titleOf(d.config, d.label, d.garment || 'Design')} meta={[d.category, sleeveText(d.sleeve)].filter(Boolean).join(' · ') || fmtDate(d.updated_at ?? d.created_at)}
-              badge={d.locked ? 'Ordered · view only' : 'Ordered before'} tone={d.locked ? FINAL : ORDERED}
-              primary={{ label: 'Reorder', onClick: () => reorder(d) }}
-              secondary={{ label: busy === d.id ? 'Copying…' : 'Duplicate to edit', onClick: () => duplicate(d), disabled: !!busy }}
-              tertiary={{ label: d.locked ? 'View in Studio' : 'Open in Studio', onClick: () => open(d) }} />
-          ))}
+          {gallery.map((d, i) => d.node(d, i + 1))}
           {shownTpl.map((d, i) => (
             <DesignCard key={`t${d.id}`} i={i} img={d.photo_path} garment={d.garment} colors={d.config?.colors}
               title={garmentLabel(d.label || d.garment) || 'Inspiration'} meta={[d.category, sleeveText(d.sleeve)].filter(Boolean).join(' · ') || 'Starter design'}

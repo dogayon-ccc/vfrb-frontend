@@ -5,6 +5,8 @@ import { Card, Button, Field, Badge, NavIcon, Skeleton } from '../../../componen
 import { useToast, fmtDate } from '../../../components/customer/kit';
 import { phPhoneError, compactPhone } from '../../../utils/phPhone';
 import LoadError from './LoadError';
+import ProfilePhotoField from '../../../components/ProfilePhotoField';
+import { readUser } from '../../../utils/authRoute';
 import { PASSWORD_RULE_TEXT, passwordOk, passwordLevel, levelLabel } from '../../../utils/passwordRules';
 
 
@@ -15,6 +17,7 @@ export function ProfileSection() {
   const [saving, setSaving] = useState(false);
   const [toast, show] = useToast();
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const [photo, setPhoto] = useState(() => readUser()?.avatar ?? null);
 
   // A failed load must not leave a blank, saveable form: saving it would overwrite the stored profile with empty fields.
   const load = useCallback(() => {
@@ -55,6 +58,8 @@ export function ProfileSection() {
           <Skeleton variant="block" count={4} height={44} gap={14} label="Loading profile" />
         ) : (
           <div className="st-stack">
+            <ProfilePhotoField avatar={photo} name={(form as any).name} onChange={setPhoto} />
+            <div style={{ borderTop: '1px solid var(--border)' }} />
             <div className="st-2col">
               <Field label="Full name" value={form.name ?? ''} onChange={e => set('name', e.target.value)} placeholder="Your full name" />
               <Field label="Email address" value={form.email ?? ''} disabled />
@@ -81,11 +86,11 @@ export function ProfileSection() {
   );
 }
 
-function PwField({ label, value, onChange, placeholder }: any) {
+function PwField({ label, value, onChange, placeholder, auto }: any) {
   const [show, setShow] = useState(false);
   return (
     <div style={{ position: 'relative' }}>
-      <Field label={label} type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} style={{ paddingRight: 48 }} />
+      <Field label={label} type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} autoComplete={auto} style={{ paddingRight: 48 }} />
       <button type="button" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'}
         className="st-eye"><NavIcon name={show ? 'hide' : 'show'} size={16} /></button>
     </div>
@@ -117,9 +122,9 @@ export function PasswordSection() {
     <div className="st-stack">
       <Card title="Change password">
         <div className="st-stack">
-          <PwField label="Current password" value={pw.current_password} onChange={on('current_password')} placeholder="Enter current password" />
-          <PwField label="New password" value={pw.password} onChange={on('password')} placeholder="8+ chars, Aa, number, symbol" />
-          <PwField label="Confirm new password" value={pw.password_confirmation} onChange={on('password_confirmation')} placeholder="Repeat new password" />
+          <PwField label="Current password" value={pw.current_password} onChange={on('current_password')} placeholder="Enter current password" auto="current-password" />
+          <PwField label="New password" value={pw.password} onChange={on('password')} placeholder="8+ chars, Aa, number, symbol" auto="new-password" />
+          <PwField label="Confirm new password" value={pw.password_confirmation} onChange={on('password_confirmation')} placeholder="Repeat new password" auto="new-password" />
           {pw.password && (
             <div className="st-meter" aria-live="polite">
               {[1, 2, 3, 4].map(i => <i key={i} data-on={i <= level} data-l={level} />)}

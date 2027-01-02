@@ -43,10 +43,14 @@ const workShirtZone = (x, y, z, f) => {
 const bodyOnly = () => 'body';
 
 import { GLB_SLOTS, slotLive } from './glbSlots';
+import { SCAN_ZONES, scanZoneOf } from './scanZones';
 import { DERIVED_FAMILIES, DERIVED_APPROVAL, DERIVED_SOURCE, DERIVED_LICENCE, isDerived } from './derivedFamilies';
 
 
 const ALL_PATTERNS = ['hstripes', 'vstripes', 'diagonal', 'checker', 'polka', 'geometric'];
+
+// 2D and 3D share this: the waistband copies the body until it gets its own colour or pattern.
+export const waistbandSource = (colors, patterns) => (colors?.waistband || patterns?.waistband ? 'waistband' : 'body');
 
 // Scanned garments. Both scans face +z (the camera). `decals` marks the part that carries logos and text.
 // `capabilities` is the 3D contract for the catalog/UI (what THIS real model + renderer can show); it is not a UI list.
@@ -357,7 +361,7 @@ const AUTHORED_LICENCE = 'VFRB-authored procedural geometry (no third-party mesh
 const AUTHORED_TOP_PARTS = [
   { node: 'body', colorKey: 'body', decals: true, zoneOf: zoneIs('body') },
   { node: 'sleeve_l', colorKey: 'sleeve', decals: false, zoneOf: zoneIs('sleeve'), explode: [-0.45, 0, 0] },
-  { node: 'sleeve_r', colorKey: 'sleeve', decals: false, zoneOf: zoneIs('sleeve'), explode: [0.45, 0, 0] },
+  { node: 'sleeve_r', colorKey: 'sleeveR', fallbackKey: 'sleeve', zoneAlias: { from: 'sleeveR', to: 'sleeve' }, decals: false, zoneOf: zoneIs('sleeve'), explode: [0.45, 0, 0] },
   { node: 'neck_band', colorKey: 'collar', decals: false, zoneOf: zoneIs('collar'), explode: [0, 0.35, 0] },
   { node: 'chest_pocket', colorKey: 'pocket', decals: false, zoneOf: zoneIs('pocket'), detail: 'patchPocket', explode: [0, 0, 0.3] },
   { node: 'lower_pockets', colorKey: 'body', decals: false, zoneOf: zoneIs('body'), detail: 'lowerPockets', explode: [0, 0, 0.3] },
@@ -367,37 +371,43 @@ const authoredScrubTop = (sleeve, file) => ({
   approval: 'enabled 2026-10-15 for the Scrub Top sketch (unisex fit)', license: AUTHORED_LICENCE,
   models: { unisex: file }, torso: { unisex: 0.52 }, transform: TOP_T, parts: AUTHORED_TOP_PARTS,
   capabilities: {
-    regionMethod: 'vertex-mask', regionAccuracy: 'per part (body, sleeves, neck band and chest pocket are separate parts)',
-    zones: ['body', 'sleeve', 'collar', 'pocket'], patterns: { zones: ['body', 'sleeve', 'pocket'], ids: ALL_PATTERNS.filter(p => p !== 'geometric') },
+    regionMethod: 'vertex-mask', regionAccuracy: 'per part (body, right sleeve, left sleeve, neck band and chest pocket are separate parts; the left sleeve follows the right until set)',
+    zones: ['body', 'sleeve', 'sleeveR', 'collar', 'pocket'], patterns: { zones: ['body', 'sleeve', 'sleeveR', 'pocket'], ids: ALL_PATTERNS.filter(p => p !== 'geometric') },
     sleeves: [sleeve], text: true, logo: true, frontBack: true, fit: ['unisex'],
     limitations: ['authored V-neck scrub top, not a scan of a VFRB garment: shape and drape are approximate', 'chest and lower pockets follow the 2D show/hide; pocket layers you add are 2D only',
       'logos and text are projected onto the body panel (not the sleeves)', 'no arbitrary fabric-texture upload'],
   },
 });
 const BOTTOM_T = { rotation: [0, 0, 0], scale: 0.509, position: [0, -0.05, 0] };
+// The authored trousers' UV islands differ ~100x in texel density per part, so only stripes tile cleanly; other patterns stay 2D only.
+const TROUSER_PATTERNS = ['hstripes', 'vstripes'];
 const authoredTrousers = (id, match, file, extra) => ({
   id, match, label: '3D (approx.)', approval: 'enabled 2026-10-15', license: AUTHORED_LICENCE,
   models: { unisex: file }, torso: { unisex: 0.445 }, transform: BOTTOM_T,
   parts: [
     { node: 'leg_l', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
     { node: 'leg_r', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
-    { node: 'waistband', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
+    { node: 'waistband', colorKey: 'waistband', fallbackKey: 'body', zoneAlias: { from: 'waistband', to: 'body' }, decals: false, zoneOf: zoneIs('body') },
     { node: 'side_pockets', colorKey: 'body', decals: false, zoneOf: zoneIs('body'), detail: 'sidePockets' },
     ...extra,
   ],
   capabilities: {
-    regionMethod: 'vertex-mask', regionAccuracy: 'per part (legs, waistband and pockets are separate parts, all in the body colour)',
-    zones: ['body'], patterns: { zones: ['body'], ids: ALL_PATTERNS.filter(p => p !== 'geometric') }, sleeves: [],
+    regionMethod: 'vertex-mask', regionAccuracy: 'per part (legs, waistband and pockets are separate parts; the waistband follows the body until set)',
+    zones: ['body', 'waistband'], patterns: { zones: ['body', 'waistband'], ids: ALL_PATTERNS.filter(p => p !== 'geometric') }, sleeves: [],
     text: false, logo: false, frontBack: false, fit: ['unisex'],
-    limitations: ['authored trousers, not a scan of a VFRB garment: shape and drape are approximate', 'one body colour', 'pockets follow the 2D show/hide; pocket layers you add are 2D only', 'no text or logos in 3D'],
+    limitations: ['authored trousers, not a scan of a VFRB garment: shape and drape are approximate', 'legs, fly and pockets share the body colour', 'pockets follow the 2D show/hide; pocket layers you add are 2D only', 'no text or logos in 3D'],
   },
 });
 const AUTHORED_GARMENTS = [
   authoredScrubTop('Short', '/models/authored/scrub-top-vneck-short.glb'),
   authoredScrubTop('3/4', '/models/authored/scrub-top-vneck-three-quarter.glb'),
-  authoredTrousers('pants-straight-authored', /^(pants|pantsuit trousers|straight trousers|creased trousers)$/i, '/models/authored/pants-straight.glb', [
+  authoredTrousers('pants-straight-authored', /^(pants|straight trousers)$/i, '/models/authored/pants-straight.glb', [
     { node: 'fly', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
     { node: 'back_pockets', colorKey: 'body', decals: false, zoneOf: zoneIs('body'), detail: 'backPockets' },
+  ]),
+  authoredTrousers('pants-jogger-authored', /^jogger scrub pants$/i, '/models/authored/pants-jogger.glb', [
+    { node: 'cuffs', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
+    { node: 'drawstring', colorKey: 'body', decals: false, zoneOf: zoneIs('body') },
   ]),
 ];
 
@@ -425,7 +435,32 @@ const DERIVED_MODELS = DERIVED_FAMILIES.filter(d => !d.no3D).map(d => ({
 export const GATED_3D = { pants: 'The trousers model is not a clean garment mesh (one fused generated surface with no separate parts), so 3D is off for trousers' };
 // Pants is served again by the authored trousers (AUTHORED_GARMENTS below), never by the gated Meshy file.
 const SCANNED_ALL = [...SCANNED_BASE, ...SCRUB_TOP, ...MANDARIN_TUNIC, ...ROUND_NECK, ...BIR_BLOUSE, ...UTILITY_LONG, ...CORPORATE_MODELS, ...MEDICAL_MODELS, ...MANDARIN_SHIRT_LONG, ...MORE_MODELS, ...AUTHORED_MODELS, ...AUTHORED_GARMENTS, ...DERIVED_MODELS];
-export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]);
+// Text and logos are projected straight onto the model's own surface from the front or back (ScannedGarmentMesh placeDecals), which
+// needs no UVs or cut panels. Render results per model: docs/STUDIO_3D_ARTWORK.md. A model that fails that test goes in NO_ARTWORK_3D.
+export const NO_ARTWORK_3D: Record<string, string> = {};
+const withArtwork = entry => (entry.parts.some(p => p.decals) || NO_ARTWORK_3D[entry.id] ? entry : {
+  ...entry,
+  parts: entry.parts.map(p => ({ ...p, decals: true })),
+  capabilities: { ...entry.capabilities, text: true, logo: true, frontBack: true,
+    limitations: [...(entry.capabilities.limitations ?? []).filter(l => !/^no text/i.test(l)).map(l => l.replace(/^no text, logos or patterns/i, 'no patterns')),
+      'text and logos are projected from the front or back onto the surface: they are not stitched to a cut panel'] },
+});
+// Fused scans with measured sleeve/collar zones (scanZones.ts) replace their one-body-colour rule.
+const withScanZones = entry => {
+  const found = SCAN_ZONES[entry.id];
+  if (!found) return entry;
+  const zones = ['body', ...(['sleeve', 'collar'] as const).filter(z => found[z])], caps = entry.capabilities;
+  return {
+    ...entry,
+    parts: entry.parts.map(p => ({ ...p, zoneOf: scanZoneOf(found) })),
+    capabilities: { ...caps, zones,
+      regionMethod: 'vertex-mask', regionAccuracy: 'approximate (sleeve and collar traced per model, no cut panels in the GLB)',
+      patterns: caps.patterns?.ids?.length ? { ...caps.patterns, zones } : caps.patterns,
+      limitations: [...(caps.limitations ?? []).filter(l => !/^one body colour|^no arbitrary|body colour only/i.test(l)),
+        `${zones.slice(1).join(' and ')} colour follows boundaries traced on this scan, so edges are approximate; pockets and trim take the body colour`] },
+  };
+};
+export const SCANNED_GARMENTS = SCANNED_ALL.filter(x => !GATED_3D[x.id]).map(withScanZones).map(withArtwork);
 // Why a garment has no 3D, when the reason is a decision rather than a missing file: a gated model or a derived bottom.
 export function no3DReason(garment) {
   const name = String(garment ?? '');
@@ -543,3 +578,11 @@ export function get3DCapabilities(garment, fit, sleeve) {
   return { supported: true, model: g.models[key] ?? Object.values(g.models)[0], fitApplied: fits.includes(key) ? key : fits[0], customFabricTextures: false, ...g.capabilities };
 }
 
+// Tier 'uv-baked': the 2D panels are baked into a Blender-authored GLB (studioAssets.ts). Null while the asset's rights are pending and the pilot flag is off.
+import { UV_BAKED_TIER, uvBakedAssetFor } from './studioAssets';
+export { UV_BAKED_TIER, uvBakedAssetFor };
+export function uvBakedCapabilityFor(garment, sleeve, fit, allowPending?) {
+  const a = uvBakedAssetFor(garment, sleeve, fit, allowPending);
+  if (!a) return null;
+  return { tier: UV_BAKED_TIER, assetId: a.id, assetVersion: a.version, rights: a.rights, sizes: 'base size only', zones: [...new Set(a.parts.map(x => x.colorKey))], text: true, logo: true, frontBack: true, limitations: [...a.limitations] };
+}

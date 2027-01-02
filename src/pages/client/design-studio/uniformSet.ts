@@ -1,6 +1,6 @@
 // Uniform set: one top and one bottom designed together, each keeping its own garment, colours, overlays and template.
 // The active piece stays the top-level design snapshot (every existing reader keeps working); the set rides along as
-// `uniformSet`. Ordering creates one linked order per piece (a single order holds one garment).
+// `uniformSet`. The Order Wizard sends a set as one parent order (studio_set).
 import { pieceOf, LEGACY_GARMENT } from './garmentCatalog';
 import { uid } from '../../../utils/uid';
 

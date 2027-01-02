@@ -1,0 +1,382 @@
+/* Pilot Studio. Direction: DESIGN.md (atelier workroom: warm paper, ink text, one teal thread accent, DM Serif Display headings).
+   Dials: ENERGY 1 / RHYTHM 2 / MOTION 1. Fixed light theme on purpose: garment colours are judged against a neutral paper stage, and a dark
+   chrome shifts how navy, black and grey read. Contrast checked: ink/paper 12.4, ink-2/paper 7.8, thread/paper 5.5, white/thread 6.3. */
+.ps, .ps-gate {
+  --ps-paper: #f4efe6; --ps-card: #fbf8f2; --ps-ink: #1b2a4a; --ps-ink-2: #3d4a63; --ps-thread: #016a77; --ps-on-thread: #ffffff; --ps-danger: #9b1c1c;
+  --ps-line: rgba(27, 42, 74, 0.2); --ps-stitch: 1px dashed rgba(27, 42, 74, 0.35);
+  font-family: var(--font-sans, system-ui, sans-serif); color: var(--ps-ink); background: var(--ps-paper); box-sizing: border-box;
+}
+.ps *, .ps-gate * { box-sizing: border-box; }
+.ps [hidden] { display: none !important; }
+.ps :focus-visible, .ps-gate :focus-visible { outline: 2px solid var(--ps-thread); outline-offset: 2px; }
+
+.ps { height: 100dvh; display: grid; grid-template-columns: 4.5rem 14rem minmax(0, 1fr) 19rem; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top top top" "tabs parts stage inspector"; }
+
+.ps-top { grid-area: top; display: flex; align-items: center; gap: 1rem 1.25rem; flex-wrap: wrap; padding: 0.6rem 1rem; border-bottom: var(--ps-stitch); background: var(--ps-card); }
+.ps-back { color: var(--ps-thread); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.ps-title { margin-right: auto; min-width: 0; }
+.ps-title h1 { margin: 0; font-family: var(--font-display, 'DM Serif Display', Georgia, serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+.ps-title p { margin: 0.15rem 0 0; font-size: 0.8125rem; color: var(--ps-ink-2); }
+.ps-save { margin: 0; font-size: 0.8125rem; color: var(--ps-ink-2); max-width: 17rem; }
+
+.ps-seg { display: inline-flex; border: 1px solid var(--ps-line); border-radius: 6px; overflow: hidden; background: var(--ps-paper); }
+.ps-seg button { min-height: 44px; min-width: 44px; padding: 0 0.9rem; border: 0; background: transparent; color: var(--ps-ink); font: inherit; font-weight: 600; cursor: pointer; transition: background-color 120ms; }
+.ps-seg button + button { border-left: 1px solid var(--ps-line); }
+.ps-seg button[aria-pressed="true"] { background: var(--ps-ink); color: #fff; }
+.ps-seg button:disabled { color: var(--ps-ink-2); opacity: 0.55; cursor: not-allowed; }
+
+.ps-parts, .ps-inspector { overflow-y: auto; padding: 1rem; background: var(--ps-card); }
+.ps-parts { grid-area: parts; border-right: var(--ps-stitch); }
+.ps-inspector { grid-area: inspector; border-left: var(--ps-stitch); display: flex; flex-direction: column; gap: 1.25rem; }
+.ps h2, .ps-gate h1 { margin: 0 0 0.6rem; font-size: 0.9375rem; font-weight: 700; color: var(--ps-ink); }
+.ps-parts h2:not(:first-child) { margin-top: 1.5rem; padding-top: 1rem; border-top: var(--ps-stitch); }
+.ps-inspector section + section { padding-top: 1rem; border-top: var(--ps-stitch); }
+.ps ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+
+.ps-part { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 0.6rem; padding: 0 0.6rem; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ps-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 120ms; }
+.ps-part:hover { background: var(--ps-paper); }
+.ps-part[aria-pressed="true"] { background: var(--ps-paper); border: 1px dashed var(--ps-thread); font-weight: 700; }
+.ps-swatch { width: 1.25rem; height: 1.25rem; border-radius: 3px; border: 1px solid var(--ps-line); flex: none; }
+.ps-hint { margin-left: auto; font-size: 0.75rem; color: var(--ps-ink-2); }
+
+.ps-btn { min-height: 44px; padding: 0 1rem; border-radius: 6px; border: 1px solid var(--ps-thread); background: var(--ps-thread); color: var(--ps-on-thread); font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: background-color 120ms; }
+.ps-btn:hover:not(:disabled) { background: #014e58; }
+.ps-btn:disabled { background: transparent; color: var(--ps-ink-2); border-color: var(--ps-line); opacity: 0.6; cursor: not-allowed; }
+.ps-btn--quiet { background: transparent; color: var(--ps-thread); }
+.ps-btn--quiet:hover:not(:disabled) { background: var(--ps-paper); }
+.ps-btn--danger { background: transparent; color: var(--ps-danger); border-color: var(--ps-danger); }
+.ps-btn--danger:hover:not(:disabled) { background: var(--ps-danger); color: #fff; }
+.ps-add, .ps-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.ps-stage { grid-area: stage; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--ps-paper); }
+.ps-stage[data-split="true"] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } /* the 2D panel is the working surface; 3D is the check */
+.ps-panel, .ps-3d { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.ps-stage[data-split="true"] .ps-panel { border-right: var(--ps-stitch); }
+.ps-panel:focus-visible { outline-offset: -3px; }
+.ps-host { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.ps-sheet { position: relative; flex: none; background: var(--ps-card); border: 1px solid var(--ps-line); border-radius: 2px; }
+.ps-outline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ps-outline path { stroke-width: 9; stroke-linejoin: round; cursor: pointer; }
+.ps-outline path.ps-detail { stroke-width: 1.25; }
+.ps-outline path.is-selected { stroke: none; fill: var(--ps-thread); fill-opacity: 0.12; cursor: default; } /* a tint, not a stroke: the traced edges stay quiet */
+.ps-fabric { position: absolute; inset: 0; }
+.ps-fabric .canvas-container { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.ps-fabric canvas { position: absolute !important; }
+.ps-art .ps-colors { margin-top: 0.7rem; }
+.ps-3d { min-height: 18rem; }
+.ps-3d > div, .ps-3d canvas { min-height: 0; }
+.ps-3d-error { margin: auto; padding: 1rem; max-width: 22rem; color: var(--ps-danger); text-align: center; }
+
+.ps-state { margin: 0; padding: 0.6rem 1rem; font-size: 0.875rem; color: var(--ps-ink-2); }
+.ps-panel .ps-state { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; pointer-events: none; }
+.ps-3d .ps-state { position: absolute; top: 0; left: 0; }
+.ps-state--hint { background: linear-gradient(transparent, var(--ps-paper) 45%); }
+.ps-alert { color: var(--ps-danger); font-weight: 600; }
+.ps-note { margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--ps-ink-2); }
+.ps-note--notice { padding: 0.6rem; border: var(--ps-stitch); border-radius: 6px; }
+
+.ps-colors { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+.ps-chip { width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--ps-line); cursor: pointer; padding: 0; }
+.ps-chip[aria-pressed="true"] { outline: 2px solid var(--ps-ink); outline-offset: 2px; }
+.ps-field { display: grid; gap: 0.3rem; margin-top: 0.7rem; font-size: 0.8125rem; font-weight: 600; color: var(--ps-ink-2); }
+.ps-field input:not([type="range"]), .ps-field select { min-height: 44px; padding: 0 0.6rem; border: 1px solid var(--ps-line); border-radius: 6px; background: #fff; color: var(--ps-ink); font: inherit; }
+.ps-field input[aria-invalid="true"] { border-color: var(--ps-danger); }
+.ps-field input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ps-thread); }
+.ps-field output { font-weight: 400; }
+.ps-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.4rem; font-size: 0.875rem; }
+.ps-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--ps-thread); }
+.ps-art .ps-row { margin-top: 0.9rem; }
+
+.ps-gate { min-height: 100dvh; display: grid; place-content: center; justify-items: start; gap: 0.75rem; padding: 2rem; }
+.ps-gate h1 { font-family: var(--font-display, 'DM Serif Display', Georgia, serif); font-weight: 400; font-size: 1.75rem; }
+.ps-gate p { margin: 0; max-width: 32rem; color: var(--ps-ink-2); }
+
+@media (max-width: 1180px) { .ps { grid-template-columns: 4.5rem 12.5rem minmax(0, 1fr) 16.5rem; } }
+@media (max-width: 900px) {
+  .ps { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "top" "stage" "tabs" "inspector"; }
+  .ps-stage { min-height: 58dvh; }
+  .ps-host { padding: 0.5rem; min-height: 52dvh; }
+  .ps-3d { min-height: 52dvh; }
+  .ps-title p { display: none; }
+  .ps-parts { border-right: 0; border-top: var(--ps-stitch); }
+  .ps-parts ul { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; padding-bottom: 0.25rem; }
+  .ps-inspector { border-left: 0; border-top: var(--ps-stitch); }
+  .ps-save { max-width: none; width: 100%; }
+}
+
+
+/* Tool tabs, layers and small helpers shared by both hosts. */
+.ps-tabs { grid-area: tabs; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.4rem; background: var(--ps-card); border-right: var(--ps-stitch); }
+.ps-tab { min-height: 56px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ps-ink); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.ps-tab:hover { background: var(--ps-paper); }
+.ps-tab[aria-pressed="true"] { background: var(--ps-ink); color: var(--ps-card); }
+.ps-grow { margin-right: auto; }
+.ps-foot { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.35rem 0.75rem; font-size: 0.75rem; text-align: center; color: var(--ps-ink-2); pointer-events: none; }
+.ps-layers { gap: 0.35rem; }
+.ps-layer { display: flex; align-items: center; gap: 0.25rem; border: 1px solid var(--ps-line); border-radius: 6px; padding-left: 0.25rem; }
+.ps-layer[data-active] { border-color: var(--ps-thread); border-style: dashed; }
+.ps-layer-main { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--ps-ink); font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.ps-icon { min-height: 44px; min-width: 44px; padding: 0 0.5rem; border: 0; background: transparent; color: var(--ps-thread); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.ps-icon--danger { color: var(--ps-danger); }
+.ps-outline path.ps-detail { stroke-width: 1.25; }
+.ps-outline path { stroke-width: 3; }
+@media (max-width: 900px) {
+  .ps-tabs { flex-direction: row; overflow-x: auto; padding: 0.3rem 0.5rem; border-right: 0; border-top: var(--ps-stitch); }
+  .ps-tab { flex: 1 0 auto; min-width: 4.5rem; min-height: 48px; }
+  .ps-inspector { max-height: 42dvh; }
+  .ps-foot { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ps *, .ps-gate * { transition: none !important; } }
+
+/* Embedded in the main Studio: the Studio's own chrome colours (dark teal rails, mint accent), the light cutting-mat stage for judging garment colour, one toolbar. */
+.ds-panelws { flex: 1; min-width: 0; min-height: 0; display: flex; order: 2; position: relative; }
+.ds-panelws > .ps { flex: 1; height: 100%; min-height: 0; min-width: 0; }
+.ps[data-embedded="1"] {
+  --ps-paper: var(--vf-chrome-2, #0b3a41); --ps-card: var(--vf-chrome, #072226); --ps-ink: #eaf6f4; --ps-ink-2: #a9c7c4;
+  --ps-thread: var(--vf-mint, #02c39a); --ps-on-thread: #072226; --ps-danger: #ff8d8d;
+  --ps-line: rgba(255, 255, 255, 0.16); --ps-stitch: 1px solid rgba(255, 255, 255, 0.12);
+  grid-template-columns: 4.5rem 13rem minmax(0, 1fr) 18rem;
+}
+.ps[data-embedded="1"] .ps-top { padding: 0.4rem 0.75rem; gap: 0.5rem 0.75rem; }
+.ps[data-embedded="1"] .ps-save { max-width: 12rem; }
+.ps[data-embedded="1"] .ps-btn { background: var(--ps-thread); color: var(--ps-on-thread); border-color: var(--ps-thread); }
+.ps[data-embedded="1"] .ps-btn:hover:not(:disabled) { background: #3fe0bd; }
+.ps[data-embedded="1"] .ps-btn:disabled { background: transparent; color: var(--ps-ink-2); border-color: var(--ps-line); }
+.ps[data-embedded="1"] .ps-btn--quiet { background: transparent; color: var(--ps-thread); }
+.ps[data-embedded="1"] .ps-btn--danger { background: transparent; color: var(--ps-danger); border-color: var(--ps-danger); }
+.ps[data-embedded="1"] .ps-btn--danger:hover:not(:disabled) { background: var(--ps-danger); color: #072226; }
+.ps[data-embedded="1"] .ps-seg button[aria-pressed="true"], .ps[data-embedded="1"] .ps-tab[aria-pressed="true"] { background: var(--ps-thread); color: var(--ps-on-thread); }
+.ps[data-embedded="1"] .ps-field input:not([type="range"]), .ps[data-embedded="1"] .ps-field select { background: rgba(255, 255, 255, 0.07); color: var(--ps-ink); border-color: var(--ps-line); }
+.ps[data-embedded="1"] .ps-chip[aria-pressed="true"] { outline-color: #fff; }
+.ps[data-embedded="1"] .ps-stage { --ps-paper: #e9eeea; --ps-card: #ffffff; --ps-ink: #10303a; --ps-ink-2: #3d5560; --ps-thread: #046a78; --ps-line: rgba(16, 48, 58, 0.28); background: var(--ps-paper); position: relative; }
+.ps[data-embedded="1"] .ps-sheet { background: #ffffff; }
+.ps[data-embedded="1"] .ps-outline path.is-selected { stroke: none; fill: #046a78; fill-opacity: 0.16; }
+@media (max-width: 1280px) { .ps[data-embedded="1"] { grid-template-columns: 4.5rem 11.5rem minmax(0, 1fr) 16rem; } }
+@media (max-width: 900px) {
+  .ds-panelws { overflow-y: auto; }
+  .ds-panelws > .ps, .ps[data-embedded="1"] { height: auto; min-height: 100%; grid-template-columns: minmax(0, 1fr); }
+  .ps[data-embedded="1"] .ps-stage { min-height: 50dvh; }
+  .ps[data-embedded="1"] .ps-host { min-height: 46dvh; }
+  .ps-panel .ps-state[data-hint] { display: none; } /* phones: the same message lives in the status line, not over the garment */
+}
+.ps[data-embedded="1"] .ps-panel .ps-state { bottom: 1.75rem; }
+
+/* The silhouette stage keeps one place in the tree; a baked garment parks it (or the workspace, during Preview the set) off-screen at full size so its canvas keeps real pixels. */
+.ds-stage-host { display: contents; }
+.ds-away { position: fixed !important; left: 0; top: 0; width: 100vw; height: 100vh; opacity: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.ds-stage-host.ds-away { display: flex; }
+body[data-baked-studio] #ds-navigator-slot, body[data-baked-studio] #ds-tool-slot { display: none; }
+
+/* The empty-artwork hint takes its own row under the panel, so it never prints across the garment. */
+.ps .ps-panel .ps-state--hint { position: static; flex: 0 0 auto; background: none; padding: 0.25rem 0.75rem 0.5rem; }
+.ps[data-embedded="1"] .ps-panel { padding-bottom: 2rem; }
+@media (max-width: 1279px) { .ps[data-embedded="1"] .ps-panel { padding-bottom: 3rem; } }
+@media (max-width: 900px) { .ps[data-embedded="1"] .ps-panel { padding-bottom: 0; } }
+
+/* Canvas toolbar, zoom and pan, grid, side-by-side panels and 3D view buttons. */
+.ps-stage { grid-template-rows: auto minmax(0, 1fr); }
+.ps-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.15rem; padding: 0.35rem 0.5rem; }
+.ps-bar button, .ps-views button { min-height: 44px; min-width: 44px; padding: 0 0.65rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ps-ink); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.ps-bar button:hover:not(:disabled), .ps-views button:hover { background: rgba(16, 48, 58, 0.08); }
+.ps-bar button[aria-pressed="true"], .ps-views button[aria-pressed="true"] { background: var(--ps-thread); color: #fff; }
+.ps-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+.ps-bar output { min-width: 3.25rem; color: var(--ps-ink); text-align: center; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.ps-bar-sep { width: 1px; height: 1.5rem; margin: 0 0.35rem; background: var(--ps-line); }
+.ps-bar-flag { margin-left: 0.5rem; padding: 0.2rem 0.5rem; border: 1px dashed var(--ps-line); border-radius: 6px; font-size: 0.75rem; color: var(--ps-ink-2); }
+.ps-bar-menu { position: relative; }
+.ps-bar-pop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); width: 17rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.4rem; background: #fff; border: 1px solid var(--ps-line); border-radius: 10px; box-shadow: 0 8px 24px rgba(4, 17, 23, 0.18); }
+.ps-host { overflow: hidden; align-items: center; justify-content: center; } /* the sheet moves by transform (usePanelPan), so it can be dragged at any zoom */
+.ps-sheet[data-grid]::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(to right, rgba(16, 48, 58, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(16, 48, 58, 0.16) 1px, transparent 1px); background-size: 10cqw 10cqw; }
+.ps-sheet { container-type: size; }
+.ps-pan { position: absolute; inset: 0; z-index: 2; cursor: grab; touch-action: none; }
+.ps-panel[data-dragging] .ps-pan { cursor: grabbing; }
+.ps-stage[data-pair] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ps-stage[data-pair] .ps-panel + .ps-panel { border-left: var(--ps-stitch); }
+.ps-label { margin: 0; padding: 0 0.5rem 0.35rem; text-align: center; font-size: 0.8125rem; color: var(--ps-ink-2); }
+.ps-panel[data-current] .ps-label { color: var(--ps-thread); font-weight: 700; }
+.ps-views { position: absolute; left: 0; right: 0; bottom: 2.25rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.15rem; padding: 0 0.5rem; }
+fieldset.ps-art { border: 0; margin: 0; padding: 0; min-width: 0; }
+.ps-field textarea { min-height: 3.25rem; padding: 0.5rem 0.6rem; border: 1px solid var(--ps-line); border-radius: 6px; background: #fff; color: var(--ps-ink); font: inherit; resize: vertical; }
+.ps[data-embedded="1"] .ps-field textarea { background: rgba(255, 255, 255, 0.07); color: var(--ps-ink); }
+.ps[data-embedded="1"] .ps-field select option { background: #072226; color: #eaf6f4; }
+.ps-art .ps-btn[aria-pressed="true"] { background: var(--ps-thread); color: var(--ps-on-thread); }
+.ps-inline { display: flex; align-items: center; gap: 0.5rem; }
+input[type="color"].ps-chip { padding: 2px; background: transparent; }
+.ps-sub { margin: 0.9rem 0 0; font-size: 0.8125rem; font-weight: 700; color: var(--ps-ink); }
+.ps-sub + .ps-row { margin-top: 0.4rem; }
+@media (max-width: 900px) { .ps-bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; } .ps-bar > * { flex: none; } .ps-bar-menu { position: static; } .ps-bar-pop { top: 3.5rem; } .ps-views { bottom: 0.25rem; } }
+.ps-inline input[type="color"] { flex: none; } .ps-inline input[type="range"] { flex: 1; min-width: 0; }
+
+/* Cutting-table layout: the garment pieces lie on a dotted mat, tools float over it, and one design panel sits on the right. */
+.ps, .ps[data-embedded="1"] { grid-template-columns: minmax(0, 1fr) 21rem; grid-template-areas: "top top" "stage inspector"; }
+.ps-stage, .ps[data-embedded="1"] .ps-stage { position: relative; grid-template-rows: minmax(0, 1fr); background: #d8e3df radial-gradient(circle, rgba(16, 48, 58, 0.22) 1px, transparent 1.6px) 0 0 / 22px 22px; }
+.ps-sheet, .ps[data-embedded="1"] .ps-sheet { background: transparent; border: 0; }
+.ps-outline { overflow: visible; filter: drop-shadow(0 1px 1px rgba(4, 17, 23, 0.35)) drop-shadow(0 10px 18px rgba(4, 17, 23, 0.18)); }
+.ps-outline path.ps-seam { cursor: default; }
+.ps-state--hint { text-shadow: 0 0 6px #d8e3df; }
+.ps-bar { display: contents; }
+.ps-rail, .ps-zoom, .ps-views { position: absolute; z-index: 4; display: flex; gap: 0.15rem; padding: 0.3rem; background: #ffffff; border: 1px solid rgba(16, 48, 58, 0.18); border-radius: 14px; box-shadow: 0 8px 22px rgba(4, 17, 23, 0.14); }
+.ps-rail { left: 0.75rem; top: 50%; transform: translateY(-50%); flex-direction: column; }
+.ps-zoom { left: 50%; bottom: 2.25rem; transform: translateX(-50%); align-items: center; white-space: nowrap; }
+.ps-stage[data-split="true"] .ps-zoom { left: 30%; }
+.ps-rail button, .ps-zoom button, .ps-views button, .ps-bar-pop button { min-height: 44px; min-width: 44px; padding: 0 0.6rem; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: var(--ps-ink); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.ps-rail > button, .ps-rail .ps-bar-menu > button { width: 3.5rem; min-height: 3.25rem; flex-direction: column; gap: 0.15rem; padding: 0; font-size: 0.6875rem; }
+.ps-rail button:hover:not(:disabled), .ps-zoom button:hover:not(:disabled), .ps-views button:hover, .ps-bar-pop button:hover { background: rgba(16, 48, 58, 0.08); }
+.ps-rail button[aria-pressed="true"], .ps-rail button[aria-expanded="true"], .ps-zoom button[aria-pressed="true"], .ps-views button[aria-pressed="true"] { background: #072226; color: #7ff0d3; }
+.ps-rail button:disabled, .ps-zoom button:disabled { opacity: 0.35; cursor: not-allowed; }
+.ps-zoom output { min-width: 3.25rem; color: var(--ps-ink); text-align: center; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.ps-bar-pop { top: 0; left: calc(100% + 0.75rem); transform: none; z-index: 6; }
+.ps-host { padding: 1rem 1rem 6.25rem; } /* room under the garment for the floating zoom bar */
+.ps-panel:first-of-type .ps-host { padding-left: 5.5rem; }
+.ps[data-embedded="1"] .ps-panel { padding-bottom: 0; }
+.ps .ps-panel .ps-state--hint { position: absolute; left: 5.5rem; right: 0; bottom: auto; top: 0.5rem; }
+.ps-label { position: absolute; left: 0; right: 0; top: 0.75rem; width: max-content; margin: 0 auto; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgba(216, 227, 223, 0.92); z-index: 3; pointer-events: none; }
+.ps .ps-foot { width: max-content; max-width: calc(100% - 1rem); margin: 0 auto 0.25rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: rgba(216, 227, 223, 0.92); z-index: 3; }
+.ps-stage[data-pair] .ps-panel + .ps-panel { border-left: 1px dashed rgba(16, 48, 58, 0.3); }
+.ps-views { top: 0.75rem; bottom: auto; left: 50%; right: auto; transform: translateX(-50%); flex-wrap: nowrap; padding: 0.25rem; white-space: nowrap; }
+.ps-3d { container-type: inline-size; }
+@container (max-width: 28rem) { .ps-views button { padding: 0 0.35rem; font-size: 0.75rem; } }
+@container (max-width: 22rem) { .ps-views { flex-wrap: wrap; justify-content: center; width: min(17rem, calc(100% - 1rem)); white-space: normal; } }
+.ps-inspector { gap: 1.1rem; }
+.ps-inspector .ps-group + .ps-group, .ps-inspector > section { padding-top: 1rem; border-top: var(--ps-stitch); }
+.ps-inspector .ps-group:first-child { padding-top: 0; border-top: 0; }
+.ps-group section + section { margin-top: 1rem; }
+.ps-partgrid ul { grid-template-columns: 1fr 1fr; gap: 0.3rem; margin-bottom: 1rem; }
+.ps-partgrid .ps-part { gap: 0.45rem; padding: 0 0.45rem; font-size: 0.8125rem; border-color: var(--ps-line); }
+.ps-partgrid .ps-hint { display: none; }
+.ps-inspector .ps-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); justify-items: center; }
+@media (max-width: 1180px) { .ps, .ps[data-embedded="1"] { grid-template-columns: minmax(0, 1fr) 18rem; } }
+@media (max-width: 900px) {
+  .ps, .ps[data-embedded="1"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "stage" "tabs" "inspector"; grid-template-rows: repeat(4, max-content); align-content: start; }
+  .ds-panelws > .ps { align-self: flex-start; }
+  .ps-stage, .ps[data-embedded="1"] .ps-stage { grid-template-rows: auto auto; min-height: max-content; align-content: start; }
+  .ps .ps-stage .ps-host, .ps[data-embedded="1"] .ps-stage .ps-host { flex: none; height: 50dvh; min-height: 19rem; } /* a fixed height, so zoom scrolls inside the mat and never spills over the tabs */
+  .ps-bar { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.35rem; padding: 0.4rem 0.5rem 0; min-width: 0; }
+  .ps-rail, .ps-zoom { position: static; transform: none; flex-direction: row; align-self: center; max-width: 100%; box-shadow: none; }
+  .ps-rail > button, .ps-rail .ps-bar-menu > button { width: 3.4rem; min-height: 48px; }
+  .ps-zoom { z-index: auto; overflow-x: auto; justify-content: safe center; } /* stays under the Shapes menu */
+  .ps-bar-flag { display: none; }
+  .ps-bar-menu { position: static; }
+  .ps-bar-pop { top: 4.5rem; left: 50%; transform: translateX(-50%); }
+  .ps-host, .ps-panel:first-of-type .ps-host { padding: 0.5rem; }
+  .ps-views { top: auto; bottom: 0.35rem; }
+}
+
+/* Scene tab, backdrops and paired fields */
+.ps-righttabs { align-self: stretch; flex: none; }
+.ps-righttabs button { flex: 1; }
+.ps-inspector .ps-righttabs + section { border-top: 0; }
+.ps-pairrow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.ps-3d[data-backdrop] { background-color: transparent; }
+.ps-3d[data-backdrop="slate"] .ps-state { color: #e8eef2; }
+/* Phones: all six tool tabs share one row. */
+@media (max-width: 900px) { .ps-tabs .ps-tab { flex: 1 1 0; min-width: 0; padding: 0 2px; } }
+
+/* Studio-hosted workspace: no header row. Side and sleeve float over the mat; the save note shows only when something is wrong. */
+.ps[data-embedded="1"] { grid-template-rows: minmax(0, 1fr); grid-template-areas: "stage inspector"; }
+.ps-stagebar { position: absolute; z-index: 5; top: 0.6rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0.5rem; max-width: calc(100% - 1rem); }
+.ps-stage[data-split="true"] > .ps-stagebar { left: 30%; }
+.ps-stagebar .ps-seg { background: #ffffff; box-shadow: 0 8px 22px rgba(4, 18, 21, 0.18); }
+.ps-stagebar .ps-save:not([data-tone="warn"]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ps-stagebar .ps-save[data-tone="warn"] { padding: 0.5rem 0.75rem; border-radius: 8px; background: #fff4d6; color: #5a4300; }
+.ps[data-view="3d"] .ps-stagebar { top: auto; bottom: 0.75rem; }
+.ps[data-embedded="1"] .ps-panel { padding-top: 3.5rem; }
+@media (max-width: 900px) {
+  .ps[data-embedded="1"] { grid-template-rows: repeat(3, max-content); grid-template-areas: "stage" "tabs" "inspector"; }
+  .ps-stagebar, .ps[data-view="3d"] .ps-stagebar { position: static; transform: none; grid-column: 1 / -1; justify-self: center; flex-wrap: wrap; justify-content: center; padding-top: 0.4rem; }
+  .ps[data-embedded="1"] .ps-panel { padding-top: 0; }
+  .ps-stagebar .ps-seg { box-shadow: none; }
+}
+@media (max-width: 900px) { .ds-bar-view button[data-view-mode="split"] { display: none; } }
+.ps[data-embedded="1"] .ps-panel .ps-state--hint { top: 3.75rem; left: 5.5rem; } @media (max-width: 900px) { .ps[data-embedded="1"] .ps-panel .ps-state--hint { display: none; } }
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button[aria-pressed="true"] { background: #072226; color: #7ff0d3; }
+
+.ps-selbar { position: absolute; z-index: 6; display: flex; gap: 2px; padding: 4px; background: #ffffff; border: 1px solid rgba(16, 48, 58, 0.2); border-radius: 10px; box-shadow: 0 6px 18px rgba(7, 34, 38, 0.22); touch-action: manipulation; }
+.ps-selbar button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: #10303a; cursor: pointer; transition: background-color 120ms; }
+.ps-selbar button:hover { background: rgba(4, 106, 120, 0.12); }
+.ps-selbar .ps-selbar-danger { color: #9b1c1c; }
+.ps-layer { flex-wrap: wrap; }
+.ps-layer-main { display: flex; align-items: center; gap: 0.5rem; }
+.ps-layer-main span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ps-layer-main:disabled { opacity: 0.55; cursor: not-allowed; }
+.ps-layer[data-hidden] .ps-layer-main { opacity: 0.5; text-decoration: line-through; }
+.ps-layer[data-locked] { border-style: solid; background: rgba(127, 127, 127, 0.08); }
+.ps-layer-acts { flex-basis: 100%; display: flex; justify-content: flex-end; border-top: var(--ps-stitch); }
+.ps-icon { display: inline-grid; place-items: center; }
+.ps-xy { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.ps-xy .ps-field input { width: 100%; }
+@media (max-width: 900px) { .ps-selbar { padding: 3px; } }
+.ps-bar-note { grid-column: 1 / -1; padding: 0.25rem 0.4rem; font-size: 0.75rem; line-height: 1.3; color: var(--ps-ink); opacity: 0.75; }
+/* Cutting mat: light (default) or dark, chosen from the zoom bar. */
+.ps-stage[data-mat="dark"] { background: #0f262d radial-gradient(circle, rgba(220, 240, 240, 0.16) 1px, transparent 1.6px) 0 0 / 22px 22px; }
+.ps-trims::after { content: 'print'; font-size: 0.6rem; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ps-thread); }
+.ps-trims { position: relative; }
+
+.ps-captions { position: absolute; inset: 0; pointer-events: none; }
+.ps-caption { position: absolute; transform: translate(-50%, 4px); padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.5; letter-spacing: .01em; color: #0b3c42; background: rgba(255,255,255,.82); white-space: nowrap; }
+.ps-caption[data-inside] { transform: translate(-50%, calc(-100% - 6px)); }
+@media (min-width: 901px) { .ps-host { padding-left: 9.5rem; } } /* the tool rail floats over the left edge; keep the pieces clear of it */
+.ps-checks { list-style: none; margin: 0.25rem 0 0.5rem; padding: 0; display: grid; gap: 0.25rem; font-size: 0.8125rem; }
+.ps-checks li { padding-left: 1.25rem; position: relative; }
+.ps-checks li::before { content: '✓'; position: absolute; left: 0; color: var(--ps-thread); font-weight: 700; }
+.ps-checks li[data-level="warn"]::before { content: '!'; color: #b45309; }
+
+/* ── One Studio, two editors (Account 1, 2026-12) ──
+   Presentation only. The panel editor's floating controls take the Studio's own chrome (dark teal, mint when active), like the classic editor's stage bar.
+   The cutting mat stays light on purpose: garment colour is judged against a neutral stage. Nothing here touches geometry, assets, colour keys or spot ids. */
+
+/* The tool rail is one column. Its Shapes and Trims buttons used to sit side by side (two columns, about 125px), and the pieces' left padding that was meant to clear it
+   lost to the more specific `.ps-panel:first-of-type .ps-host` rule, so the rail covered the viewer-left sleeve. */
+.ps-rail .ps-bar-menu { display: flex; flex-direction: column; gap: 0.15rem; }
+@media (min-width: 901px) {
+  .ps-panel:first-of-type .ps-host { padding-left: 6.25rem; }
+  .ps-panel + .ps-panel .ps-host { padding-left: 1rem; } /* the second panel of a side-by-side pair has no rail beside it */
+}
+
+/* The zoom bar and the sleeve/side pills stay inside the 2D pane when the 3D pane shares the stage. */
+.ps-zoom { flex-wrap: wrap; justify-content: center; max-width: calc(100% - 1.5rem); }
+.ps-stage[data-split="true"] .ps-zoom { max-width: calc(60% - 1rem); }
+.ps-stage[data-split="true"] > .ps-stagebar { max-width: calc(60% - 1rem); }
+.ps-stage { container: psstage / inline-size; }
+@container psstage (max-width: 600px) {
+  .ps-stage[data-split="true"] > .ps-stagebar { flex-wrap: wrap; justify-content: center; row-gap: 0.35rem; }
+  .ps[data-embedded="1"] .ps-stage[data-split="true"] .ps-panel { padding-top: 6.25rem; }
+  .ps[data-embedded="1"] .ps-stage[data-split="true"] .ps-panel .ps-state--hint { top: 6.5rem; }
+}
+
+/* Inspector tabs: one line each, so "Scene & export" never wraps into a taller tab than "Design". */
+.ps-righttabs button { white-space: nowrap; font-size: 0.875rem; padding: 0 0.5rem; }
+
+/* Floating controls = Studio chrome. */
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-selbar, .ps-bar-pop, .ps-stagebar .ps-seg) {
+  --ps-ink: #eaf6f4; --ps-ink-2: #a9c7c4; --ps-line: rgba(255, 255, 255, 0.16);
+  background: var(--vf-chrome, #072226); color: var(--ps-ink); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--cx-r-lg, 14px); box-shadow: 0 8px 22px rgba(4, 17, 23, 0.28);
+}
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop, .ps-stagebar .ps-seg) button { color: var(--ps-ink); border-radius: var(--cx-r-md, 10px); }
+.ps[data-embedded="1"] .ps-selbar button { color: var(--ps-ink); }
+.ps[data-embedded="1"] .ps-selbar .ps-selbar-danger { color: #ff8d8d; }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop, .ps-selbar) button:hover:not(:disabled),
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, 0.09); }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-bar-pop) button[aria-pressed="true"],
+.ps[data-embedded="1"] .ps-rail button[aria-expanded="true"],
+.ps[data-embedded="1"] .ps-stagebar .ps-seg button[aria-pressed="true"] { background: var(--vf-mint, #02c39a); color: #072226; }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom) button:disabled { opacity: 0.4; }
+.ps[data-embedded="1"] .ps-trims::after { color: var(--vf-mint, #02c39a); }
+.ps[data-embedded="1"] .ps-trims[aria-expanded="true"]::after { color: #072226; }
+.ps[data-embedded="1"] .ps-bar-flag { border-color: rgba(255, 255, 255, 0.28); }
+.ps[data-embedded="1"] .ps-bar-pop small { color: var(--ps-ink-2); }
+.ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-views, .ps-selbar, .ps-bar-pop, .ps-stagebar) :focus-visible { outline: 2px solid var(--vf-mint, #02c39a); outline-offset: 2px; }
+.ps[data-embedded="1"] .ps-stagebar .ps-seg { overflow: hidden; }
+@media (max-width: 900px) { .ps[data-embedded="1"] :is(.ps-rail, .ps-zoom, .ps-stagebar .ps-seg) { box-shadow: none; } }
+
+/* Stage pills never wrap their labels; in a narrow pane they tighten instead of breaking "Short sleeve" over two lines. */
+.ps-stagebar .ps-seg button { white-space: nowrap; }
+@container psstage (max-width: 760px) {
+  .ps-stage[data-split="true"] > .ps-stagebar { gap: 0.35rem; }
+  .ps-stage[data-split="true"] > .ps-stagebar .ps-seg button { padding: 0 0.55rem; font-size: 0.8125rem; }
+}
+
+/* A sleeve pill that opens the standard editor carries a small tag, so the switch of editor is never a surprise. */
+.ps-seg-tag { margin-left: 0.4rem; padding: 0.05rem 0.35rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.ps-seg button[aria-pressed="true"] .ps-seg-tag { opacity: 1; }

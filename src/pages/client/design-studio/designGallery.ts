@@ -28,7 +28,7 @@ export const PIECES = [
   { id: 'dress', label: 'Dress' },
 ];
 export const GENDERS = [{ id: 'female', label: 'Women' }, { id: 'male', label: 'Men' }, { id: 'unisex', label: 'Unisex' }];
-export const SLEEVES = ['Short', '3/4', 'Long'];
+export const SLEEVES = ['Short', 'Long'];
 
 // base = [catalog category, garment, sleeve, asset]. `asset` is the id of the exact 2D photo base the photo must land on, or null for the vector template.
 // An entry is editable only when the target really resolves to that base (see openTarget), so two photos of one family can never share the wrong base.
@@ -49,7 +49,7 @@ const PHOTO_BASES = {
   'corporate-skirt': ['Corporate', 'Skirt', null, null],
   // Photos whose garment-only model now backs a catalog family of the same cut (garmentCapabilities `sourcePhoto`): each opens that family's vector template.
   'blazer-tweed-herringbone': ['Corporate', 'Blazer', 'Long', null],
-  'blazer-white-notch': ['Corporate', 'Blazer', '3/4', null],
+  'blazer-white-notch': ['Corporate', 'Blazer', 'Long', null],
   'blazer-blouse-blue': ['Corporate', 'Blouse', 'Short', null],
   'dress-bir-green-yellow-collar': ['Corporate', 'Dress', 'Short', null],
   'school-skirt': ['School Uniform', 'Pleated Skirt', null, null],
@@ -124,14 +124,14 @@ export const DESIGNS = [
   D('shirt-mandarin-polkadot', 'Polka Dot Mandarin Shirt',      'corporate',   'male',   'upper', 'Long',  'Mandarin',       'mannequin'),
   D('blazer-collarless-tan',   'Collarless Blazer',             'corporate',   'female', 'upper', 'Long',  'Collarless',     'mannequin'),
   D('blazer-pinstripe-royal',  'Pinstripe Collarless Blazer',   'corporate',   'female', 'upper', 'Short', 'Collarless',     'hanger'),
-  D('blazer-white-notch',      'White Single-Breasted Blazer',  'corporate',   'female', 'upper', '3/4',   'Notch lapel',    'hanger'),
+  D('blazer-white-notch',      'White Single-Breasted Blazer',  'corporate',   'female', 'upper', 'Long',   'Notch lapel',    'hanger'),
   D('blazer-tweed-herringbone','Herringbone Tweed Blazer',      'corporate',   'female', 'upper', 'Long',  'Notch lapel',    'mannequin'),
   D('blazer-open-front-black', 'Open-Front Collarless Blazer',  'corporate',   'female', 'upper', 'Long',  'Collarless',     'mannequin'),
-  D('set-pinstripe-pants',     'Pinstripe Pant Suit (3-piece)', 'corporate',   'female', 'set',   '3/4',   'Notch lapel',    'mannequin', ['upper', 'upper', 'lower']),
-  D('set-pinstripe-skirt',     'Pinstripe Skirt Suit (3-piece)','corporate',   'female', 'set',   '3/4',   'Notch lapel',    'mannequin', ['upper', 'upper', 'lower']),
+  D('set-pinstripe-pants',     'Pinstripe Pant Suit (3-piece)', 'corporate',   'female', 'set',   'Long',   'Notch lapel',    'mannequin', ['upper', 'upper', 'lower']),
+  D('set-pinstripe-skirt',     'Pinstripe Skirt Suit (3-piece)','corporate',   'female', 'set',   'Long',   'Notch lapel',    'mannequin', ['upper', 'upper', 'lower']),
   D('set-vest-blouse',         'Vest and Blouse Set',           'corporate',   'female', 'set',   'Short', 'Point collar',   'mannequin', ['upper', 'upper']),
   D('dress-shift-geometric',   'Printed Shift Dress',           'dress',       'female', 'dress', 'Short', 'Scoop neck',    'mannequin'),
-  D('dress-tunic-maternity-navy','Tunic Dress (Maternity)',     'dress',       'female', 'dress', '3/4',   'Shirt collar',   'mannequin'),
+  D('dress-tunic-maternity-navy','Tunic Dress (Maternity)',     'dress',       'female', 'dress', 'Long',   'Shirt collar',   'mannequin'),
   // worn = model photo, background removed; arms, neck, hands and shoes stripped by clothing segmentation (tools/worn-photo-cutouts.py). Category/gender/sleeve read from the photo.
   D('bir-blouse-trousers-blue','BIR Thursday Blouse and Trousers','corporate',   'female', 'set',   'Long',  'Point collar',   'worn', ['upper', 'lower']),
   D('pantsuit-notch-short-gray','Short-Sleeve Notch Jacket and Trousers','corporate','female','set', 'Short', 'Notch lapel',    'worn', ['upper', 'lower']),
@@ -141,7 +141,7 @@ export const DESIGNS = [
   D('dress-butter-belted',     'Belted Shift Dress',            'dress',       'female', 'dress', 'Short', 'Round neck',    'worn'),
   D('dress-bir-green-yellow-collar','BIR Official Uniform Dress','dress',      'female', 'dress', 'Short', 'Notch collar',   'worn'),
   D('dress-sheath-denim-blue', 'Sheath Dress, Notched Neckline','dress',       'female', 'dress', 'Short', 'Notched round neck','worn'),
-  D('blazer-pinstripe-navy',   'Pinstripe Notch Blazer Set',    'corporate',   'female', 'set',   '3/4',   'Notch lapel',    'worn', ['upper', 'upper', 'lower']),
+  D('blazer-pinstripe-navy',   'Pinstripe Notch Blazer Set',    'corporate',   'female', 'set',   'Long',   'Notch lapel',    'worn', ['upper', 'upper', 'lower']),
   D('blazer-blouse-blue-short','Short-Sleeve Blazer Blouse and Trousers','corporate','female','set','Short','Notch lapel',    'worn', ['upper', 'lower']),
   D('blouse-roundneck-fuchsia','Round Neck Blouse and Trousers (Fuchsia)','corporate','female','set','Short','Round neck',    'worn', ['upper', 'lower']),
   D('blouse-roundneck-mustard','Round Neck Blouse with Waist Band and Trousers','corporate','female','set','Short','Round neck','worn', ['upper', 'lower']),

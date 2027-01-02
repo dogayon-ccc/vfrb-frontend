@@ -21,14 +21,24 @@
 // deserializeDesign(raw) -> { cfg, overlays, frontOverlays, backOverlays },
 //   never throws, always returns a fully-defaulted cfg.
 
+import { normalizeLook, DEFAULT_LOOK } from './fabricLooks';
 import { resolveSleeve, resolveFit, LEGACY_GARMENT } from './garmentCatalog';
 import { startColors } from './colorRules';
+import { get3DCapabilities } from './garmentCapabilities';
 import { assetFor, templateIdFor, templateKeyById } from './garmentAssets';
 import { photoFamilies } from './designGallery';
 import { normalizeDetails } from './garmentDetails';
 import { normalizeCustom } from './customGarment';
 import { setCustomSpec } from './garmentPaths';
 import { savedDesignName } from '../../../utils/designName';
+import { parsePrintWidth } from './print/printSpec.ts';
+import { bakedAssetForDesign, assetRefFor, cleanAssetRef, cleanPanelArt } from './studioAssets';
+
+export function cleanPrintSizes(raw) {
+  const out = {};
+  if (raw && typeof raw === 'object') for (const [id, v] of Object.entries(raw).slice(0, 200)) { const w = parsePrintWidth(v); if (w != null && /^[\w-]{1,64}$/.test(id)) out[id] = w; }
+  return out;
+}
 
 // A gallery photo id is kept only while the design is on a family that photo opens (reference, never geometry): designGallery.photoFamilies.
 const inspirationFor = (id, garment) => (typeof id === 'string' && photoFamilies(id).includes(garment) ? id : null);
@@ -39,7 +49,7 @@ export const DEFAULT_CFG = {
   garment: null,
   fit: 'male',
   sleeve: 'Short',
-  colors:   startColors('#1B2A4A'), // one named base colour (Navy) on every zone (colorRules.js)
+  colors:   startColors('#FFFFFF'), // a new design starts plain white, like uncut stock, so folds and trims read (colorRules.ts)
   patterns: { body:'solid', collar:'solid', sleeve:'solid', pocket:'solid' },
   patternParams: {},
   details: {}, // pockets, buttons, closures (garmentDetails.js): only changes from the template
@@ -72,6 +82,13 @@ function withLegacyAliases(cfg) {
 //   JSON arrays already exported by the caller (this module doesn't touch
 //   Fabric/canvas APIs, keeping it framework-agnostic and testable).
 // previewPng: optional data-URL, only ever set by orderThis().
+// sleeveR and waistband are only meaningful on a model with that separate part; elsewhere they would be stale leftovers.
+const OPTIONAL_ZONES = ['sleeveR', 'waistband'];
+const dropUnsupportedZones = (colors, garment, sleeve, fit) => {
+  const zones = garment ? (get3DCapabilities(garment, fit, sleeve) as any).zones ?? [] : [];
+  return Object.fromEntries(Object.entries(colors).filter(([k]) => !OPTIONAL_ZONES.includes(k) || zones.includes(k)));
+};
+
 export function serializeDesign(cfg, overlaysBundle = {}, previewPng) {
   const { overlays = [], frontOverlays = [], backOverlays = [] } = overlaysBundle;
   setCustomSpec(cfg.garment, cfg.custom);
@@ -84,7 +101,7 @@ export function serializeDesign(cfg, overlaysBundle = {}, previewPng) {
     garment:       cfg.garment ?? null,
     fit,
     sleeve,
-    colors:        { ...DEFAULT_CFG.colors,   ...cfg.colors },
+    colors:        dropUnsupportedZones({ ...DEFAULT_CFG.colors,   ...cfg.colors }, cfg.garment, sleeve, fit),
     patterns:      photoBase ? { ...DEFAULT_CFG.patterns } : { ...DEFAULT_CFG.patterns, ...cfg.patterns },
     patternParams: photoBase ? {} : { ...cfg.patternParams },
     details:       normalizeDetails(cfg.details, cfg.garment ?? null, sleeve, fit),
@@ -92,12 +109,23 @@ export function serializeDesign(cfg, overlaysBundle = {}, previewPng) {
     frontOverlays,
     backOverlays,
   });
+  // Customer-entered print widths (cm) per overlay layer id, for production print files. Only usable numbers are kept.
+  const ps = cleanPrintSizes((cfg as any).printSizes);
+  if (Object.keys(ps).length) (out as any).printSizes = ps;
+  if (normalizeLook((cfg as any).fabricLook) !== DEFAULT_LOOK) (out as any).fabricLook = normalizeLook((cfg as any).fabricLook);
   // Canonical template identity: photo-base id or registered vector-template id for (garment, sleeve, fit), else null.
   out.templateId = out.garment ? templateIdFor(out.garment, out.sleeve, out.fit) : null;
   out.inspirationId = inspirationFor(cfg.inspirationId, out.garment);
   // Build-your-own shape (customGarment.js), clamped; only a custom garment carries one.
   const custom = normalizeCustom(cfg.custom, out.garment);
   if (custom) out.custom = custom;
+  // Baked-asset identity (studioAssets.ts): written only for a garment that has one, so every other record keeps its old shape.
+  const savedRef = cleanAssetRef(cfg), baked = bakedAssetForDesign({ ...out, assetId: savedRef?.assetId }, { front: frontOverlays, back: backOverlays });
+  const assetRef = baked ? (savedRef?.assetId === baked.id ? savedRef : assetRefFor(baked)) : null;
+  if (assetRef) Object.assign(out, assetRef);
+  // Panel artwork exists only for a garment with baked panels; any other record keeps its old shape.
+  const panelArt = baked ? cleanPanelArt((cfg as any).panelArt) : null;
+  if (panelArt) (out as any).panelArt = panelArt;
   if (previewPng) out.previewPng = previewPng;
   return out;
 }
@@ -133,10 +161,14 @@ export function deserializeDesign(raw) {
     patterns:      { ...DEFAULT_CFG.patterns, ...(sc.patterns && typeof sc.patterns === 'object' ? sc.patterns : {}) },
     patternParams: { ...(sc.patternParams && typeof sc.patternParams === 'object' ? sc.patternParams : {}) },
   };
+  (cfg as any).printSizes = cleanPrintSizes(sc.printSizes);
+  (cfg as any).fabricLook = normalizeLook(sc.fabricLook);
   cfg.custom = normalizeCustom(sc.custom, cfg.garment);
   setCustomSpec(cfg.garment, cfg.custom); // the shape must be known before its paths are read (details below, any preview)
   cfg.details = normalizeDetails(sc.details, cfg.garment, cfg.sleeve, cfg.fit);
   cfg.inspirationId = inspirationFor(sc.inspirationId, cfg.garment);
+  const savedAsset = cleanAssetRef(sc);
+  if (savedAsset) Object.assign(cfg, savedAsset);
   if (assetFor(cfg.garment, cfg.sleeve, 'front', cfg.fit)) {
     cfg.patterns = { ...DEFAULT_CFG.patterns };
     cfg.patternParams = {};
@@ -151,5 +183,7 @@ export function deserializeDesign(raw) {
   const frontOverlays = asArray(sc.frontOverlays).length ? asArray(sc.frontOverlays) : overlays;
   const backOverlays  = asArray(sc.backOverlays);
 
-  return { cfg, overlays, frontOverlays, backOverlays };
+  const panelArt = bakedAssetForDesign(cfg as any, { front: frontOverlays, back: backOverlays }) ? cleanPanelArt(sc.panelArt) : null;
+
+  return { cfg, overlays, frontOverlays, backOverlays, panelArt };
 }
